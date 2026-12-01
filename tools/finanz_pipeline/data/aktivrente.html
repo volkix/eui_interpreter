@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>AKTIVRENTE - RECHNER | 2000&nbsp;&euro; steuerfreier Hinzuverdienst für Rentner</title>
+<META name="robots" content="index, follow">
+<META name="description" content="Berechnen Sie die Aktivrente (netto) mit dem einfachen Brutto Netto Rechner schnell auf einer Seite. Wie hoch sind Steuern und Sozialabgaben?">
+<meta name="keywords" content="Aktivrente, Brutto Netto Rechner, Gehaltsrechner, Lohnrechner">
+<meta http-equiv="expires" content="0">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/aktivrente.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript">
+
+var kalenderjahr=2025;
+var gjahr=1960;
+
+var alter=30;
+var bl=true;
+var ZKF;
+var LZZ;
+var RV_FLAG=true;
+var ALV_FLAG=true;
+var KV_FLAG=true;
+var AGZ_FLAG=false;
+var agz=0;
+
+var KZTAB;
+var STKL=4;
+var LSTLZZ=0;
+var ST, SOLZLZZ;
+var HEY1=0;
+var HEY2=1;
+var ZTABFB=0;
+var KFB=0;
+var BK=0;
+
+var VS_JAHRESBRUTTO=0;
+var JAHRESBRUTTO=0;
+var ARBGRENZ;
+var KPGRENZ;
+
+var PVS=0.01; /*Sachsen Pflegeversicherung +1%*/
+var GLU; 
+
+var PFZ=true;
+var kindervorhanden;
+var grundfrei;
+var entlastungsfreibetrag;
+var ALV;
+var steuerjahr=2026;
+var aktivfrei=24000;
+
+var faktor=1;
+var tflag=false;
+var ANP=0;
+var BULAND=1;
+
+var brutto=0;
+
+var split=1;
+var PKVANTEIL=0;
+var PPVANTEIL=0;
+var jetzt=new Date();
+var aktuelles_jahr=jetzt.getFullYear();
+var jg=1960;
+
+var agzuschuss_kv=0;
+var f4=1; /*Faktor bei Steuerklasse 4 */
+var glossarflag=false;
+var AKVZ=0; /* Zusatzbeitrag KV ab 2015 */
+var geburtsjahr=1980;
+var detailflag="false";
+var PV_FLAG=0; 
+
+
+/************************************************************************/
+function berechnen()
+{
+kalenderjahr=2026;
+
+steuer2026();
+
+}
+
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+function steuer2026()
+{
+jahresanzeige=2026;
+steuerjahr=2026;
+entlastungsfreibetrag=4260; /*Freibetrag für das erste Kind*/
+
+ARBGRENZ=rv_grenzwert/12;
+KPGRENZ=5812.50;
+KVPFLICHT=77400;
+Kinderfreibetrag=9756;
+ANP=1230;
+GLU=520;
+
+/* Kenndaten aus */
+KVSATZAN=0.073;
+KVSATZAG=0.073+0.0125;
+PVSATZAN=0.018;
+PVSATZAG=0.018;
+PVZSATZ=0.006;
+RVSATZAN=0.093;
+RVSATZAG=0.093;
+AVSATZAN=0.013;
+AVSATZAG=0.013;
+W1STKL5=14071
+W2STKL5=34939;
+W3STKL5=222260;
+
+pfz_status();
+
+
+berechne();
+}
+
+/********************************************************************************/
+function pfz_status()
+{
+PVS=0;
+PFZ=true
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function clear_ausgabe()
+{
+for (i=7;i<=11;i++)document.grechner[i].value="";
+for (i=13;i<=23;i++)document.grechner[i].value="";
+
+PV_FLAG=1;
+}
+
+
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+var LSTJAHR;
+var MONATSBRUTTO;
+
+AKVZ=auslesen(document.grechner.kvz.value);
+document.grechner.kvz.value=AKVZ.toFixed(2);
+
+AKVZ=AKVZ/2;
+
+/* Aktivrente Freibetrag*/
+aktivfrei=24000;
+if (document.grechner.arente.selectedIndex==0)aktivfrei=0;
+
+
+
+/******************************************************/
+
+
+/********* Pflegeversicherung Anzahl Kinder ******************************/
+if (parseFloat(document.grechner.anzahl_kinder.value)>0)PVZSATZ=0;
+
+if (document.grechner.anzahl_kinder.value==1)PVSATZAN=0.018;
+
+
+/* Kinderlos und unter 23 Jahre kein PV-Zusatzbeitrag */
+
+if ((document.grechner.anzahl_kinder.selectedIndex==0)&& (alter<23))PVZSATZ=0;
+
+/****************************************************************/
+
+
+/******************************************************/
+
+
+HEY1=0;
+
+
+MONATSBRUTTO=auslesen(document.grechner.lohn.value);
+
+brutto=MONATSBRUTTO;
+
+if (MONATSBRUTTO<=0)
+{
+alert("Sie haben kein Bruttoeinkommen eingegeben.\nEs wird ein Mindestbetrag von 10 Euro eingestellt");
+MONATSBRUTTO=10;
+}
+document.grechner.lohn.value=MONATSBRUTTO.toFixed(2);
+
+
+//MONATSBRUTTO=MONATSBRUTTO;
+
+MONATSBRUTTO=MONATSBRUTTO*100;/* mit Cent weiterrechnen */
+
+ZKF=0;
+LZZ=2;
+
+STKL=parseFloat(document.grechner.selectstkl.value);
+
+if(document.grechner.kistja.selectedIndex==0)KISTEU=0;
+if(document.grechner.kistja.selectedIndex==1)KISTEU=0.08;
+if(document.grechner.kistja.selectedIndex==2)KISTEU=0.09;
+
+JAHRESBRUTTO = Math.floor((MONATSBRUTTO) * 12)/100; /*Steuerrelevant*/
+VS_JAHRESBRUTTO = Math.floor(MONATSBRUTTO * 12)/100; /*Vorsorgerelevant*/
+
+
+MZTABFB();
+MLSTJAHR();
+LSTJAHR=Math.floor(ST);  
+LSTLZZ=Math.floor(LSTJAHR*100/12);
+
+if (ZKF > 0) 
+	{
+	ZTABFB = ZTABFB + KFB;
+	MLSTJAHR();
+	MSOLZ(ST);
+	}
+	else
+		MSOLZ(LSTJAHR);
+
+soli=Math.floor(SOLZLZZ)/100;document.grechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+lohnsteuer=Math.floor(LSTLZZ)/100;document.grechner.lohnst.value=lohnsteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kirchensteuer=Math.floor(100*BK*KISTEU/100)/100;
+document.grechner.kist.value=kirchensteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sozab();
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=9;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+for (i=10;i<=26;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+document.grechner[18].value=document.grechner[18].value.replace(".",",");
+document.grechner[28].value=document.grechner[28].value.replace(".",",");
+
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+/* Ermittlung der festen Tabellenfreibeträge (ohne Vorsorgepauschale) */
+function MZTABFB()
+{
+
+	var RB;
+	KZTAB = 1;SAP = 0;HFB = 0;
+
+	switch(STKL)
+	{
+	case 1:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 2:
+	HFB = entlastungsfreibetrag;SAP = 36;
+	KFB = ZKF * Kinderfreibetrag;
+	break;
+
+	case 3:
+	KZTAB = 2;SAP=36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 4:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag/ 2;	
+	
+	break;
+	case 5: 
+	KFB = 0;SAP=36;
+	break;
+	case 6:
+	ANP=0;KFB = 0;
+	break;
+}
+
+
+ZTABFB = HFB + ANP + SAP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function MLSTJAHR() /* Ermittlung der Jahreslohnsteuer */
+{
+var ZVE, VSP, x, rund;
+
+VSP=VS2010();
+ZVE = JAHRESBRUTTO - ZTABFB - VSP;
+
+	if (ZVE < 1)
+		{ZVE = 0;x = 0;}
+	else
+		{
+		rund = ZVE / KZTAB;
+		x=Math.floor(rund); 
+		HEY1=x;
+	}
+
+ST=steuerberechnung(x);
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function VS2010()
+{
+
+
+if (STKL==3)VSK=3000;else VSK=1900;
+VP1=VS_JAHRESBRUTTO;if (VP1>KPGRENZ*12)VP1=KPGRENZ*12;
+VP2=VS_JAHRESBRUTTO;if (VP2>ARBGRENZ*12)VP2=ARBGRENZ*12;
+
+
+x=VP1*((7.0+AKVZ+(PVSATZAN+PVZSATZ+PVS/2)*100)/100);
+y=VP1*0.12;if (y>VSK)y=VSK;
+
+/*krankenversichert*/
+VSP_1=Math.max(x,y)
+
+/* Beiträge zur Rentenversicherung sollen bereits ab 2023 vollständig steuerlich absetzbar sein */
+if (RV_FLAG==true)VSP_2=VP2*RVSATZAN;else VSP_2=0;
+
+
+
+/********************************************************************/
+/* ab dem 65. Lebensjahr ist ein Altersentlastungsbeitrag abziehbar */
+/********************************************************************/
+
+
+
+/* aufrunden */
+VSP=Math.ceil(VSP_1+VSP_2);
+
+return VSP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+function UP56(zx)
+{
+var ST,ST1,ST2,x,mist,diff;
+
+
+	x = zx * 1.25;
+	ST=steuerberechnung(x); 
+	ST1 = ST;
+	x = zx * 0.75;
+	ST=steuerberechnung(x); 
+	ST2 = ST;
+	diff = (ST1 - ST2) * 2;
+
+	mist = Math.floor(zx * 0.14);
+
+if (mist > diff) 
+		ST = mist;
+	else
+		ST = diff;
+	return ST;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function MSOLZ(JBMG)
+{
+var JW, SOLZFREI;
+var SOLZJ, SOLZMIN;
+
+if (steuerjahr==2026)
+{
+s1=20350; 
+s2=0.119
+}
+
+
+
+	SOLZFREI = s1 * KZTAB;
+
+	if (JBMG > SOLZFREI)
+	{
+	SOLZJ =Math.floor(JBMG * 5.5)/100;
+	SOLZMIN = (JBMG - SOLZFREI) * s2;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	JW = SOLZJ * 100; 
+
+	JW=Math.round(JW); 
+
+	SOLZLZZ=Math.floor(JW/12);
+	}
+	else SOLZLZZ = 0;
+
+	if (HEY2 > 0) 
+	{
+	JW = JBMG * 100;
+	BK=Math.floor(JW/12);
+	}
+	else BK = 0;
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function steuerberechnung(x)
+{
+
+/*  2026 ***************************************/
+if (steuerjahr==2026)
+{
+
+
+grundfrei=12348;
+x=x-aktivfrei;
+
+
+
+
+if (x < grundfrei+1)ST = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+ST = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+ST=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+ST = x * 0.42 - 11135.63;
+
+else ST = x * 0.45 - 19470.38;
+return Math.floor(ST)}
+/******************************************************/
+
+
+}
+
+
+
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function sozab()
+{
+var sum_steuer=0;
+
+var RVBRUTTO=0;
+var KVBRUTTO=0;
+
+var monatsnetto=0;
+brutto=parseFloat(document.grechner.lohn.value);
+
+KVBRUTTO=brutto; if (brutto>KPGRENZ)KVBRUTTO=KPGRENZ;
+RVBRUTTO=brutto; if (brutto>ARBGRENZ)RVBRUTTO=ARBGRENZ;
+
+
+
+/* Arbeitnehmeranteil Rentenversicherung und Arbeitslosenversicherung */
+
+/*****************  Aktivrente RV und ALV **********************/
+rent=RVBRUTTO*RVSATZAN;
+if (document.grechner.arente.selectedIndex==1)rent=0;
+
+
+
+document.grechner.rent.value=rent.toFixed(2)+" "+String.fromCharCode(8364)+" "
+
+arblo=RVBRUTTO*AVSATZAN;
+if (document.grechner.arente.selectedIndex==1)arblo=0;
+
+
+document.grechner.arblo.value=arblo.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Arbeitnehmeranteil Krankenversicherung. KV runden, Zusatzbeitrag runden und erst dann addieren */
+if (KV_FLAG==true)gkv_beitrag=KVBRUTTO*(KVSATZAN+AKVZ/100);
+else gkv_beitrag=0;
+
+gkv_beitrag=Math.round(gkv_beitrag*100)/100;
+document.grechner.krank.value=gkv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Arbeitnehmeranteil Pflegeversicherung */
+if (KV_FLAG==true)gpv_beitrag=KVBRUTTO*(PVSATZAN+PVZSATZ+PVS/2)+0.001; else gpv_beitrag=0;
+gpv_beitrag=Math.round(gpv_beitrag*100)/100;
+document.grechner.pfleg.value=gpv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+sum_steuer=lohnsteuer+soli+kirchensteuer;
+
+if (KV_FLAG==true)sum_soz=gkv_beitrag+gpv_beitrag+rent+arblo;
+else sum_soz=rent+arblo+PKVANTEIL-agzuschuss_kv;
+
+summezuschuss=agzuschuss_kv;
+
+/* brutto wieder herstellen*/
+brutto=parseFloat(document.grechner.lohn.value);
+
+monatsnetto=Math.round((brutto-sum_steuer-sum_soz)*100)/100;
+
+if (KV_FLAG==true)auszahlung=monatsnetto;
+document.grechner.berechnungsjahr.value=jahresanzeige;
+
+/**********************************************************************************************/
+
+
+if (KV_FLAG==true)document.grechner.netto.value=monatsnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+brutto=parseFloat(document.grechner.lohn.value);
+psteuab=Math.round(1000*sum_steuer/brutto)/10;
+document.grechner.sum_steuer.value=sum_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psteuab.value="("+psteuab+"%)"; 
+
+psozab=Math.round(1000*sum_soz/brutto)/10;
+
+
+document.grechner.sum_soz.value=sum_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psozab.value="("+psozab+"%)";
+
+
+/* Eckdaten ausgeben */
+
+document.grechner.dat1.value=KPGRENZ*12+" "+String.fromCharCode(8364)+" oder "+KPGRENZ.toFixed(2)+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat2.value=ARBGRENZ*12+" "+String.fromCharCode(8364)+" oder "+ARBGRENZ+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat11.value=KVPFLICHT+" "+String.fromCharCode(8364)+" ";
+document.grechner.dat7.value="("+(100*(KVSATZAN)).toFixed(2)+"% + "+ (parseFloat(document.grechner.kvz.value)/2).toFixed(2)+"%"+")";
+document.grechner.dat8.value="("+(100*(PVSATZAN+PVS/2+PVZSATZ)).toFixed(2)+"%)";
+
+
+document.grechner.dat9.value="("+(100*(RVSATZAN)).toFixed(2)+"%"+")";
+document.grechner.dat10.value="("+(100*(AVSATZAN)).toFixed(2)+"%"+")";
+document.grechner.grundfreibetrag.value=grundfrei+" "+String.fromCharCode(8364)+" ";
+
+}
+
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grechner.detailbutton.value="Abzüge ausblenden";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grechner.detailbutton.value="Abzüge anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+</script>
+
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+</head>
+
+<body onLoad="steuer2026()">
+<form name="grechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Aktivrente-Rechner</h1>
+
+Berechnen Sie die Aktivrente (netto) mit dem Brutto Netto Rechner schnell auf einer Seite. Wie hoch sind Steuern und Sozialabgaben?
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Aktivrente - Brutto Netto 2026</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Ihr Bruttolohn<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="lohn" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Ihre Steuerklasse<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onChange="clear_ausgabe()">
+<option value="1">I&nbsp;&nbsp;</option>
+<option value="3">III&nbsp;&nbsp;</option>
+
+</select><br>
+
+Kinder
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ausgabe()"> 
+<option value="0">nein&nbsp;</option>
+<option value="1">ja&nbsp;</option>
+</optgroup>
+</select>
+
+<br>
+GKV ... Zusatzbeitrag<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="kvz" value="2,9 % " onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+Kirchensteuer
+<select class="eingabe" name="kistja" size="1" onChange="clear_ausgabe()"> 
+<option value="0">nein&nbsp;</option>
+<option value="8">8%&nbsp;</option>
+<option value="9">9%&nbsp;</option>
+</select>
+<br><br>
+
+Berechnung:
+<select class="eingabe" style="font-weight:bold" name="arente" size="1" onChange="clear_ausgabe()"> 
+<option value="0">ohne Aktivrente&nbsp;</option>
+<option value="1" selected="selected">mit Aktivrente&nbsp;</option>
+</select>
+
+
+<input class="button" type="button" value="berechnen" onclick="berechnen()">
+<p><br>
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Steuerbelastung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="psteuab" value="" readonly><br>
+<input class="ausgabe" name="sum_steuer" value="" readonly><br>
+
+Sozialabgaben <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="psozab" value="" readonly><br>
+<input class="ausgabe" name="sum_soz" value="" readonly><br>
+
+<b>Nettolohn</b><br>
+<input class="ausgabe_b" name="netto" value="" readonly><br>
+
+
+<input type="button" class="button" style="width:99%" id="detailbutton" name="detail" value="Abz&uuml;ge anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+
+
+Lohnsteuer<br>
+<input class="ausgabe" name="lohnst" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" name="kist" value="" readonly><br>
+<p>
+
+
+Krankenversicherung <input style="text-align:left;border:none;background:transparent;width:140px" type="text" name="dat7" value="" readonly><br>
+<input class="ausgabe" name="krank" value="" readonly><br>
+
+
+Pflegeversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat8" value="" readonly><br>
+<input class="ausgabe" name="pfleg" value="" readonly>
+
+
+Rentenversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat9" value="" readonly><br>
+<input class="ausgabe" name="rent" value="" readonly>
+Arbeitslosenversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat10" value="" readonly><br>
+<input class="ausgabe" name="arblo" value="" readonly><br>
+
+</div> <!-- Ende Detail -->
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+
+
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div class="rahmendaten" style="display:block">
+<h2>Rahmendaten <input class="jahr" type="text" name="berechnungsjahr" value="" size="5" readonly></h2>
+Bemessungsgrenzen<br>
+Rentenversicherung: <input  type="text" name="dat2" class="ausgabe_nl" value="" size="24" readonly>
+<br>
+Krankenversicherung: <input type="text" name="dat1" class="ausgabe_nl" value="" size="24" readonly>
+<br>
+Versicherungspflichtgrenze: <input class="ausgabe_nl" type="text" name="dat11" value="" readonly>
+<br>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="grundfreibetrag" value="" size="10" readonly>
+
+
+<h2>Grunds&auml;tzlich</h2>
+Steuerreduziert zur Rente hinzuverdienen? Mit der Aktivrente kann man nach Erreichen der Regelaltersgrenze weiterarbeiten.
+
+
+
+
+<h2>Wer kann die Aktivrente bekommen?</h2>
+Sozialversicherungspflichtige Arbeitnehmer und Arbeitnehmerinnen die ab Erreichen der Regelaltersgrenze weiter arbeiten wollen.
+Auch Frührentner müssen erst die Regelaltersgrenze erreicht haben, wenn sie von dem Steuerbonus profitieren wollen.
+<br>
+Nach erreichen der  Regelaltersrente zahlt der Arbeitnehmer keine Beiträge zur Renten- und Arbeitslosenversicherung mehr, aber der Arbeitgeber zahlt weiter. Rentner können sich aber freiwillig versichern und damit ihre Rente erhöhen. 
+
+
+
+<h2>Wer kann die Aktivrente nicht bekommen?</h2>
+Selbstständige, Freiberufler, Land- und Forstwirte, Minijobber sowie Beamtinnen und Beamte.
+
+
+
+<h2>Freiwillige Rentenversicherung während der Aktivrente?</h2>
+Rentenversicherungsbeiträge können weitergezahlt werden, um die Rente zu erhöhen. 
+<br>
+Mit dem Musterbeispiel 3000&nbsp;&euro;&nbsp;brutto sparen Sie ohne Rentenversicherung monatlich 279&nbsp;&euro;, jährlich 3348&nbsp;&euro;.
+<br>
+Mit einem Jahr freiwilliger Rentenversicherung erhöht sich Ihr Rentenanspruch um 28&nbsp;&euro; monatlich oder 366&nbsp;&euro; jährlich.
+<br>
+Bilanz: 3348&nbsp;&euro;&nbsp;/&nbsp;366&nbsp;&euro;&nbsp;=&nbsp;9,15. Nach 9&nbsp;Jahren kommen Sie in die Gewinnzone ... dann sind Sie 76&nbsp;Jahre alt.
+<br>
+Es lohnt sich nicht und ist deshalb in diesem Rechner nicht vorgesehen.
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>>
+</form>
+
+<p><br>
+
+
+</body>
+</html>
+
+
+

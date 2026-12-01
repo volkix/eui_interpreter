@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mehrwertsteuer einfach berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Mehrwertsteuer einfach berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="mw_rechner" id="mw_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="satz">MwSt-Satz</label>
+              <div class="fx-control">
+                <select name="satz" id="satz" onchange="clear_ergebnis()"><option value="0.19" selected>19%</option><option value="0.07">7%</option><option value="frei wählbar">frei wählbar</option></select>
+              </div>
+            </div>
+<div id="frei" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="fsatz">Fsatz</label>
+              <div class="fx-control">
+                <input type="text" name="fsatz" id="fsatz" value="16" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="16" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto">Nettobetrag</label>
+              <div class="fx-control">
+                <input type="text" name="netto" id="netto" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="mehrwertsteuer">+ Mehrwertsteuer</label>
+              <div class="fx-control">
+                <input type="text" name="mehrwertsteuer" id="mehrwertsteuer" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">= Bruttobetrag</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ergebnis">Ergebnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ergebnis" id="ergebnis" value="" readonly>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var r=1;
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+
+if (document.mw_rechner.satz.selectedIndex==2)
+{
+document.getElementById("frei").style.display="block";
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+}
+
+else 
+document.getElementById("frei").style.display="none";
+
+
+}
+/*****************************************************************************/
+
+/*****************************************************************************/
+function berechne_mw_brutto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=auslesen(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.brutto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+netto=auslesen(document.mw_rechner.netto.value);
+mwert=netto*msatz;
+
+if (mwert>0)
+{
+document.mw_rechner.mehrwertsteuer.value=mwert.toFixed(2);
+document.mw_rechner.brutto.value=(mwert+netto).toFixed(2);
+}
+else 
+{
+document.mw_rechner.mehrwertsteuer.value="";
+document.mw_rechner.brutto.value="";
+}
+
+document.mw_rechner.mehrwertsteuer.value=document.mw_rechner.mehrwertsteuer.value.replace(".",",");
+document.mw_rechner.brutto.value=document.mw_rechner.brutto.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+
+}
+
+
+/*****************************************************************************/
+function berechne_netto_brutto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=auslesen(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+
+mwert=auslesen(document.mw_rechner.mehrwertsteuer.value);
+netto=mwert/msatz
+
+if (netto>0)
+{
+document.mw_rechner.netto.value=netto.toFixed(2);
+document.mw_rechner.brutto.value=(netto+mwert).toFixed(2);
+}
+else 
+{
+document.mw_rechner.netto.value="";
+document.mw_rechner.brutto.value="";
+}
+
+document.mw_rechner.netto.value=document.mw_rechner.netto.value.replace(".",",");
+document.mw_rechner.brutto.value=document.mw_rechner.brutto.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+}
+
+/*****************************************************************************/
+function berechne_mw_netto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=auslesen(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+
+brutto=auslesen(document.mw_rechner.brutto.value);
+mwert=brutto/(1+1/msatz);
+netto=brutto-mwert;
+
+if (brutto>0)
+{
+document.mw_rechner.mehrwertsteuer.value=mwert.toFixed(2);
+document.mw_rechner.netto.value=netto.toFixed(2);
+}
+else
+{
+document.mw_rechner.mehrwertsteuer.value="";
+document.mw_rechner.netto.value="";
+}
+
+document.mw_rechner.mehrwertsteuer.value=document.mw_rechner.mehrwertsteuer.value.replace(".",",");
+document.mw_rechner.netto.value=document.mw_rechner.netto.value.replace(".",",");
+}
+
+function berechne()
+{
+brutto=auslesen(document.mw_rechner.vk19.value);
+mwert=brutto/(1+1/0.19);netto=brutto-mwert;
+vk16=netto+netto*0.16;
+vk16=Math.floor(vk16*100)/100;
+
+if (brutto>0)
+{
+document.mw_rechner.vk16.value=vk16.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mw_rechner.esp.value=(brutto-vk16).toFixed(2)+" "+String.fromCharCode(8364)+" "
+}
+else
+{
+document.mw_rechner.vk16.value=""
+document.mw_rechner.esp.value=""
+}
+
+document.mw_rechner.vk16.value=document.mw_rechner.vk16.value.replace(".",",");
+document.mw_rechner.esp.value=document.mw_rechner.esp.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+
+
+}
+
+/*****************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "mw_rechner", calcId: "mehrwertsteuerrechner", primaryFn: "" });
+    });
+  </script>
+</body>
+</html>

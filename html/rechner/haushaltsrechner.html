@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haushaltsrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Haushaltsrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="hw_rechner" id="hw_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">löschen Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Kapitalertrag</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Sonstige Einnahmen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Leben: Lebenshaltung</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="800" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="800" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">priv. Krankenversicherungen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">allg. Versicherungen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="300" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="300" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Wohnen: Miete</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="650" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="650" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Strom</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="70" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="70" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Gas, Heizung</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="70" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="70" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Wasser</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4" selected>€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Versicherungen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="200" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="200" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Grundsteuer</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Sonstige Kosten</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Medien: Radio, Fernsehen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="150" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="150" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4" selected>€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Telefon, Internet</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Auto: Benzin</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Wartung</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Versicherung</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="400" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="400" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Steuern</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Freizeit: Sport, Wellness</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Urlaub</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="4000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="4000" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12" selected>€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Sonstige: Steuervorauszahlungen</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4" selected>€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Altersvorsorge</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="betrag">Weitere Ausgaben</label>
+              <div class="fx-control">
+                <input type="text" name="betrag" id="betrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Zeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onchange="clear_ergebnis()"><option value="1">€ / Monat</option><option value="4">€ / Quartal</option><option value="6">€ / Halbjahr</option><option value="12">€ / Jahr</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_einnahme">Monatliche Einnahmen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_einnahme" id="m_einnahme" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_ausgabe">Monatliche Ausgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_ausgabe" id="m_ausgabe" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_bilanz">Monatsbilanz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_bilanz" id="m_bilanz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j_bilanz">Jahresbilanz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j_bilanz" id="j_bilanz" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Ausgaben anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_leben">Leben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_leben" id="m_leben" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_wohnen">Wohnen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_wohnen" id="m_wohnen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_medien">Medien</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_medien" id="m_medien" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_auto">Autokosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_auto" id="m_auto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_freizeit">Freizeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_freizeit" id="m_freizeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_stv">Steuervorauszahlungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_stv" id="m_stv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_av">Altersvorsorge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_av" id="m_av" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_sa">Weitere Ausgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_sa" id="m_sa" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="datensicherung" class="fx-cond-group">
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+betrag=new Array();
+zeitraum=new Array();
+
+var detailflag="false";
+
+
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+
+for (i=0;i<=23;++i)document.hw_rechner.betrag[i].value="";
+//for (i=0;i<=23;++i)document.hw_rechner.zeitraum[i].selectedIndex=2;
+
+
+clear_ergebnis();
+
+}
+/*****************************************************************************/
+
+function clear_ergebnis()
+{
+document.hw_rechner.m_einnahme.value="";
+document.hw_rechner.m_wohnen.value="";
+document.hw_rechner.m_leben.value="";
+document.hw_rechner.m_medien.value="";
+document.hw_rechner.m_auto.value="";
+document.hw_rechner.m_freizeit.value="";
+document.hw_rechner.m_av.value="";
+document.hw_rechner.m_stv.value="";
+document.hw_rechner.m_sa.value="";
+document.hw_rechner.m_ausgabe.value="";
+document.hw_rechner.m_bilanz.value="";
+document.hw_rechner.j_bilanz.value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+summe_einnahmen=0;
+for (i=0;i<=2;++i)
+{
+einnahme=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=einnahme;
+summe_einnahmen=summe_einnahmen+einnahme/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_einnahme.value=Math.floor(summe_einnahmen)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_leben=0;
+for (i=3;i<=5;++i)
+{
+leben=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=leben;
+summe_leben=summe_leben+leben/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_leben.value=Math.floor(summe_leben)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_wohnen=0;
+for (i=6;i<=12;++i)
+{
+wohnen=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=wohnen;
+summe_wohnen=summe_wohnen+wohnen/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_wohnen.value=Math.floor(summe_wohnen)+" "+String.fromCharCode(8364)+" ";
+
+summe_medien=0;
+for (i=13;i<=14;++i)
+{
+medien=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=medien;
+summe_medien=summe_medien+medien/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_medien.value=Math.floor(summe_medien)+" "+String.fromCharCode(8364)+" ";
+
+summe_auto=0;
+for (i=15;i<=18;++i)
+{
+auto=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=auto;
+summe_auto=summe_auto+auto/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_auto.value=Math.floor(summe_auto)+" "+String.fromCharCode(8364)+" ";
+
+summe_freizeit=0;
+for (i=19;i<=20;++i)
+{
+freizeit=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=freizeit;
+summe_freizeit=summe_freizeit+freizeit/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_freizeit.value=Math.floor(summe_freizeit)+" "+String.fromCharCode(8364)+" ";
+
+
+stv=auslesen(document.hw_rechner.betrag[21].value);document.hw_rechner.betrag[21].value=stv;
+stv=stv/parseFloat(document.hw_rechner.zeitraum[21].value);
+document.hw_rechner.m_stv.value=stv.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+av=auslesen(document.hw_rechner.betrag[22].value);document.hw_rechner.betrag[22].value=av;
+av=av/parseFloat(document.hw_rechner.zeitraum[22].value);
+document.hw_rechner.m_av.value=av.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+sa=auslesen(document.hw_rechner.betrag[23].value);document.hw_rechner.betrag[23].value=sa;
+sa=sa/parseFloat(document.hw_rechner.zeitraum[23].value);
+document.hw_rechner.m_sa.value=sa.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+summe_ausgaben=summe_leben+summe_wohnen+summe_medien+summe_auto+summe_freizeit+stv+av+sa;
+document.hw_rechner.m_ausgabe.value=Math.floor(summe_ausgaben)+" "+String.fromCharCode(8364)+" ";
+monatsbilanz=summe_einnahmen-summe_ausgaben;
+document.hw_rechner.m_bilanz.value=Math.floor(monatsbilanz)+" "+String.fromCharCode(8364)+" ";
+
+if (monatsbilanz<0)
+{
+document.hw_rechner.m_bilanz.style.color="red";
+document.hw_rechner.j_bilanz.style.color="red";
+document.hw_rechner.m_bilanz.value=monatsbilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.hw_rechner.j_bilanz.value=(monatsbilanz*12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.hw_rechner.m_bilanz.style.color="green";
+document.hw_rechner.j_bilanz.style.color="green";
+document.hw_rechner.m_bilanz.value="+"+monatsbilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.hw_rechner.j_bilanz.value="+"+(monatsbilanz*12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+}
+}
+/*****************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.hw_rechner.detailbutton.value="Ausgaben ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.hw_rechner.detailbutton.value="Ausgaben anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/* Anfang Datensicherung mit Cookies ****************************************/
+
+function CookieSetz(Bezeichner, Wert, Dauer)
+{
+jetzt = new Date();
+Auszeit = new Date(jetzt.getTime() + Dauer*86400000);
+document.cookie = Bezeichner+"="+Wert+";expires="+Auszeit.toGMTString()+";";
+}
+
+
+/*
+function CookieLesen2()
+{
+document.hw_rechner.test.value=document.cookie;
+}
+*/
+
+
+function CookieLesen(Haushalt_Ausgabe)
+{
+if(!document.cookie){return;}
+if(document.cookie)
+{
+Check = confirm("Sollen Ihre gespeicherten Daten in die Tabelle übertragen werden?");
+if(Check == false) return;
+}
+ausgabe = document.cookie.split("#");
+z=0;
+
+for(i=0;i<=47;++i)
+{
+
+if (i<=23)
+{
+x=ausgabe[i+2];
+document.hw_rechner.betrag[i].value=x;
+}
+else
+{
+document.hw_rechner.zeitraum[i-24].selectedIndex=ausgabe[i+2];
+
+}
+}
+
+clear_ergebnis();
+}
+
+
+
+function CookieSchreiben()
+{
+var ausgabe="#";
+var zeit="";
+
+if(document.cookie)
+{
+Check = confirm("Sie hatten bereits Haushaltsdaten gesichert!"+"\n"+"Sollen diese Daten mit dem aktuellen Daten überschrieben werden?");
+if(Check == false) return;
+}
+
+
+for(i=0;i<=23;++i)
+{
+ausgabe=ausgabe+"#"+ document.hw_rechner.betrag[i].value
+zeit=zeit+"#"+document.hw_rechner.zeitraum[i].selectedIndex;
+}
+wert=ausgabe+zeit;
+
+CookieSetz("Haushalt_Ausgabe",wert,365);
+
+}
+
+// Ende Datensicherung mit Cookies ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "hw_rechner", calcId: "haushaltsrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

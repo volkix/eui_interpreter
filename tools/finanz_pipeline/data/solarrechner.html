@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>SOLARRECHNER | Photovoltaik | Kosten und Nutzen einer PV-Anlage berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta http-equiv="expires" content="0">
+<meta name="keywords" content="">
+<meta name="description" content="Lohnt sich eine Solaranlage? Berechnung von Ertrag und Kosten der Photovoltaik-Anlage. Amortisation?">
+<META NAME="author" CONTENT="Euphorix">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/solarrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+
+var detailflag="false";
+
+
+faktor=new Array();
+/* Dachneigung 0 10 20 30 40 50 60 70 80 90Grad */
+faktor[0]=new Array(87,93,97,100,100,98,94,88,80,69);		/*Süd*/
+faktor[1]=new Array(40,97,92,95,96,95,93,88,82,75,65);		/*Süd-Ost*/
+faktor[2]=new Array(40,97,92,95,96,95,93,88,82,75,65);		/*Süd-West*/
+faktor[3]=new Array(90,87,86,85,82,79,75,70,63,56,48);	 	/*Ost*/
+faktor[4]=new Array(90,87,86,85,82,79,75,70,63,56,48);	 	/*West*/
+faktor[5]=new Array(87,81,75,69,63,56,50,44,37,31);		/*Nord-Ost*/
+faktor[6]=new Array(87,81,75,69,63,56,50,44,37,31);		/*Nord-West*/
+faktor[7]=new Array(87,79,70,61,52,43,35,28,23,18);		/*Norden*/
+
+var e0=1000;	/* Strahlungswert pro Quadratmeter Fläche */
+var q=0.8;      /* Qualitätsfaktor der Anlage */
+var df      	/* Nutzbare Dachfläche */
+var wgrad=0.22	/* Wirkungsgrad der Solarmodule */
+var vg=0;	/* Einspeisungvergütung in Euro pro kWh ab 1/2022*/
+
+
+
+
+/*****************************************************************/
+function clear_ausgabe()
+{
+
+if (document.rechner.art.selectedIndex==1)
+{
+document.getElementById("dachanlage").style.display="none";
+document.getElementById("balkonanlage").style.display="";
+document.getElementById("speicher").style.display="none";
+document.getElementById("detail_balkon").style.display="none";
+document.getElementById("erstellungskosten").style.display="none";
+document.getElementById("betriebskosten").style.display="none";
+document.getElementById("balkon-amortisation").style.display="";
+}
+else
+{
+document.getElementById("dachanlage").style.display="";
+document.getElementById("balkonanlage").style.display="none";
+document.getElementById("speicher").style.display="";
+document.getElementById("detail_balkon").style.display="";
+document.getElementById("erstellungskosten").style.display="";
+document.getElementById("betriebskosten").style.display="";
+document.getElementById("balkon-amortisation").style.display="";
+}
+
+for (i=12;i<=19;i++)document.rechner[i].value="";
+for (i=21;i<=32;i++)document.rechner[i].value="";
+
+document.rechner.stromkosten.style.color="maroon";
+document.rechner.stromkosten.disabled=false;
+
+}
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+function berechne()
+{
+
+anzahl_modul=document.rechner.anzahl_modul.selectedIndex+4;
+am=document.rechner.abmessung_modul.value;
+
+
+if (document.rechner.art.selectedIndex==1)
+{
+anzahl_modul=2;
+am=1.7;
+}
+
+
+
+
+
+flaeche=anzahl_modul*am;
+document.rechner.flaeche.value=flaeche.toFixed(2)+" m² ";
+nennleistung=flaeche*0.2;
+
+
+
+if (document.rechner.art.selectedIndex==1)nennleistung=0.8;
+document.rechner.nennleistung.value=nennleistung.toFixed(2)+" kWp ";
+
+kosten_bk=auslesen(document.rechner.kosten_bk.value);document.rechner.kosten_bk.value=Math.round(kosten_bk)
+
+
+df=am*anzahl_modul;
+neigung=document.rechner.neigung.value;
+richtung=document.rechner.richtung.value;
+
+
+leistung=e0*(faktor[richtung][neigung])/100*df*q*wgrad;
+document.rechner.leistung.value=Math.round(leistung)+" kWh ";
+
+
+/* Erstellungskosten für 1kWp*/
+/* Speicherkosten für 1kWp*/
+
+
+if (nennleistung<6)
+{
+var kp=2300; 
+var ks_1=1000;
+}
+else
+{
+var kp=1800;
+var ks_1=800;
+}
+
+if (document.rechner.speicher.checked==false)ks=0;else ks=ks_1;
+kosten=Math.abs(nennleistung)*(ks+kp)
+
+if (document.rechner.art.selectedIndex==1)kosten=kosten_bk;
+
+kosten=Math.round(kosten/100)*100;
+
+document.rechner.kosten.value=kosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/******************************************/
+
+
+stk=auslesen(document.rechner.stromkosten.value);
+document.rechner.stromkosten.value=stk.toFixed(0);
+document.rechner.stromkosten2.value=stk.toFixed(0)+" Cent / kWh ";
+
+
+if ((stk<1)||(stk>100))
+{
+clear_ausgabe();
+alert("Die Eingabe muss zwischen 1 Cent und 100 Cent sein");
+document.rechner.stromkosten.focus();
+return
+}
+
+stk=stk/100;
+
+if (nennleistung <=10)vg=0.0786;
+if (nennleistung >10)vg=0.068;
+
+
+document.rechner.vg_kwh.value=(100*vg).toFixed(2)+" Cent / kWh ";
+
+if (document.rechner.art.selectedIndex==1)document.rechner.vg_kwh.value="---";
+
+
+
+ev=document.rechner.eigen.value;
+ertrag=Math.round(vg*leistung*(1-ev));
+
+	if (document.rechner.art.selectedIndex==1)ertrag=0;
+document.rechner.ertrag.value=ertrag+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis=Math.round(ev*leistung*stk);
+document.rechner.ersparnis.value=ersparnis+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis_kwh=Math.round(ev*leistung);
+
+document.rechner.ersparnis_kwh.value=ersparnis_kwh+" kWh ";
+
+document.rechner.watt.value=(ersparnis_kwh*1000/(365*24)).toFixed(0)+" Watt ";
+
+ertrag_kwh=Math.abs(leistung-ersparnis_kwh);
+document.rechner.ertrag_kwh.value=ertrag_kwh.toFixed(0)+" kWh ";
+
+
+if (document.rechner.art.selectedIndex==0)
+{
+wk=auslesen(document.rechner.wartungskosten.value);
+document.rechner.wartungskosten.value=wk;
+document.rechner.wartungskosten2.value=wk+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+else wk=0;
+
+
+bilanz=ertrag+ersparnis;
+document.rechner.bilanz.value=bilanz+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis_jahr=(bilanz-wk);
+document.rechner.ersparnis_jahr.value=ersparnis_jahr.toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+
+zins=document.rechner.anlagekapital.value;
+zinsverlust=Math.round(zins*kosten)
+
+document.rechner.zinsverlust.value=zinsverlust+" "+String.fromCharCode(8364)+" / Jahr ";
+
+amortisierung=Math.round(kosten/(bilanz-wk-zinsverlust));
+document.rechner.amortisierung.value="nach "+amortisierung+" Jahren ";
+
+
+if(amortisierung<=0)document.rechner.amortisierung.value="nie!";
+
+
+document.rechner.flaechenleistung.value=Math.round(df*e0)+" kWh ";
+document.rechner.afaktor.value=faktor[richtung][neigung]/100;
+document.rechner.qfaktor.value=q;
+document.rechner.wgrad2.value=wgrad;
+
+
+/* Punkt in Komma wandeln */
+
+for (i=12;i<=32;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+
+}
+/*****************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Solarrechner, Photovoltaikanlage, Amortisation </h1>
+<div id="kopftext">
+Lohnt sich eine Solaranlage? Berechnung von Ertrag und Kosten der Photovoltaik-Anlage. Amortisation?
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Photovoltaik, Solarrechner</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Dach oder Balkon?<br>
+<select class="eingabe" name="art" style="font-weight:bold" onChange="clear_ausgabe()">
+<option>Dachanlage&nbsp;</option>
+<option>Balkonanlage&nbsp;800W</option>
+</select>
+<p>
+
+<div id="balkonanlage" style="display:none">
+Kosten mit Speicher<br>
+<table class="tt"><tr><td><input class="td1" name="kosten_bk" value="1400" onClick="clear_ausgabe()"></td><td class="td2">&euro;&nbsp;</td></tr></table>
+</div>
+
+<div id="dachanlage">
+Anzahl der Solarmodule<br>
+<select class="eingabe" name="anzahl_modul" onChange="clear_ausgabe()">
+
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+<option selected="selected">9&nbsp;</option>
+<option>10&nbsp;</option>
+<option>11&nbsp;</option>
+<option>12&nbsp;</option>
+<option>13&nbsp;</option>
+<option>14&nbsp;</option>
+<option>15&nbsp;</option>
+<option>16&nbsp;</option>
+<option>17&nbsp;</option>
+<option>18&nbsp;</option>
+<option>19&nbsp;</option>
+<option>20&nbsp;</option>
+<option>21&nbsp;</option>
+<option>22&nbsp;</option>
+<option>23&nbsp;</option>
+<option>24&nbsp;</option>
+<option>25&nbsp;</option>
+<option>26&nbsp;</option>
+<option>27&nbsp;</option>
+<option>28&nbsp;</option>
+<option>29&nbsp;</option>
+<option>30&nbsp;</option>
+<option>31&nbsp;</option>
+<option>32&nbsp;</option>
+<option>33&nbsp;</option>
+<option>34&nbsp;</option>
+<option>35&nbsp;</option>
+
+<option>36&nbsp;</option>
+<option>37&nbsp;</option>
+<option>38&nbsp;</option>
+<option>39&nbsp;</option>
+<option>40&nbsp;</option>
+<option>41&nbsp;</option>
+<option>42&nbsp;</option>
+<option>43&nbsp;</option>
+<option>44&nbsp;</option>
+<option>45&nbsp;</option>
+
+</select>
+
+Abmessung der Solarmodule <br>
+<select class="eingabe" name="abmessung_modul" onChange="clear_ausgabe()">
+<option value=1.7>170 cm x 100 cm&nbsp;</option>
+<option value=2.09>190 cm x 110 cm&nbsp;</option>
+</select>
+
+<a href="#bk">Betriebskosten</a> (Wartung, Zählermiete)<br>
+<table class="tt"><tr><td><input class="td1" name="wartungskosten" value="100" onClick="clear_ausgabe()"></td><td class="td2">&nbsp;&euro;&nbsp;/&nbsp;Jahr&nbsp;</td></tr></table>
+</div>
+
+<p>
+Neigungswinkel<br>
+<select class="eingabe" style="float:left;margin-right:3px;" name="neigung" onChange="clear_ausgabe()">
+<option value="0">0 Grad&nbsp;</option>
+<option value="1">10 Grad&nbsp;</option>
+<option value="2">20 Grad&nbsp;</option>
+<option value="3" selected="selected">30 Grad&nbsp;</option>
+<option value="4">40 Grad&nbsp;</option>
+<option value="5">50 Grad&nbsp;</option>
+<option value="6">60 Grad&nbsp;</option>
+<option value="7">70 Grad&nbsp;</option>
+<option value="8">80 Grad&nbsp;</option>
+<option value="9">90 Grad&nbsp;</option>
+</select>
+
+Ausrichtung<br>
+<select class="eingabe" name="richtung" onChange="clear_ausgabe()">
+<option value="0">S&uuml;d&nbsp;</option>
+<option value="1">S&uuml;d-Ost&nbsp;</option>
+<option value="2" selected="selected">S&uuml;d-West&nbsp;</option>
+<option value="3">Ost&nbsp;</option>
+<option value="4">West&nbsp;</option>
+<option value="5">Nord-Ost&nbsp;</option>
+<option value="6">Nord-West&nbsp;</option>
+<option value="7">Nord&nbsp;</option>
+</select>
+<p>
+
+Eigenverbrauch der Leistung<br>
+<select class="eingabe" name="eigen" onChange="clear_ausgabe()">
+<option value="0">---&nbsp;</option>
+<option value="0.1">10%&nbsp;</option>
+<option value="0.2">20%&nbsp;</option>
+<option value="0.3">30%&nbsp;</option>
+<option value="0.4">40%&nbsp;</option>
+<option value="0.5">50%&nbsp;</option>
+<option value="0.6">60%&nbsp;</option>
+<option value="0.7">70%&nbsp;</option>
+<option value="0.8" selected="selected">80%&nbsp;</option>
+<option value="0.9">90%&nbsp;</option>
+<option value="1">100%&nbsp;</option>
+</select>
+
+<p>
+Stromkosten pro kWh<br> 
+<table class="tt"><tr><td><input class="td1" name="stromkosten" value="40" onClick="clear_ausgabe()"></td><td class="td2">Cent</td></tr></table>
+<p>
+<table width="100%" id="speicher"><tr>
+<td class="checkborder">Solaranlage mit Speicher</td>
+<td class="checkborder" align="right"><input name="speicher" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+<br>
+Finanzierung mit Anlagekapital<br>
+<select class="eingabe" name="anlagekapital" size="1" onChange="clear_ausgabe()">
+<option value="0"> nein&nbsp;</option>
+<option value="0.01">1% Zinsen&nbsp;</option>
+<option value="0.02">2% Zinsen&nbsp;</option>
+<option value="0.03">3% Zinsen&nbsp;</option>
+</select>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()"><br>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Nennleistung der Anlage<br>
+<input class="ausgabe" type="text" name="nennleistung" value="" readonly><br>
+Jahresleistung<br>
+<input class="ausgabe" type="text" name="leistung" value="" readonly><br>
+
+<div id="erstellungskosten"> 
+Erstellungskosten (gesch&auml;tzt)<br>
+<input class="ausgabe" type="text" name="kosten" readonly><br>
+</div>
+
+<br>
+<center>
+Wirtschaftlichkeit der Solaranlage</b><p>
+</center>
+Ertrag<br>
+<input class="ausgabe" type="text" name="bilanz" value="" readonly><br>
+
+<div id="betriebskosten">
+- Betriebskosten<br>
+<input class="ausgabe" type="text" name="wartungskosten2" value="" readonly>
+
+Ersparnis<br>
+<input class="ausgabe"type="text" name="ersparnis_jahr" value="" readonly><br>
+
+- Zinsverluste<br>
+<input class="ausgabe" type="text" style="color:red" name="zinsverlust" readonly><br>
+
+
+
+</div>
+<br>
+Amortisierung<br>
+<input class="ausgabe_b" type="text" name="amortisierung" value="" readonly><br>
+<br>
+
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none">
+<div id="detail_balkon">
+Solarfläche<br>
+<input class="ausgabe" type="text" name="flaeche" value="" readonly><br>
+
+Strahlungswert der Fläche pro&nbsp;Jahr<br>
+<input class="ausgabe" type="text" name="flaechenleistung" value="" readonly><br>
+Ausrichtungsfaktor<br>
+<input class="ausgabe" type="text" name="afaktor" value="" readonly><br>
+Wirkungsfaktor<br>
+<input class="ausgabe" type="text" name="wgrad2" value="" readonly><br>
+Qualitätsfaktor der Anlage<br>
+<input class="ausgabe" type="text" name="qfaktor" value="" readonly><br>
+<p>
+</div>
+
+<div style="padding:10px;border:solid 1px #999;border-radius:6px;background:#EFE">
+<b>Einspeisung pro Jahr</b>
+<input class="ausgabe" style="border-color:#CCC" type="text" name="ertrag_kwh" value="" readonly><br>
+<table width="100%" cellpadding="0"><tr><td width="50%">Verg&uuml;tung</td><td>Ertrag</td></tr></table>
+<input class="ausgabe2" style="float:left;margin-right:3px;text-align:left;border-color:#CCC" type="text" name="vg_kwh" value="" readonly>
+<input class="ausgabe2" style="border-color:#CCC" type="text" name="ertrag" value="" readonly><br>
+</div>
+<p>
+<div style="padding:10px;border:solid 1px #999;border-radius:6px;background:#EFE">
+<b>Eigenverbrauch pro Jahr</b>
+<input class="ausgabe" style="border-color:#CCC" type="text" name="ersparnis_kwh" value="" readonly><br>
+Leistung dauerhaft<br>
+<input class="ausgabe"  style="border-color:#CCC" type="text" name="watt" value="" readonly>
+
+<table width="100%" cellpadding="0"><tr><td width="50%">Stromkosten</td><td>Ersparnis</td></tr></table>
+<input class="ausgabe2" style="float:left;margin-right:3px;text-align:left;border-color:#CCC" type="text" name="stromkosten2" value="" readonly>
+<input class="ausgabe2"  style="border-color:#CCC" type="text" name="ersparnis" value="" readonly>
+</div>
+<p>
+</div>
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div id="balkon-amortisation">
+
+<h2>Amortisation beachten!</h2>
+Das Geld für die Photovoltaikanlage liegt meistens nicht in der Schublade ;-)
+<br> 
+Kreditkosten oder fehlende Guthabenzinsen reduzieren ihre jährliche Kostenersparnis und der Amortisationszeitraum verlängert sich!
+<p>
+
+
+
+<h2 style="font-size:24px">Stromkosten sparen? Es gibt viele Anbieter, aber Vorsicht!</h2>
+Marktführer werben agressiv mit &quot;kostenloser Strom vom Dach&quot;. Das ist natürlich Unsinn! 
+<br>
+Eine <b>Ersparnis</b> hätten Sie erst nach dem Amortisationszeitraum. Dieser verschlechtert sich aber erheblich, wenn die Speichererneuerung (sehr teuer) nach 10-15 Jahren und der Leistungsverlust der Solarmodule (0,5% pro Jahr) berücksichtigt würden! Es fallen auch Betriebskosten an, die man sonst nicht hätte.
+
+
+
+<h2>Grundsätzliches</h2>
+
+Sie k&ouml;nnen den erzeugten Strom selbst nutzen und damit Ihre Energiekosten senken oder den Strom ganz oder teilweise in das Netz einspeisen. Der Energiekonzern ist zur Annahme verpflichtet und zahlt daf&uuml;r eine Verg&uuml;tung.
+<br>
+Die Einspeiseverg&uuml;tungen sind im Erneuerbare Energien Gesetz (EEG) festgelegt und bleiben 20 Jahre konstant. Bei einer Anlage bis 10kwp die ab 2025 in Betrieb genommen wird, muss der  Netzbetreiber (abh&auml;ngig von der Gesamtleistung) ca.&nbsp;7,86 Cent pro kWh zahlen! Bei einer Anlage über 10kWp sind es 6,8 Cent.
+<p>
+Eigenverbrauch geht vor Einspeisung. Planen Sie die Anlage nicht zu groß, sondern orientieren Sie sich am Eigenbedarf. 
+<p>
+Ein Jahr hat 8700 Stunden, aber nur 1300 bis 1900 Sonnenstunden, also etwa 20%. Wenn Sie die gewonnene Energie ganztägig nutzen wollen brauchen Sie ein Speichermedium. Solarspeicher sind Batteriesysteme mit Platzbedarf und kosten ca. 800&nbsp;&euro; pro kWh.
+
+
+
+<h2>Leistung der Anlage</h2>
+Die Strahlungswerte in Deutschland liegen zwischen 900 kWh/m² und 1200 kWh/m² pro Jahr abh&auml;ngig vom Standort. Der Rechner verwendet einen Wert von 1000&nbsp;kWh/m². Da der Wirkungsgrad der Solarzellen zwischen 8% und 22% liegt, reduziert sich die gewonnene Energie entsprechend. Ausrichtung und Neigung beeinflussen die Leistung der Anlage erheblich. 
+
+
+<h2>Wirkungsgrad von Solarzellen:</h2>
+Der physikalisch maximal Wirkungsgrad einer Solarzelle liegt bei 29,4%. In Laborversuchen wurde bereits ein Wirkungsgrad von 26% erreicht. Der Rechner verwendet 22%.
+<br>
+Entscheidend f&uuml;r die Bilanz ist allerdings nicht nur der Wirkungsgrad der Zellen, sondern der des gesamten Solarsystems unter Ber&uuml;cksichtigung der Verluste im Wechselrichter und der L&auml;nge der Leitungen. Eine gute Installation erreicht heute einen Qualit&auml;tsfaktor von 0,8. Dieser Faktor ist bei der Berechnung ber&uuml;cksichtigt! 
+
+
+
+
+
+<h2>Kostenabsch&auml;tzung einer privaten Solaranlage</h2>
+Die Kosten setzen sich zusammen aus dem Preis der PV-Module, Stromspeicher und Wechselrichter. 
+Dazu kommen Kosten für Unterkonstruktion, Verkabelung und Montage . 
+Mit <b>2.500&nbsp;&euro;</b>&nbsp;/&nbsp;1kWp sind Sie bei der Planung auf der sicheren Seite.
+Falls Sie die Solaranlage mit Speicher betreiben wollen, entstehen Mehrkosten von <b>1.000&nbsp;&euro;</b>&nbsp;/&nbsp;1kWp. 
+<p>
+Beim Betrieb einer Solaranlage und der Bewertung der Rentabilit&auml;t d&uuml;rfen Sie nicht nur die Herstellungskosten und den Ertrag sehen. Es entstehen auch Wartungskosten (Reinigung), Z&auml;hlermiete und eine Haftpflichtversicherung ist erforderlich. Ein Ansatz von j&auml;hrlich 2% der Herstellungskosten sollte ausreichen.
+<br>
+Auch bedenken: eine Solaranlage &quot;lebt&quot; nicht ewig und die Leistung der Anlage wird im Laufe der Zeit abnehmen. 
+
+<h2>Betriebskosten, Wartung, Zähler</h2>
+Eine Solaranlage muss regelmässig gewartet werden. Elektrische Prüfung der Anlage und Reinigung der Solarmodule sollten nach ein oder zwei Jahren Nutzungsdauer durchgeführt werden. Verschmutzung der Solarmodule wirkt sich negativ auf die Leistung aus. Die Kosten einer Wartung liegen bei einem Einfamilienhaus zwischen 100&nbsp;&euro; und 200&nbsp;&euro;.
+<p>
+Der nicht verbrauchte Solarstrom wird in das Netz eingespeist und vergütet. Deshalb ist ein Einspeisezähler nach dem Erneuerbare-Energien-Gesetz (EEG) verpflichtend. Beim Netzbetreiber kann der Zähler für etwa 40&nbsp;&euro; pro Jahr gemietet werden.
+
+
+<h2 id="bk">Balkonkraftwerk</h2>
+Aktuell wird sehr viel Werbung für sogenannte <b>Balkonkraftwerke</b> gemacht. Der Begriff Kraftwerk ist allerdings übertrieben. Bei optimalen Bedingungen, Anlage mit Speicher und Anstellwinkel 40&nbsp;Grad, Ausrichtung Süd-West und Eigenverbrauch 90% haben Sie eine dauerhaft Leistung von 69&nbsp;Watt. Bei 90 Grad West sind es nur noch 40&nbsp;Watt!
+<p>
+Die nicht genutzte Energie  (kein Speicher!) wird in das Stromnetz eingespeist und Ihr Anbieter freut sich über das Geschenk!
+<p>
+2000 Watt Modulleistung ist in Deutschland legal, solange die Einspeiseleistung des Wechselrichters auf <b>800&nbsp;Watt begrenzt</b> ist. 
+Diese Kombination wird oft als <b>2000W Balkonkraftwerk</b> vermarktet und bietet den Vorteil, dass auch bei bewölktem Himmel oder im Winter deutlich mehr Strom erzeugt wird als mit kleineren Anlagen, um die 800-Watt-Grenze der Einspeisung voll auszureizen. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

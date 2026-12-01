@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mutterschaftsgeld, steuerfrei – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Mutterschaftsgeld, steuerfrei</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="mu_rechner" id="mu_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+<div id="netto_anzeigen" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="netto">Monatsnettolohn</label>
+              <div class="fx-control">
+                <input type="text" name="netto" id="netto" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="kv_anzeigen" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="kv">Krankenversicherung</label>
+              <div class="fx-control">
+                <select name="kv" id="kv" onclick="clear_ergebnis()"><option value="gesetzlich">gesetzlich</option><option value="privat">privat</option></select>
+              </div>
+            </div>
+</div>
+<div id="krankengeldanspruch" class="fx-cond-group" style="display:none">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kga" id="kga" value="" checked onclick="clear_ergebnis()">
+                <span>Krankengeldanspruch</span>
+              </label>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+<div id="leistungen_anzeigen" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tagnetto">Netto bisher</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tagnetto" id="tagnetto" value="" readonly>
+                
+              </div>
+            </div>
+<div id="bva" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bva">Einmalige Zahlung BVA</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bva" id="bva" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="kk" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mukasse">Krankenkassenanteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mukasse" id="mukasse" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="muarb">+ Arbeitgeberzuschuss</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="muarb" id="muarb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mugeld">= Mutterschaftsgeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mugeld" id="mugeld" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=4;i<=8;i++)safeFormElem(document.mu_rechner, i).value="";
+
+/*
+document.getElementById("kk").style.display="";
+document.getElementById("bva").style.display="none";
+document.getElementById("leistungen_anzeigen").style.display="";
+document.getElementById("netto_anzeigen").style.display="";
+document.getElementById("kv_anzeigen").style.display="";
+
+if (document.mu_rechner.kv.selectedIndex==1)
+{
+document.getElementById("kk").style.display="none";
+document.getElementById("bva").style.display="";
+}
+*/
+
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+netto=auslesen(document.mu_rechner.netto.value);
+document.mu_rechner.netto.value=netto;
+mutterschaftsgeld=netto/30;
+document.mu_rechner.mugeld.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mu_rechner.tagnetto.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+bva=210;
+document.mu_rechner.bva.value=bva.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (mutterschaftsgeld<=13)
+{
+document.mu_rechner.muarb.value=0+" "+String.fromCharCode(8364)+" ";
+document.mu_rechner.mukasse.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+document.mu_rechner.muarb.value=(mutterschaftsgeld-13).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+muk=13;
+document.mu_rechner.mukasse.value=muk.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+
+if (document.mu_rechner.kv.selectedIndex==1)document.mu_rechner.mugeld.value=auslesen(document.mu_rechner.muarb.value)+2.12+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=4;i<=8;i++)safeFormElem(document.mu_rechner, i).value=safeFormElem(document.mu_rechner, i).value.replace(".",",");
+
+
+}
+/*****************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "mu_rechner", calcId: "mutterschaftsgeld", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

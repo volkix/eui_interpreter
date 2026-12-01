@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ALTERSTEILZEITRECHNER | Altersteilzeit berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Altersteilzeit -  Mit reduziertem Nettogehalt vorzeitig aus dem Berufsleben ausscheiden.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/altersteilzeitrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+var KV=kv_satz;
+var RV=rv_satz;
+var ALV=av_satz;
+var PV=pv_satz;
+var PV23=0;
+var KVZ=0;
+var SOLZ=0;
+var STEUER=0;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var JBRUTTO=0;
+var pauschal=true;
+var PVS=0;
+
+var detailflag="false";
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=10;i<=13;i++)document.atz_rechner[i].value="";
+for (i=15;i<=21;i++)document.atz_rechner[i].value="";
+}
+/***************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.atz_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.atz_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function berechne()
+{
+
+auf_p=auslesen(document.atz_rechner.aufstockung_p.value);
+if (auf_p<20)auf_p=20;
+if (auf_p>40)auf_p=40;
+document.atz_rechner.aufstockung_p.value=auf_p.toFixed(0);
+
+
+KVZ=auslesen(document.atz_rechner.kvz.value);document.atz_rechner.kvz.value=KVZ.toFixed(2);
+kvz_satz=KVZ;
+
+
+BRUTTO=auslesen(document.atz_rechner.lohn.value);document.atz_rechner.lohn.value=BRUTTO.toFixed(2);
+BRUTTO=BRUTTO/2;
+document.atz_rechner.gehalt50.value=BRUTTO.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+ZKF=(document.atz_rechner.selectKind.value);
+if (ZKF<0)PV23=pvz_satz;else PV23=0;
+if (ZKF<=0)ZKF=0;
+
+
+STKL=document.atz_rechner.selectstkl.selectedIndex + 1;
+
+if ((ZKF==0)&&(STKL==2))
+	{
+	alert("Steuerklassse II nur mit Kinderfreibetrag.\n Auswahl im Feld [Kinder] !");
+	document.atz_rechner.selectKind.focus();
+	return;
+	}
+
+
+
+if (document.atz_rechner.kist.checked==true)KISTFLAG=1;else KISTFLAG=0;
+if (document.atz_rechner.rv.checked==true)RVFLAG=1;else RVFLAG=0;
+if (document.atz_rechner.kv.checked==true)KVFLAG=1;else KVFLAG=0;
+
+
+BULAND=document.atz_rechner.bundesland.selectedIndex + 1;
+switch(BULAND)
+	{
+	case 1:KISTEU=0.08;break; /* Baden-Württemberg */
+	case 2:KISTEU=0.08;break; /* Bayern */
+	case 3:KISTEU=0.09;break; /* Berlin-West */
+	case 4:KISTEU=0.09;break; /* Berlin-Ost */	
+	case 5:KISTEU=0.09;break; /* Brandenburg */
+	case 6:KISTEU=0.09;break; /* Bremen */
+	case 7:KISTEU=0.09;break; /* Hamburg */
+	case 8:KISTEU=0.09;break; /* Hessen */
+	case 9:KISTEU=0.09;break; /* Mecklemburg-Vorp. */
+	case 10:KISTEU=0.09;break; /* Niedersachsen */
+	case 11:KISTEU=0.09;break; /* Nordrhein-Westfalen */
+	case 12:KISTEU=0.09;break; /* Rheinland-Pfalz */
+	case 13:KISTEU=0.09;break; /* Saarland */
+	case 14:KISTEU=0.09;break; /* Sachsen */
+	case 15:KISTEU=0.09;break; /* Sachsen-Anhalt */
+	case 16:KISTEU=0.09;break; /* Schleswig-Holstein */
+	case 17:KISTEU=0.09;break; /* Thüringen */
+}
+
+if (KISTFLAG==false)KISTEU=0;
+
+
+
+/************************1. Berechnung ohne geldwerten Vorteil ********************************/
+JBRUTTO=12*BRUTTO;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+
+
+VORSORGEFREI=JVS(JBRUTTO,KVFLAG,RVFLAG);
+
+
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+/* Steuer für Soli (mit Kinderfreibetrag) */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI-KFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+
+
+JBRUTTO_KV=JBRUTTO;if (JBRUTTO_KV>KPGRENZ)JBRUTTO_KV=KPGRENZ;
+JBRUTTO_RV=JBRUTTO;if (JBRUTTO_RV>ARBGRENZ)JBRUTTO_RV=ARBGRENZ;
+if (KISTFLAG==1)KIRCHENSTEUER=Math.floor(100*STEUER*KISTEU)/100;else KIRCHENSTEUER=0;
+if (KVFLAG==1)KRANKENVERSICHERUNG=JBRUTTO_KV*(KVZ/2+KV/2)/1200;else KRANKENVERSICHERUNG=0;
+if (RVFLAG==1)RENTENVERSICHERUNG=JBRUTTO_RV*RV/1200/2;else RENTENVERSICHERUNG=0;
+if (RVFLAG==1)ARBEITSLOSENVERSICHERUNG=JBRUTTO_RV*ALV/1200/2;else ARBEITSLOSENVERSICHERUNG=0;
+if (KVFLAG==1)PFLEGEVERSICHERUNG=JBRUTTO_KV*(PV/2+PV23)/1200;else PFLEGEVERSICHERUNG=0;
+NETTO1=BRUTTO-STEUER-SOLZ-KIRCHENSTEUER-KRANKENVERSICHERUNG-RENTENVERSICHERUNG-ARBEITSLOSENVERSICHERUNG-PFLEGEVERSICHERUNG;
+/****************************************************************************************/
+
+
+aufstockung_ag=BRUTTO*auf_p/100;
+
+
+if (aufstockung_ag>ARBGRENZ/12)aufstockung_ag=ARBGRENZ/12;
+
+document.atz_rechner.aufstockung_ag.value=aufstockung_ag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.netto_tz.value=NETTO1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.gehalt_atz.value=(NETTO1+aufstockung_ag).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Ausgabe*/
+document.atz_rechner.lohnst.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.soli.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.kirchensteuer.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.krankenversicherung.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.rentenversicherung.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.arbeitslosenversicherung.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.pflegeversicherung.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.atz_rechner.dat0.value=aktuelles_jahr;
+document.atz_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+document.atz_rechner[0].value=document.atz_rechner[0].value.replace(".",",");
+document.atz_rechner[4].value=document.atz_rechner[4].value.replace(".",",");
+
+for (i=9;i<=21;i++)document.atz_rechner[i].value=document.atz_rechner[i].value.replace(".",",");
+}
+/********************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+<body onLoad="berechne()">
+<form action="" name="atz_rechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Altersteilzeit, Nettogehalt berechnen</h1>
+Altersteilzeit - Mit reduziertem Nettogehalt vorzeitig aus dem Berufsleben ausscheiden.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Altersteilzeit-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Bruttomonatsgehalt (Vollzeit)<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="lohn" value="3000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Steuerklasse&nbsp;<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onclick="clear_ergebnis()"><option value="1" selected="selected">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3">III&nbsp;</option><option value="4">IV&nbsp;</option><option value="5">V&nbsp;</option><option value="6">VI &nbsp;</option>
+</select><br>
+Kinder&nbsp;<br>
+<select class="eingabe" name="selectKind" size="1" onClick="clear_ergebnis()">
+<option value="-1" selected="selected">nein&nbsp;</option>
+<option value="0">ja&nbsp;</option>
+</select><br>
+Bundesland&nbsp;<br>
+<select  class="eingabe" name="bundesland" size="1" onclick="clear_ergebnis()"> 
+<option value="01">Baden-W&uuml;rttemberg&nbsp;</option> 
+<option value="02">Bayern&nbsp;</option> 
+<option value="03">Berlin-West&nbsp;</option> 
+<option value="04">Berlin-Ost&nbsp;</option> 
+<option value="05">Brandenburg&nbsp;</option> 
+<option value="06">Bremen&nbsp;</option> 
+<option value="07">Hamburg&nbsp;</option> 
+<option value="08">Hessen&nbsp;</option> 
+<option value="09">Mecklenburg-Vorpom.&nbsp;</option> 
+<option value="10">Niedersachsen&nbsp;</option> 
+<option value="11">Nordrhein-Westfalen&nbsp;</option> 
+<option value="12">Rheinland-Pfalz&nbsp;</option> 
+<option value="13">Saarland&nbsp;</option> 
+<option value="14">Sachsen&nbsp;</option> 
+<option value="15">Sachsen-Anhalt&nbsp;</option> 
+<option value="16">Schleswig-Holstein&nbsp;</option> 
+<option value="17">Th&uuml;ringen&nbsp;</option> 
+</select>
+<br>
+KV-Zusatzbeitragsatz<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="kvz" value="2,5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Kirchensteuer</td>
+<td class="checkborder" align="right"><input name="kist" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Rentenversicherungspflicht</td>
+<td class="checkborder" align="right"><input name="rv" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Krankenversicherungspflicht</td>
+<td class="checkborder" align="right"><input name="kv" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+<br>
+<b>Aufstockung durch Arbeitgeber</b><br>
+<table class="tt"><tr><td><input type="text" class="td1" name="aufstockung_p" value="20" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Altersteilzeit (brutto)
+<input class="ausgabe" name="gehalt50" value="" readonly><br>
+Netto<br>
+<input class="ausgabe" name="netto_tz" value="" readonly><br>
+
++ Aufstockung<br>
+<input class="ausgabe" name="aufstockung_ag" value="" readonly><br>
+
+Nettolohn in der Altersteilzeit<br>
+<input class="ausgabe_b" name="gehalt_atz" value="" readonly><br>
+<p>
+
+
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none;">
+Lohnsteuer<br>
+<input class="ausgabe" name="lohnst" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" name="kirchensteuer" value="" readonly><br>
+Krankenversicherung<br>
+<input class="ausgabe" name="krankenversicherung" value="" readonly><br>
+Pflegeversicherung<br>
+<input class="ausgabe" name="pflegeversicherung" value="" readonly><br>
+Rentenversicherung<br>
+<input class="ausgabe" name="rentenversicherung" value="" readonly><br>
+Arbeitslosenversicherung<br>
+<input class="ausgabe" name="arbeitslosenversicherung" value="" readonly><br>
+
+
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly><br>
+Die Aufstockung des Arbeitgebers ist eine Lohnersatzleistung und unterliegt dem <a href="progressionsrechner.html"><b>Progressionsvorbehalt</b></a>.
+</div>
+
+
+<h2>Grunds&auml;tzliches</h2>
+
+Die gesetzliche Regelung zur Altersteilzeit ermöglicht älteren Mitarbeitern einen gleitenden und frühzeitigen Übergang in den Ruhestand und parallel dazu die Schaffung eines freien Arbeitsplatzes.
+Im Blockmodell wird die Altersteilzeit in zwei gleich lange Beschäftigungsphasen unterteilt. In der ersten Hälfte (Arbeitsphase), erhält man das Teilzeiteinkommen bei ungekürzter Arbeitszeit. In der zweiten Hälfte (Freistellungsphase), erhält man das Teilzeiteinkommen und ist von der Arbeit freigestellt.
+<p>
+Auch Beamte haben die Möglichkeit mit Teilzeit gleitend oder mit dem Blockmodell früher aus dem aktiven Berufsleben auszuscheiden. 
+<a href="altersteilzeit_beamte.html">Altersteilzeit f&uuml;r Beamte</a> der Besoldungsgruppen A3 bis A16
+<p>
+Bei Altersteilzeit stockt der Arbeitgeber das Teilzeitnetto um mindestens 20% des Teilzeitbruttos auf. In vielen Tarifverträgen gibt es Aufstockungen auf ca. 80-90 % des vorherigen Nettogehalts. Der Maximalbetrag der Aufstockung darf die Beitragsbemessungsgrenze zur Rentenversicherung nicht &uuml;bersteigen. Diese Aufstockungsbetr&auml;ge sind steuerfrei, aber unterliegen dem Progressionsvorbehalt.
+<p>
+Es gibt keinen Rechtsanspruch auf Altersteilzeit. Altersteilzeit kann auf freiwilliger Basis zwischen Arbeitnehmer und Arbeitgeber  vereinbart werden. In Tarifverträgen und Betriebsvereinbarungen gibt es unterschiedliche Regelungen.
+
+<h2>Bedingungen f&uuml;r die Altersteilzeit</h2>
+Man muss:
+<ul>
+    <li>&auml;lter als 55 Jahre sein</li>
+    <li>noch mindestens drei Jahre bis zur Rente haben</li>
+    <li>innerhalb der letzten fünf Jahre mindestens 1.080 Kalendertage sozialversicherungspflichtig besch&auml;ftigt gewesen sein</li>
+</ul>
+
+<h2>F&ouml;rderung durch die Arbeitsagentur</h2>
+
+Den Aufstockungsbetrag bekommt der Arbeitgeber von der Agentur f&uuml;r Arbeit ersetzt, wenn die Altersteilzeit bis Dezember 2009 angetreten wurde und der Arbeitnehmer zu diesem Zeitpunkt das 55.&nbsp;Lebensjahr vollendet hatte.
+<br>
+Auch danach kann Altersteilzeit mit dem Arbeitgeber vereinbart werden. Es gibt dann allerdings keine F&ouml;rdermittel mehr.
+<p><br>
+
+Eine Alternative f&uuml;r sp&auml;tere Jahrg&auml;nge ist ein <a href="zeitwertkonto.html">Zeitwertkonto</a>.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

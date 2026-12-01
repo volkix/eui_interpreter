@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inflationsrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Inflationsrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="inflationsrechner" id="inflationsrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">löschen Berechnungszeitraum</label>
+              <div class="fx-control">
+                <input type="text" name="zeitraum" id="zeitraum" value="30" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kapital">Jahr(e) Rentenerwartung</label>
+              <div class="fx-control">
+                <input type="text" name="kapital" id="kapital" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Inflationsrate</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="2,7" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,7" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeit">löschen Berechnungszeitraum</label>
+              <div class="fx-control">
+                <input type="text" name="zeit" id="zeit" value="10" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="10" inputmode="numeric" autocomplete="off" onclick="clear_ausgabe2()">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anlverm">Jahr(e) Anlagekapital</label>
+              <div class="fx-control">
+                <input type="text" name="anlverm" id="anlverm" value="20000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="20000" inputmode="decimal" autocomplete="off" onclick="clear_ausgabe2()">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anlzins">Verzinsung</label>
+              <div class="fx-control">
+                <input type="text" name="anlzins" id="anlzins" value="1,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="1,0" inputmode="decimal" autocomplete="off" onclick="clear_ausgabe2()">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="inflation2">Inflationsrate</label>
+              <div class="fx-control">
+                <input type="text" name="inflation2" id="inflation2" value="2,7" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,7" inputmode="decimal" autocomplete="off" onclick="clear_ausgabe2()">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="barwert">Zukünftige Kaufkraft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="barwert" id="barwert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wertverlust">Kaufkraftverlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wertverlust" id="wertverlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="verlust">Verlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="verlust" id="verlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wert_bar">Barwert Geldvermögen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wert_bar" id="wert_bar" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="barwert_anlage">Barwert Anlagevermögen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="barwert_anlage" id="barwert_anlage" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bilanz">Kaufkraft nach Berechnungszeitraum</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bilanz" id="bilanz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="differenz">Wertdifferenz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="differenz" id="differenz" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+/******************************************************************/
+function init()
+{
+berechne1();
+berechne2();
+}
+/******************************************************************/
+
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=0;i<=2;i++)safeFormElem(document.inflationsrechner, i).value="";
+clear_ausgabe();
+}
+/******************************************************************/
+
+/******************************************************************/
+function clear_eingabe2()
+{
+
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=7;i<=10;i++)safeFormElem(document.inflationsrechner, i).value="";
+clear_ausgabe2();
+}
+/******************************************************************/
+
+
+
+
+/******************************************************************/
+function clear_ausgabe()
+{
+document.inflationsrechner.barwert.value="";
+document.inflationsrechner.verlust.value="";
+document.inflationsrechner.wertverlust.value="";
+
+}
+/******************************************************************/
+
+/******************************************************************/
+function clear_ausgabe2()
+{
+for (i=14;i<=16;i++)safeFormElem(document.inflationsrechner, i).value="";
+
+}
+/******************************************************************/
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne1()
+{
+k=auslesen(document.inflationsrechner.kapital.value);document.inflationsrechner.kapital.value=k.toFixed(0);
+
+
+
+ip1=auslesen(document.inflationsrechner.zinssatz.value);document.inflationsrechner.zinssatz.value=ip1.toFixed(1);
+t=auslesen(document.inflationsrechner.zeitraum.value);document.inflationsrechner.zeitraum.value=t.toFixed(0);
+barwert=k/Math.pow(1+ip1/100,t);
+barwert=Math.round(barwert);
+
+
+document.inflationsrechner.barwert.value=barwert+" "+String.fromCharCode(8364)+" ";
+document.inflationsrechner.verlust.value=(k-barwert)+" "+String.fromCharCode(8364)+" ";
+
+if (k>0)wertverlust=100*(k-barwert)/k;else wertverlust=0;
+
+document.inflationsrechner.wertverlust.value=wertverlust.toFixed(2)+" % ";
+
+/* Punkt in Komma wandeln */
+
+safeFormElem(document.inflationsrechner, 2).value=safeFormElem(document.inflationsrechner, 2).value.replace(".",",");
+safeFormElem(document.inflationsrechner, 5).value=safeFormElem(document.inflationsrechner, 5).value.replace(".",",");
+
+
+}
+/*************************************************************************************************/
+
+
+
+/*************************************************************************************************/
+
+function berechne2()
+{
+ip2=auslesen(document.inflationsrechner.inflation2.value);document.inflationsrechner.inflation2.value=ip2.toFixed(1);
+
+
+
+
+anlverm=Math.round(auslesen(document.inflationsrechner.anlverm.value));document.inflationsrechner.anlverm.value=anlverm.toFixed(0);
+anlzins=auslesen(document.inflationsrechner.anlzins.value);document.inflationsrechner.anlzins.value=anlzins.toFixed(1);
+t2=auslesen(document.inflationsrechner.zeit.value);document.inflationsrechner.zeit.value=t2.toFixed(0);
+wert_anlage=Math.round(anlverm*Math.pow(1+anlzins/100,t2));
+barwert_anlage=Math.round(wert_anlage/Math.pow(1+ip2/100,t2));
+document.inflationsrechner.barwert_anlage.value=barwert_anlage+" "+String.fromCharCode(8364)+" ";
+
+startkapital=Math.round(anlverm);
+
+bilanz=Math.round(barwert_anlage);
+document.inflationsrechner.bilanz.value=bilanz+" "+String.fromCharCode(8364)+" ";
+differenz=bilanz-startkapital;
+
+
+document.inflationsrechner.differenz.value=differenz+" "+String.fromCharCode(8364)+" ";
+if (differenz<0)document.inflationsrechner.differenz.style.color="red";
+if (differenz>0)document.inflationsrechner.differenz.style.color="green";
+if (differenz==0)document.inflationsrechner.differenz.style.color="black";
+
+/* Punkt in Komma wandeln */
+
+for (i=9;i<=10;i++)safeFormElem(document.inflationsrechner, i).value=safeFormElem(document.inflationsrechner, i).value.replace(".",",");
+safeFormElem(document.inflationsrechner, 2).value=safeFormElem(document.inflationsrechner, 2).value.replace(".",",");
+
+}
+
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "inflationsrechner", calcId: "inflationsrechner", primaryFn: "berechne1" });
+    });
+  </script>
+</body>
+</html>

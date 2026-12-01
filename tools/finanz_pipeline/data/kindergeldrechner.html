@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KINDERGELDRECHNER aktuell | Kindergeld berechnen</title>
+
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnen Sie die H&ouml;he des Kindergeldes. Antragsformulare und Steuerhinweise">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/kindergeldrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=2;i<=3;i++)document.kg_rechner[i].value="";
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+summe=(document.kg_rechner.kinder.selectedIndex+1)*kindergeld12;
+
+
+
+
+
+document.kg_rechner.monat_kindergeld.value=summe+" "+String.fromCharCode(8364)+" ";
+document.kg_rechner.jahr_kindergeld.value=(12*summe)+" "+String.fromCharCode(8364)+" ";
+document.kg_rechner.dat0.value=aktuelles_jahr;
+document.kg_rechner.dat1.value=kindergeld12+" "+String.fromCharCode(8364);
+document.kg_rechner.dat2.value=kindergeld12+" "+String.fromCharCode(8364)+" pro Kind";
+document.kg_rechner.dat3.value=kinderfreibetrag+" "+String.fromCharCode(8364);
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="kg_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Kindergeldrechner, Familienbeihilfe</h1>
+<div id="kopftext">
+Berechnen Sie die Höhe des Kindergeldes. Antragsformulare und Steuerhinweise.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kindergeld-Rechner</script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Anzahl der Kinder<br>
+<select class="eingabe" name="kinder" size="1" onChange="clear_ausgabe()">
+<option selected="selected">1&nbsp;</option>
+<option>2&nbsp;</option>
+<option>3&nbsp;</option>
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+<option>9&nbsp;</option>
+<option>10&nbsp;</option>
+</select><br>
+
+
+<div class="berechnen" style="margin-top:0px">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Monatliches Kindergeld<br>
+<input class="ausgabe" name="monat_kindergeld" value="" readonly><br>
+Jahressumme<br>
+<input class="ausgabe_b" name="jahr_kindergeld" value="" readonly>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+
+Kinderfreibetrag: <input class="ausgabe_nl" type="text" name="dat3" value="" size="10" readonly><br>
+Kindergeld pro Kind: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly><br>
+</div>
+
+
+<h2>Grundsätzlich</h2>
+Das Kindergeld ist eine staatliche Leistung f&uuml;r Erziehungsberechtigte. Das Kindergeld ist von der Anzahl der Kinder abh&auml;ngig.
+Das Kindergeld wird netto ausgezahlt. Bei Ehepaaren erh&auml;lt grunds&auml;tzlich die Mutter das Geld, wenn nicht auf Antrag der Vater der Bezieher sein soll. Leben die Elternteile getrennt, hat nur derjenige den Anspruch, bei dem das Kind lebt.
+W&auml;hlen Sie die Anzahl der Kinder und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+
+
+<h2>Steuern, Kindergeld oder Kinderfreibetrag</h2>
+Die steuerliche Auswirkung des Kinderfreibetrags wird mit dem Kindergeld verrechnet. D.h. der Kinderfreibetrag wird erst dann steuerlich wirksam, wenn der Steuervorteil h&ouml;her ist als das Kindergeld.  
+Das Finanzamt nimmt grunds&auml;tzlich eine G&uuml;nstigerpr&uuml;fung vor.
+<br>
+Besserverdienende haben mit Kindern einen finanziellen Vorteil ... nicht wirklich gerecht! 
+
+
+<h2>Anspruch auf Kindergeld</h2>
+Der Anspruch auf Kindergeld besteht grunds&auml;tzlich bis zum 18. Geburtstag des Kindes.
+<p>
+
+Bei Schul- oder Berufsausbildung bleibt der Anspruch auf Kindergeld bis zum 25. Lebensjahr erhalten wenn das Kind:
+
+<ul>
+<li>arbeitslos ist und als Arbeit suchend gemeldet ist.</li>
+<li>auf der Suche nach einem Ausbildungsplatz (mit Nachweis) ist.</li>
+<li>in einer Berufsausbildung oder an einer weiterf&uuml;hrende Schule ist oder ein Studium besucht.
+<li>ohne Erwerb wegen k&ouml;rperlicher, geistiger oder seelischer Behinderung ist.</li>
+</ul>
+
+F&uuml;r ein Kind ab 25 Jahre wird Kindergeld gezahlt, wenn es folgende Voraussetzung erf&uuml;llt:
+<ul>
+<li>Ohne Erwerb wegen k&ouml;rperlicher, geistiger oder seelischer Behinderung, die vor Vollendung des 25. Lebensjahres eingetreten ist.</li>
+</ul>
+
+
+<h2>Unterhalt</h2>
+Bei einer Trennung muss f&uuml;r Kinder, die nicht im eigenen Haushalt leben, <a href="unterhaltsrechner.html">Unterhalt</a> gezahlt werden. Der Unterhalt kann nach der D&uuml;sseldorfer Tabelle ermittelt werden. Die Zahlung ergibt sich aus dem ermittelten Unterhaltsbetrag reduziert um die H&auml;fte des monatlichen Kindergeldes.
+
+
+<h2>Kindergeld beantragen</h2>
+<a href="https://www.arbeitsagentur.de/familie-und-kinder/downloads-kindergeld-kinderzuschlag#1478810748669" target="_blank">Bundesagentur für Arbeit</a> Die wichtigsten Merkblätter, Formulare und Anträge der Familienkasse zum Download.
+<p>
+Alle Anträge können Sie dort online erstellen.
+<ul>
+<li> Kindergeld für ein neugeborenes Kind: <a href="https://web.arbeitsagentur.de/opal/kgo-antraggeburt-ui/auswahl" target="_blank">Antrag</a></li>
+<li>Kindergeld für ein volljähriges Kind: <a href="https://web.arbeitsagentur.de/opal/kgo-antragab18-ui/auswahl?pk_vid=1643993149dd56ea" target="_blank">Antrag</a></li>
+<li>Wenn sich persönlichen Daten, wie Anschrift oder Konto gändert haben: <a href="https://web.arbeitsagentur.de/opal/kgo-veraenderung-ui/?pk_vid=1643993312dd56ea" target="_blank">Veränderungsmitteilung</a></li>
+</ul>
+
+<h2>Kinderzuschlag</h2>
+Den Kinderzuschlag können Familien mit kleinen Einkommen erhalten. Die Eltern haben einen Anspruch auf einen <a href="kinderzuschlagrechner.html">Kindergeldzuschlag</a> wenn Ihr Einkommen für die eigene Lebensführung ausreichend ist, aber für den Familienunterhalt nicht reicht oder nur etwas höher ist. Der Kinderzuschlag wird für 6 Monate bewilligt.
+Grundbedingung: Bruttoeinkommen der Eltern mindestens 900&nbsp;&euro;. Alleinerzieher 600&nbsp;&euro;!
+
+
+
+
+<h2>Kindergeld für ausländische Staatsangehörige in Deutschland</h2>
+Info: <a href="https://www.arbeitsagentur.de/familie-und-kinder/infos-rund-um-kindergeld/kindergeld-ausland"  target="_blank">Bundesagentur für Arbeit</a>
+<p>
+In Deutschland beschäftigte ausländischen Arbeitnehmer haben einen Anspruch auf Kindergeld von
+<input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly> für Ihre Kinder im Herkunftsland.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

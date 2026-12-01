@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ARBEITSLOSENGELD, ALG1-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Wieviel Arbeitslosengeld werden Sie bekommen? 6, 12 oder 24 Monate? Rechnen Sie hier Ihren ALG-Anspruch online aus.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/arbeitslosengeld1.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var STKL=3;
+var KFB=0;
+var ZTABFB=0;
+var ZKF=0;
+var VSP=0;
+var RV=rv_satz;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var steuerjahr=aktuelles_jahr;
+var KZTAB;
+var SOLZLZZ=0;
+var PV=pv_satz;
+var PV23=pvz_satz;
+var detailflag="false";
+
+
+/*********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_ergebnis()
+{
+
+document.al_rechner[5].value="";
+for (i=7;i<=11;i++)document.al_rechner[i].value="";
+
+}
+/*********************************************************************************/
+
+
+/*********************************************************************************/
+function berechne()
+{
+var tag_steuer=0;
+var tag_leistung=0;
+var tag_brutto=0;
+var splitfaktor=1;
+
+
+monatsbrutto=Math.round(auslesen(document.al_rechner.brutto.value));document.al_rechner.brutto.value=monatsbrutto;
+sonderzahlung=Math.round(auslesen(document.al_rechner.sonderzahlung.value));document.al_rechner.sonderzahlung.value=sonderzahlung;
+
+JBRUTTO=monatsbrutto*12+sonderzahlung;
+ARBGRENZ=rv_grenzwert;
+
+
+
+if (JBRUTTO>ARBGRENZ)JBRUTTO=ARBGRENZ;
+if (document.al_rechner.kinder.checked==true)leistungsfaktor=0.67;else leistungsfaktor=0.6;
+
+tag_brutto=JBRUTTO/365;
+tag_soz=Math.floor(100*tag_brutto*0.20)/100;
+
+
+STKL=document.al_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+//VORSORGEFREI=JVS(JBRUTTO,1,1);
+
+/*mit Pauschale Anpassung an Arbeitsagentur*/
+VORSORGEFREI=JBRUTTO*0.2;
+
+
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER(ZVE)
+
+MONATSSTEUER=Math.floor(ST/12);
+
+
+tag_steuer=ST/365;
+tag_leistung=tag_brutto-tag_steuer-tag_soz;
+
+tag_alg1=tag_leistung*leistungsfaktor;
+
+monat_alg1=tag_alg1.toFixed(2)*30;
+
+
+
+document.al_rechner.tag_brutto.value=tag_brutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_steuer.value=tag_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_soz.value=tag_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_leistung.value=tag_leistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_leistung.value=tag_alg1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_netto.value=tag_leistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.al_rechner.alg1.value=monat_alg1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.al_rechner.dat0.value=aktuelles_jahr;
+document.al_rechner.dat2.value=rv_grenzwert+" "+String.fromCharCode(8364)+" oder "+rv_grenzwert/12+" "+String.fromCharCode(8364)+" / Monat";
+
+
+
+/* Punkt in Komma wandeln */
+for (i=5;i<=11;i++)document.al_rechner[i].value=document.al_rechner[i].value.replace(".",",");
+
+
+}
+/*********************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.al_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.al_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onload="berechne()">
+<form action="" name="al_rechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Arbeitslosengeld 1, ALG-Rechner</h1>
+Wieviel Arbeitslosengeld werden Sie bekommen? 6, 12 oder 24 Monate? Rechnen Sie hier Ihren ALG-Anspruch online aus.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">ALG1-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Monatsbruttoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto" value="2400"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+J&auml;hrliche Einmalzahlung&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="sonderzahlung" value="0"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+Lohnsteuerklasse<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onclick="clear_ergebnis()">
+<option value="1">I&nbsp;</option>
+<option value="2">II&nbsp;</option>
+<option value="3">III&nbsp;</option>
+<option value="4">IV&nbsp;</option>
+<option value="5">V&nbsp;</option>
+<option value="6">VI&nbsp;</option>
+</select><br>
+
+
+<!--Wo waren Sie besch&auml;ftigt<br>
+<select  class="eingabe" name="bula" size="1" onclick="clear_ergebnis()"> 
+<option value="1">alte Bundesl&auml;nder&nbsp;</option> 
+<option value="2">neue Bundesl&auml;nder&nbsp;</option> 
+</select><br-->
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Sie erhalten Kindergeld?</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Monatliches Arbeitslosengeld&nbsp;<br>
+<input class="ausgabe_b" type="text" name="alg1" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;">
+T&auml;gliches Bruttoentgelt&nbsp;<br>
+<input class="ausgabe" type="text" name="tag_brutto" value="" readonly><br>
+Lohnsteuer&nbsp;<br>
+<input class="ausgabe" type="text" name="tag_steuer" value="" readonly><br>
+Sozialversicherung&nbsp;<br>
+<input class="ausgabe" type="text" name="tag_soz" value="" readonly><br>
+Nettoentgelt&nbsp;<br>
+<input class="ausgabe" type="text" name="tag_netto" value="" readonly><br>
+T&auml;gliches Arbeitlosengeld&nbsp;<br>
+<input class="ausgabe" type="text" name="tag_leistung" value="" readonly><br>
+<p>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+
+
+<div id="unten">
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Beitragsbemessungsgrenze: <input class="ausgabe_nl" type="text" name="dat2" value="" size="25" readonly>
+<br>
+Das Arbeitslosengeld unterliegt dem <a href="progressionsrechner.html" style="font-weight:bold">Progressionsvorbehalt</a>!
+
+</div>
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+F&uuml;r die Berechnung des pauschalisierten Nettoentgeltes werden die Sozialabgaben mit 20% angesetzt. Dieser Betrag wird nicht real abgef&uuml;hrt.
+<p>
+&Uuml;bersteigt das Monatsbruttoeinkommen die Beitragsbemessungsgrenze der Rentenversicherung, wird f&uuml;r die Berechnung nur ein Bruttoarbeitsentgelt in H&ouml;he der Beitragsbemessungsgrenze ber&uuml;cksichtigt!
+<p>
+Sie sollten sich bereits am ersten Tag der Arbeitslosigkeit, oder wenn der Verlust des Arbeitsplatzes fr&uuml;hzeitig bekannt ist, auch vorher schon bei der Agentur f&uuml;r Arbeit Ihres Wohnortes melden. Nur dann ist gew&auml;hrleistet, da&szlig; Sie &quot;nahtlos&quot; Leistungen nach den SGB III erhalten.
+<p>
+Sie sind verpflichtet, sich bereits nach Kenntnis der Beendigung Ihres Arbeitsverh&auml;ltnisses arbeitsuchend zu melden.
+F&uuml;r die Anmeldung sollten Sie Ihren Personalausweis, eine Meldebescheinigung, das K&uuml;ndigungsschreiben (falls vorhanden) und Ihre Rentenversicherungsnummer vorlegen. 
+<p>
+Berechnen Sie den Anspruch mit diesem Rechner. Der angezeigte Wert kann nicht auf den Cent genau sein, weil Ihre besonderen pers&ouml;nlichen Rahmenbedingungen nicht bekannt sind und eventuell das Arbeitslosengeld etwas h&ouml;her sein kann. F&uuml;r eine Orientierung ist dieser Wert aber hinreichend genau!
+
+
+
+
+
+<h2>Sperre des Leistungsbezugs bei Arbeitslosengeld&nbsp;1</h2>
+Wenn Sie die Arbeitslosigkeit selbst grundlos verursacht haben oder eine angebotene Arbeit ablehnen oder an vorgeschlagenen Ma&szlig;nahmen zur beruflichen Eingliederung nicht teilnehmen, kann der Bezug der Leistung gesperrt werden. Die Sperrzeit kann bis zu zw&ouml;lf Wochen dauern!
+<br>
+Bei einer K&uuml;ndigung aus wichtigem Grund, z.B. Kinderbetreuung, verzichtet die Arbeitsagentur in den meisten F&auml;llen auf eine Sperrzeit.
+
+<h2>Soziale Absicherung bei Arbeitslosigkeit</h2>
+<ul>
+<li>Wer ALG1 erh&auml;lt, ist pflichtversichert in der gesetzlichen Kranken- und Pflegeversicherung.</li>
+<li>Wenn Sie vor Beginn der Arbeitslosigkeit im letzten Jahr rentenversicherungspflichtig waren, zahlt die Agentur Pflichtbeitr&auml;ge in die Deutsche Rentenversicherung.</li>
+<li>Auf dem Weg zu Arbeitssuche oder zu medizinischen Untersuchungen sind Sie unfallversichert.</li>
+</ul>
+
+<h2>Bezugsdauer von Arbeitslosengeld&nbsp;1</h2>
+Der Bezugszeitraum des Arbeitslosengeldes ist vom Alter und der Besch&auml;ftigungszeit abh&auml;ngig.
+<p>
+Wer in den letzten 2 Jahren mindestens ...
+
+<ul>
+<li>12 Monate versicherungspflichtig gearbeitet hat, erh&auml;lt 6 Monate Arbeitslosengeld.</li>
+<li>16 Monate versicherungspflichtig gearbeitet hat, erh&auml;lt 8 Monate Arbeitslosengeld.</li>
+<li>20 Monate versicherungspflichtig gearbeitet hat, erh&auml;lt 10 Monate Arbeitslosengeld.</li>
+<li>24 Monate versicherungspflichtig gearbeitet hat, erh&auml;lt 12 Monate Arbeitslosengeld.</li>
+</ul>
+
+
+F&uuml;r &auml;ltere Arbeitnehmer gilt ...
+
+<ul>
+<li>wer 30 Monate versicherungspflichtig gearbeitet hat und das 50. Lebensjahr vollendet hat, erh&auml;lt 15 Monate Arbeitslosengeld.</li>
+<li>wer 36 Monate versicherungspflichtig gearbeitet hat und das 55. Lebensjahr vollendet hat, erh&auml;lt 18 Monate Arbeitslosengeld.</li>
+<li>wer 48 Monate versicherungspflichtig gearbeitet hat und das 58. Lebensjahr vollendet hat, erh&auml;lt 24 Monate Arbeitslosengeld.</li>
+</ul>
+
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

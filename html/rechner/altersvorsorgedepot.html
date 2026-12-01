@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Altersvorsorgedepot-Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Altersvorsorgedepot-Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="sp_rechner" id="sp_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="alter">Ihr Alter</label>
+              <div class="fx-control">
+                <input type="text" name="alter" id="alter" value="30" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rate">Monatliche Sparrate</label>
+              <div class="fx-control">
+                <input type="text" name="rate" id="rate" value="150" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="150" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Erwartete Rendite</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="6" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="6" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="inflationsrate">Inflationsrate (Statista, Mittelwert 2,4%)</label>
+              <div class="fx-control">
+                <input type="text" name="inflationsrate" id="inflationsrate" value="2,4" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,4" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind_1">Kinderzulage altersbedingt !</label>
+              <div class="fx-control">
+                <select name="kind_1" id="kind_1" onchange="clear_ergebnis()"><option value="0">---</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind_2">Kind 2</label>
+              <div class="fx-control">
+                <select name="kind_2" id="kind_2" onchange="clear_ergebnis()"><option value="0">---</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind_3">Kind 3</label>
+              <div class="fx-control">
+                <select name="kind_3" id="kind_3" onchange="clear_ergebnis()"><option value="0">---</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind_4">Kind 4</label>
+              <div class="fx-control">
+                <select name="kind_4" id="kind_4" onchange="clear_ergebnis()"><option value="0">---</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+<div id="detail1" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sparzeitraum">Sparzeitraum (67-Alter)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sparzeitraum" id="sparzeitraum" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="eigenbetrag">Eigenbetrag / Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="eigenbetrag" id="eigenbetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="foerderung">+ Förderung / Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="foerderung" id="foerderung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe">= Jahressumme</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe" id="summe" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kinderzulage">Jährliche Kinderzulage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kinderzulage" id="kinderzulage" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einzahlung">Summe Einzahlungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einzahlung" id="einzahlung" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamtrendite">Sparguthaben mit 67 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamtrendite" id="gesamtrendite" value="" readonly>
+                
+              </div>
+            </div>
+<div id="detail2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wertverlust">- Wertverlust durch Inflation</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wertverlust" id="wertverlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kaufkraft">= Kaufkraft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kaufkraft" id="kaufkraft" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="b_rente">Rente aus Guthaben Kaufkraft der Rente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="b_rente" id="b_rente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="k_rente">K rente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="k_rente" id="k_rente" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+var detailflag="false";
+
+var K0=0;
+var p=0;
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=9;i<=19;i++)safeFormElem(document.sp_rechner, i).value="";
+}
+/**********************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.getElementById("detail2").style.display="block";
+document.sp_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.getElementById("detail2").style.display="none";
+document.sp_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/**********************************************************************************/
+
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function berechne()
+{
+
+foerderung=0;
+p=Math.abs(auslesen(document.sp_rechner.zinssatz.value));document.sp_rechner.zinssatz.value=p.toFixed(2);
+inflation=Math.abs(auslesen(document.sp_rechner.inflationsrate.value));document.sp_rechner.inflationsrate.value=inflation.toFixed(1);
+rate=auslesen(document.sp_rechner.rate.value);document.sp_rechner.rate.value=rate.toFixed(0);
+
+
+
+
+n=Math.abs(auslesen(document.sp_rechner.alter.value));
+if (n<20)n=20;
+if (n>66)n=66;
+document.sp_rechner.alter.value=n;
+
+
+k1=document.sp_rechner.kind_1.value;
+if (k1<=0)kn1=0;else kn1=19-k1;
+if (k1>0)s1=kn1*300;else s1=0;
+if (k1>0)kz1=300;else kz1=0;
+
+k2=document.sp_rechner.kind_2.value;
+if (k2<=0)kn2=0;else kn2=19-k2;
+if (k2>0)s2=kn2*300;else s2=0;
+if (k2>0)kz2=300;else kz2=0;
+
+k3=document.sp_rechner.kind_3.value;
+if (k3<=0)kn3=0;else kn3=19-k3;
+if (k3>0)s3=kn3*300;else s3=0;
+if (k3>0)kz3=300;else kz3=0;
+
+k4=document.sp_rechner.kind_4.value;
+if (k4<=0)kn4=0;else kn4=19-k4;
+if (k4>0)s4=kn4*300;else s4=0;
+if (k4>0)kz4=300;else kz4=0;
+
+steu=0;t=12;
+
+n=n*t;q=1+p/100;K1=K0;zinssumme=0;
+zs=0;ii=0;
+
+eigenbetrag=rate*12;
+document.sp_rechner.eigenbetrag.value=eigenbetrag.toFixed()+" "+String.fromCharCode(8364)+" ";
+if (eigenbetrag<=360)foerderung=eigenbetrag*0.5;
+if (eigenbetrag>360)foerderung=180+(eigenbetrag-360)*0.25;
+if (eigenbetrag>=1800)foerderung=540;
+
+
+
+document.sp_rechner.foerderung.value=foerderung.toFixed()+" "+String.fromCharCode(8364)+" ";
+jahres_summe=foerderung+eigenbetrag;
+document.sp_rechner.summe.value=jahres_summe.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+sparzeitraum=(67-document.sp_rechner.alter.value);
+document.sp_rechner.sparzeitraum.value=sparzeitraum+" Jahre ";
+
+kinderzulage=kz1+kz2+kz3+kz4;
+document.sp_rechner.kinderzulage.value=kinderzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Jahressummen Kinder*/
+gesamte_einzahlung=s1+s2+s3+s4+jahres_summe*sparzeitraum;
+document.sp_rechner.einzahlung.value=(gesamte_einzahlung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/*mit Steuern*/
+
+s1=0;
+for (i=1;i<=kn1;i++)
+{s1=s1+300+300*0.06}
+
+s2=0;
+for (i=1;i<=kn2;i++)
+{s2=s2+300+300*0.06}
+
+s3=0;
+for (i=1;i<=kn3;i++)
+{s3=s3+300+300*0.06}
+
+s4=0;
+for (i=1;i<=kn4;i++)
+{s4=s4+300+300*0.06}
+
+kinderzulage=s1+s2+s3+s4;
+
+R=jahres_summe;R0=jahres_summe+jahres_summe*p/100;
+
+for (i=2;i<=sparzeitraum;i++)
+{
+R0=R0+R;
+R0=R0+R0*p/100;
+}
+
+R0=R0+kinderzulage;
+document.sp_rechner.gesamtrendite.value=R0.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+z=inflation/100;
+wertverlust=R0-R0/Math.pow(1+z,sparzeitraum);
+document.sp_rechner.wertverlust.value=wertverlust.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.sp_rechner.kaufkraft.value=(R0-wertverlust).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kk=auslesen(document.sp_rechner.kaufkraft.value);
+document.sp_rechner.k_rente.value=(kk/216).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+br=R0/216;
+document.sp_rechner.b_rente.value=br.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=15;i++)safeFormElem(document.sp_rechner, i).value=safeFormElem(document.sp_rechner, i).value.replace(".",",");
+
+}
+/**********************************************************************************/
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "sp_rechner", calcId: "altersvorsorgedepot", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

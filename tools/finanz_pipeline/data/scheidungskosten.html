@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>SCHEIDUNGSKOSTEN-RECHNER | Anwalts- und Gerichtskosten</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Scheidungskosten (Rechtsanwaltskosten, Gerichtskosten) bei einer Ehescheidung schnell erkennen.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/scheidungskosten.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+
+
+var detailflag="false";
+
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.sch_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.sch_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=8;i<=11;i++)document.sch_rechner[i].value="";
+for (i=13;i<=14;i++)document.sch_rechner[i].value="";
+
+if (document.sch_rechner.v_ausgleich.checked==false)
+{
+document.getElementById("v1").style.display="none";
+document.getElementById("v2").style.display="none";
+}
+else
+{
+document.getElementById("v1").style.display="";
+document.getElementById("v2").style.display="";
+}
+
+}
+/*****************************************************************************/
+
+
+/*************************************************************************/
+
+function a_tabelle(streitwert)
+{
+
+if (streitwert<=500)akosten=51.5;
+if (streitwert>500 && streitwert<=2000)akosten=51.5+41.5*Math.round((streitwert-500)/500.1+0.5);
+if (streitwert>2000 && streitwert<=10000)akosten=176+59.5*Math.round((streitwert-2000)/1000.1+0.5);
+if (streitwert>10000 && streitwert<=25000)akosten=652+55*Math.round((streitwert-10000)/3000.1+0.5);
+if (streitwert>25000 && streitwert<=50000)akosten=927+86*Math.round((streitwert-25000)/5000.1+0.5);
+if (streitwert>50000 && streitwert<=200000)akosten=1357+99.5*Math.round((streitwert-50000)/15000.1+0.5);
+if (streitwert>200000 && streitwert<=500000)akosten=2352+140*Math.round((streitwert-200000)/30000.1+0.5);
+if (streitwert>500000)akosten=3752+175*Math.round((streitwert-500000)/50000.1+0.5);
+return akosten
+}
+
+
+function g_tabelle(streitwert)
+{
+if (streitwert<=500)gkosten=40;
+if (streitwert>500 && streitwert<=2000)gkosten=40+21*Math.round((streitwert-500)/500.1+0.0);
+if (streitwert>2000 && streitwert<=10000)gkosten=103+22.5*Math.round((streitwert-2000)/1000.1+0.0);
+if (streitwert>10000 && streitwert<=25000)gkosten=283+30.5*Math.round((streitwert-10000)/3000.1+0.0);
+if (streitwert>25000 && streitwert<=50000)gkosten=436+40.5*Math.round((streitwert-25000)/5000.1+0.0);
+if (streitwert>50000 && streitwert<=200000)gkosten=639+140*Math.round((streitwert-50000)/15000.1+0.0);
+if (streitwert>200000 && streitwert<=500000)gkosten=2029+210*Math.round((streitwert-200000)/30000.1+0.0);
+if (streitwert>500000)gkosten=3901+210*Math.round((streitwert-500000)/50000.1+0.5);
+return gkosten
+}
+
+/*****************************************************************************/
+function berechnen()
+{
+netto1=auslesen(document.sch_rechner.netto1.value);document.sch_rechner.netto1.value=netto1;
+netto2=auslesen(document.sch_rechner.netto2.value);document.sch_rechner.netto2.value=netto2;
+netto_verm=auslesen(document.sch_rechner.netto_verm.value);document.sch_rechner.netto_verm.value=netto_verm;
+anzahl_rent=document.sch_rechner.anzahl_rent.value;
+anzahl_kinder=document.sch_rechner.anzahl_kinder.value;
+
+verfahrenswert_vermoegen=(netto_verm)*0.05;
+if (verfahrenswert_vermoegen<0)verfahrenswert_vermoegen=0;
+verfahrenswert_ehe=(netto1+netto2-anzahl_kinder*250)*3;
+verfahrenswert_versorgung=verfahrenswert_ehe*anzahl_rent*0.1;
+if (document.sch_rechner.v_ausgleich.checked==false)verfahrenswert_versorgung=0;
+
+
+streitwert=verfahrenswert_ehe+verfahrenswert_versorgung+verfahrenswert_vermoegen;
+if (streitwert<3000)streitwert=3000;
+if (streitwert>1000000)streitwert=1000000;
+
+document.sch_rechner.wert_scheidung.value=streitwert.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+akosten=0;
+akosten=a_tabelle(streitwert)
+document.sch_rechner.rvg.value=akosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+akosten=akosten*2.5+20;
+akosten=akosten*1.19;
+
+if (document.sch_rechner.e_trennung.checked==false)akosten=2*akosten;
+
+document.sch_rechner.anwaltkosten.value=akosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+gkosten=0;
+gkosten=g_tabelle(streitwert)
+document.sch_rechner.gvg.value=gkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+gkosten=gkosten*2;
+
+document.sch_rechner.gerichtskosten.value=gkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.sch_rechner.gesamtkosten.value=(akosten+gkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Punkt in Komma wandeln */
+
+for (i=12;i<=13;i++)document.sch_rechner[i].value=document.sch_rechner[i].value.replace(".",",");
+
+
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechnen()">
+<form name="sch_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Scheidungskosten-Rechner</h1>
+<div id="kopftext">
+Scheidungskosten (Rechtsanwaltskosten, Gerichtskosten) bei einer Ehescheidung schnell erkennen.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Scheidungskosten  <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Eigenes Nettoeinkommen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="netto1" value="2500" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Nettoeinkommen des Ehegatten<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="netto2" value="1000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Anrechenbares Verm&ouml;gen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="netto_verm" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+	
+
+Gemeinsame Kinder&nbsp;<br>
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ergebnis()">
+<option value="0">keine&nbsp;</option><option value="1">1&nbsp;</option><option value="2">2&nbsp;</option><option value="3">3&nbsp;</option><option value="4">4&nbsp;</option><option value="5">5&nbsp;</option><option value="6">6&nbsp;</option>
+</select>
+<br>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Versorgungsausgleich</td>
+<td class="checkborder" align="right"><input name="v_ausgleich" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Einvernehmliche Trennung</td>
+<td class="checkborder" align="right"><input name="e_trennung" style="align:right" class="checkbox" type="checkbox" checked onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+<div id="v1" style="display:none;">
+Anzahl der Altersversorgungen&nbsp;<br>
+<select class="eingabe" name="anzahl_rent" size="1" onChange="clear_ergebnis()">
+<option value="0">keine&nbsp;</option>
+<option value="1">1&nbsp;</option>
+<option value="2" selected="selected">2&nbsp;</option>
+<option value="3">3&nbsp;</option>
+<option value="4">4&nbsp;</option>
+<option value="5">5&nbsp;</option>
+<option value="6">6&nbsp;</option>
+</select>
+<br>	
+</div>
+	
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechnen()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Verfahrenswert<br>
+<input class="ausgabe" name="wert_scheidung" value="" readonly ><br>
+Anwaltskosten<br>
+<input class="ausgabe" name="anwaltkosten" value="" readonly ><br>
+Gerichtskosten<br>
+<input class="ausgabe" name="gerichtskosten" value="" readonly ><br>
+Scheidungskosten&nbsp;<br>
+<input class="ausgabe_b" name="gesamtkosten" value="" readonly ><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<h2>Rahmendaten</h2>
+Rechtsstand ab Juni 2025
+<br>
+Wertgeb&uuml;hr nach RVG &sect;13 (Rechtsanwaltverg&uuml;tungsgesetz) <input class="ausgabe_nl" name="rvg" value="" readonly>
+<br>
+Wertgeb&uuml;hr nach GKG &sect;34 (Gerichtskostengesetz) <input class="ausgabe_nl" name="gvg" value="" readonly>
+
+<div id="text">
+
+<h2>Grunds&auml;tzliches</h2>
+Um eine Ehe gerichtlich scheiden zu lassen muss das Trennungsjahr abgelaufen sein und der Trennungswille einvernehmlich sein. Nach drei Jahren Trennung kann die Ehe auch ohne Zustimmung des anderen Ehepartners geschieden werden. Bei einer Scheidung fallen Gerichtskosten und Anwaltskosten an. Tragen Sie Ihre Daten in den Scheidungskosten-Rechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+Bei einer einvernehmlichen Trennung sollte man <b>einen</b> Anwalt nehmen um Kosten zu sparen. Der Anwalt kann aber nicht beide Parteien vertreten, er hat nur einen Mandanten! Einvernehmlichkeit bedeutet, da&szlig; es keine Unstimmigkeiten zur Regelung der Verh&auml;ltnisse gibt. <a href="unterhaltsrechner.html">Ehegattenunterhalt
+</a>, <a href="unterhaltsrechner.html">Kindesunterhalt</a> und Verm&ouml;gensverteilung sollten gekl&auml;rt sein.
+<p>
+Bei Streitigkeiten sollte <b>jeder</b> einen Anwalt hinzuziehen ... die Anwaltskosten verdoppeln sich!
+
+
+
+
+<h2>Verfahrenswert</h2>
+Die Nettoeinkommen werden addiert und mit drei multipliziert. F&uuml;r jedes Kind werden von diesem Ergebnis 750&nbsp;&euro; abgezogen. 
+<br>
+
+<h2>Anrechenbares Verm&ouml;gen</h2>
+Auch das Verm&ouml;gen der Eheleute flie&szlig;t in die Berechnung ein. Bei der Anrechnung des Verm&ouml;gens werden Freibetr&auml;ge ber&uuml;cksichtigt. 
+Die Freibetr&auml;ge variieren bei den unterschiedlichen Gerichten von 15.000&nbsp;&euro; und 60.000&nbsp;&euro; pro Ehegatte und 7.500&nbsp;&euro; bis 30.000&nbsp;&euro; f&uuml;r jedes minderj&auml;hrige Kind. Von dem reduzierten Verm&ouml;gen werden 5% dem Verfahrenswert zugeschlagen.
+
+<h2>Versorgungsausgleich</h2>
+F&uuml;r den  Versorgungsausgleich werden 10% vom Verfahrenswert der Ehesache f&uuml;r <b>jeden</b> Rentenanspruch angesetzt.
+<br>
+Aus der Summe von Versorgungsausgleich und Verfahrenwert der Ehesache resultiert der f&uuml;r Anwalt und Gericht ma&szlig;gebliche Verfahrenswert der Scheidung.
+<p>
+Nach &sect;43 FamGKG darf der Verfahrenswert der Scheidung den Betrag von 3.000&nbsp;&euro; nicht unterschreiten und 1.000.000&nbsp;&euro; nicht &uuml;berschreiten!
+
+
+<h2>Kosten</h2>
+Die Gerichtskosten ergeben sich  aus dem Verfahrenswert der Scheidung und der aktuellen Gerichtskostentabelle. Bei Ehescheidungen wird die Grundgeb&uuml;hr (des Gerichts) mit dem Faktor 2 multipliziert.
+<br>
+Die Rechtsanwaltsgeb&uuml;hren ergeben sich aus dem Verfahrenswert der Scheidung und der aktuellen Rechtsanwaltsgeb&uuml;hrentabelle. Die Geb&uuml;hr setzt sich zusammen 
+aus der Verfahrensgeb&uuml;hr (Faktor 1,3) und der Termingeb&uuml;hr (Faktor 1,2). Dazu kommen noch pauschal 20&nbsp;&euro; f&uuml;r Auslagen und die Mehrwertsteuer.
+<p>
+Der Rechner sollte auf dem aktuellen Stand nach den gesetzlichen Vorgaben sein. Die Ergebnisse sind ohne Gew&auml;hr. Die genauen Kosten wird Ihnen Ihr Rechtsanwalt mitteilen.
+
+
+<span class="stichworte">scheidungskosten berechnen, berechnung gerichtskosten, scheidungskosten wer zahlt, scheidungskosten anwalt, scheidungskosten einvernehmlich, scheidungsverfahren</span>
+
+
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+<p><br>
+</body>
+</html>

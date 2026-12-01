@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>WITWENRENTE | DRV Rentenanspruch berechnen | Online-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Wenn ein Ehepartner stirbt, hat der andere einen Anspruch auf Witwer- oder Witwenrente. Welchen Anspruch haben Sie, gro&szlig;e oder kleine Witwenrente?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/witwenrente.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var freibetrag=Math.round(100*rentenwert*26.4)/100;
+var kinderfreibetrag=Math.round(100*rentenwert*5.6)/100
+
+
+var vertrauensschutz=0;
+
+
+
+/*****************************************************************************/
+function clear_ausgabe()
+{
+for (i=9;i<=15;i++)document.wrechner.elements[i].value="";
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+vnetto=0;
+
+vrente=auslesen(document.wrechner.rente.value);document.wrechner.rente.value=vrente;
+
+hbrutto=auslesen(document.wrechner.hbrutto.value);document.wrechner.hbrutto.value=hbrutto;
+hrente=auslesen(document.wrechner.hrente.value);document.wrechner.hrente.value=hrente;
+hbrente=auslesen(document.wrechner.hbrente.value);document.wrechner.hbrente.value=hbrente;
+
+if (document.wrechner.es.checked==true && document.wrechner.geburtstag.checked==true)vertrauensschutz=1;else vertrauensschutz=0;
+if (vertrauensschutz==1)document.wrechner.vertrauensschutz.value="(Vertrauensschutz!)";else document.wrechner.vertrauensschutz.value="";
+
+
+/*  Hinterbliebener */
+einnahmen=hbrutto+hrente+hbrente;
+if (vertrauensschutz==1){hbrente=0;};
+
+
+vnetto=hbrutto*0.6+hrente*0.86+hbrente*0.77;
+document.wrechner.v_netto.value=vnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vfrei=freibetrag+eval(document.wrechner.selectKinder.value)*kinderfreibetrag;
+if (einnahmen<=0)vfrei=0;
+
+
+document.wrechner.v_frei.value=vfrei.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vnettofrei=vnetto-vfrei;
+if (vnettofrei<=0)vnettofrei=0;
+
+document.wrechner.v_netto_frei.value=vnettofrei.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vnetto2=.4*vnettofrei;
+
+document.wrechner.v_netto2.value=vnetto2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Grosse Witwenrente ja - nein */
+if (document.wrechner.gw.checked==true) 
+{
+wr_satz=0.55;wrente1=0.6*vrente; 
+if (vertrauensschutz==0) wrente1=0.55*vrente; 
+}
+else 
+{
+wr_satz=0.25;wrente1=0.25*vrente
+}
+
+
+document.wrechner.w_rente1.value=wrente1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+wrente2=wrente1-vnetto2;
+
+if (wrente2<=0)wrente2=0;
+document.wrechner.w_rente2.value=(wrente2).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.wrechner.dat0.value=aktuelles_jahr;
+document.wrechner.dat1.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364);
+document.wrechner.dat10.value=freibetrag.toFixed(2)+" "+String.fromCharCode(8364);
+document.wrechner.dat11.value=kinderfreibetrag.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+for (i=9;i<=19;i++)document.wrechner[i].value=document.wrechner[i].value.replace(".",",");
+}
+/*****************************************************************************/
+
+// -->
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+</head>
+
+<body onLoad="berechne()">
+<form name="wrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Witwenrente - Deutsche Rentenversicherung</h1>
+<div id="kopftext">
+Wenn ein Ehepartner stirbt, hat der andere einen Anspruch auf Witwer- oder Witwenrente. Welchen Anspruch haben Sie, große oder kleine Witwenrente?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Witwenrente - Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+
+<table width="100%"><tr>
+<td class="checkborder">Gro&szlig;e Witwenrente</td>
+<td class="checkborder" align="right"><input name="gw" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr><tr>
+<td class="checkborder">Eheschlie&szlig;ung vor 2002</td>
+<td class="checkborder" align="right"><input name="es" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr><tr>
+<td class="checkborder">Geburt eines Partners vor 1962</td>
+<td class="checkborder" align="right"><input name="geburtstag" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+<br>
+Rentenanspruch des Verstorbenen
+<table class="tt"><tr><td><input class="td1" type="tel" name="rente" value="2000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Waisenberechtigte Kinder<br>
+<select class="eingabe" name="selectKinder" size="1"   onChange="clear_ausgabe()"><option value="0">-&nbsp;</option><option value="1">1&nbsp;</option><option value="2">2&nbsp;</option><option value="3">3&nbsp;</option><option value="4">4&nbsp;</option></select><br>
+<p>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td style="text-align:center;font-size:16px;background:#DDD;">Einkommen des Hinterbliebenen</td>
+</tr></table>
+<br>
+Arbeitseinkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hbrutto" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Altersrente<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hrente" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Betriebsrente<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hbrente" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> 
+<!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Witwenrente vor der Anrechnung&nbsp;<br>
+<input class="ausgabe" type="text" name="w_rente1" value="" readonly>
+- anzurechnendes Einkommen<br>
+<input class="ausgabe" type="text" name="v_netto2" value="" readonly><br>
+
+Witwenrente<br>
+<input class="ausgabe_b" type="text" name="w_rente2" value="" readonly><p>
+
+<p>
+<div style="display:none;margin-top:50px">
+
+Pauschalnetto des Hinterbliebenen&nbsp;<br>
+<input class="ausgabe" type="text" name="v_netto" value="" readonly><br>
+- Summe aller Freibetr&auml;ge&nbsp;<br>
+<input class="ausgabe" type="text" name="v_frei" value="" readonly><br>
+= Relevantes Einkommen <input name="vertrauensschutz"  style="border:none;background:transparent;font-size:14px;"><br>
+<input class="ausgabe" type="text" name="v_netto_frei" value="" readonly><br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat1" value="" size="7" readonly><br>
+Freibetrag: <input class="ausgabe_nl" type="text" name="dat10" value="" size="7" readonly><br>
+Kinderfreibetrag pro Kind: <input class="ausgabe_nl" type="text" name="dat11" value="" size="7" readonly>
+</div>
+
+<h2>Grundsätzliches</h2>
+Wann hat man Anspruch auf die große Witwenrente? Wie hoch ist die aktuelle Witwenrente? Wann bekommt man Witwenrente und wieviel? Wird bei der Witwenrente die Betriebsrente angerechnet?<br>
+Wenn ein Ehepartner stirbt, hat der andere einen Anspruch auf Witwer- oder Witwenrente. Berechnen Sie hier Ihren <b>Rentenanspruch von der Deutschen Rentenversicherung</b> mit diesem Online-Rechner.
+Es wird zwischen der gro&szlig;en und der kleinen Witwenrente unterschieden. Die H&ouml;he der Leistungen ist von Geburtsdatum, Sterbedatum und Datum der Eheschliessung abh&auml;ngig. Der Verstorbene muss eine Wartezeit (Mindestversicherungszeit) von 5 Jahren in der gesetzlichen Rentenversicherung erf&uuml;llt haben. <b>Alle Eink&uuml;nfte sind Bruttowerte</b>!
+
+
+
+<h2>Bedingungen f&uuml;r die gro&szlig;e Witwenrente</h2>
+
+Der (die) Hinterbliebene mu&szlig;:
+<ul>
+<li>bis 2012 das 45. Lebensjahr vollendet haben</li>
+<li>bis 2029 das 47. Lebensjahr vollendet haben</li>
+</ul>
+oder
+<ul>
+<li>ein minderj&auml;hriges Kind erziehen</li>
+<li>f&uuml;r ein behindertes Kind sorgen</li>
+<li>vermindert erwerbst&auml;tig sein.</li>
+</ul>
+
+Stirbt der Partner vor seinem 60. Geburtstag, wird die Witwenrente um 10,8% (Abschlag) gek&uuml;rzt!
+Ist der Partner nach seinem 62. Geburtstag verstorben, wird die Witwenrente ungek&uuml;rzt gezahlt.
+Auch diese Altersgrenzen werden bis 2024 um 2 Jahre angehoben.
+
+
+<h2>Eheschlie&szlig;ung vor dem 01.01.2002</h2>
+Liegen die Voraussetzungen f&uuml;r die gro&szlig;e Witwenrente nicht vor, kann nur eine <b>kleine Witwenrente</b> gezahlt werden.
+<br>
+Ohne die Ber&uuml;cksichtigung anzurechnender Einkommen w&uuml;rde die kleine Witwenrente 25% und die gro&szlig;e Witwenrente 60%
+von der Rentenerwartung betragen.
+
+
+<h2>Eheschlie&szlig;ung nach dem 31.12.2001</h2>
+Grundvoraussetzung f&uuml;r eine Witwenrente ist, dass die Ehe mindestens ein Jahr gedauert hat. Hat die Ehe weniger als ein Jahr gedauert, ist ein Witwenrentenanspruch nur m&ouml;glich, wenn die Ehe nicht allein oder &uuml;berwiegend aus Versorgungsgr&uuml;nden geschlossen wurde oder der Tod aufgrund eines Unfalls eingetreten ist.
+<br>
+Liegen die Voraussetzungen f&uuml;r die gro&szlig;e Witwenrente nicht vor, kann l&auml;ngstens f&uuml;r die ersten <b>24 Kalendermonate</b> nach dem Tod eine kleine Witwenrente gezahlt werden.
+<br>
+Ohne die Ber&uuml;cksichtigung anzurechnender Einkommen w&uuml;rde die kleine Witwenrente 25% und die gro&szlig;e Witwenrente 55% von der Rentenerwartung betragen. Die Beitr&auml;ge k&ouml;nnen sich jeweils um Zuschl&auml;ge f&uuml;r Kinder erh&ouml;hen.
+
+<h2>Selbst erzogene Kinder</h2>
+Bei einer Eheschliessung nach 2001  (neues Recht) werden die Witwenrenten um einen Kinderzuschlag erhöht, wenn Sie Kinder bis zum 3. Lebensjahr erzogen haben.
+<p>
+Berechnungszeitraum ist 36 Monate.<br>
+Für das 1. Kind erhalten Sie monatlich 0,101 Entgeltpunkte angerechnet.
+Weitere Kindererziehungszeiten werden mit der Hälfte, also 0,0505 Entgeltpunkten pro Monat angerechnet.
+<br>
+Wenn Sie 2 Kinder erzogen haben, bekämen Sie (0,101+0,0505)x36=5,454 Entgeltpunkte angerechnet. Mit dem Rentenwert West (2021) 34,19&nbsp;&euro; und einer Großen Witwenrente (55%) ergibt sich ein Zuschlag von 0,55x186,50&nbsp;&euro;=102,58&nbsp;&euro;!
+
+
+
+<h2>Anzurechnendes Einkommen</h2>
+
+Das anzurechnende Einkommen ist das Pauschalnetto. Die einzelnen Einkommen werden mit einem Faktor multipliziert.
+<ul>
+<li>Arbeitseinkommen: 0,695</li>
+<li>Altersrente: 0,87</li>
+<li>Betriebsrente: 0,77</li>
+<li>Mieteinnahmen: 0,75</li>
+</ul>
+
+
+
+Auf eine Witwenrente wird das Einkommen des Hinterbliebenen unter Ber&uuml;cksichtigung eines sich j&auml;hrlich erh&ouml;henden <b>Freibetrages</b> angerechnet. Dies gilt nicht bis zum Ende des dritten Kalendermonats nach dem Tod des Versicherten.
+<p>
+Der Freibetrag errechnet sich aus dem 26,4-fachen des Rentenwerts, der jeweils am 1.Juli des Jahres durch den Gesetzgeber neu festgelegt wird! Der Freibetrag f&uuml;r jedes waisenberechtigte Kind errechnet sich aus dem 5,6- fachen des Rentenwerts.
+
+<!--p>
+Nach &sect;18b SGB IV wird das dann zu ber&uuml;cksichtigende Einkommen beim Arbeitsentgelt um 40% und bei einer Rente abh&auml;ngig vom Leistungsbeginn um 14% (ab 2011) gek&uuml;rzt.
+-->
+
+<h2>Vertrauensschutzregelung</h2>
+<ul>
+<li>Es gilt Vertrauensschutz, wenn:</li>
+
+<li>
+Der Partner vor dem 1.1.2002 verstorben ist.
+</li>
+<li>
+Der Partner nach dem 31.12.2001 verstorben ist, die Ehe aber vor dem 1.1.2002 geschlossen wurde und mindestens einer vor dem 2.1.1962 geboren wurde.
+</li>
+</ul>
+
+Bei Vertrauensschutz werden folgende Einkommensarten auf die Witwenrente nicht angerechnet:
+<ul>
+<li>Betriebsrenten</li>
+<li>Zusatzrenten aus &ouml;ffentlich-rechtlicher Versorgung, z.B. VBL</li>
+<li>Einkommen aus Verm&ouml;gen</li>
+<li>Einkommen aus Vermietung und Verpachtung</li>
+<li>Renten aus privater Vorsorge</li>
+</ul>
+
+
+<h2>Wegfall der Witwenrente und Rentenabfindung</h2>
+Wenn Witwen oder Witwer <b>wieder heiraten</b>, verlieren Sie ihren Anspruch auf Hinterbliebenenrente. Sie m&uuml;ssen dem Rentenversicherer die neue Heirat umgehend mitteilen!
+Auf Antrag bekommen Sie dann eine Rentenabfindung ... sie betr&auml;gt das 24-fache der durchschnittlichen Witwenrente der letzten 12 Monaten.
+<br>
+<div class="achtung">
+Wenn <b>Sie selbst</b> bereits eine Rente beziehen k&ouml;nnen Sie keine Abfindung erhalten!
+</div>
+<p>
+
+Stirbt der neue Partner oder wird die zweite Ehe geschieden, haben Sie <b>wieder</b> Anspruch auf die &quot;<b>alte</b>&quot; Witwenrente. Es mu&szlig; allerdings erneut ein Rentenantrag gestellt werden. Die Hinterbliebenenrente oder eventuelle  Unterhaltsanspr&uuml;che aus der zweiten Ehe werden angerechnet.
+
+
+<h2>Witwenrente Beamter, hier nicht abgebildet</h2>
+Bei Beamten ist die Witwenrentenberechnung &auml;hnlich der Berechnung der gesetzlichen Witwenrente. Die Witwenrente betr&auml;gt 60% (55% bei Eheschlie&szlig;ung nach dem 31.12.2001) vom Ruhegehalt (Pension) des Verstorbenen (&sect;20 BeamtVG).   Kinder des Verstorbenen erhalten 12% und Vollwaisen 20% des Ruhegehalts (&sect;24 BeamtVG). Das Einkommen der Hinterbliebenen wird anteilig gegengerechnet. Das Witwengeld (Witwenrente) betr&auml;gt aber nach &sect;53 BeamtVG mindesten 20% vom Versorgungsbezug.
+
+
+<div class="stichworte">witwenrente bei eigener rente, witwenrente rechner, große witwenrente berechnug, rentenberechnung</div>
+
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

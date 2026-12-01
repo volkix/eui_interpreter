@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erwerbsminderung, Rente bei Erwerbsminderung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Erwerbsminderung, Rente bei Erwerbsminderung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rrechner" id="rrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="gjahr">Geburtsjahr</label>
+              <div class="fx-control">
+                <select name="gjahr" id="gjahr" onchange="clear_ausgabe()"><option value="1959">1959</option><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="1964">1964</option><option value="1965">1965</option><option value="1966">1966</option><option value="1967">1967</option><option value="1968">1968</option><option value="1969">1969</option><option value="1970">1970</option><option value="1971">1971</option><option value="1972">1972</option><option value="1973">1973</option><option value="1974">1974</option><option value="1975">1975</option><option value="1976">1976</option><option value="1977">1977</option><option value="1978">1978</option><option value="1979">1979</option><option value="1980" selected>1980</option><option value="1981">1981</option><option value="1982">1982</option><option value="1983">1983</option><option value="1984">1984</option><option value="1985">1985</option><option value="1986">1986</option><option value="1987">1987</option><option value="1988">1988</option><option value="1989">1989</option><option value="1990">1990</option><option value="1991">1991</option><option value="1992">1992</option><option value="1993">1993</option><option value="1994">1994</option><option value="1995">1995</option><option value="1996">1996</option><option value="1997">1997</option><option value="1998">1998</option><option value="1999">1999</option><option value="2000">2000</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="bjahr">Alter bei Berufseintritt</label>
+              <div class="fx-control">
+                <select name="bjahr" id="bjahr" onchange="clear_ausgabe()"><option value="15 Jahre">15 Jahre</option><option value="16 Jahre">16 Jahre</option><option value="17 Jahre">17 Jahre</option><option value="18 Jahre">18 Jahre</option><option value="19 Jahre">19 Jahre</option><option value="20 Jahre" selected>20 Jahre</option><option value="21 Jahre">21 Jahre</option><option value="22 Jahre">22 Jahre</option><option value="23 Jahre">23 Jahre</option><option value="24 Jahre">24 Jahre</option><option value="25 Jahre">25 Jahre</option><option value="26 Jahre">26 Jahre</option><option value="27 Jahre">27 Jahre</option><option value="28 Jahre">28 Jahre</option><option value="29 Jahre">29 Jahre</option><option value="30 Jahre">30 Jahre</option><option value="31 Jahre">31 Jahre</option><option value="32 Jahre">32 Jahre</option><option value="33 Jahre">33 Jahre</option><option value="34 Jahre">34 Jahre</option><option value="35 Jahre">35 Jahre</option><option value="36 Jahre">36 Jahre</option><option value="37 Jahre">37 Jahre</option><option value="38 Jahre">38 Jahre</option><option value="39 Jahre">39 Jahre</option><option value="40 Jahre">40 Jahre</option><option value="41 Jahre">41 Jahre</option><option value="42 Jahre">42 Jahre</option><option value="43 Jahre">43 Jahre</option><option value="44 Jahre">44 Jahre</option><option value="45 Jahre">45 Jahre</option><option value="46 Jahre">46 Jahre</option><option value="47 Jahre">47 Jahre</option><option value="48 Jahre">48 Jahre</option><option value="49 Jahre">49 Jahre</option><option value="50 Jahre">50 Jahre</option><option value="51 Jahre">51 Jahre</option><option value="52 Jahre">52 Jahre</option><option value="53 Jahre">53 Jahre</option><option value="54 Jahre">54 Jahre</option><option value="55 Jahre">55 Jahre</option><option value="56 Jahre">56 Jahre</option><option value="57 Jahre">57 Jahre</option><option value="58 Jahre">58 Jahre</option><option value="59 Jahre">59 Jahre</option><option value="60 Jahre">60 Jahre</option><option value="61 Jahre">61 Jahre</option><option value="62 Jahre">62 Jahre</option><option value="63 Jahre">63 Jahre</option><option value="64 Jahre">64 Jahre</option><option value="65 Jahre">65 Jahre</option><option value="66 Jahre">66 Jahre</option><option value="67 Jahre">67 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rpunkte">Bisherige Entgeltpunkte</label>
+              <div class="fx-control">
+                <input type="text" name="rpunkte" id="rpunkte" value="17,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="17,0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ewschr">Erwerbseinschränkung</label>
+              <div class="fx-control">
+                <select name="ewschr" id="ewschr" onchange="clear_ausgabe()"><option value="1">volle Erwerbsminderung</option><option value="2">teilweise Erwerbsminderung</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="erente1">Erwerbsminderungsrente (brutto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="erente1" id="erente1" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ralter">Aktuelles Alter bei Renteneintritt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ralter" id="ralter" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bzeit">RV-Beitragszeiten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bzeit" id="bzeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschlagfrei_alter">Abschlagfrei alter</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschlagfrei_alter" id="abschlagfrei_alter" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zzeit">Zurechnungszeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zzeit" id="zzeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zurechnungszeit">Zurechnung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zurechnungszeit" id="zurechnungszeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="punkte62">Entgeltpunkte in der Zurechnungszeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="punkte62" id="punkte62" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe_punkte">Summe Entgeltpunkte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe_punkte" id="summe_punkte" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="erente">Erwerbsminderungsrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="erente" id="erente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschlag">Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschlag" id="abschlag" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="regelrente">Regelrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="regelrente" id="regelrente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var regelgrenze=new Array("65 Jahre und 6 Monate","65 Jahre und 7 Monate","65 Jahre und 8 Monate","65 Jahre und 9 Monate","65 Jahre und 10 Monate","65 Jahre und 11 Monate","66 Jahre","66 Jahre und 2 Monate","66 Jahre und 4 Monate","66 Jahre und 6 Monate","66 Jahre und 8 Monate","66 Jahre und 10 Monate","67 Jahre","67 Jahre","67 Jahre");
+
+
+/* Beginn mit 2019, Ende mit 2024 */
+var referenzmonate=new Array(770,772,774,776,778,780);
+                                
+/* Zurechnungsmonate 19 bis 31*/
+var zurechnungsmonate=new Array(788,789,790,791,792,793,794,795,796,798,800,802,804);
+/* 19  20  21  22  23  24  25  26  27  28  29  30  31   */
+
+
+
+var bjahr;
+var ajahr;
+var gjahr;
+var detailflag="false";
+var de3;
+var n_punkte;
+
+/************************************************************************/
+
+/***********************************************************************/
+
+
+function clear_ausgabe()
+{
+
+
+safeFormElem(document.rrechner, 5).value="";
+
+for (i=7;i<=15;i++)safeFormElem(document.rrechner, i).value="";
+
+
+}
+/***********************************************************************/
+
+/***********************************************************************/
+function berechne()
+{
+
+ajahr=aktuelles_jahr;
+if (ajahr>2031)ajahr=2031;
+
+gjahr=auslesen(document.rrechner.gjahr.value);
+
+if (document.rrechner.gjahr.selectedIndex<=14)
+document.rrechner.regelrente.value=regelgrenze[document.rrechner.gjahr.selectedIndex]+" ";
+else
+document.rrechner.regelrente.value=regelgrenze[14]+" ";
+
+
+if (ajahr<2024)
+{
+rfm=referenzmonate[ajahr-2019];
+rjahr=Math.floor(rfm/12);
+rmonate=rfm-rjahr*12;
+}
+else
+{
+rfm=780;
+rjahr=65;
+rmonate=0;
+}
+if (rmonate==0)document.rrechner.abschlagfrei_alter.value=rjahr+" Jahre ";else document.rrechner.abschlagfrei_alter.value=rjahr+" Jahre "+" "+rmonate+" Monate ";
+
+zrm=zurechnungsmonate[ajahr-2019];
+zjahr=Math.floor(zrm/12);
+zmonate=zrm-zjahr*12;
+if (zmonate==0)document.rrechner.zzeit.value=zjahr+" Jahre ";else document.rrechner.zzeit.value=zjahr+" Jahre "+" "+zmonate+" Monate ";
+
+ralter=ajahr-gjahr;
+document.rrechner.ralter.value=ralter+" Jahre ";
+
+bjahr=auslesen(document.rrechner.bjahr.value)+gjahr;
+
+if ((ralter-auslesen(document.rrechner.bjahr.value))<5)
+{
+alert("Sie brauchen eine rentenversicherungspflichtige Mindestzeit von 5 Jahren um die Wartezeit zu erfüllen! Ändern Sie die Eingabe!");
+document.rrechner.bjahr.focus();
+return
+}
+
+
+monate_ralter=ralter*12;
+
+abschlag=(rfm-monate_ralter)*0.3;
+if (abschlag>10.8)abschlag=10.8;
+if (abschlag<0)abschlag=0;
+
+/*35 Jahre Pflichtbeitrag und 63 Jahre gibt keinen Abschlag*/
+bzeit=ralter-(bjahr-gjahr);
+document.rrechner.bzeit.value=bzeit+" Jahre ";
+if ((ralter>=63)&&(bzeit>=35))abschlag=0;
+
+
+
+document.rrechner.abschlag.value=abschlag.toFixed(1)+" % ";
+
+zurechnungszeit=zrm/12-ralter;
+
+if (zurechnungszeit<0)zurechnungszeit=0;
+document.rrechner.zurechnungszeit.value=zurechnungszeit.toFixed(0)+" Jahre ";
+
+rpunkte=auslesen(document.rrechner.rpunkte.value);
+
+if (rpunkte>(ajahr-bjahr)*2)
+{
+alert(rpunkte+" Rentenpunkte können Sie in "+(ajahr-bjahr)+" Jahren nicht erreichen. Korrigieren Sie die Eingaben!");
+document.rrechner.rpunkte.focus();
+return
+}
+document.rrechner.rpunkte.value=rpunkte.toFixed(4);
+
+z_rentenpunkte=rpunkte/(ajahr-bjahr);
+punkte62=zurechnungszeit*z_rentenpunkte;
+document.rrechner.punkte62.value=punkte62.toFixed(1)+" ";
+
+summe_punkte=punkte62+rpunkte;
+document.rrechner.summe_punkte.value=summe_punkte.toFixed(1)+" ";
+
+ew_rente=((punkte62+rpunkte)*rentenwert)/auslesen(document.rrechner.ewschr.value);
+document.rrechner.erente.value=ew_rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+ew_rente2=ew_rente-abschlag*ew_rente/100;
+document.rrechner.erente1.value=ew_rente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.dat0.value=aktuelles_jahr;
+document.rrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rrechner.dat1.value=rentenwert+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.rrechner, 2).value=safeFormElem(document.rrechner, 2).value.replace(".",",");
+safeFormElem(document.rrechner, 6).value=safeFormElem(document.rrechner, 6).value.replace(".",",");
+
+for (i=8;i<=20;i++)safeFormElem(document.rrechner, i).value=safeFormElem(document.rrechner, i).value.replace(".",",");
+safeFormElem(document.rrechner, 19).value=safeFormElem(document.rrechner, 19).value.replace(".",",");
+
+}
+/***********************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rrechner", calcId: "erwerbsminderungsrente", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>NEBENKOSTENRECHNER | Nebenkosten beim Immobilienkauf </TITLE>
+<META NAME="description" CONTENT="Kaufnebenkosten fallen beim beim Erwerb einer Immobilie an. Berechnen Sie den Gesamtkaufpreis mit Grundsteuer, Maklercourtage und Notarkosten.">
+<META NAME="author" CONTENT="Euphorix">
+<META NAME="Content-Language" CONTENT="de">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/nebenkosten.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+
+document.gest[5].value="";
+for (i=7;i<=12;i++)document.gest[i].value="";
+
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function rechner()
+{
+var k=1;
+var z=1;
+var steuer=0;
+
+k=auslesen(document.gest.kaufpreis.value);
+document.gest.kaufpreis.value=k;
+document.gest.kaufpreis2.value=k+" "+String.fromCharCode(8364)+" ";
+
+st=eval(document.gest.bula.value);
+steuer=k*st/100;
+if (k<=2500)steuer=0;
+document.gest.steuer.value=steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nsatz=auslesen(document.gest.notar.value);document.gest.notar.value=nsatz.toFixed(1);
+nkosten=k*nsatz/100;
+document.gest.notar2.value=nkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+mprov=auslesen(document.gest.makler.value);document.gest.makler.value=mprov.toFixed(1);
+mkosten=k*mprov/100;
+document.gest.makler2.value=mkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.gest.summe.value=(k+steuer+nkosten+mkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.gest.nsumme.value=(steuer+nkosten+mkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.gest.dat0.value=st.toFixed(1)+"% ";
+
+
+/*  Punkt in Komma wandeln */
+
+for (i=2;i<=3;i++)document.gest[i].value=document.gest[i].value.replace(".",",");
+document.gest[8].value=document.gest[8].value.replace(".",",");
+}
+/************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gest.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gest.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+// -->
+
+</script>
+
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="gest">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Nebenkosten Immobilienkauf</h1>
+<div id="kopftext">
+Kaufnebenkosten fallen beim beim Erwerb einer Immobilie an. Berechnen Sie den Gesamtkaufpreis mit Grundsteuer, Maklercourtage und Notarkosten.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Immobilie Nebenkosten-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Bundesland<br>
+<select class="eingabe" name="bula" size="1" onchange="clear_ausgabe()"> 
+<option value="5">Baden-W&uuml;rttemberg&nbsp;</option> 
+<option value="3.5">Bayern&nbsp;</option> 
+<option value="6">Berlin&nbsp;</option> 
+<option value="6.5">Brandenburg&nbsp;</option> 
+<option value="5">Bremen&nbsp;</option> 
+<option value="4.5">Hamburg&nbsp;</option> 
+<option value="6">Hessen&nbsp;</option> 
+<option value="5">Mecklenburg-Vorpommern&nbsp;</option> 
+<option value="5">Niedersachsen&nbsp;</option> 
+<option value="6.5">Nordrhein-Westfalen&nbsp;</option> 
+<option value="5">Rheinland-Pfalz&nbsp;</option> 
+<option value="6.5">Saarland&nbsp;</option> 
+<option value="3.5">Sachsen&nbsp;</option> 
+<option value="5">Sachsen-Anhalt&nbsp;</option> 
+<option value="6.5">Schleswig-Holstein&nbsp;</option> 
+<option value="6.5">Th&uuml;ringen&nbsp;</option> 
+</select><br>
+Kaufpreis&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kaufpreis" value="300000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Notarkosten, Grundbucheintrag&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="notar" value="1.5 " onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+Maklerprovision<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="makler" value="6.0" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen">
+</div>
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Nebenkosten<br>
+<input class="ausgabe_b" type="text" name="nsumme" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+<div id="detail" style="display:none;">
+Kaufpreis<br>
+<input class="ausgabe" type="text" name="kaufpreis2" value="" readonly><br>
++ Grunderwerbsteuer <input style="border:none;text-align:left;background:transparent;" name="dat0" size="4" readonly><br>
+<input class="ausgabe" type="text" name="steuer" value="" readonly><br>
++ Notarkosten<br>
+<input class="ausgabe" type="text" name="notar2" value="" readonly><br>
++ Maklerprovision<br>
+<input class="ausgabe" type="text" name="makler2" value="" readonly><br>
+= Summe<br>
+<input class="ausgabe" type="text" name="summe" value="" readonly><br>
+</div>
+
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grunderwerbsteuer</h2>
+Grunderwerbsteuer wird nach dem Grunderwerbsteuergesetz berechnet. Zu einem Grundstück im Sinne des Grunderwerbsteuergesetzes (GrESt) gehören neben dem Grund und Boden auch die mit dem Grund und Boden fest verbundenen Sachen!
+<br>
+Die <a href="grunderwerbsteuer.html">Grunderwerbsteuer</a> ist in den Bundesländern unterschiedlich. Sie variiert von 3,5% (Bayern, Sachsen) bis 6,5%.
+
+<h2>Maklerkosten</h2>
+Ein Makler erhält für seine erfolgreichen Bemühungen eine Courtage (Maklerprovision). Auftraggeber des Immobilienmaklers sind der Anbieter und/oder der Nachfragende. 
+Der Vertrag mit einem Makler kann schriftlich oder mündlich geschlossen werden.
+Die Höhe der Provision wird nach dem Kaufpreis festgelegt.
+<br>
+Seit dem 23.12.2020 ist gesetzlich geregelt, dass die Maklerprovision geteilt wird. Käufer und Verkäufer übernehmen jeweils 50% der Kosten.
+<p>
+Die Prozentsätze der Maklerprovision unterscheiden sich in den Bundesländern. 
+<ul>
+<li>Berlin 6%</li>
+<li>Hamburg 5,25%</li>
+<li>Bayern 3%</li>
+</ul>
+Diese Prozentsätze sind nicht verpflichtend, sondern dienen nur zur Orientierung.
+
+
+
+<h2>Notarkosten</h2>
+Wenn Sie eine Immobilie erwerben fallen Notar- und Grundbuchkosten an. Diese Kosten sind in verschiedenen Paragraphen der Kostenordnung (KostO) geregelt. Für eine genaue Kostenermittlung sollten Sie einen Notar aufsuchen, der Ihnen die notwendigen Leistungen aufzeigt. Mit einem kalkulatorischen Ansatz von 1,5% sind Sie auf der sicheren Seite! 
+<br>
+Wenn Sie die Notarkosten genau wissen wollen, nutzen Sie meinen <a href="grundbuch-notar-rechner.html">Notarkostenrechner</a>.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

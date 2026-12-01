@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>INFLATIONSRECHNER | Geldentwertung berechnen | Online-Rechner</TITLE>
+<META NAME="description" CONTENT="Kaufkraftverlust durch Inflation! Wie hoch ist der Gegenwartswert (Kaufkraft) einer Rente, die Sie in 15 Jahren erwarten?">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/inflationsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/******************************************************************/
+function init()
+{
+berechne1();
+berechne2();
+}
+/******************************************************************/
+
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=0;i<=2;i++)document.inflationsrechner[i].value="";
+clear_ausgabe();
+}
+/******************************************************************/
+
+/******************************************************************/
+function clear_eingabe2()
+{
+
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=7;i<=10;i++)document.inflationsrechner[i].value="";
+clear_ausgabe2();
+}
+/******************************************************************/
+
+
+
+
+/******************************************************************/
+function clear_ausgabe()
+{
+document.inflationsrechner.barwert.value="";
+document.inflationsrechner.verlust.value="";
+document.inflationsrechner.wertverlust.value="";
+
+}
+/******************************************************************/
+
+/******************************************************************/
+function clear_ausgabe2()
+{
+for (i=14;i<=16;i++)document.inflationsrechner[i].value="";
+
+}
+/******************************************************************/
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return (wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne1()
+{
+k=auslesen(document.inflationsrechner.kapital.value);document.inflationsrechner.kapital.value=k.toFixed(0);
+
+
+
+ip1=auslesen(document.inflationsrechner.zinssatz.value);document.inflationsrechner.zinssatz.value=ip1.toFixed(1);
+t=auslesen(document.inflationsrechner.zeitraum.value);document.inflationsrechner.zeitraum.value=t.toFixed(0);
+barwert=k/Math.pow(1+ip1/100,t);
+barwert=Math.round(barwert);
+
+
+document.inflationsrechner.barwert.value=barwert+" "+String.fromCharCode(8364)+" ";
+document.inflationsrechner.verlust.value=(k-barwert)+" "+String.fromCharCode(8364)+" ";
+
+if (k>0)wertverlust=100*(k-barwert)/k;else wertverlust=0;
+
+document.inflationsrechner.wertverlust.value=wertverlust.toFixed(2)+" % ";
+
+/* Punkt in Komma wandeln */
+
+document.inflationsrechner[2].value=document.inflationsrechner[2].value.replace(".",",");
+document.inflationsrechner[5].value=document.inflationsrechner[5].value.replace(".",",");
+
+
+}
+/*************************************************************************************************/
+
+
+
+/*************************************************************************************************/
+
+function berechne2()
+{
+ip2=auslesen(document.inflationsrechner.inflation2.value);document.inflationsrechner.inflation2.value=ip2.toFixed(1);
+
+
+
+
+anlverm=Math.round(auslesen(document.inflationsrechner.anlverm.value));document.inflationsrechner.anlverm.value=anlverm.toFixed(0);
+anlzins=auslesen(document.inflationsrechner.anlzins.value);document.inflationsrechner.anlzins.value=anlzins.toFixed(1);
+t2=auslesen(document.inflationsrechner.zeit.value);document.inflationsrechner.zeit.value=t2.toFixed(0);
+wert_anlage=Math.round(anlverm*Math.pow(1+anlzins/100,t2));
+barwert_anlage=Math.round(wert_anlage/Math.pow(1+ip2/100,t2));
+document.inflationsrechner.barwert_anlage.value=barwert_anlage+" "+String.fromCharCode(8364)+" ";
+
+startkapital=Math.round(anlverm);
+
+bilanz=Math.round(barwert_anlage);
+document.inflationsrechner.bilanz.value=bilanz+" "+String.fromCharCode(8364)+" ";
+differenz=bilanz-startkapital;
+
+
+document.inflationsrechner.differenz.value=differenz+" "+String.fromCharCode(8364)+" ";
+if (differenz<0)document.inflationsrechner.differenz.style.color="red";
+if (differenz>0)document.inflationsrechner.differenz.style.color="green";
+if (differenz==0)document.inflationsrechner.differenz.style.color="black";
+
+/* Punkt in Komma wandeln */
+
+for (i=9;i<=10;i++)document.inflationsrechner[i].value=document.inflationsrechner[i].value.replace(".",",");
+document.inflationsrechner[2].value=document.inflationsrechner[2].value.replace(".",",");
+
+}
+
+/******************************************************************/
+
+// -->
+</script>
+
+
+</HEAD>
+
+<body onLoad="init()">
+<form action="" name="inflationsrechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Inflationsrechner</h1>
+<div id="kopftext">
+Kaufkraftverlust durch Inflation! Wie hoch ist der Gegenwartswert (Kaufkraft) einer Rente, die Sie in 15 Jahren erwarten?
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Wertverlust, Inflation</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+
+Berechnungszeitraum <br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="zeitraum" value="30" onClick="clear_ausgabe()"></td><td class="td2">Jahr(e)</td></tr></table>
+
+
+Rentenerwartung&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kapital" value="1000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Inflationsrate&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="zinssatz" value="2,7" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne1()" value="berechnen">
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Zuk&uuml;nftige Kaufkraft<br>
+<input class="ausgabe_b"  type="text" name="barwert" value="" readonly><p>
+Kaufkraftverlust&nbsp;<br>
+<input class="ausgabe2"  type="text" name="wertverlust" value="" readonly>
+<input class="ausgabe2" type="text" name="verlust" value="" readonly><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div class="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+<h2>Grundsätzlich</h2>
+Was ist Ihr Geld in der Zukunft wert? Die Guthabenzinsen sind auf einem niedrigen Niveau und die Inflation steigt kontinuierlich. Das Geld der Sparer verliert deutlich an Kaufkraft - wir haben faktisch eine schleichende Enteignung. 
+<br>
+Mit dem Inflationsrechner k&ouml;nnen Sie berechnen, welche Kaufkraft Ihre gerade abgeschlossene Zusatzrente von 500&nbsp;&euro; in z.B. 35 Jahren noch hätte.
+<p>
+Die mittlere Inflationsrate der letzten 10 Jahre war 2,4% (Statista, März&nbsp;2026&nbsp;2,7%).
+
+
+
+<h2>Anlagekapital Wertentwicklung</h2>
+Die Zinsen in Deutschland sind auf einem Tiefpunkt und die Inflationsrate ist hoch.
+Geben Sie Ihr Anlagekapital ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;!
+<br>
+Wenn Sie im Ergebnis negative Betr&auml;ge sehen, sollten Sie Ihr Geld f&uuml;r Dinge ausgeben, die Ihnen <b>jetzt</b> Freude bereiten ;-)
+<p>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Wertentwicklung Anlagekapital</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe2();">l&ouml;schen</a></div>
+
+
+
+Berechnungszeitraum<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="zeit" value="10" onClick="clear_ausgabe2()"></td><td class="td2">Jahr(e)</td></tr></table>
+
+
+Anlagekapital<br>
+<table class="tt"><tr><td><input class="td1"  type="text" name="anlverm" value="20000" onClick="clear_ausgabe2()"></td><td class="td2">&euro;</td></tr></table>
+Verzinsung<br>
+<table class="tt"><tr><td><input class="td1"  type="text" name="anlzins" value="1,0" onClick="clear_ausgabe2()"></td><td class="td2">%</td></tr></table>
+Inflationsrate&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="inflation2" value="2,7" onClick="clear_ausgabe2()"></td><td class="td2">%</td></tr></table>
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne2()" value="berechnen"><br>
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+<div style="display:none">
+Barwert Geldverm&ouml;gen<br>
+<input class="ausgabe"  type="text" name="wert_bar" readonly value=""><br>
+Barwert Anlageverm&ouml;gen<br>
+<input class="ausgabe"  type="text" name="barwert_anlage" readonly value=""><br>
+</div>
+
+
+Kaufkraft nach Berechnungszeitraum<br>
+<input class="ausgabe_b"  type="text" name="bilanz" readonly value=""><br>
+Wertdifferenz<br>
+<input class="ausgabe"  type="text" name="differenz" readonly value=""><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div class="unten"> <!-- Anfang Unten --></div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

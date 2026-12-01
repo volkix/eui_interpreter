@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>AUTOFINANZIERUNG | Autofinanzierungsrechner | Online</title>
+
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnung einer Autofinanzierung mit Anzahlung und Schlussrate. Ermittlung des Restwerts. Lohnt sich Privatleasing?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=utf-8">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/autofinanzierung.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+
+var detailflag="false";
+var monatsrate;
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/************************************************************************/
+
+
+
+/********************************************************************/
+function clear_ergebnis()
+{
+	for(i=8;i<=9;i++)document.finanzrechner.elements[i].value="";
+	for(i=11;i<=14;i++)document.finanzrechner.elements[i].value="";
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function clear_ergebnis2()
+{
+document.finanzrechner.mehrkosten.value="";
+}
+
+/********************************************************************/
+function berechne()
+{
+/* Werte auslesen*/
+np=Math.round(auslesen(document.finanzrechner.neupreis.value));document.finanzrechner.neupreis.value=np;
+rabatt=auslesen(document.finanzrechner.rabatt.value);document.finanzrechner.rabatt.value=rabatt.toFixed(2);
+n=parseFloat(document.finanzrechner.laufzeit.value);
+az=Math.round(auslesen(document.finanzrechner.anzahlung.value));document.finanzrechner.anzahlung.value=az;
+sr=Math.round(auslesen(document.finanzrechner.schlussrate.value));document.finanzrechner.schlussrate.value=sr;
+zinssatz=auslesen(document.finanzrechner.zinssatz.value);document.finanzrechner.zinssatz.value=zinssatz.toFixed(2);
+kp=np-np*rabatt/100;
+document.finanzrechner.kaufpreis.value=kp+" "+String.fromCharCode(8364)+" ";
+
+
+if(sr+az>kp)
+{
+alert("Eingabefehler 1.Angebot! Anzahlung und Schlussrate sind zu hoch, Kaufpreis beachten.");
+document.finanzrechner.anzahlung.focus();
+return;
+}
+
+
+p=zinssatz/100;
+
+/* Rechnung mit Nominalzinssatz, Schlussrate ohne Tilgung */
+kosten_schlussrate=sr*100*(24*p/(24+11*p))/1200;
+document.finanzrechner.kosten_schlussrate.value=kosten_schlussrate.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+K0=kp-az-sr;
+document.finanzrechner.tilgungskredit.value=K0+" "+String.fromCharCode(8364)+" ";
+
+/* Tilgungskredit mit Effektivzinssatz */
+kosten_tilgungskredit=K0*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));if(zinssatz == "0")kosten_tilgungskredit=100*K0/n/100;
+
+document.finanzrechner.kosten_tilgungskredit.value=kosten_tilgungskredit.toFixed(2)+" "+String.fromCharCode(8364)+" "
+monatsrate=kosten_tilgungskredit+kosten_schlussrate;
+document.finanzrechner.monatsrate.value=monatsrate.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+aufwand=n*(kosten_tilgungskredit+kosten_schlussrate)+eval(sr)+az;
+document.finanzrechner.aufwand.value=aufwand.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+document.finanzrechner[1].value=document.finanzrechner[1].value.replace(".",",");
+document.finanzrechner[3].value=document.finanzrechner[3].value.replace(".",",");
+for (i=7;i<=14;i++)document.finanzrechner[i].value=document.finanzrechner[i].value.replace(".",",");
+
+
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.getElementById("detail2").style.display="block";
+document.finanzrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.getElementById("detail2").style.display="none";
+document.finanzrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="finanzrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<!--div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div-->
+
+
+<h1 class="titel">Autofinanzierung, Kredit oder Barzahlung</h1>
+Berechnung einer Autofinanzierung mit Anzahlung und Schlussrate. Ermittlung des Restwerts. Lohnt sich Privatleasing?
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Autofinanzierung-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Fahrzeugneupreis&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="neupreis" value="25000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Rabatt&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" name="rabatt" value="0,00" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Laufzeit <br>
+<select class="eingabe" name="laufzeit" size="1"  onChange="clear_ergebnis()"> 
+<option value="12">12 Monate&nbsp;</option>
+<option value="18">18 Monate&nbsp;</option>
+<option value="24">24 Monate&nbsp;</option>
+<option value="30">30 Monate&nbsp;</option>
+<option value="36">36 Monate&nbsp;</option>
+<option value="42">42 Monate&nbsp;</option>
+<option value="48" selected="selected">48 Monate&nbsp;</option>
+<option value="54">54 Monate&nbsp;</option>
+<option value="60">60 Monate&nbsp;</option>
+<option value="66">66 Monate&nbsp;</option>
+<option value="72">72 Monate&nbsp;</option>
+</select><br>
+Effektiver Zinssatz&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Anzahlung&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="anzahlung" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Schlu&szlig;rate&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="schlussrate" value="5000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" style="width:100%" value="berechnen">
+</div>
+
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Gesamtaufwand<br>
+<input class="ausgabe" name="aufwand" value="" readonly><br>
+Monatsrate<br>
+<input class="ausgabe_b" name="monatsrate" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail1" style="display:none;"><!-- Anfang Detail --> 
+Kaufpreis&nbsp;<br>
+<input class="ausgabe" name="kaufpreis" value="" readonly><br>
+Tilgungskredit&nbsp;<br>
+<input class="ausgabe" name="tilgungskredit" value="" readonly><br>
+Monatlicher Kostenanteil Tilgungskredit&nbsp;<br>
+<input class="ausgabe" name="kosten_tilgungskredit" value="" readonly><br>
+Monatliche Zinskosten der Schlu&szlig;rate&nbsp;<br>
+<input class="ausgabe" name="kosten_schlussrate" value="" readonly><br>
+
+</div><!-- Ende Detail --> 
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+F&uuml;r den Kauf eines Autos werden verschiedene Finanzierungsarten angeboten. Ein Modell ist die Realisierung mit einer Anzahlung, monatlichen Raten und einer Schlusszahlung (Ballonfinanzierung). Diese Schlussrate k&ouml;nnen Sie dann begleichen und das Auto ist Ihr Eigentum. Eine andere Variante ist eine R&uuml;ckkaufvereinbarung mit dem H&auml;ndler. Sie besitzen in diesem Fall das Fahrzeug nicht, sondern zahlen nur f&uuml;r die Nutzungsdauer.
+<p>
+
+Die Berechnung zeigt Ihnen die Rahmendaten wie Kaufpreis und Gesamtaufwand. Die eigentliche Finanzierung besteht aus einem normalen Tilgungskredit und der Schlussrate. Diese Schlussrate ist ein Kredit ohne Tilgung, der nur Kosten verursacht!
+<p>
+Meine Hilfestellung f&uuml;r eine Kaufentscheidung: <a href="autokostenvergleich.html">Betriebskosten vergleichen</a>.
+
+
+<h2>Drei-Wege-Finanzierung</h2>
+Die Drei-Wege-Finanzierung ist eine beliebte M&ouml;glichkeit der Autofinanzierung. Sie k&ouml;nnen sich am Laufzeitende f&uuml;r die weitere Vorgehensweise  entscheiden.
+<ul>
+<li>Sie begleichen die Schlussrate</li>
+<li>Sie geben das Fahrzeug zur&uuml;ck</li>
+<li>Sie finanzieren das Fahrzeug (Schlussrate) weiter</li>
+</ul>
+Ein Nachteil dieser Finanzierungsform ist, dass Sie den Listenpeis zahlen m&uuml;ssen und keinen Rabatt erhalten.
+<p>
+Falls Sie das Auto zur&uuml;ckgeben wollen, kann es sein, dass Sie wegen einer Wertminderung nachzahlen m&uuml;ssen. Bei einer kleinen monatlichen Rate ist die Schlusszahlung relativ hoch und die Anschlussfinanzierung entsprechend teuer.
+
+
+<h2>Ratenkredit</h2>
+Wenn Sie einen normalen Ratenkredit mit meinem Rechner berechnen wollen, setzen Sie Schlussrate und Anzahlung im Rechner auf &quot;Null&quot;. Tragen Sie den Rabatt ein ... wenn Sie keinen aushandeln, haben Sie einen Fehler gemacht. 10% bis 20% sind beim Kauf eines Neuwagens m&ouml;glich! Gehen Sie zum n&auml;chsten Anbieter ... Konkurrenz belebt das Gesch&auml;ft&nbsp;;-)
+
+
+<h2>Restschuldversicherung</h2>
+Wenn im Angebot des Autoh&auml;ndlers die Rate h&ouml;her ist als die errechnete Rate mit meinem Rechner, sollten Sie das &quot;kleingedruckte&quot; im Kaufvertrag lesen. Bei Kreditgesch&auml;ften mit einer Schlussrate wird gerne mit einer Restschuld- oder Ratenschutzversicherung gearbeitet.
+<br>
+Diese Versicherung ist eine zus&auml;tzliche Einnahmequelle f&uuml;r Banken und bei kurzer Laufzeit absolut unn&ouml;tig.
+Die Versicherungspr&auml;mie wird als Einmal Betrag der Kreditsumme zugeschlagen.
+Die Kosten sind nicht im Effektivzins angegeben und  verschleiern die tats&auml;chliche Darlehensh&ouml;he! 
+<br>
+Bestehen Sie darauf, dass die Restschuldversicherung gesondert ausgewiesen wird. Nur so k&ouml;nnen Sie Angebote vergleichen.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>STEUERRECHNER | Einkommensteuer 2027 2026 2025 ... | Online</TITLE>
+<META NAME="description" CONTENT="STEUERRECHNER - einfache Berechnung der Lohn- und Einkommensteuer (EkSt) nach aktuellen Vorgaben. Sie brauchen keine Steuertabelle!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/steuer.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script type="text/javascript">
+<!--
+
+var kigeld2025=new Array(0,127.5,255,382.5,510,637.5,765,892.5,1020,1147.5,1275,1402.5,1530);
+var kigeld2026=new Array(0,129.5,259,388.5,518,647.5,777,906.5,1036,1165.5,1295,1424.5,1554);
+var kigeld2027=new Array(0,133.5,267,400.5,534,667.5,801,934.5,1068,1201.5,1335,1468.5,1602);
+
+
+var taste=new Array();
+var steuer=0;
+var zve=0;
+var steuerjahr=2027;
+var sparerpauschbetrag=850;
+
+var split=1;
+var steuerzahlung;
+var vorpausch;
+
+var krv=0;
+var pvk=0;
+var pvks=0;
+
+var region="west";
+
+
+
+var brutto1=0;
+var brutto2=0;
+var steuerbasis=0;
+var impressionen=0;
+var detailflag="false";
+
+
+/********************************************************************/
+function splitting_einaus()
+{
+
+split=parseFloat(document.rechner.splitting.value);
+
+if (split==2)
+{
+document.getElementById("p1").disabled=false;
+document.getElementById("p2").disabled=false;
+document.getElementById("p3").disabled=false;
+document.getElementById("p4").disabled=false;
+document.getElementById("p5").disabled=false;
+document.getElementById("p6").disabled=false;
+document.getElementById("p7").disabled=false;
+document.getElementById("p8").disabled=false;
+document.getElementById("p9").disabled=false;
+document.getElementById("p10").disabled=false;
+document.getElementById("p11").disabled=false;
+document.getElementById("p12").disabled=false;
+document.getElementById("p13").disabled=false;
+document.getElementById("p14").disabled=false;
+document.getElementById("p16").disabled=false;
+document.getElementById("p17").disabled=false;
+
+
+
+document.getElementById("p1").style.color="maroon";
+document.getElementById("p2").style.color="maroon";
+document.getElementById("p3").style.color="maroon";
+document.getElementById("p4").style.color="maroon";
+document.getElementById("p5").style.color="maroon";
+document.getElementById("p6").style.color="maroon";
+document.getElementById("p7").style.color="maroon";
+document.getElementById("p8").style.color="maroon";
+document.getElementById("p9").style.color="maroon";
+document.getElementById("p10").style.color="maroon";
+document.getElementById("p11").style.color="maroon";
+document.getElementById("p12").style.color="maroon";
+document.getElementById("p13").style.color="maroon";
+document.getElementById("p14").style.color="maroon";
+document.getElementById("p16").style.color="maroon";
+document.getElementById("p17").style.color="maroon";
+
+
+}
+else 
+{
+
+document.getElementById("p1").disabled=true;
+document.getElementById("p2").disabled=true;
+document.getElementById("p3").disabled=true;
+document.getElementById("p4").disabled=true;
+document.getElementById("p5").disabled=true;
+document.getElementById("p6").disabled=true;
+document.getElementById("p7").disabled=true;
+document.getElementById("p8").disabled=true;
+document.getElementById("p9").disabled=true;
+document.getElementById("p10").disabled=true;
+document.getElementById("p11").disabled=true;
+document.getElementById("p12").disabled=true;
+document.getElementById("p13").disabled=true;
+document.getElementById("p14").disabled=true;
+document.getElementById("p16").disabled=true;
+document.getElementById("p17").disabled=true;
+
+
+
+document.getElementById("p1").style.color="#DDD";
+document.getElementById("p2").style.color="#DDD";
+document.getElementById("p3").style.color="#DDD";
+document.getElementById("p4").style.color="#DDD";
+document.getElementById("p5").style.color="#DDD";
+document.getElementById("p6").style.color="#DDD";
+document.getElementById("p7").style.color="#DDD";
+document.getElementById("p8").style.color="#DDD";
+document.getElementById("p9").style.color="#DDD";
+document.getElementById("p10").style.color="#DDD";
+document.getElementById("p11").style.color="#DDD";
+document.getElementById("p12").style.color="#DDD";
+document.getElementById("p13").style.color="#DDD";
+document.getElementById("p14").style.color="#DDD";
+document.getElementById("p16").style.color="#DDD";
+document.getElementById("p17").style.color="#DDD";
+
+
+}
+
+
+clear_ergebnis();
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+
+/********************************************************************/
+
+
+/********************************************************************/
+
+/* nur für Gewerbeeinnahmen */
+function auslesen2(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(wert);
+}
+
+/********************************************************************/
+
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/********************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=16;i<=55;i++)document.rechner.elements[i].value="";
+
+clear_ergebnis();
+
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function clear_ergebnis()
+{
+
+
+document.rechner.elements[58].value="";
+for (i=60;i<=91;i++)document.rechner.elements[i].value="";
+
+
+
+if (document.rechner.selectKinderfrei.selectedIndex==0)
+{
+document.getElementById("gp1").style.display="none";
+document.getElementById("gp2").style.display="none";
+}
+else 
+{
+document.getElementById("gp1").style.display="";
+document.getElementById("gp2").style.display="";
+}
+
+
+
+if (document.rechner.kirche.selectedIndex==0)
+{
+document.getElementById("kist_anzeige1").style.display="none";
+document.getElementById("kist_anzeige2").style.display="none";
+}
+else 
+{
+document.getElementById("kist_anzeige1").style.display="";
+document.getElementById("kist_anzeige2").style.display="";
+}
+
+if (document.rechner.rente[1].checked==true)
+{
+document.getElementById("rente1").style.display="";
+document.getElementById("rente2").style.display="";
+document.getElementById("rente3").style.display="";
+}
+
+
+if (document.rechner.rente[0].checked==true) 
+{
+document.getElementById("rente1").style.display="none";
+document.getElementById("rente2").style.display="none";
+document.getElementById("rente3").style.display="none";
+document.rechner.rente1.value="0";
+document.rechner.rente2.value="0";
+document.rechner.rente1_frei.value="0";
+document.rechner.rente2_frei.value="0";
+}
+
+if (document.rechner.lohnersatz[1].checked==true)
+{
+document.getElementById("lohnersatz1").style.display="";
+}
+if (document.rechner.lohnersatz[0].checked==true)
+{
+document.getElementById("lohnersatz1").style.display="none";
+document.rechner.lohnersatz1.value="0";
+document.rechner.lohnersatz2.value="0";
+}
+
+if (document.rechner.gewerbe[1].checked==true)
+{
+document.getElementById("gewerbe1").style.display="";
+document.getElementById("gewerbe2").style.display="";
+}
+if (document.rechner.gewerbe[0].checked==true)
+{
+document.getElementById("gewerbe1").style.display="none";
+document.getElementById("gewerbe2").style.display="none";
+document.rechner.gewerbeeinnahmen.value="0";
+document.rechner.hebesatz.value="0";
+}
+
+if (document.rechner.dienste[1].checked==true)
+{
+document.getElementById("dienste1").style.display="";
+document.getElementById("dienste2").style.display="";
+}
+if (document.rechner.dienste[0].checked==true)
+{
+document.getElementById("dienste1").style.display="none";
+document.getElementById("dienste2").style.display="none";
+document.rechner.handwerker.value="0";
+}
+
+if (document.rechner.zinsen[1].checked==true)
+{
+document.getElementById("zinsen1").style.display="";
+document.getElementById("zinsen2").style.display="";
+}
+if (document.rechner.zinsen[0].checked==true)
+{
+document.getElementById("zinsen1").style.display="none";
+document.getElementById("zinsen2").style.display="none";
+document.rechner.kapitalertrag.value="0";
+}
+
+if (document.rechner.partei[1].checked==true)
+{
+document.getElementById("spende1").style.display="";
+document.getElementById("spende2").style.display="";
+}
+if (document.rechner.partei[0].checked==true)
+{
+document.getElementById("spende1").style.display="none";
+document.getElementById("spende2").style.display="none";
+document.rechner.parteienspende.value="0";
+}
+
+if ((document.rechner.splitting.selectedIndex==1)&&(document.rechner.selectKinderfrei.selectedIndex>0))
+{
+document.getElementById("allein1").style.display="";
+document.getElementById("allein2").style.display="";
+
+}
+else
+{
+document.getElementById("allein1").style.display="none";
+document.getElementById("allein2").style.display="none";
+}
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function berechnen()
+{
+
+steuerjahr=parseFloat(document.rechner.steuerjahr.value);
+splitting_einaus();
+
+
+werbungskostenpauschbetrag=1230;
+if (steuerjahr>2026)werbungskostenpauschbetrag=1430;
+
+
+
+/* Bruttoeinkommen */
+	brutto1=auslesen(document.rechner.brutto1.value);
+	document.rechner.brutto1.value=brutto1;
+
+	brutto2=auslesen(document.rechner.brutto2.value);
+	document.rechner.brutto2.value=brutto2;
+	if (split==1)brutto2=0;
+
+
+
+/* Gewerbe Einnahmen */
+	gewerbeeinnahmen=auslesen2(document.rechner.gewerbeeinnahmen.value);
+	document.rechner.gewerbeeinnahmen.value=gewerbeeinnahmen;
+
+	
+
+/* Renten */
+	rente1=auslesen(document.rechner.rente1.value);
+	document.rechner.rente1.value=rente1;
+	rente2=auslesen(document.rechner.rente2.value);
+	document.rechner.rente2.value=rente2;
+	if (split==1){rente2=0;}
+	renten=rente1+rente2;
+
+	rente1_frei=auslesen(document.rechner.rente1_frei.value);
+	if (rente1_frei>rente1)
+		{	
+		alert("Rentenfreibetrag Steuerzahler zu hoch!");
+		document.rechner.rente1_frei.focus();		
+		return;
+		}
+
+	document.rechner.rente1_frei.value=rente1_frei;
+	rente2_frei=auslesen(document.rechner.rente2_frei.value);
+	if (rente2_frei>rente2)
+		{	
+		alert("Rentenfreibetrag Ehegatte zu hoch!");
+		document.rechner.rente2_frei.focus();		
+		return;
+		}
+
+	document.rechner.rente2_frei.value=rente2_frei;
+
+	if (split==1){rente2_frei=0;}
+	renten_frei=rente1_frei+rente2_frei;
+
+	document.rechner.ausgabe_rentenfreibetrag.value=renten_frei+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Lohnersatz */
+	lohnersatz1=auslesen(document.rechner.lohnersatz1.value);
+	document.rechner.lohnersatz1.value=lohnersatz1;
+
+	lohnersatz2=auslesen(document.rechner.lohnersatz2.value);
+	document.rechner.lohnersatz2.value=lohnersatz2;
+
+	if (split==1)lohnersatz2=0;
+	lohnersatz=lohnersatz1+lohnersatz2;
+
+	brutto=brutto1+brutto2+gewerbeeinnahmen+renten;	
+	document.rechner.ausgabe_bruttoeinkommen.value=brutto+" "+String.fromCharCode(8364)+" ";
+
+
+/* Werbungskosten */
+	werbung1=auslesen(document.rechner.werbung1.value);
+	document.rechner.werbung1.value=werbung1;
+
+	werbung2=auslesen(document.rechner.werbung2.value);
+	document.rechner.werbung2.value=werbung2;
+
+
+	if (split==1)werbung2=0;
+	werbungskosten=werbung1+werbung2;
+	document.rechner.ausgabe_werbungskosten.value=werbungskosten+" "+String.fromCharCode(8364)+" ";
+
+
+/* Entlastungsbetrag Alleinerziehende */
+	entlastungsbetrag=0;
+
+	if ((document.rechner.splitting.selectedIndex==1)&&(document.rechner.selectKinderfrei.selectedIndex>0))
+		{
+		eb=1908;
+		if (steuerjahr==2025)eb=4260;
+		if (steuerjahr==2026)eb=4260;
+		if (steuerjahr==2027)eb=4260;
+		if (document.rechner.selectKinderfrei.selectedIndex>=1)entlastungsbetrag=eb;
+		if (document.rechner.selectKinderfrei.selectedIndex>=3)entlastungsbetrag=eb+240;
+		if (document.rechner.selectKinderfrei.selectedIndex>=5)entlastungsbetrag=eb+480;
+		if (document.rechner.selectKinderfrei.selectedIndex>=7)entlastungsbetrag=eb+720;
+		if (document.rechner.selectKinderfrei.selectedIndex>=9)entlastungsbetrag=eb+960;
+		if (document.rechner.selectKinderfrei.selectedIndex>=11)entlastungsbetrag=eb+1200;
+		}
+	if (document.rechner.eingabe_alleinerziehend.checked==false)entlastungsbetrag=0;
+	document.rechner.ausgabe_alleinerziehend.value=entlastungsbetrag+" "+String.fromCharCode(8364)+" ";
+
+
+/* Altersentlastung */
+	altersentlastung1=auslesen(document.rechner.altersentlastung1.value);
+	document.rechner.altersentlastung1.value=altersentlastung1;
+
+	altersentlastung2=auslesen(document.rechner.altersentlastung2.value);
+	document.rechner.altersentlastung2.value=altersentlastung2;
+
+
+	if (split==1)altersentlastung2=0;
+	altersentlastung=altersentlastung1+altersentlastung2;
+	document.rechner.ausgabe_altersentlastung.value=altersentlastung+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Versorgungsfreibetrag */
+	versorgungsfreibetrag1=auslesen(document.rechner.versorgungsfreibetrag1.value);
+	document.rechner.versorgungsfreibetrag1.value=versorgungsfreibetrag1;
+	versorgungsfreibetrag2=auslesen(document.rechner.versorgungsfreibetrag2.value);
+	document.rechner.versorgungsfreibetrag2.value=versorgungsfreibetrag2;
+	if (split==1)versorgungsfreibetrag2=0;
+	versorgungsfreibetrag=versorgungsfreibetrag1+versorgungsfreibetrag2;
+	document.rechner.ausgabe_versorgungsfreibetrag.value=versorgungsfreibetrag+" "+String.fromCharCode(8364)+" ";
+
+/* Sonderausgabenpauschbetrag */
+	sonderausgabenpauschbetrag=split*36;
+
+
+/* Sonstige Sonderausgaben */
+
+	sonstige_sonderausgaben=auslesen(document.rechner.sonstige_sonderausgaben.value);
+	document.rechner.sonstige_sonderausgaben.value=sonstige_sonderausgaben;	
+	document.rechner.ausgabe_sonstige_sonderausgaben.value=sonstige_sonderausgaben+" "+String.fromCharCode(8364)+" ";	
+
+
+
+/* Kirchensteuer */
+
+	getilgte_kirchensteuer1=auslesen(document.rechner.getilgte_kirchensteuer1.value);
+	document.rechner.getilgte_kirchensteuer1.value=getilgte_kirchensteuer1;
+	getilgte_kirchensteuer2=auslesen(document.rechner.getilgte_kirchensteuer2.value);
+	document.rechner.getilgte_kirchensteuer2.value=getilgte_kirchensteuer2;
+	if (split==1)getilgte_kirchensteuer2=0;
+	kirchensteuer_getilgt=getilgte_kirchensteuer1+getilgte_kirchensteuer2;
+
+	if (document.rechner.kirche.selectedIndex==0)kirchensteuer_getilgt=0;
+	document.rechner.ausgabe_kirchensteuer_getilgt.value=kirchensteuer_getilgt+" "+String.fromCharCode(8364)+" ";
+
+	
+	sonderausgabenkirchensteuer=kirchensteuer_getilgt-sonderausgabenpauschbetrag;
+	if (sonderausgabenkirchensteuer<0)sonderausgabenkirchensteuer=0;
+	document.rechner.ausgabe_sonderausgabenkirchensteuer.value=sonderausgabenkirchensteuer+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Spende an Parteien */
+	parteienspende=auslesen(document.rechner.parteienspende.value);
+	document.rechner.parteienspende.value=parteienspende;	
+	steuerabzug_parteienspende=parteienspende/2;
+	document.rechner.ausgabe_parteienspende.value=steuerabzug_parteienspende+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Haushaltsnahe Leistungen, Steuerabzug Handwerker */
+	handwerker=auslesen(document.rechner.handwerker.value);
+	document.rechner.handwerker.value=handwerker;	
+	if (handwerker>28250)handwerker=28250;
+	steuerabzug_handwerker=Math.round(handwerker*0.2);
+	document.rechner.ausgabe_handwerker.value=steuerabzug_handwerker+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Hebesatz und  Gewerbesteuer */
+	hebesatz=auslesen(document.rechner.hebesatz.value);
+	document.rechner.hebesatz.value=hebesatz;
+
+	if (hebesatz>380)hebesatz=380;	
+
+	/* Gewerbeeinnahmen auf volle 100 &euro; abrunden */
+	gewerbeeinnahmen=100*Math.floor(gewerbeeinnahmen/100);
+	gewerbefreibetrag=24500;
+	gewerbesteuer=Math.floor((gewerbeeinnahmen-gewerbefreibetrag)*0.035)*hebesatz/100;
+	if (gewerbesteuer<=0)gewerbesteuer=0;
+	document.rechner.ausgabe_gewerbe.value=gewerbesteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/* Kapitalertrag */
+        kapitalertrag=auslesen(document.rechner.kapitalertrag.value);
+	document.rechner.kapitalertrag.value=kapitalertrag;	
+
+
+
+/*  Vorsorgeaufwendungen  */
+	rentenversicherung1=auslesen(document.rechner.rentenversicherung1.value);
+	document.rechner.rentenversicherung1.value=rentenversicherung1;
+	rentenversicherung2=auslesen(document.rechner.rentenversicherung2.value);
+	document.rechner.rentenversicherung2.value=rentenversicherung2;
+	if (split==1)rentenversicherung2=0;
+	rentenversicherung=rentenversicherung1+rentenversicherung2;
+
+	arbeitslosenversicherung1=auslesen(document.rechner.arbeitslosenversicherung1.value);
+	document.rechner.arbeitslosenversicherung1.value=arbeitslosenversicherung1;
+	arbeitslosenversicherung2=auslesen(document.rechner.arbeitslosenversicherung2.value);
+	document.rechner.arbeitslosenversicherung2.value=arbeitslosenversicherung2;
+	if (split==1)arbeitslosenversicherung2=0;
+	arbeitslosenversicherung=arbeitslosenversicherung1+arbeitslosenversicherung2;
+
+
+	krankenversicherung1=auslesen(document.rechner.krankenversicherung1.value);
+	document.rechner.krankenversicherung1.value=krankenversicherung1;
+//	if (rente1<1)krankenversicherung1=krankenversicherung1;
+
+
+	krankenversicherung2=auslesen(document.rechner.krankenversicherung2.value);
+	document.rechner.krankenversicherung2.value=krankenversicherung2;
+//	if (rente2<1)krankenversicherung2=krankenversicherung2;
+
+	if (split==1)krankenversicherung2=0;
+
+
+	if (document.rechner.kg_anspruch1.selectedIndex==0)krankenversicherung1=0.96*krankenversicherung1
+	if (document.rechner.kg_anspruch2.selectedIndex==0)krankenversicherung2=0.96*krankenversicherung2
+
+	krankenversicherung=krankenversicherung1+krankenversicherung2;
+
+
+/*	
+	krankengeld1=auslesen(document.rechner.krankengeld1.value);
+	document.rechner.krankengeld1.value=krankengeld1;
+	
+	krankengeld2=auslesen(document.rechner.krankengeld2.value);
+	document.rechner.krankengeld2.value=krankengeld2;
+
+	if (split==1)krankengeld2=0;
+	krankengeld=krankengeld1+krankengeld2;
+
+	kuerzungsbetrag=Math.floor(0.04*(krankenversicherung1-krankengeld1+krankenversicherung2-krankengeld2))
+*/
+
+
+
+	pflegeversicherung1=auslesen(document.rechner.pflegeversicherung1.value);
+	document.rechner.pflegeversicherung1.value=pflegeversicherung1;
+	pflegeversicherung2=auslesen(document.rechner.pflegeversicherung2.value);
+	document.rechner.pflegeversicherung2.value=pflegeversicherung2;
+	if (split==1)pflegeversicherung2=0;
+	pflegeversicherung=pflegeversicherung1+pflegeversicherung2;
+
+
+	basisrentenversicherung1=auslesen(document.rechner.basisrentenversicherung1.value);
+	document.rechner.basisrentenversicherung1.value=basisrentenversicherung1;
+
+	basisrentenversicherung2=auslesen(document.rechner.basisrentenversicherung2.value);
+	document.rechner.basisrentenversicherung2.value=basisrentenversicherung2;
+	if (split==1)basisrentenversicherung2=0;
+	basisrentenversicherung=basisrentenversicherung1+basisrentenversicherung2;
+
+
+	altersvorsorge=Math.ceil(((2*rentenversicherung+basisrentenversicherung)*(0.7+(steuerjahr-2010)*0.02))-rentenversicherung);
+	if (steuerjahr>=2023)altersvorsorge=Math.ceil((2*rentenversicherung+basisrentenversicherung)-rentenversicherung);
+	document.rechner.ausgabe_altersvorsorge.value=altersvorsorge+" "+String.fromCharCode(8364)+" ";
+
+/*Rundung wegen 4%*/
+krankenversicherung=Math.round(krankenversicherung)
+
+	if ((krankenversicherung+pflegeversicherung)<(split*1900))
+		{		
+		gesundheitsvorsorge=krankenversicherung+pflegeversicherung+arbeitslosenversicherung;
+		if (gesundheitsvorsorge>(split*1900))gesundheitsvorsorge=split*1900;
+		}
+		else
+		gesundheitsvorsorge=Math.ceil(krankenversicherung+pflegeversicherung);
+	document.rechner.ausgabe_gesundheitsvorsorge.value=gesundheitsvorsorge+" "+String.fromCharCode(8364)+" ";
+
+
+	vorsorge=sonstige_sonderausgaben+gesundheitsvorsorge+altersvorsorge+sonderausgabenkirchensteuer;
+
+
+/* Vorauszahlungen */
+
+	/* Einkommensteuer */	
+	getilgte_steuer1=auslesen(document.rechner.getilgte_steuer1.value);
+	document.rechner.getilgte_steuer1.value=getilgte_steuer1;	
+	getilgte_steuer2=auslesen(document.rechner.getilgte_steuer2.value);
+	document.rechner.getilgte_steuer2.value=getilgte_steuer2;
+	if (split==1)getilgte_steuer2=0;
+
+	steuer_voraus=auslesen(document.rechner.steuer_voraus.value);
+	document.rechner.steuer_voraus.value=steuer_voraus;
+
+	steuer_getilgt=getilgte_steuer1+getilgte_steuer2+steuer_voraus;
+	document.rechner.ausgabe_steuer_getilgt.value=steuer_getilgt+" "+String.fromCharCode(8364)+" ";
+
+
+
+	/* Solidaritätsbeitrag */	
+	getilgter_soli1=auslesen(document.rechner.getilgter_soli1.value);
+	document.rechner.getilgter_soli1.value=getilgter_soli1;
+	getilgter_soli2=auslesen(document.rechner.getilgter_soli2.value)
+	document.rechner.getilgter_soli2.value=getilgter_soli2;
+	if (split==1)getilgter_soli2=0;
+	soli_voraus=auslesen(document.rechner.soli_voraus.value);
+	document.rechner.soli_voraus.value=soli_voraus;
+
+
+	soli_getilgt=getilgter_soli1+getilgter_soli2+soli_voraus;
+	document.rechner.ausgabe_soli_getilgt.value=soli_getilgt+" "+String.fromCharCode(8364)+" ";
+
+
+
+	/* Kirchensteuer */
+/*
+	getilgte_kirchensteuer1=auslesen(document.rechner.getilgte_kirchensteuer1.value);
+	document.rechner.getilgte_kirchensteuer1.value=getilgte_kirchensteuer1;
+	getilgte_kirchensteuer2=auslesen(document.rechner.getilgte_kirchensteuer2.value);
+	document.rechner.getilgte_kirchensteuer2.value=getilgte_kirchensteuer2;
+	if (split==1)getilgte_kirchensteuer2=0;
+	kirchensteuer_getilgt=getilgte_kirchensteuer1+getilgte_kirchensteuer2;
+	document.rechner.ausgabe_kirchensteuer_getilgt.value=kirchensteuer_getilgt+" "+String.fromCharCode(8364)+" ";
+*/
+
+
+
+/* Kinderfreibetrag*/
+	if (steuerjahr==2025)kinderfreibetrag=parseFloat(document.rechner.selectKinderfrei.value)*4800;
+	if (steuerjahr==2026)kinderfreibetrag=parseFloat(document.rechner.selectKinderfrei.value)*4878;
+	if (steuerjahr==2027)kinderfreibetrag=parseFloat(document.rechner.selectKinderfrei.value)*5028;
+
+	document.rechner.ausgabe_kinderfreibetrag.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Steuerberechnung ohne Kinderfreibetrag*/
+
+	steuermindernde_abgaben=werbungskosten+vorsorge+versorgungsfreibetrag+altersentlastung+renten_frei+entlastungsbetrag
+	zve=brutto-steuermindernde_abgaben;
+	zve=zve/split;
+	steuer_oki=Math.floor(split*steuerberechnung());
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test3.value=steuer_oki.toFixed(2);
+
+
+
+
+/* Steuerberechnung mit Kinderfreibetrag*/
+
+	zve=brutto-steuermindernde_abgaben-kinderfreibetrag;
+	zve=zve/split;
+	steuer_mki=Math.floor(split*steuerberechnung());
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test4.value=steuer_mki.toFixed(2);
+
+
+/* Differenz mit Kinderfreibetrag*/
+
+	steuerdiff=steuer_oki-steuer_mki;
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test5.value=steuerdiff.toFixed(2);
+
+
+
+	/* Lohnersatzleistung */
+	zve=brutto-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-entlastungsbetrag+lohnersatz;
+	zve=zve/split;
+	steuer_oki_lohnersatz=Math.floor(split*steuerberechnung());
+
+	/* Lohnersatzleistung */
+	zve=brutto-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-kinderfreibetrag-entlastungsbetrag+lohnersatz;
+	zve=zve/split;
+	steuer_mki_lohnersatz=Math.floor(split*steuerberechnung());
+
+
+
+
+/* Kindergeld*/
+	if (steuerjahr==2025)kindergeld=12*kigeld2025[parseFloat(document.rechner.selectKinderfrei.value)];
+	if (steuerjahr==2026)kindergeld=12*kigeld2026[parseFloat(document.rechner.selectKinderfrei.value)];
+	if (steuerjahr==2027)kindergeld=12*kigeld2027[parseFloat(document.rechner.selectKinderfrei.value)];
+
+
+/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test6.value=(kindergeld).toFixed(2);
+
+
+
+/* Günstigerprüfung Kinderfreibeträge oder Kindergeld*/
+
+	if (kindergeld<steuerdiff)
+	{	
+		einkommensteuer=steuer_mki;
+		document.rechner.ausgabe_kinderfreibetrag.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";	;
+		document.rechner.ausgabe_kindergeld.value=kindergeld+" "+String.fromCharCode(8364)+" ";
+		einkommensteuer_lohnersatz=steuer_mki_lohnersatz;
+
+	}	
+	else  
+	{
+		einkommensteuer=steuer_oki;
+		document.rechner.ausgabe_kinderfreibetrag.value=0+" "+String.fromCharCode(8364)+" ";	
+		document.rechner.ausgabe_kindergeld.value=0+" "+String.fromCharCode(8364)+" ";
+		einkommensteuer_lohnersatz=steuer_oki_lohnersatz;
+	}
+
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test7.value=einkommensteuer.toFixed(2);
+
+
+
+	ausgabe_zv_einkommen=brutto-parseFloat(document.rechner.ausgabe_kinderfreibetrag.value)-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-entlastungsbetrag;
+
+
+
+	if (ausgabe_zv_einkommen<=0)ausgabe_zv_einkommen=0.001;
+
+	document.rechner.ausgabe_zv_einkommen.value=ausgabe_zv_einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.rechner.ausgabe_einkommensteuer.value=einkommensteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+	steuersatz_t=100*einkommensteuer/ausgabe_zv_einkommen;
+	document.rechner.steuersatz_t.value="("+steuersatz_t.toFixed(2)+" %)"
+
+
+	steuersatz_mit_lohnersatz=einkommensteuer_lohnersatz/(ausgabe_zv_einkommen+lohnersatz);
+	/*Testausgabe unterhalb des Rechners*/	
+	document.rechner.test8.value=(100*steuersatz_mit_lohnersatz).toFixed(3);
+
+	steuersatz_ohne_lohnersatz=einkommensteuer/ausgabe_zv_einkommen;
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test9.value=(100*steuersatz_ohne_lohnersatz).toFixed(3);
+
+
+
+	mehrbelastung_lohnersatz=Math.round(steuersatz_mit_lohnersatz*ausgabe_zv_einkommen-einkommensteuer);	
+	document.rechner.ausgabe_progressionsaufschlag.value=mehrbelastung_lohnersatz+" "+String.fromCharCode(8364)+" ";
+
+
+/*Festgesetzte Einkommensteuer*/
+
+	steuer_fest=einkommensteuer+mehrbelastung_lohnersatz-gewerbesteuer-steuerabzug_handwerker+parseFloat(document.rechner.ausgabe_kindergeld.value)-steuerabzug_parteienspende;
+	document.rechner.ausgabe_steuer_fest.value=steuer_fest+" "+String.fromCharCode(8364)+" ";
+
+	steuersatz_f=100*steuer_fest/ausgabe_zv_einkommen;
+	document.rechner.steuersatz_f.value="("+steuersatz_f.toFixed(2)+" %)";
+	steuer_bilanz=steuer_getilgt-steuer_fest;
+	document.rechner.ausgabe_steuer_bilanz.value=steuer_bilanz+" "+String.fromCharCode(8364)+" ";
+
+
+/* Kirchensteuer und Soli ermitteln */
+
+	if (kindergeld<steuerdiff)steuerbasis=steuer_fest;
+		else
+			{
+			zve=brutto-steuermindernde_abgaben-kinderfreibetrag;
+			zve=zve/split;
+			steuerbasis=Math.floor(split*steuerberechnung()+mehrbelastung_lohnersatz-steuerabzug_handwerker-gewerbesteuer-steuerabzug_parteienspende);
+			}
+
+	if (steuerbasis<0)steuerbasis=0;
+	document.rechner.ausgabe_solibemessung.value=steuerbasis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	kistsatz=parseFloat(document.rechner.kirche.value);
+	kirchensteuer=steuerbasis*kistsatz;
+	document.rechner.ausgabe_kirchensteuer_fest.value=kirchensteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	kirchensteuer_bilanz=kirchensteuer_getilgt-kirchensteuer;
+	document.rechner.ausgabe_kirchensteuer_bilanz.value=kirchensteuer_bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	solibeitrag=soli();
+
+	document.rechner.ausgabe_solifest.value=solibeitrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.rechner.ausgabe_steuer_bilanz.value=steuer_bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	soli_bilanz=soli_getilgt-solibeitrag;
+	document.rechner.ausgabe_soli_bilanz.value=soli_bilanz+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Günstigerprüfung bei Kapitalerträgen */
+
+		kapitalertrag=kapitalertrag-sparerpauschbetrag*split;
+		if (kapitalertrag<0)kapitalertrag=0;
+
+		zve=ausgabe_zv_einkommen+kapitalertrag;
+		zve=zve/split;
+		steuer_k1=split*steuerberechnung(); /*mit KAP */
+
+		zve=ausgabe_zv_einkommen;
+		zve=zve/split;
+		steuer_k0=split*steuerberechnung(); /*ohne KAP */
+
+		steuer_diff=steuer_k1-steuer_k0;
+		/*
+		Testausgabe unterhalb des Rechners*/	
+		document.rechner.test1.value=Math.round(steuer_diff);
+
+
+		steuer_k2=Math.floor(kapitalertrag*0.26375);
+		/*
+		Testausgabe unterhalb des Rechners*/		
+		document.rechner.test2.value=steuer_k2.toFixed(0);
+
+		kap_diff=steuer_k2-steuer_diff;
+		if (kap_diff<0)kap_diff=0;
+		document.rechner.ausgabe_kapitalertragsteuer.value=kap_diff.toFixed(0)+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Steuerergebnis */
+	steuerergebnis=Math.round(steuer_bilanz+soli_bilanz+kirchensteuer_bilanz+kap_diff);
+
+	if (steuerergebnis<0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="red";
+		document.rechner.ausgabe_steuerergebnis.value="Nachzahlung "+Math.abs(steuerergebnis).toFixed(0)+" "+String.fromCharCode(8364)+" ";	
+		}
+
+	if (steuerergebnis>0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="green";
+		document.rechner.ausgabe_steuerergebnis.value="Erstattung "+steuerergebnis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+		}
+
+
+		if (steuerergebnis==0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="gray";
+		document.rechner.ausgabe_steuerergebnis.value="ausgeglichen";
+		}
+
+
+/* Grenzsteuersatz */
+		zve=parseFloat(document.rechner.ausgabe_zv_einkommen.value);
+		zve=zve/split;
+		steuer_a=split*steuerberechnung();
+		zve=parseFloat(document.rechner.ausgabe_zv_einkommen.value)+10;
+		zve=zve/split;
+		steuer_b=split*steuerberechnung();
+		grenzsteuersatz=100*(steuer_b-steuer_a)/10
+		document.rechner.ausgabe_steuersatz_grenz.value=grenzsteuersatz.toFixed(2)+" % ";
+
+
+
+/* Punkt in Komma wandeln */
+
+document.rechner.ausgabe_steuersatz_grenz.value=document.rechner.ausgabe_steuersatz_grenz.value.replace(".",",");
+document.rechner.steuersatz_t.value=document.rechner.steuersatz_t.value.replace(".",",");
+document.rechner.steuersatz_f.value=document.rechner.steuersatz_f.value.replace(".",",");
+
+}
+/********************************************************************/
+
+
+
+
+/********************************************************************/
+function soli()
+{
+
+
+s1=18130; 
+s2=0.119
+
+
+	SOLZFREI = s1 * split;
+	if (steuerbasis > SOLZFREI)
+	{
+	SOLZJ =Math.floor(steuerbasis * 0.055);
+	SOLZMIN = (steuerbasis - SOLZFREI) *s2;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	}
+	else
+	SOLZJ=0;
+	soli_soll=Math.round(SOLZJ);
+
+return soli_soll;
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function steuerberechnung()
+{
+
+
+
+if (steuerjahr==2025)
+{
+sparerpauschbetrag=1000;
+x=Math.floor(zve);
+grundfrei=12096;
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfrei) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+}
+
+
+if (steuerjahr==2026)
+{
+sparerpauschbetrag=1000;
+grundfrei=12348;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+}
+
+if (steuerjahr==2027)
+{
+sparerpauschbetrag=1000;
+grundfrei=12564;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+}
+
+
+
+return steuer;
+}
+
+
+/********************************************************************/
+
+
+
+/************************************************************************/
+function message1()
+{
+alert("Die steuerliche Anrechnung des Beitrag wird bei Krankengeldanspruch um 4% gekürzt! Bei Rentnern ist der Beitrag ungekürzt abziehbar.");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message2()
+{
+alert("Sonderausgabenpauschbetrag von 36 Euro (72 Euro verh.) kann immer in Anspruch genommen werden! Kirchensteuer, Ausbildungsfreibetrag, Entlastungsbetrag Alleinerziehende, Unterhaltsleistungen, Steuerberatergebühren");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message3()
+{
+alert("Lohnersatzleistungern sind Arbeitslosengeld, Sonn-, Feiertags- und Nachtschichtzulage, Kurzarbeitergeld, Winterausfallgeld, Insolvenzgeld, Übergangsgeld, Leistungen nach dem Altersteilzeitgesetz, Elterngeld, Mutterschaftsgeld, Zuschuss zum Mutterschaftsgeld, Krankengeld der Krankenversicherung, Verletztengeld.\nDiese Nettozahlungen stehen unter Progressionsvorbehalt und erhöhen Ihre Steuerbelastung bei der Jahressteuerabrechnung.");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message4()
+{
+alert("Wenn Sie keine oder nur geringe Werbungskosten haben, tragen Sie hier den Werbungskostenfreibetrag von\n 1230 Euro ein (Rentner 102 Euro)");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message5()
+{
+alert("Sonstige Sonderausgaben sind z.B. Entlastungsbetrag Alleinerziehende oder Ausbildungsfreibetrag.\nWenn Sie keine Sonderausgaben haben, können Sie aber den Freibetrag 36 Euro (ledig) oder 72 Euro (verh.) eintragen.");
+}
+/************************************************************************/
+
+
+
+
+
+//-->
+</script>
+
+
+</HEAD>
+
+<body onLoad="berechnen(2026)">
+<form action="" name="rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Steuerrechner, Einkommensteuer</h1>
+<div id="kopftext">
+Einfache Berechnung der Lohn- und Einkommensteuer (EkSt) nach aktuellen Vorgaben. Sie brauchen keine Steuertabelle!
+</div>
+
+
+<p>
+<div id="voreinstellung">
+<b>Voreinstellungen</b>
+<br>
+<table><tr>
+<td class="checkborder">Rentner</td>
+<td class="checkborder" align="right">
+<input name="rente" style="align:right" type="radio" checked onclick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="rente" style="align:right" type="radio" onclick="clear_ergebnis()">ja</td>
+</tr><tr>
+<td class="checkborder">Lohnersatzleistungen</td>
+<td class="checkborder" align="right">
+<input name="lohnersatz" style="align:right" type="radio" checked onclick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="lohnersatz" style="align:right" type="radio" onclick="clear_ergebnis()">ja</td>
+</tr><tr>
+<td class="checkborder">Gewerblich t&auml;tig</td>
+<td class="checkborder" align="right">
+<input name="gewerbe" style="align:right" type="radio" checked onclick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="gewerbe" style="align:right" type="radio" onclick="clear_ergebnis()">ja</td>
+</tr><tr>
+<td class="checkborder">Haushaltsnahe Dienstleistungen</td>
+<td class="checkborder" align="right"><nobr>
+<input name="dienste" style="align:right" type="radio" checked onclick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="dienste" style="align:right" type="radio" onclick="clear_ergebnis()">ja</nobr></td>
+</tr><tr>
+<td class="checkborder">Parteienspende</td>
+<td class="checkborder" align="right">
+<input name="partei" style="align:right" type="radio" checked onclick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="partei" style="align:right" type="radio" onclick="clear_ergebnis()">ja</td>
+</tr><tr>
+<td class="checkborder">Zinsertr&auml;ge</td>
+<td class="checkborder" align="right">
+<input name="zinsen" style="align:right" type="radio" checked onClick="clear_ergebnis()">nein&nbsp;&nbsp;
+<input name="zinsen" style="align:right" type="radio" onclick="clear_ergebnis()">ja</td>
+</tr></table>
+</div>
+
+<p>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Einkommensteuer-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+
+
+Status<br>
+<select class="eingabe" name="splitting" size="1" onChange="splitting_einaus()">
+<option value="2" selected="selected">verheiratet&nbsp;</option>
+<option value="1">ledig&nbsp;</option>
+</select>
+<br>
+Kinder<br>
+<select class="eingabe" name="selectKinderfrei" size="1" onChange="clear_ergebnis()">
+<option value="0">keine&nbsp;</option>
+<option value="1">0,5&nbsp;</option>
+<option value="2">1&nbsp;</option>
+<option value="3">1,5&nbsp;</option>
+<option value="4">2&nbsp;</option>
+<option value="5">2,5&nbsp;</option>
+<option value="6">3&nbsp;</option>
+<option value="7">3,5&nbsp;</option>
+<option value="8">4&nbsp;</option>
+<option value="9">4,5&nbsp;</option>
+<option value="10">5&nbsp;</option>
+<option value="11">5,5&nbsp;</option>
+<option value="12">6&nbsp;</option></select>
+<br>
+
+<div id="allein1" style="display:none;">
+<table width="100%"><tr>
+<td class="checkborder">Entlastungsbetrag Alleinerziehende</td>
+<td class="checkborder" align="right"><input name="eingabe_alleinerziehend" style="align:right" class="checkbox" checked="checked" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+</div>
+<br>
+
+Kirchensteuer<br>
+<select class="eingabe" name="kirche" size="1" onChange="clear_ergebnis()">
+<option value="0" selected="selected">keine Kirchensteuer&nbsp;</option>
+<option value="0.08">8% (BW, Bayern)&nbsp;</option>
+<option value="0.09" >9%&nbsp;</option>
+</select>
+<br>
+<br>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Steuerzahler</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Ehepartner</td></tr></table><br>
+
+Jahresbruttoeinkommen<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="brutto1" value="37382" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p1" class="td1" name="brutto2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div id="lohnersatz1" style="display:none;">
+Lohnersatzleistungen <a href="javascript:message3();">Info</a><br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="lohnersatz1" value="900" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p4" class="td1" name="lohnersatz2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="rente1" style="display:none;">
+Jahresbruttorente (Pension)<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="rente1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p3" class="td1" name="rente2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Rentenfreibetrag<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="rente1_frei" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p2" class="td1" name="rente2_frei" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+Altersentlastungbetrag<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="altersentlastung1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p13" class="td1" name="altersentlastung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div id="rente2" style="display:none;">
+Versorgungsfreibetrag<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="versorgungsfreibetrag1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p14" class="td1" name="versorgungsfreibetrag2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div><a href="javascript:message4();">Werbungskosten</a></div>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="werbung1" value="1230" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p12" class="td1" name="werbung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Einbehaltene Steuer<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="getilgte_steuer1" value="2018" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p5" class="td1" name="getilgte_steuer2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Steuer-Vorauszahlung<br>
+<table class="tt2"><tr><td><input type="tel"  class="td1" name="steuer_voraus" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Einbehaltener Soli<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="getilgter_soli1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<table class="tt2"><tr><td><input type="tel" id="p6" class="td1" name="getilgter_soli2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Soli-Vorauszahlung<br>
+<table class="tt2"><tr><td><input type="tel"  class="td1" name="soli_voraus" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div id="kist_anzeige2">
+Einbehaltene Kirchensteuer<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="getilgte_kirchensteuer1" value="150" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p7" class="td1" name="getilgte_kirchensteuer2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+</div>
+<br>
+<b>Geleistete Arbeitnehmerbeitr&auml;ge</b><br><br>
+
+Krankenversicherung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="krankenversicherung1" value="2981" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p8" class="td1" name="krankenversicherung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div><a href="javascript:message1();">Krankengeldanspruch</a></div>
+<select class="eingabe2" name="kg_anspruch1" size="1"   onClick="clear_ergebnis()"><option>ja&nbsp;</option><option>nein&nbsp;</option></select>
+<select class="eingabe2" id="p17" name="kg_anspruch2" size="1"   onClick="clear_ergebnis()"><option>ja&nbsp;</option><option>nein&nbsp;</option></select><br>
+
+Pflegeversicherung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="pflegeversicherung1" value="570" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p9" class="td1" name="pflegeversicherung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Rentenversicherung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="rentenversicherung1" value="3476" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<table class="tt2"><tr><td><input type="tel" id="p10" class="td1" name="rentenversicherung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Arbeitslosenversicherung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="arbeitslosenversicherung1" value="448" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p16" class="td1" name="arbeitslosenversicherung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<br>
+Basisrente (R&uuml;rup)<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="basisrentenversicherung1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" id="p11" class="td1" name="basisrentenversicherung2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+<div>Sonstige Sonderausgaben / <a href="javascript:message5();">Pauschbetrag</a></div>
+<table class="tt"><tr><td><input type="tel" class="td1" name="sonstige_sonderausgaben" value="72" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div id="dienste1" style="display:none;">
+Haushaltsnahe Dienstleistung<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="handwerker" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="zinsen1" style="display:none;">
+Zinsertr&auml;ge<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kapitalertrag" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="gewerbe1" style="display:none;">
+Eink&uuml;nfte aus Gewerbe<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="gewerbeeinnahmen" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Hebesatz Gewerbesteuer<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="hebesatz" value="0" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+</div>
+
+<div id="spende1" style="display:none;">
+Spende an Parteien<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="parteienspende" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+<br><p>
+
+<b>Berechnung für das Jahr</b>&nbsp;<br>
+<select class="eingabe" name="steuerjahr" size="1" style="font-weight:bold" onClick="clear_ergebnis()">
+<option value="2027">2027&nbsp;</option>
+<option value="2026" selected>2026&nbsp;</option>
+<option value="2025">2025&nbsp;</option>
+</select>
+
+<div class="berechnen" style="margin-top:0px">
+<input class="button" type="button" onclick="berechnen()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<b>Steuerergebnis</b><br>
+<input class="ausgabe_b" name="ausgabe_steuerergebnis" value="" readonly><br>
+
+<p>
+<input type="button" class="button" style="width:99%" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+
+<div id="detail1" style="display:none;"> 
+
+Eink&uuml;nfte<br>
+<input class="ausgabe"  name="ausgabe_bruttoeinkommen" readonly><br>
+
+
+<!--div id="lohnersatz2" style="display:none;">
+- Lohnersatzleistung<br>
+<input class="ausgabe" name="ausgabe_lohnersatz" readonly><br>
+</div-->
+
+
+<div id="gp1">
+- Kinderfreibetrag<br>
+<input class="ausgabe"  name="ausgabe_kinderfreibetrag" readonly><br>
+</div>
+
+- Werbungskosten<br>
+<input class="ausgabe"  name="ausgabe_werbungskosten" readonly><br>
+
+
+<div id="rente3" style="display:none;">
+- Rentenfreibetrag <br>
+<input class="ausgabe"  name="ausgabe_rentenfreibetrag" readonly><br>
+
+- Versorgungsfreibetrag <br>
+<input class="ausgabe"  name="ausgabe_versorgungsfreibetrag" readonly><br>
+</div>
+- Altersentlastung <br>
+<input class="ausgabe"  name="ausgabe_altersentlastung" readonly><br>
+<div id="allein2" style="display:none;">
+- Entlastungsbetrag Alleinerziehende <br>
+<input class="ausgabe" name="ausgabe_alleinerziehend" readonly><br>
+</div>
+<br>
+<b>Sonderausgaben</b><br><br>
+- Altersvorsorge<br>
+<input class="ausgabe" name="ausgabe_altersvorsorge" readonly><br>
+- Sonstige Vorsorge<br>
+<input class="ausgabe" name="ausgabe_gesundheitsvorsorge" readonly><br>
+
+<!--
+- Pauschbetrag<br>
+<input class="ausgabe" name="ausgabe_sonderausgabenpauschbetrag" readonly><br-->
+
+
+- Kirchensteuer (Anteil)<br>
+<input class="ausgabe" name="ausgabe_sonderausgabenkirchensteuer" readonly><br>
+- Sonstige Sonderausgaben<br>
+<input class="ausgabe" name="ausgabe_sonstige_sonderausgaben" readonly><br>
+<br>
+<b>Zu versteuerndes Einkommen</b> <br>
+<input class="ausgabe" name="ausgabe_zv_einkommen" readonly><br>
+<b>Tarifliche Einkommensteuer</b> <input class="ausgabe_nl" style="font-size:15px;" name="steuersatz_t" size="8" readonly><br>
+<input class="ausgabe" name="ausgabe_einkommensteuer" readonly><br>
+<div id="gp2">
++ Kindergeldverrechnung (G&uuml;nstigerprüfung)<br>
+<input class="ausgabe"  name="ausgabe_kindergeld" readonly><br>
+</div>
+<div id="lohnersatz3" style="display:none;">
++ Progressionsaufschlag Lohnersatzleistung<br>
+<input class="ausgabe"  name="ausgabe_progressionsaufschlag" readonly><br>
+</div>
+<div id="gewerbe2" style="display:none;">
+- Steuererm&auml;&szlig;igung gewerbliche Eink&uuml;nfte (&sect;&nbsp;35&nbsp;EStG)<br>
+<input class="ausgabe"  name="ausgabe_gewerbe" readonly><br>
+</div>
+<div id="dienste2" style="display:none;">
+- Erm&auml;&szlig;igung Handwerkerleistungen<br>
+<input class="ausgabe"  name="ausgabe_handwerker" readonly><br>
+</div>
+<div id="spende2" style="display:none;">
+- Erm&auml;&szlig;igung Parteienspende<br>
+<input type="tel" class="ausgabe" name="ausgabe_parteienspende"  readonly><br>
+</div>
+
+<b>Festzusetzende Einkommensteuer</b> <input class="ausgabe_nl" style="font-size:15px;" name="steuersatz_f" size="8" readonly> <br>
+<input class="ausgabe"  name="ausgabe_steuer_fest" readonly><br>
+
+
+Getilgt <br>
+<input class="ausgabe"  name="ausgabe_steuer_getilgt" readonly><br>
+<b>Bilanz Einkommensteuer</b> <br>
+<input class="ausgabe"  name="ausgabe_steuer_bilanz" readonly><br>
+<br><br>
+
+Bemessungsgrundlage<br>Solidarit&auml;tszuschlag / Kirchensteuer <br>
+<input class="ausgabe" name="ausgabe_solibemessung" readonly><br>
+
+<b>Festgesetzter Solidarit&auml;tszuschlag</b> <br>
+<input class="ausgabe" name="ausgabe_solifest" readonly><br>
+Getilgt <br>
+<input class="ausgabe"  name="ausgabe_soli_getilgt" readonly><br>
+<b>Bilanz Solidarit&auml;tszuschlag</b> <br>
+<input class="ausgabe"  name="ausgabe_soli_bilanz" readonly><br>
+
+
+<div id="kist_anzeige1" style="display:none;">
+<br>
+<b>Festgesetzte Kirchensteuer</b><br>
+<input class="ausgabe"  name="ausgabe_kirchensteuer_fest" readonly><br>
+Getilgt <br>
+<input class="ausgabe"  name="ausgabe_kirchensteuer_getilgt" readonly><br>
+<b>Bilanz Kirchensteuer</b> <br>
+<input class="ausgabe"  name="ausgabe_kirchensteuer_bilanz" readonly><br>
+</div>
+<br>
+
+<div id="zinsen2" style="display:none;">
+Erstattung Abgeltungsteuer u. Soli<br>
+<input class="ausgabe"  name="ausgabe_kapitalertragsteuer" readonly><br>
+</div>
+
+Grenzsteuersatz<br>
+<input class="ausgabe"  name="ausgabe_steuersatz_grenz" readonly><br>
+
+</div><!--Ende detail1-->
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten">
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<input type="hidden" name="renteneintritt" size="4" value="" readonly>
+
+<div style="display:none">
+<hr>
+<b>Nebenrechnungen im Hintergrund</b><br>
+<table><tr>
+<td>Einkommensteuer ohne Kinderfreibetrag&nbsp;</td><td><input name="test3"></td>
+</tr><tr>
+<td>Einkommensteuer mit Kinderfreibetrag</td><td><input name="test4"></td>
+</tr><tr>
+<td>Differenz</td><td><input name="test5"></td>
+</tr><tr>
+<td>Kindergeld</td><td><input name="test6"></td>
+</tr><tr>
+<td>Günstigerprüfung, Einkommensteuer</td><td><input name="test7"></td>
+</tr><tr>
+<td>Steuersatz  mit Lohnersatz</td><td><input name="test8"></td>
+</tr><tr>
+<td>Steuersatz  ohne Lohnersatz</td><td><input name="test9"></td>
+</tr><tr>
+<td>Einkommensteuer auf Zinsertrag</td><td><input name="test1"></td>
+</tr><tr>
+<td>Abgeltungssteuer auf Zinsertrag</td><td><input name="test2"></td>
+</tr></table>
+<hr>
+</div>
+
+
+<h2>Grundsätzliches</h2>
+Falls Sie Ihr zu versteuerndes Einkommen kennen, k&ouml;nnen Sie meinen einfachen <a href="einkommensteuer.html"><b>Einkommensteuerrechner</b></a> nutzen.
+<br>
+Sie kennen Ihr zu versteuerndes Einkommen nicht und sitzen vor Ihrer j&auml;hrlichen Steuererkl&auml;rung (Lohnsteuerjahresausgleich). Bekommen Sie Steuern erstattet oder m&uuml;ssen Sie nachzahlen?
+<p>
+Es gibt viele gute, kostenpflichtige Steuerprogramme, wie z.B. Wiso Steuersparbuch, Smartsteuer, TAX von Buhl Data etc. Mit meiner Online-Steuerberechnung
+erhalten Sie kostenlos, schnell und &uuml;bersichtlich Ihr vermutliches Steuerergebnis. Der Einkommensteuerrechner f&uuml;r den Erfassungszeitraum 2024 bis 2026 verwendet die aktuellen Vorgaben des Bundesfinanzministeriums.
+<br>
+L&ouml;schen Sie die Defaultwerte.
+
+
+<h2>Kindergeld oder Kinderfreibetrag</h2>
+Geben Sie nur Kinder an, die steuerlich berücksichtigt werden (Kindergeld, Kinderfreibetrag). 
+<ul>
+<li>minderjährige Kinder</li>
+<li>volljährige Kinder in Ausbildung bis zum 25 Lebensjahr
+<li>behinderte Kinder</li>
+</ul>
+
+Bei Kindergeld und  Kinderfreibetrag wird einer Günstigerprüfung durchgeführt. Das Kindergeld erhalten Sie uneingeschränkt. Wenn die Steuerentlastung bei Anrechnung des Kinderfreibetrags größer ist als das gezahlte Kindergeld, mindert der Differenzbetrag die Steuerbelastung. Gutverdiener profitieren von dieser Regelung!
+
+<h2>Kinderbetreuungskosten</h2>
+Kinderbetreuungskosten sind Sonderausgaben.
+Es lassen sich zwei Drittel der Betreuungskosten bis maximal 4.000&nbsp;&euro; pro Kind steuerlich absetzen.
+Diese Absetzungsmöglichkeit gilt nur für Kinder bis einschließlich 14 Jahre. Für behinderte Kinder, die sich nicht selbst versorgen können, entfällt die Alterseinschränkung.
+
+
+<h2>Jahresbruttoeinkommen</h2>
+Bruttolohn einschlie&szlig;lich Sachbez&uuml;ge, siehe elektronische Lohnsteuerbescheinigung Zeile 3.
+
+
+<h2>Lohnersatzleistungen</h2>
+Lohnersatzleistungen (elektronische Lohnsteuerbescheinigung Zeile 15) sind steuerfreie Einkünfte, die dem <a href="progressionsrechner.html">Progressionsvorbehalt</a> unterliegen.
+<p>
+Unter Progressionsvorbehalt stehen:
+<ul>
+<li>Arbeitslosengeld (ALG I)</li>
+<li>Sonn-, Feiertags- und Nachtschichtzulage</li>
+<li>Kurzarbeitergeld</li>
+<li>Winterausfallgeld</li>
+<li>Insolvenzgeld</li>
+<li>&Uuml;bergangsgeld</li>
+<li>Leistungen nach dem Altersteilzeitgesetz</li>
+<li>Elterngeld</li>
+<li>Mutterschaftsgeld, Zuschuss zum Mutterschaftsgeld</li>
+<li>Krankengeld der Krankenversicherung</li>
+<li>Verletztengeld</li>
+</ul>
+<div class="info">
+Diese Eink&uuml;nfte werden nicht direkt besteuert, aber Sie erh&ouml;hen den Steuersatz, mit dem Ihre anderen Einnahmen versteuert werden.
+Siehe unterschiedliche Steuers&auml;tze im Ergebnis f&uuml;r tarifliche- und festgesetzte&nbsp;Einkommensteuer.
+
+</div>
+
+
+<h2>Grundsätzliches</h2>
+Falls Sie Ihr zu versteuerndes Einkommen kennen, k&ouml;nnen Sie meinen einfachen <a href="einkommensteuer.html"><b>Einkommensteuerrechner</b></a> nutzen.
+<br>
+Sie kennen Ihr zu versteuerndes Einkommen nicht und sitzen vor Ihrer j&auml;hrlichen Steuererkl&auml;rung (Lohnsteuerjahresausgleich). Bekommen Sie Steuern erstattet oder m&uuml;ssen Sie nachzahlen?
+<p>
+Es gibt viele gute, kostenpflichtige Steuerprogramme, wie z.B. Wiso Steuersparbuch, Smartsteuer, TAX von Buhl Data etc. Mit meiner Online-Steuerberechnung
+erhalten Sie kostenlos, schnell und &uuml;bersichtlich Ihr vermutliches Steuerergebnis. Der Einkommensteuerrechner f&uuml;r den Erfassungszeitraum 2024 bis 2026 verwendet die aktuellen Vorgaben des Bundesfinanzministeriums.
+<br>
+L&ouml;schen Sie die Defaultwerte.
+
+
+
+<h2>Steuerpflichtiger Rentenanteil</h2> 
+Mit dem Alterseink&uuml;nftegesetz hat sich die Besteuerung der Renten ge&auml;ndert. Wer bis 2005 verrentet wurde muss 50% seiner Rente versteuern. Dieser Anteil steigt bis 2058 auf 100%. Wer z.B 2020 in Rente geht, muss 80% seiner Rente versteuern. Die 20% bleiben dauerhaft als Freibetrag, d.h. bei 10000&nbsp;&euro; Jahresrente bei Renteneintritt haben Sie in den weiteren Jahren immer einen Steuerfreibetrag von 2000&nbsp;&euro;. Den vom Renteneintrittsjahr abh&auml;ngigen Wert k&ouml;nnen Sie mit meinem <a href="rentenbesteuerung.html">Rechner zur Rentenbesteuerung</a> ermitteln.
+
+
+<h2>Zinsertr&auml;ge</h2> 
+
+Die Abgeltungsteuer von 25% und der Solidarit&auml;tsbeitrag werden bereits an der Quelle, d.h. von der Bank abgef&uuml;hrt. Haben Sie bei der Bank f&uuml;r Ihre Zinseinnahmen einen Freistellungsauftrag, 1000&nbsp;&euro; bei Einzelveranlagung, 2000&nbsp;&euro; bei gemeinsamer Veranlagung, so werden nur die Zinsen versteuert, die diesen Betrag &uuml;bersteigen. 
+Der Freistellungsauftrag kann auf unterschiedliche Konten verteilt werden.
+<br>
+
+Bei der Einkommensteuererkl&auml;rung wird mit einer G&uuml;nstigerpr&uuml;fung der Zinsertrag dem steuerbaren Einkommen hinzugef&uuml;gt und die dadurch entstehende Steuermehrbelastung mit der Abgeltungsteuer verglichen. Wenn die Steuermehrbelastung geringer ist als die bereits von der Bank abgef&uuml;hrte Quellensteuer, bekommen Sie den Differenzbetrag erstattet.
+<p>
+<div class="info">
+Der Rechner nimmt diese G&uuml;nstigerpr&uuml;fung auch vor. Bei den Detailergebnissen wird im letzten Feld, &quot;Erstattung Abgeltungsteuer u. Soli&quot;, dieser Differenzbetrag ausgewiesen.
+</div>
+<p>
+Als Rentner mit geringen Einnahmen sollten Sie vom Finanzamt pr&uuml;fen lassen, ob Ihnen eine Nichtveranlagungsbescheinigung zusteht. Mit dieser NV-Bescheinigung gehen Sie zu Ihrer Bank und lassen sich von der Abgeltungsteuer befreien.
+
+<h2>Gewerbeeink&uuml;nfte, Hebesatz</h2> 
+Geben Sie Ihren Gewerbeertrag und den Hebesatz Ihres Gewerbestandorts ein. Der Rechner reduziert diese Einnahmen um den Freibetrag und ermittelt den Gewerbesteuerme&szlig;betrag. Die Gewerbesteuer ergibt sich aus einer Multiplikation mit dem Hebesatz. Die Gewerbesteuer wird bis zu einem Hebesatz von 380% von der Steuerschuld abgezogen.
+
+
+<h2>Einkommensteuer, Soli, Kirchensteuer</h2>
+Geben Sie hier die einbehaltenen Abgaben ein.  Siehe &quot;Elektronische Lohnsteuerbescheinigung&quot; Zeile 11,12,13 und&nbsp;14.
+
+
+<h2>Vorauszahlungen</h2> 
+Wer dauerhaft erh&ouml;hte Werbungskosten hat, kann einen Freibetrag eintragen lassen.
+Eink&uuml;nfte aus Vermietung und Verpachtung können zu Vorauszahlungen f&uuml;hren.
+Auch wenn Sie in der Steuerklassenkombination III / V sind und die Einkommen nicht im Verh&auml;ltnis 60% / 40% sind, werden Vorauszahlungen gefordert.
+
+
+<h2>Sonderausgaben, Vorsorgeaufwendungen</h2>
+Die Beitr&auml;ge zur Altersvorsorge (gesetzliche Rentenversicherung, R&uuml;rup-Rente) kann man aktuell voll absetzen (bis zu einer gewissen Grenze).
+
+<ul>
+<li>2027:&nbsp;&nbsp;30.826 &euro;</li>
+<li>2026:&nbsp;&nbsp;30.826 &euro;</li>
+<li>2025:&nbsp;&nbsp;29.344 &euro;</li>
+</ul>
+Für zusammen veranlagte Ehepaare oder Lebenspartner ist der doppelte Betrag absetzbar.
+<br>
+Die Altersvorsorge wird als Sonderausgabe in einen Ergebnisfeld ausgegeben!
+<p>
+Eigene Beitr&auml;ge zur Krankenversicherung (Basisabsicherung) und Pflegeversicherung sind unbegrenzt als Vorsorgeaufwendungen absetzbar. 
+
+<div class="info">
+Der Krankenkassenbeitrag wird bei der Berechnung um 4% Krankentagegeld  gek&uuml;rzt. 
+Bei Rentnern ist der Beitrag ungek&uuml;rzt abziehbar.
+</div>
+
+<br>
+Privat Versicherte k&ouml;nnen nur die Grundversorgung steuerlich absetzen ... Chefarztbehandlung und Einzelzimmer sind kein Bestandteil der Grundversorgung. Wer sich privat zum Basistarif versichert, kann den Beitrag in voller H&ouml;he absetzen.
+<br>
+Die Gesundheitsvorsorge wird als Sonderausgabe in einen Ergebnisfeld ausgegeben!
+
+
+<h2>Kirchensteuer</h2>
+Glaubensverschiedene Ehen werden in dem Rechner nicht berücksichtigt.<br>
+Die Kirchensteuer wird bei der Berechnung um den Sonderausgabenpauschbetrag gekürzt.
+
+
+
+<h2>Sonstige Sonderausgaben, Arbeitslosenversicherung u.a.</h2>
+
+Wenn der H&ouml;chstbetrag von 1900&nbsp;&euro; (Selbstst&auml;ndige 2800&nbsp;&euro;, Ehepaare den doppelten Betrag) nicht bereits durch Krankenversicherungsbeitr&auml;ge und Pflegeversicherungsbeitr&auml;ge ausgesch&ouml;pft ist, k&ouml;nnen Sie hier weitere Versicherungsbeitr&auml;ge (Arbeitslosenversicherung, Kranken- und Pflegezusatzversicherung, Berufsunf&auml;higkeitsversicherung, Haftpflichtversicherung und Lebensversicherung) geltend machen. In den meisten F&auml;llen sind die H&ouml;chstbetr&auml;ge bereits durch die Beitr&auml;ge zur Gesundheitsvorsorge erreicht!
+<p>
+Sonstige Sonderausgaben sind auch:
+<ul>
+<li>Ausbildungsfreibetrag (924&nbsp;&euro;).
+Bedingung: vollj&auml;hrig und Kindergeldanspruch, Berufausbildung, au&szlig;erhalb wohnend.</li>
+
+<li>Kinderbetreuungskosten bis 4000&nbsp;&euro; pro Kind unter  14 Jahren. Steuerliche Anrechnung 2/3 dieses Betrags.</li>
+
+<li>Entlastungsbetrag f&uuml;r Alleinerziehende mit Kindern unter 18 Jahren in einer Haushaltsgemeinschaft. 
+<br>
+Ab 2021: &nbsp;4008&nbsp;&euro; und zus&auml;tzlich ab dem 2. Kind jeweils 240&nbsp;&euro; pro Kind!
+</li>
+
+<li>Unterhaltsleistungen</li> 
+<li>Steuerberatergeb&uuml;hren etc.</li>
+<li>Spenden (Parteispenden haben ein eigenes Eingabefeld, weil diese zu 50% steuermindernd sind</li> 
+</ul>
+Sonstige Sonderausgaben haben ein eigenes Ergebnisfeld im Steuerrechner!
+
+
+<h2>Behinderten-Pauschbetrag</h2>
+Behinderte Menschen haben außergewöhnliche Belastungen. Ein Behinderten-Pauschbetrag vermindert die Bemessungsgrundlage für die Einkommensteuer.
+Wenn sich der Behinderungsgrad im Laufe des Jahres ändert, gilt immer der höhere Pauschbetrag. Ab 2021 wurden die Beträge faktisch verdoppelt.
+<p>
+
+
+<table border="1" cellspacing="0"><tr>
+<th colspan="2">&nbsp;Pauschbetrag ab 2021&nbsp;</th></tr><tr>
+<td align="center">Grad</td><td align="center">Betrag</td></tr><tr>
+<td align="center">20%</td><td align="center">384&nbsp;&euro;</td></tr><tr>
+<td align="center">30%</td><td align="center">620&nbsp;&euro;</td></tr><tr>
+<td align="center">40%</td><td align="center">860&nbsp;&euro;</td></tr><tr>
+<td align="center">50%</td><td align="center">1140&nbsp;&euro;</td></tr><tr>
+<td align="center">60%</td><td align="center">1440&nbsp;&euro;</td></tr><tr>
+<td align="center">70%</td><td align="center">1780&nbsp;&euro;</td></tr><tr>
+<td align="center">80%</td><td align="center">2120&nbsp;&euro;</td></tr><tr>
+<td align="center">90%</td><td align="center">2460&nbsp;&euro;</td></tr><tr>
+<td align="center">100%</td><td align="center">2840&nbsp;&euro;</td></tr></table>
+<br>
+Für Hilflose und Blinde gilt ein Pauschbetrag von 7.400&nbsp;&euro;.
+Den Pauschbetrag können Sie in meinem Rechner zusätzlich unter &quot;Sonstige Sonderausgaben&quot; eintragen.
+
+<h2>Werbungskosten</h2>
+Werbungskosten sind Aufwendungen zur Sicherung und zum Erhalt der Einnahmen.<br>
+Beispiel: Fahrtkosten zur Arbeit, Kontof&uuml;hrungsgeb&uuml;hren und Arbeitsmittel.
+<br>
+Wenn Sie <b>keine</b> h&ouml;heren Kosten haben, tragen Sie den <b>Arbeitnehmerpauschbetrag</b> von 1230&nbsp;&euro; ein. Rentenempf&auml;nger haben einen Pauschbetrag von 102&nbsp;&euro;.
+
+<h2>Versorgungsfreibetrag</h2> 
+Auf Betriebsrenten und Pensionen erhalten Sie mit Vollendung des 63.Lebensjahres einen Versorgungsfreibetrag <b>und</b> einen Zuschlag zum Versorgungsfreibetrag. Diese Freibetr&auml;ge erhalten Sie erst, wenn
+Sie das 63. Lebensjahr, oder mit Schwerbehinderung das 60. Lebensjahr, vollendet haben. Den vom Renteneintrittsjahr abh&auml;ngigen Wert k&ouml;nnen Sie mit meinem Rechner zur Rentenbesteuerung ermitteln.
+
+
+
+<h2>Altersentlastungsbetrag</h2> 
+Ein Altersentlastungsbetrag erhalten Sie, wenn Sie nach dem 64. Lebensjahr noch Arbeitslohn beziehen. Dieses gilt <b>nicht</b> f&uuml;r Betriebsrenten! Den vom Renteneintrittsjahr abh&auml;ngigen Wert k&ouml;nnen Sie mit meinem Rechner zur Rentenbesteuerung ermitteln.
+
+<h2>Haushaltsnahe Dienstleistung</h2>
+Geben Sie in das Feld <i>&quot;Haushaltsnahe Dienstleistung&quot;</i> den <b>anrechenbaren</b> Arbeitslohn ein. Der Steuerbonus (20%) wird im Rechner automatisch ermittelt.
+Informationen zum jeweils maximal anrechenbaren Arbeitslohn bei Haushaltshilfe Minijob, Haushaltshilfe Dienstleister oder Handwerkerleistungen finden Sie in meinem <a href="haushaltsnahe_dienstleistung.html">Rechner zum  Steuerbonus</a>
+
+<h2>Service des Bundesfinanzministeriums</h2>
+<a href="https://www.formulare-bfinv.de" target="_blank">Steuerformulare zum Ausf&uuml;llen</a> (Formularcenter / Steuerformulare / Einkommensteuer)
+
+<p>
+Wer zum <b>ersten Mal</b> eine Einkommensteuererklärung abgibt, muss nur die Steuer-Identifikationsnummer (IdNr) eintragen!
+<br>
+Steuer-Identifikationsnummer vergessen? Erneut anfordern beim <a href="https://www.bzst.de/DE/Privatpersonen/SteuerlicheIdentifikationsnummer/steuerlicheidentifikationsnummer_node.html" target="_blank">Bundeszentralamt für Steuern</a>.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

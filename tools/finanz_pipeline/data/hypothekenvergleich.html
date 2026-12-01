@@ -1,0 +1,303 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<title>HYPOTHEKENVERGLEICH | Hypotheken parallel berechnen</title>
+
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Verschiedene Angebote vergleichen: Variieren Sie Zinssatz, Tilgung und Sondertilgung und finden Sie mit der  Gesamtkostenausgabe das beste Angebot">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/hypothekenvergleich.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var z=1;
+zinssatz=new Array();
+tilgung=new Array();
+sondertilgung=new Array();
+monatslast=new Array();
+restschuld=new Array();
+laufzeit_ende=new Array();
+aufwand=new Array();
+jstilgung=new Array();
+
+/************************************************************************/
+function clear_ergebnis()
+{
+for (i=0;i<=1;++i)
+{
+document.rechner.monatslast[i].value="";
+document.rechner.laufzeit_ende[i].value="";
+document.rechner.aufwand[i].value="";
+document.rechner.jstilgung[i].value="";
+document.rechner.restschuld[i].value="";
+}}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+if (wert<0)wert=Math.abs(wert);
+return wert
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function berechnung()
+{
+
+x=auslesen(document.rechner.darlehen.value);document.rechner.darlehen.value=x;
+t=12*(document.rechner.zinsbindung.selectedIndex+5);
+
+
+for (v=0;v<=1;v++)
+{
+
+var restschuld=0;
+x=auslesen(document.rechner.zinssatz[v].value);document.rechner.zinssatz[v].value=x.toFixed(2);
+x=auslesen(document.rechner.tilgung[v].value);
+
+if(x<= 0)
+{
+alert("Tilgungsfreie Darlehen werden mit diesem Hypothekenrechner nicht berechnet!");
+document.rechner.tilgung[v].focus();
+return;
+}
+
+if(x> 10)
+{
+alert("Geben Sie einen realistischen Tilgungssatz unter 10% ein!");
+document.rechner.tilgung[v].focus();
+return;
+}
+
+document.rechner.tilgung[v].value=x.toFixed(2);
+
+x=auslesen(document.rechner.sondertilgung[v].value);
+if(x > 5)
+{
+alert("Geben Sie einen realistischen Sondertilgungssatz bis maximal 5% ein!");
+document.rechner.sondertilgung[v].focus();
+return;
+}
+document.rechner.sondertilgung[v].value=x.toFixed(2);
+
+
+var zinssatz=parseFloat(document.rechner.zinssatz[v].value)/100;if(zinssatz<=0)zinssatz=0.000000001;
+var tilgung=parseFloat (document.rechner.tilgung[v].value)/100;
+var sondertilgung=parseFloat (document.rechner.sondertilgung[v].value)*parseFloat(document.rechner.darlehen.value)/100;
+document.rechner.jstilgung[v].value=sondertilgung+" "+String.fromCharCode(8364)+" ";
+
+var saldo0=parseFloat(document.rechner.darlehen.value); 
+var saldo=parseFloat(document.rechner.darlehen.value);
+var monatslast=(zinssatz+tilgung)*saldo0/12;
+var mz=0,summesondertilgung=0,aufwand=0,laufzeit_ende=0;
+var mz=1;
+
+document.rechner.monatslast[v].value=monatslast.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+for (i=1;i<=1200;i++)
+{
+	if(i== 1200){alert("Die Daten sind unrealistisch! Überprüfen Sie die Eingaben.");document.rechner.zinssatz[i].focus();return;}
+	if (saldo<=0){break;}
+	if (mz==12)
+	{
+	saldo=saldo-sondertilgung;
+	summesondertilgung=summesondertilgung+sondertilgung;	
+	}
+	mz=mz+1;
+	if(mz==13)
+	{mz=1};
+	tilgung=monatslast-saldo*zinssatz/12;
+	saldo=saldo-tilgung;
+	aufwand=aufwand+monatslast;
+	if (saldo<=0){aufwand=aufwand+saldo;saldo=0;}
+	laufzeit_ende=i/12;
+	if (i==t)restschuld=saldo;
+}
+
+laufzeit_ende=laufzeit_ende.toFixed(1);
+
+document.rechner.laufzeit_ende[v].value=laufzeit_ende+" Jahren ";
+document.rechner.aufwand[v].value=Math.round(aufwand+summesondertilgung)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.restschuld[v].value=Math.round(restschuld)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=1;i<=7;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+for (i=9;i<=17;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+}
+}
+/************************************************************************/
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechnung()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Hypotheken vergleichen</h1>
+<div id="kopftext">
+Verschiedene Angebote vergleichen: Variieren Sie Zinssatz, Tilgung und Sondertilgung und finden Sie mit der Gesamtkostenausgabe das beste Angebot.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Hypothekenvergleich</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Darlehen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="darlehen" value="100000" onClick="clear_ergebnis(3)"></td><td class="td2">&euro;</td></tr></table>
+
+Sollzinsbindung<br>
+<select class="eingabe" name="zinsbindung" onChange="clear_ergebnis(3)">
+<option>5 Jahre </option>
+<option>6 Jahre </option>
+<option>7 Jahre </option>
+<option>8 Jahre </option>
+<option>9 Jahre </option>
+<option>10 Jahre </option>
+<option>11 Jahre </option>
+<option>12 Jahre </option>
+<option>13 Jahre </option>
+<option>14 Jahre </option>
+<option selected="selected">15 Jahre </option>
+<option>16 Jahre </option>
+<option>17 Jahre </option>
+<option>18 Jahre </option>
+<option>19 Jahre </option>
+<option>20 Jahre </option>
+<option>21 Jahre </option>
+<option>22 Jahre </option>
+<option>23 Jahre </option>
+<option>24 Jahre </option>
+<option>25 Jahre </option>
+</select>
+
+<br><br>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Angebot A</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Angebot B</td></tr></table>
+<br>
+
+Sollzinssatz pro Jahr<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" name="zinssatz" value="6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" name="zinssatz" value="5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+Anfangstilgung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" name="tilgung" value="1" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" name="tilgung" value="2" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+J&auml;hrliche Sondertilgung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" name="sondertilgung" value="0" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" name="sondertilgung" value="0" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechnung()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> 
+<!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Angebot A</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Angebot B</td></tr></table>
+<br>
+
+
+Monatliche Rate<br>
+<input class="ausgabe2_b" name="monatslast" value="" readonly>
+<input class="ausgabe2_b" name="monatslast" value="" readonly>
+<br><br>
+J&auml;hrliche Sondertilgung<br>
+<input class="ausgabe2" name="jstilgung" value="" readonly>
+<input class="ausgabe2" name="jstilgung" value="" readonly>
+<br>
+Restschuld nach Zinsbindungsfrist<br><br>
+<input class="ausgabe2" name="restschuld" value="" readonly>
+<input class="ausgabe2" name="restschuld" value="" readonly>
+<br><br>
+
+
+Laufzeit bis zur vollst&auml;ndigen Tilgung bei gleichbleibenden Sollzins<br><br>
+<input class="ausgabe2" name="laufzeit_ende" value="" readonly>
+<input class="ausgabe2" name="laufzeit_ende" value="" readonly>
+<br>
+Aufwand<br>
+<input class="ausgabe2_b" name="aufwand" value="" readonly>
+<input class="ausgabe2_b" name="aufwand" value="" readonly>
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzlich</h2> 
+Dieser Hypothekenvergleich ist hilfreich f&uuml;r eine &uuml;berschl&auml;gige Bewertung unterschiedlicher Angebote. Sie k&ouml;nnen die Wirkung von Zinssatz und Tilgungssatz auf die Zeit bis zur vollst&auml;ndigen Begleichung der Schuld erkennen. Variieren Sie auch die Sonderzahlungen statt einer h&ouml;heren Tilgung. Es sind in der Praxis bei verschiedenen Anbietern Sondertilgungen von 5% m&ouml;glich. Die Sondertilgung erfolgt immer j&auml;hrlich in einer Summe!
+<p>
+<img src="grafik/top.png"> Mein Hypothekenrechner wurden bereits vor 21 Jahren vom MDR in der Sendung &quot;<a href="grafik/escher_mdr.mp4" target="_blank">ein Fall für Escher</a>&quot; genutzt.
+
+
+
+
+
+<h2>Zinssatz und Tilgungszeitraum</h2> 
+Was viele nicht wissen: ein niedriger Zinssatz verringert zwar den Gesamtaufwand, erh&ouml;ht aber gleichzeitig die Laufzeit des Darlehens bis zur vollst&auml;ndigen Tilgung! 
+Ein geringer Zinssatz ist also im Moment erfreulich, aber die Kosten &uuml;ber den gesamten Zeitraum sind weniger &uuml;berschaubar, weil Kreditinstitute in der Regel Zinsbindungsfristen bis 15 Jahre anbieten.
+Falls Sie dann nach Ablauf der Zinsbindung mit einer notwendigen Umschuldung in eine Hochzinsphase geraten, verschlechtert sich  trotz des geringen Anfangszinssatzes die Gesamtbilanz.
+
+<h2>Sondertilgung</h2>
+Mit diesem Vergleichsrechner können Sie schnell ermittel, wie Sondertilgungen wirken. Mit Sondertilgungen können Sie ein Darlehen schnell tilgen und damit viel Geld sparen. Die Zahlungen sind flexibel einmal jährlich möglich. Sie können also nach &quot;Kassenlage&quot; entscheiden. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

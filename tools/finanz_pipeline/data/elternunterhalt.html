@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>ELTERNUNTERHALT | Unterhaltsrechner</TITLE>
+<META NAME="description" CONTENT="Das Sozialamt beteiligt Kinder an den Kosten wenn das Jahreseinkommen über 100.000 Euro liegt! Berechnen Sie hier, ob Sie an den Unterhaltskosten beteiligt werden. ">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/elternunterhalt.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+
+
+/* 60 bis 85 */
+var mann_faktor=new Array(12.703,12.448,12.182,11.912,11.635,11.346,11.054,10.750,10.438,10.119,9.792,9.457,9.115,8.766,8.415,8.057,7.698,7.345,6.994,6.645,6.298,5.962,5.631,5.306,4.987,4.676);
+var frau_faktor=new Array(13,79113.555,13.313,13.060,12.798,12.528,12.245,11.952,11.650,11.331,11.005,10.664,10.309,9.947,9.580,9.202,8.813,8.425,8.034,7.645,7.248,6.862,6.476,6.091,5.722,5.356);
+
+
+var sume_u=0;
+var sume_p=0;
+var split=1;
+var i=0;
+var detailflag="false";
+
+
+/*************************************************************/
+function clear_ausgabe2()
+{
+document.eu_rechner.freibetrag.value="";
+document.eu_rechner.kfaktor.value="";
+
+}
+/*************************************************************/
+
+/*************************************************************/
+function clear_ausgabe3()
+{
+document.eu_rechner.frente.value="";
+document.eu_rechner.kfaktor.value="";
+}
+/*************************************************************/
+
+
+
+
+/*************************************************************/
+function clear_ausgabe()
+{
+document.eu_rechner[12].value="";
+for (i=14;i<=27;i++)document.eu_rechner[i].value="";
+
+
+
+if (document.eu_rechner.status.checked) 
+{
+
+document.eu_rechner.einnahme1_p.style.color="maroon";
+document.eu_rechner.aufwand1_p.style.color="maroon";
+document.eu_rechner.einnahme2_p.style.color="maroon";
+document.eu_rechner.wohnvorteil_p.style.color="maroon";
+document.eu_rechner.einnahme1_p.disabled=false;
+document.eu_rechner.aufwand1_p.disabled=false;
+document.eu_rechner.einnahme2_p.disabled=false;
+document.eu_rechner.wohnvorteil_p.disabled=false;
+}
+else
+{
+document.eu_rechner.einnahme1_p.style.color="#DDD";
+document.eu_rechner.aufwand1_p.style.color="#DDD";
+document.eu_rechner.einnahme2_p.style.color="#DDD";
+document.eu_rechner.wohnvorteil_p.style.color="#DDD";
+
+document.eu_rechner.einnahme1_p.disabled=true;
+document.eu_rechner.aufwand1_p.disabled=true;
+document.eu_rechner.einnahme2_p.disabled=true;
+document.eu_rechner.wohnvorteil_p.disabled=true;
+}
+
+
+if (document.eu_rechner.u.checked==true) 
+{
+document.getElementById("leistungspflichtiger").style.display="";
+document.eu_rechner.detailbutton.style.display="";
+}
+else
+{
+document.getElementById("leistungspflichtiger").style.display="none";
+document.getElementById("detail").style.display="none";
+document.eu_rechner.detailbutton.style.display="none";
+}
+
+
+if ((document.eu_rechner.status.checked)&&(document.eu_rechner.u.checked==true))
+{document.getElementById("partner2").style.display="";}
+else
+{document.getElementById("partner2").style.display="none";}
+
+}
+/*************************************************************/
+
+
+/*************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(wert);
+}
+/*************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.eu_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.eu_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*************************************************************/
+function berechne()
+{
+
+var einnahmen_u=0;
+var einnahmen_p=0;
+var anteilselbstbehalt=0;
+var anteil_u=0;
+var einkommen_u=0
+
+clear_ausgabe();
+
+/* eingaben prüfen und automatisch runden */
+einnahme1_u=Math.abs(auslesen(document.eu_rechner.einnahme1_u.value)); document.eu_rechner.einnahme1_u.value=einnahme1_u;
+if (einnahme1_u<=0)einnahme1_u=0.001;
+
+einnahme2_u=Math.abs(auslesen(document.eu_rechner.einnahme2_u.value)); document.eu_rechner.einnahme2_u.value=einnahme2_u;
+
+einnahme1_p=Math.abs(auslesen(document.eu_rechner.einnahme1_p.value)); document.eu_rechner.einnahme1_p.value=einnahme1_p;
+einnahme2_p=Math.abs(auslesen(document.eu_rechner.einnahme2_p.value)); document.eu_rechner.einnahme2_p.value=einnahme2_p;
+
+aufwand1_u=Math.abs(auslesen(document.eu_rechner.aufwand1_u.value)); document.eu_rechner.aufwand1_u.value=aufwand1_u;
+aufwand1_p=Math.abs(auslesen(document.eu_rechner.aufwand1_p.value)); document.eu_rechner.aufwand1_p.value=aufwand1_p;
+wmiete=Math.abs(auslesen(document.eu_rechner.wmiete.value));document.eu_rechner.wmiete.value=wmiete;
+
+if (document.eu_rechner.status.checked==false)
+{
+warmmiete=warmmiete_u;
+wmiete=wmiete-warmmiete;
+split=1;
+}
+else
+{
+warmmiete=warmmiete_u+warmmiete_p;
+wmiete=wmiete-warmmiete;
+split=2;
+}
+
+if (wmiete<0)wmiete=0;
+document.eu_rechner.wohnkosten.value=wmiete+" "+String.fromCharCode(8364)+" ";
+
+wohnvorteil_u=auslesen(document.eu_rechner.wohnvorteil_u.value);document.eu_rechner.wohnvorteil_u.value=wohnvorteil_u;
+wohnvorteil_p=auslesen(document.eu_rechner.wohnvorteil_p.value);document.eu_rechner.wohnvorteil_p.value=wohnvorteil_p;
+
+einkommen_u=einnahme1_u+einnahme2_u-aufwand1_u+wohnvorteil_u;if (einkommen_u<0)einkommen_u=0;
+
+document.eu_rechner.einkommen_u.value=einkommen_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.einkommen_u1.value=einkommen_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+einkommen_p=einnahme1_p+einnahme2_p-aufwand1_p+wohnvorteil_p;
+
+if (document.eu_rechner.status.checked==false)einkommen_p=0;
+document.eu_rechner.einkommen_p.value=einkommen_p+" "+String.fromCharCode(8364)+" ";
+
+einkommen=einkommen_u+einkommen_p;document.eu_rechner.einkommen.value=einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+anteil_u=einkommen_u/einkommen;
+
+if (document.eu_rechner.status.checked==false)selbstbehalt=selbst_u;else selbstbehalt=selbst_u+selbst_p;
+document.eu_rechner.selbstbehalt.value=selbstbehalt+" "+String.fromCharCode(8364)+" ";
+
+rest1=einkommen-selbstbehalt-wmiete;if (rest1<0)rest1=0;document.eu_rechner.rest1.value=rest1+" "+String.fromCharCode(8364)+" ";
+if (document.eu_rechner.status.checked==true)haushaltsersparnis=Math.round(rest1*0.1);else haushaltsersparnis=0;
+document.eu_rechner.haushaltsersparnis.value=haushaltsersparnis+" "+String.fromCharCode(8364)+" ";
+
+rest2=rest1-haushaltsersparnis;document.eu_rechner.rest2.value=rest2+" "+String.fromCharCode(8364)+" ";
+
+korr_50=Math.round(rest2/2);
+document.eu_rechner.korr_50.value=korr_50+" "+String.fromCharCode(8364)+" ";
+
+document.eu_rechner.selbstbehalt1.value=(selbstbehalt+wmiete)+" "+String.fromCharCode(8364)+" ";
+
+famselbst=selbstbehalt+korr_50+wmiete;
+document.eu_rechner.famselbst.value=famselbst+" "+String.fromCharCode(8364)+" ";
+
+anteilselbstbehalt=Math.round(famselbst*anteil_u);
+document.eu_rechner.anteilselbstbehalt.value=anteilselbstbehalt+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.anteilselbstbehalt1.value=anteilselbstbehalt+" "+String.fromCharCode(8364)+" ";
+
+unterhalt=einkommen_u-anteilselbstbehalt; if (unterhalt<0)unterhalt=0;
+document.eu_rechner.unterhalt.value=unterhalt+" "+String.fromCharCode(8364)+" ";
+
+document.eu_rechner.dat0.value=aktuelles_jahr;
+document.eu_rechner.dat1.value=selbst_u+" "+String.fromCharCode(8364);
+document.eu_rechner.dat2.value=warmmiete_u+" "+String.fromCharCode(8364);
+document.eu_rechner.dat3.value=selbst_p+" "+String.fromCharCode(8364);
+document.eu_rechner.dat4.value=warmmiete_p+" "+String.fromCharCode(8364);
+
+if (document.eu_rechner.u.checked==false)
+{
+document.eu_rechner.unterhalt.value="0"+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.detailbutton.style.display="none";
+}
+else document.eu_rechner.detailbutton.style.display="";
+}
+/*************************************************************/
+
+
+/*************************************************************/
+function berechne2()
+{
+jahresbrutto1=Math.round(auslesen(document.eu_rechner.jahresbrutto1.value));document.eu_rechner.jahresbrutto1.value=jahresbrutto1;
+jbe=jahresbrutto1;
+berufsjahre1=Math.round(auslesen(document.eu_rechner.berufsjahre1.value));document.eu_rechner.berufsjahre1.value=berufsjahre1;
+jahresbrutto1=jahresbrutto1*0.05;
+
+jahresbrutto2=Math.round(auslesen(document.eu_rechner.jahresbrutto2.value));document.eu_rechner.jahresbrutto2.value=jahresbrutto2;
+jbs=jahresbrutto2;
+
+
+berufsjahre2=Math.round(auslesen(document.eu_rechner.berufsjahre2.value));document.eu_rechner.berufsjahre2.value=berufsjahre2;
+jahresbrutto2=jahresbrutto2*0.25;
+
+freibetrag1=jahresbrutto1*1.04*(Math.pow(1.04,berufsjahre1)-1)/0.04;
+freibetrag2=jahresbrutto2*1.04*(Math.pow(1.04,berufsjahre2)-1)/0.04;
+
+freibetrag=freibetrag1+freibetrag2;
+
+//freibetrag=Math.round(freibetrag/1000)*1000;
+document.eu_rechner.freibetrag.value=freibetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/*************************************************************/
+
+</script>
+
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="eu_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Elternunterhalt, Leistungspflicht</h1>
+<div id="kopftext">
+Das Sozialamt beteiligt Kinder an den Kosten wenn das Jahreseinkommen über 100.000 Euro liegt! Berechnen Sie hier, ob Sie an den Unterhaltskosten beteiligt werden.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Elternunterhalt-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Unterhaltspflichtiger<br>Jahresbruttoeinkommen über 100.000&nbsp;&euro;</td>
+<td class="checkborder" align="right"><input name="u" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+<div id="leistungspflichtiger" style="display:none">
+<table width="100%"><tr><tr>
+<td class="checkborder">Sie sind verheiratet?</td>
+<td class="checkborder" align="right"><input name="status" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+<br>
+
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Unterhaltspflichtiger</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">(Ehe)partner</td></tr></table>
+<br>
+
+
+Bereinigtes Monatseinkommen (netto)<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="einnahme1_u" value="5000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="einnahme1_p" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Sonstige Eink&uuml;nfte&nbsp;<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="einnahme2_u" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="einnahme2_p" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Abziehbare Aufwendungen&nbsp;<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="aufwand1_u" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="aufwand1_p" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Wohnvorteil&nbsp;<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="wohnvorteil_u" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="wohnvorteil_p" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Warmmiete&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="wmiete" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+M&ouml;glicher Unterhaltsanspruch<br>
+<input class="ausgabe_b" type="text" name="unterhalt" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+<div id="detail" style="display:none">
+Ihr bereinigtes Einkommen<br>
+<input class="ausgabe" type="text" name="einkommen_u" value="" readonly><br>
+
+<div id="partner2">
++ bereinigtes Partnereinkommen<br>
+<input class="ausgabe" type="text" name="einkommen_p" value="" readonly><br>
+</div>
+
+= bereinigtes Gesamteinkommen&nbsp;<br>
+<input class="ausgabe" type="text" name="einkommen" value="" readonly><br>
+
+- Familienselbstbehalt<br>
+<input class="ausgabe" type="text" name="selbstbehalt" value="" readonly><br>
+- erh&ouml;hte Wohnkosten&nbsp;<br>
+<input class="ausgabe" type="text" name="wohnkosten" value="" readonly><br>
+= Zwischenergebnis<br>
+<input class="ausgabe" type="text" name="rest1" value="" readonly><br>
+- Haushaltsersparnis 10%&nbsp;<br>
+<input class="ausgabe" type="text" name="haushaltsersparnis" value="" readonly><br>
+= Berechnungsgrundlage<br>
+<input class="ausgabe" type="text" name="rest2" value="" readonly><br>
+<br>
+<b>Berechnung Familienbedarf</b><br>
+<br>
+50% der Berechnungsgrundlage<br>
+<input class="ausgabe" type="text" name="korr_50" value="" readonly><br>
++ Selbstbehalt und erh&ouml;hte Wohnkosten&nbsp;<br>
+<input class="ausgabe" type="text" name="selbstbehalt1" value="" readonly><br>
+= Familienbedarf<br>
+<input class="ausgabe" type="text" name="famselbst" value="" readonly><br>
+
+Ihr Anteil am Familienbedarf<br>
+<input class="ausgabe" type="text" name="anteilselbstbehalt"  value="" readonly><br>
+
+<br>
+<b>Berechnung Unterhaltsleistung</b><br>
+<br>
+
+Ihr Einkommen<br>
+<input class="ausgabe" type="text" name="einkommen_u1"  value="" readonly><br>
+- Ihr Anteil am Familienbedarf<br>
+<input class="ausgabe" type="text" name="anteilselbstbehalt1"  value="" readonly><br>
+<br>
+</div> <!-- Ende Detail -->
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Selbstbehalt des Unterhaltpflichtigen: <input class="ausgabe_nl" type="text" name="dat1" value="" size="6" readonly>
+<br>
+Selbstbehalt des Partners des Unterhaltpflichtigen: <input class="ausgabe_nl" type="text" name="dat3" value="" size="6" readonly>
+</div>
+
+<h2>Grundsätzliches</h2>
+Am  1. Januar 2020 ist das  Angehörigen-Entlastungsgesetz in Kraft getreten. Jahresbruttoeinkommen bis 100.000&nbsp;&euro; bleiben verschont. Zum Einkommen zählen auch <b>Mieteinnahmen</b> und <b>Einkünfte aus Kapitalvermögen</b>!
+
+<br>
+Die Leistungspflicht besteht nur f&uuml;r Kinder in einem direkten Verwandschaftsverh&auml;ltnis. Schwiegerkinder sind allerdings indirekt durch den Versorgungsanspruch des Ehegatten beteiligt und beeinflussen mit ihrem Einkommen die Höhe der Unterhaltsleistung!
+<p>
+Bei Alten- oder Pflegeheimen ist das Einkommen oder Verm&ouml;gen der Eltern oft nicht ausreichend. Wenn die zus&auml;tzlichen Kosten von der Pflegeversicherung nicht gedeckt werden, springt zwar das Sozialamt zun&auml;chst zur Deckung ein ... dieser Mehrbedarf kann aber bei den Kindern wieder eingefordert werden! Tragen Sie Ihre Werte in den Elternunterhalt-Rechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+Die Bundesregierung hat am 14.8.2019 das Gesetz zur Entlastung unterhaltsverpflichteter Angehöriger in der Sozialhilfe und in der Eingliederungshilfe (Angehörigen-Entlastungsgesetz) im Kabinett verabschiedet.<br>
+Die Unterhaltsheranziehung von Eltern und Kindern mit einem jeweiligen Jah­resbruttoeinkommen von bis zu einschließlich 100.000&nbsp;&euro; ist dann ab den 1.1.2020 ausgeschlos­sen. Zum Jahresbruttoeinkommen zählen auch Mieteinnahmen und Einkünfte aus Kapitalvermögen.
+
+
+
+<h2>Abziehbare Aufwendungen</h2>
+
+Das bereinigte Nettoeinkommen ist das Nettoeinkommen minus folgender Ausgaben.
+<p>
+<b>Berufsbedingte Aufwendungen</b> sind z.B. Fahrtkosten, Gewerkschaftsbeitr&auml;ge, Fachzeitschriften, Berufskleidung etc. Die OLGs entscheiden bei der Bewertung unterschiedlich: pauschal 5% und maximal 150&nbsp;&euro; oder Aufwand mit Nachweis und Einschr&auml;nkungen.
+<br>
+<b>Sonstige Aufwendungen</b> sind z.B. Zins- und Tilgungsleistungen, Aufwand f&uuml;r private Altersvorsorge (max. 5% vom Brutto), Unterhaltsleistungen, Bedarf bei Krankheit und Beitr&auml;ge zur Zusatzkrankenversicherung. 
+<p>
+Wenn Sie f&uuml;r Kinder unterhaltspflichtig sind, werden die Betr&auml;ge nach der D&uuml;sseldorfer Tabelle, gemindert um das Kindergeld, als Aufwendungen eingetragen. Mit meinem Rechner zum <a href="unterhaltsrechner.html">Familienunterhalt</a> kann dieser Wert einfach ermittelt werden.
+
+
+<h2>Selbstbehalt bei Elternunterhalt</h2>
+Nach Abzug der anrechnungsf&auml;higen Belastungen vom Nettolohn wird ein <b>Selbstbehalt</b> abgezogen. 
+Der Unterhsltspflichtige haftet nur mit 30 % des übersteigenden Einkommens für den Elternunterhalt.
+
+
+<h2>Warmmiete</h2>
+Wenn die Warmmiete die vorgebenen Pauschalwerte &uuml;bersteigt, wird dieser Wert als &quot;erh&ouml;hte Wohnkosten&quot; dem Selbstbehalt zugeschlagen. 
+<br>
+Pauschalwert Unterhaltspflichtiger: <input class="ausgabe_nl" type="text" name="dat2" value="" size="6" readonly>
+<br>
+Pauschalwert Ehegatte: <input class="ausgabe_nl" type="text" name="dat4" value="" size="6" readonly>
+
+
+<h2>Schonverm&ouml;gen bei Elternunterhalt.</h2>
+<p>
+Wenn das Einkommen des Unterhaltspflichtigen nicht ausreicht, kann auch das Verm&ouml;gen herangezogen werden. Die selbstgenutzte Immobilie und das Auto sind davon ausgenommem.
+<br>
+Zur eigenen Alterssicherung d&uuml;rfen Sie R&uuml;cklagen bilden. Der BGH hat entschieden, da&szlig; hier eine j&auml;hrlichen Anlage von 5% des aktuellen Bruttoeinkommens bei einer Verzinsung mit j&auml;hrlich 4%, angemessen ist. 
+<br>
+Bei Selbst&auml;ndigen ist eine j&auml;hrlichen Anlage von 25% angemessen.
+<p>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Schonvermögen-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Jahresbruttoeinkommen (angestellt)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="jahresbrutto1" value="100000" onClick="clear_ausgabe2()"></td><td class="td2">&euro;</td></tr></table>
+Berufsjahre (angestellt)<br>
+<input class="eingabe" type="tel" name="berufsjahre1" value="20" onClick="clear_ausgabe2()">
+<br><br>
+
+Jahresbruttoeinkommen (selbst&auml;ndig)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="jahresbrutto2" value="0" onClick="clear_ausgabe2()"></td><td class="td2">&euro;</td></tr></table>
+Berufsjahre (selbst&auml;ndig)<br>
+<input class="eingabe" type="tel" name="berufsjahre2" value="0" onClick="clear_ausgabe2()">
+
+<div id="berechnen">
+<input class="button" type="button" onclick="berechne2()" value="berechnen"><br>
+<p>
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Schonverm&ouml;gen<br>
+<input class="ausgabe_b" type="text" name="freibetrag" value="61938&nbsp;&euro; " readonly>
+</div> <!-- Ende Ausgabefeld -->
+<div class="unten"> <!-- Anfang Unten --></div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+
+
+<h2>Wohnvorteil</h2>
+Wenn Sie eine selbstgenutzte Immobilie bewohnen, wird dem Einkommen ein <b>Wohnwert</b> (Wohnvorteil) zugeschlagen.
+Der Wohnvorteil ist ein geldwerter Nutzungsvorteil, da keine Aufwendungen f&uuml;r Miete anfallen. Der Wohnvorteil errechnet sich allerdings nicht aus der Wohnfl&auml;che und der orts&uuml;blichen Miete, sondern es wird gesch&auml;tzt wieviel Miete f&uuml;r eine <b>angemessene</b> Wohnung bezahlt werden m&uuml;sste. Für die Angemessenheit gibt es Richtwerte: 1&nbsp;Person 50m², 2&nbsp;Personen jeweils 40m², pro Kind 15m². 
+<p>
+Falls Sie und ihr Partner ein (bezahltes) Haus mit 130m² bewohnen und die ortsübliche Miete 9&nbsp;&euro; pro m² ist, w&auml;re der Wohnvorteil nicht 1.170&nbsp;&euro;, sondern 720&nbsp;&euro; weil eine Wohnfl&auml;che von 80m² f&uuml;r 2&nbsp;Personen angemessen ist!
+<p>
+Falls diese Immobilie noch mit Hypotheken belastet ist, werden die Zins- und Tilgungskosten von diesem Wert abgezogen.
+Falls die Belastungen h&ouml;her als der Wohnwert sind, mu&szlig; der Wohnvorteil negativ eingegeben werden! 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

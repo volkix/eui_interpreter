@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progressionsrechner, Steuermehrbelastung berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Progressionsrechner, Steuermehrbelastung berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="p_rechner" id="p_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuerjahr">Steuerjahr</label>
+              <div class="fx-control">
+                <select name="steuerjahr" id="steuerjahr" onchange="clear_ausgabe()"><option value="2027">2027</option><option value="2026">2026</option><option value="2025">2025</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="leistung">Jährliche Lohnersatzleistung</label>
+              <div class="fx-control">
+                <input type="text" name="leistung" id="leistung" value="8000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="8000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen">Zu versteuerndes Jahreseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen" id="einkommen" value="30000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kirchensteuer">Kirchensteuer</label>
+              <div class="fx-control">
+                <select name="kirchensteuer" id="kirchensteuer" onchange="clear_ausgabe()"><option value="0" selected>keine</option><option value="0.08">8%</option><option value="0.09">9%</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="status" id="status" value="" onclick="clear_ausgabe()">
+                <span>Ehegattensplitting</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sl">Steuermehrbelastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sl" id="sl" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="psl">&amp;#8222;Steuersatz&amp;#8220; Lohnersatzleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="psl" id="psl" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j_steuer">Einkommensteuer auf das zu versteuernde Jahreseinkommen ohne Lohnersatzleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j_steuer" id="j_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="f_einkommen">Jahreseinkommen+ Lohnersatzleistung (fiktiv)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="f_einkommen" id="f_einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="f_steuer">Einkommensteuer auf fiktives Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="f_steuer" id="f_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="f_steuersatz">Progressionssteuersatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="f_steuersatz" id="f_steuersatz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fp_steuer">Einkommensteuer auf das zu versteuernde Jahreseinkommen mit Lohnersatzleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fp_steuer" id="fp_steuer" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/***********************************************************************/
+function clear_ausgabe()
+{
+for (i=6;i<=7;i++)safeFormElem(document.p_rechner, i).value="";
+for (i=9;i<=13;i++)safeFormElem(document.p_rechner, i).value="";
+}
+
+
+/***********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.p_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.p_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***********************************************************************/
+
+/***********************************************************************/
+
+
+
+
+
+function steuer_2025()
+{
+
+grundfreibetrag=12096;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfreibetrag) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+
+function steuer_2026()
+
+{
+grundfreibetrag=12348;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+
+
+function steuer_2027()
+
+{
+grundfreibetrag=12564;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+return Math.floor(steuer)
+}
+
+
+
+/***********************************************************************/
+function berechne()
+{
+leistung=auslesen(document.p_rechner.leistung.value);document.p_rechner.leistung.value=leistung.toFixed(0);
+jbrutto=auslesen(document.p_rechner.einkommen.value);
+if(jbrutto <=0)
+
+{
+alert("Das zu versteuernde Jahreseinkommen kann nicht 0 sein!");
+document.p_rechner.einkommen.focus();
+return;
+}
+
+document.p_rechner.einkommen.value=jbrutto.toFixed(0);
+
+if (document.p_rechner.status.checked)split=2;else split=1;
+
+zve=jbrutto+leistung;
+zve=zve/split;
+if (document.p_rechner.steuerjahr.selectedIndex==0)steuer2=steuer_2027(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==1)steuer2=steuer_2026(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==2)steuer2=steuer_2025(zve);
+
+
+
+
+steuer2=steuer2*split;
+document.p_rechner.f_steuer.value=steuer2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+p2=Math.round(10000*(steuer2/zve/split))/100;
+document.p_rechner.f_steuersatz.value=p2.toFixed(2)+" % ";
+
+fp_steuer=jbrutto*p2/100;
+
+
+document.p_rechner.fp_steuer.value=fp_steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+zve=jbrutto/split;
+if (document.p_rechner.steuerjahr.selectedIndex==0)steuer1=steuer_2027(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==1)steuer1=steuer_2026(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==2)steuer1=steuer_2025(zve);
+
+
+
+
+steuer1=steuer1*split;
+document.p_rechner.j_steuer.value=steuer1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+p1=Math.floor(10000*(steuer1/zve/split))/100;
+//document.p_rechner.j_steuersatz.value=p1.toFixed(2)+" % ";
+
+p_steuer=jbrutto*p2/100;
+
+st_leistung=Math.abs(p_steuer-steuer1);
+
+
+kist=st_leistung* document.p_rechner.kirchensteuer.value;
+
+sl=st_leistung+kist;
+if (sl<=1)sl=0;
+document.p_rechner.sl.value=sl.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+psl=100*((st_leistung+kist)/leistung);
+if (leistung<=0)psl=0;document.p_rechner.psl.value=psl.toFixed(2)+" % ";
+
+document.p_rechner.f_einkommen.value=(jbrutto+leistung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=13;i++)safeFormElem(document.p_rechner, i).value=safeFormElem(document.p_rechner, i).value.replace(".",",");
+}
+/***********************************************************************/
+
+
+// //
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "p_rechner", calcId: "progressionsrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

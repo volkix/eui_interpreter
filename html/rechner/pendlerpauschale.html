@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendlerpauschale, Kilometergeld – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Pendlerpauschale, Kilometergeld</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="entfernung">Arbeitsweg</label>
+              <div class="fx-control">
+                <input type="text" name="entfernung" id="entfernung" value="30" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">km</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="tage">Arbeitstage</label>
+              <div class="fx-control">
+                <input type="text" name="tage" id="tage" value="220" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="220" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Tage</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wkosten">Pendlerpauschale</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wkosten" id="wkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rahmendaten Pendlerpauschale</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">pro Kilometer Werbungskostenpauschale</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+/******************************************************************/
+function clear_ausgabe()
+{
+safeFormElem(document.rechner, 3).value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+
+var pendlerpauschale=0.38;
+
+entfernung=auslesen(document.rechner.entfernung.value); document.rechner.entfernung.value=entfernung;
+tage=auslesen(document.rechner.tage.value); document.rechner.tage.value=tage;
+
+
+
+wkosten=tage*entfernung*pendlerpauschale;
+
+
+if (wkosten>4500)
+{
+alert("Der Grenzwert der Pendlerpauschale von 4500 Euro wird überschritten!");
+document.rechner.entfernung.focus();
+return;
+}
+
+document.rechner.wkosten.value=wkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.dat1.value=pendlerpauschale.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.dat3.value=an_pauschbetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=4;i<=6;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+}
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "pendlerpauschale", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

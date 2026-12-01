@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>STROMKOSTENRECHNER | Energieverbrauch und Kosten</TITLE>
+<META NAME="description" CONTENT="Der Stromkostenrechner errechnet den Stromverbrauch pro Tag, Monat und Jahr.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/stromkostenrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var kwh_preis=0.43;
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=8;i++)document.stromkosten[i].value="";
+
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function berechne()
+{
+/* Eingabewerte auslesen und auf Plausibilität prüfen */
+
+leistung=Math.round(auslesen(document.stromkosten.leistung.value));document.stromkosten.leistung.value=leistung.toFixed(0);
+
+dauer=auslesen(document.stromkosten.dauer.value);
+if (dauer>24)dauer=24;document.stromkosten.dauer.value=dauer;
+
+kwh_preis=auslesen(document.stromkosten.strompreis.value);document.stromkosten.strompreis.value=kwh_preis.toFixed(2);
+kwh_preis=kwh_preis/100;
+
+
+wtage=document.stromkosten.wtage.selectedIndex+1;
+
+strom=(52*dauer*wtage*leistung)/1000;
+document.stromkosten.strom.value=strom.toFixed(3)+" kWh ";
+
+jkosten=strom*kwh_preis;
+
+mkosten=jkosten/12;
+mverbrauch=strom/12;
+
+
+document.stromkosten.jkosten.value=jkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.stromkosten.mverbrauch.value=mverbrauch.toFixed(3)+" kWh ";
+document.stromkosten.mkosten.value=mkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Nach der Berechnung Punkt in Komma wandeln */
+for (i=1;i<=8;i++)document.stromkosten[i].value=document.stromkosten[i].value.replace(".",",");
+}
+/**********************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="stromkosten" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Stromkostenrechner, Vergleich, Sparpotenzial? </h1>
+<div id="kopftext">
+Der Stromkostenrechner errechnet den Stromverbrauch pro Tag, Monat und Jahr.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Stromkosten-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Leistung
+<table class="tt"><tr><td><input class="td1" type="tel" name="leistung" value="200" onClick="clear_ausgabe()"></td><td class="td2">W</td></tr></table>
+
+
+T&auml;gliche Betriebsstunden<br>
+<input class="eingabe" type="tel" name="dauer" value="4" onClick="clear_ausgabe()"><br>
+
+Nutzung pro Woche<br>
+<select class="eingabe" name="wtage" size="1" onChange="clear_ausgabe()">
+<option>1 Tag&nbsp;</option>
+<option>2 Tage&nbsp;</option>
+<option>3 Tage&nbsp;</option>
+<option>4 Tage&nbsp;</option>
+<option>5 Tage&nbsp;</option>
+<option>6 Tage&nbsp;</option>
+<option selected="selected">7 Tage&nbsp;</option>
+</select>
+<br>
+
+
+Strompreis&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="strompreis" value="45" onClick="clear_ausgabe()"></td><td class="td2">Ct&nbsp;/&nbsp;kWh</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Monatsverbrauch<br>
+<input class="ausgabe" type="text" name="mverbrauch" value="" readonly><br>
+Kosten<br>
+<input class="ausgabe" type="text" name="mkosten" value="" readonly><br>
+<br><br>
+
+Jahresverbrauch<br>
+<input class="ausgabe" type="text" name="strom" value="" readonly><br>
+Kosten<br>
+<input class="ausgabe" style='font-weight:bold' type="text" name="jkosten" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<p>
+<h2>Watt, Wattstunde, Leistung</h2>
+Watt (Kilowatt) beschreibt die Leistung und Wattstunde (Kilowattstunde, kWh) die Arbeit. Bezahlen müssen Sie nicht die Leistung eines Verbrauchers sondern die Arbeit, also Leistung multipliziert mit Zeiteinheit. Beispiel: eine Halogenlampe hat eine Leistung von 50&nbsp;Watt und sie ist 4&nbsp;Stunden pro Tag in Betrieb. Die Arbeit ist folglich 50&nbsp;Watt x 4&nbsp;Stunden = 200&nbsp;Wattstunden. Bei einer Nutzung über <b>30&nbsp;Tage</b> ergibt sich eine Arbeit von 6&nbsp;Kilowattstunden. Bei einem Preis von 45&nbsp;Ct pro kWh ergeben sich Kosten von 2,70&nbsp;&euro;.
+<br>
+<h2>Ersparnis bei Leuchtmittelersatz</h2>
+Eine Umstellung auf LED-Technik hat einen hohen <b>Einspareffekt</b>. Leider sind heute viele &quot;moderne&quot; Leuchten nicht mehr mit tauschbaren LED-Lampen, wie z.b. der von mir priorisierten Fassung GU10 ausgestattet, sondern das LED-Element ist in integrierter Form fest eingebaut. D.h. wenn die LED &quot;ihren Geist aufgibt&quot; muss die komplette Lampe ersetzt werden. Die Produktionskosten solcher Leuchten sind geringer als Leuchten mit tauschbarer LED-Lampe, haben aber einen erheblichen <b>Nachteil</b> für den Nutzer. Ein Komplettaustausch Ihrer Designerleuchte ist teuer und Sie dürfen vermutlich neue Löcher in Ihre schöne Decke bohren!
+
+
+<h2>Wirtschaftlichkeit</h2>
+
+Beispiel: Sie haben eine Bürobeleuchtung mit 6&nbsp;Deckenleuchten und 8&nbsp;Betriebsstunden täglich an den Werktagen und tauschen Ihre 50&nbsp;Watt Halogen gegen 7&nbsp;Watt LED. Gleiche Lichtstärke! Strompreis 45&nbsp;Ct.
+<ul>
+
+<li>50&nbsp;Watt Halogen: Verbrauch 624&nbsp;kWh, Jahreskosten 280&nbsp;&euro;</li>
+<li>7&nbsp;Watt LED: Verbrauch 87&nbsp;kWh, Jahreskosten 39&nbsp;&euro;</li>
+</ul>
+Ersparnis 241&nbsp;&euro;. Die Anschaffungskosten müssen Sie natürlich dagegen rechnen, aber LED's haben eine lange Lebenserwartung .
+
+
+<h2>Grossgeräte</h2>
+Aktuell sind die Strompreise sehr hoch, die Tarife von E.ON, RWE, EnBW und VATTENFALL unterscheiden sich nur marginal. Trotzdem sollten Sie vergleichen.<br>
+Nicht nur aus wirtschaftlichen Gr&uuml;nden, sondern auch unter Umweltgesichtspunkten kann es sinnvoll sein alte &quot;Stromfresser&quot; gegen neue Ger&auml;te auszutauschen. 
+<br>
+ Die gr&ouml;&szlig;ten &quot;Energieverbraucher&quot; im Haushalt sind Waschmaschine und W&auml;schetrockner. 
+Eine funktionierende alte Waschmaschine zu ersetzen rechnet sich wirtschaftlich und auch unter Umweltaspekten <i>(Entsorgung)</i>, vermutlich nicht.
+<br>
+Achten Sie beim Kauf auf die Energieeffizienzklasse. Ein Ger&auml;t der Klasse&nbsp;A+++ ist etwa 30% effizienter als ein Gerät der Klasse&nbsp;A+.
+<br>
+Bei K&uuml;hlger&auml;ten ist der Unterschied zwischen A+++ und A+ erheblich gr&ouml;&szlig;er.
+
+
+<h2>Bundesnetzagentur</h2>
+Wie setzt sich der Strompreis zusammen? 
+<a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/PreiseAbschlaege/Tarife-table.html" target="_blank">Preisbestandteile und Tarife</a>
+
+
+<h2>Alternative Energie</h2>
+Vielleicht rechnet sich ja eine PV-Anlage um langfristig Kosten zu sparen. Mit meinem <a href="solarrechner.html" target="_blank">Solarrechner</a> können Sie die Rentabilität (Kosten und Gewinn) bei einer Photovoltaik-Anlage abschätzen.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

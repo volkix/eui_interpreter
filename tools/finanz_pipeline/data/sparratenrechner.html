@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>ZIELSPAREN | Sparraten berechnen</TITLE>
+<META NAME="description" CONTENT="Welcher monatliche Sparbetrag ist erforderlich? Wie hoch ist der Sparanteil bei Kapital-Lebensversicherungen?">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/sparratenrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+document.spr_rechner.sparanteil.value="";
+document.spr_rechner.g_einzahlung.value="";
+document.spr_rechner.g_rendite.value="";
+
+}
+/*******************************************************************/
+
+
+
+/*******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/*******************************************************************/
+
+
+
+/*******************************************************************/
+function berechne()
+{
+p=auslesen(document.spr_rechner.zinssatz.value);document.spr_rechner.zinssatz.value=p.toFixed(2);
+if (p<=0)p=0.0000001;
+n=auslesen(document.spr_rechner.laufzeit.value);document.spr_rechner.laufzeit.value=n.toFixed(0);
+
+
+Kn=Math.round(auslesen(document.spr_rechner.kapitalwert.value));document.spr_rechner.kapitalwert.value=Kn;
+K0=Math.round(auslesen(document.spr_rechner.startkapital.value));document.spr_rechner.startkapital.value=K0;
+q=1+p/100;
+m=12;
+
+
+
+r=(Kn-K0*Math.pow(q,n))/((m+(m+1)*p/200)*(Math.pow(q,n)-1)/(q-1));
+if (r<0)r=0;
+
+r=Math.round(r);
+
+document.spr_rechner.sparanteil.value=r+" "+String.fromCharCode(8364)+" ";
+
+gz=Math.round(r*12*n);
+document.spr_rechner.g_einzahlung.value=gz+" "+String.fromCharCode(8364)+" ";
+
+gr=Math.round(Kn-K0-gz);
+document.spr_rechner.g_rendite.value=gr+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Punkt in Komma wandeln */
+document.spr_rechner[3].value=document.spr_rechner[3].value.replace(".",",");
+}
+/*******************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form action="" name="spr_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Zielsparen, Sparraten</h1>
+<div id="kopftext">
+Dieser Sparraten-Rechner ist eine Abwandlung des Zinsrechners. Wenn Sie ein bestimmtes Ansparkapital nach einem definierten Zeitraum bei vorgegebenen Zinssatz erreichen wollen, k&ouml;nnen Sie hier den monatlichen Einzahlungsbetrag ermitteln.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Sparraten-Rechner</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Sparziel&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kapitalwert" value="100000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Startkapital&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="startkapital" value="10000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Spardauer&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="laufzeit" value="20" onClick="clear_ausgabe()"></td><td class="td2">Jahre</td></tr></table>
+
+Zinssatz&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="zinssatz" value="5" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Monatliche Sparrate<br>
+<input class="ausgabe_b" type="text" name="sparanteil" value="" readonly ><br>
+<p>
+<br>
+
+Summe Sparraten<br>
+<input class="ausgabe" type="text" name="g_einzahlung" value="" readonly ><br>
+
+Rendite<br>
+<input class="ausgabe" type="text" name="g_rendite" value="" readonly ><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<h2>Warum Zielsparen?</h2>
+<ul>
+<li>Sie schaffen sich z.B. alle 8&nbsp;Jahre ein neues Auto an und finanzieren den Kauf über einen Kredit der Zinskosten verursacht. Besser ist natürlich eine monatliche Rücklage mit Verzinsung. Sie sparen die Kreditkosten, sind Barzahler und können einen Rabatt aushandeln. 
+<br>
+Beispiel: Bei 20.000&nbsp;&euro; mit 1%&nbsp;Anlagezins müssen Sie monatlich 200&nbsp;&euro; anlegen. Statt Kreditzinsen zu zahlen haben Sie ein Zinsgewinn von 794&nbsp;&euro;
+<br>
+Wenn Sie die Sparrate dauerhaft anlegen müssen Sie sich beim Kauf eines neuen Autos nach weiteren 8&nbsp;Jahren keine Sorgen machen.
+<br><br></li>
+
+<li>
+Sie wollen für das Alter vorsorgen. Eine Möglichkeit ist ein Vertrag über eine Privatrente des Versicherers oder auch hier mit monatlichen Rücklagen vorzusorgen.
+Nachfolgend sind beide Möglichkeiten erklärt.
+</li>
+</ul>
+
+<h2>Mit Versicherung, Privatrente</h2>
+Rechnen wir einmal beispielhaft das Allianz-Angebot <b>Vorsorgekonzept Perspektive, Garantieniveau 90%</b> nach.
+<br>
+Sie sind 30 Jahre alt und investieren monatlich 100&nbsp;&euro; bis zum Renteneintritt mit 67 Jahren. Sie haben dann 44.400&nbsp;&euro; eingezahlt.<br>
+Versicherungen kalkulieren immer mit einem natürlich nicht garantierten Wertzuwachs, damit erhält man schöne Zahlen. Sie erhalten eine <b>garantierte</b> Rente von 104&nbsp;&euro;. Die Rente wäre in etwa genauso hoch, wie Ihre monatlichen Einzahlungen. Nur...Sie müssen 103 Jahre alt werden um keinen Verlust zu machen. Bei einer Kapitalauszahlung erhalten Sie nur 41.159&nbsp;&euro;. Die Versicherung freut sich, Sie haben Geld verschenkt!
+<br>
+Wenn Sie jetzt noch die Inflationsrate (angenommen 2%) hinzurechnen haben Sie einen Wertverlust von 52%. Ihre Rente hat nur eine Kaufkraft von 50&nbsp;&euro; und die Kapitalauszahlung hat eine Kaufkraft von 19.760&nbsp;&euro;.
+<p>
+Werbewirksam wird mit <b>nicht garantierter</b> Überschussbeteiligung eine monatliche Rente von 258&nbsp;&euro; ausgewiesen. Auch mit dieser &quot;Allianz&quot;-Rente kämen Sie erst ab dem 82. Lebensjahr in die Gewinnzone! Als Kapitalauszahlung könnten Sie bei einer angenommenen Wertentwicklung von 2,41% 71.368&nbsp;&euro; erhalten. Auch hier sollten Sie den Kaufkraftverlust beachten und die hypothetische Wertentwicklung kritisch sehen!
+
+<h2>Ohne Versicherung, &quot;Privatrente&quot;</h2>
+Mit diesem Sparratenrechner können Sie schnell die Effektivität Ihrer Einzahlungen in ein Altersrentenangebot von Versicherungen prüfen.
+<br>
+Die Allianz bietet Ihnen bei Einzahlungen von monatlich <b>100&nbsp;&euro;</b> über 37 Jahre eine garantierte Rente von 104&nbsp;&euro;.
+<br>
+Bei einer restlichen Lebenserwartung von 20 Jahren wäre dafür nur eine Ansparsumme von 24.960&nbsp;&euro; erforderlich. Bei einer monatlichen Rücklage (Bargeld) von nur <b>56&nbsp;&euro;</b> haben Sie diese Summe angespart! Mit einem hypothetischen Zinssatz von 2% wäre die monatliche Rücklage nur <b>38&nbsp;&euro;</b>. 
+<p>
+Das Argument der Versicherungen, der Garantiebetrag wird auch gezahlt, wenn Sie 100 Jahre alt werden ist natürlich richtig, aber weit entfernt von der Realität.
+<br>
+Wenn Sie vor dem 87.Lebensjahr sterben sollten bleibt das Rest-Geld bei einer Vorsorge ohne Versicherungsvertrag in der Erbmasse ;-)
+<p>
+Zinsschätzungen haben aktuell ein Glaubwürdigkeitsproblem. Auf eine von Versicherungen angenommene Wertentwicklung und Überschussbeteiligung sollten Sie nicht vertrauen. Wenn Sie Ihr Geld nicht in den &quot;Sparstrumpf&quot; stecken sondern sicher anlegen profitieren Sie von &quot;eventuell&quot; steigenden Marktzinsen.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+</form>
+
+</div></div>
+
+</div>
+<p><br>
+
+</body>
+</html>
+

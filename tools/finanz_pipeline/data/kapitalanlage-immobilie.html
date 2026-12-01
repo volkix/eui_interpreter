@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<title>IMMOBILIE als KAPITALANLAGE | Geldanlage | Online-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Immobilien als Kapitalanlage sind eine Alternative zur konventionellen Geldanlage. Welche Risiken m&uuml;ssen Investoren beachten?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/kapitalanlage-immobilie.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return (wert);
+}
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.immo_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.immo_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=9;i<=11;i++)document.immo_rechner[i].value="";
+for (i=13;i<=17;i++)document.immo_rechner[i].value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+ipreis=auslesen(document.immo_rechner.ipreis.value);document.immo_rechner.ipreis.value=ipreis;
+isteuer=auslesen(document.immo_rechner.isteuer.value);document.immo_rechner.isteuer.value=isteuer.toFixed(1);
+imakler=auslesen(document.immo_rechner.imakler.value);document.immo_rechner.imakler.value=imakler.toFixed(1);
+inotar=auslesen(document.immo_rechner.inotar.value);document.immo_rechner.inotar.value=inotar.toFixed(1);
+
+gstk=auslesen(document.immo_rechner.gstk.value); document.immo_rechner.gstk.value=gstk;
+sts=auslesen(document.immo_rechner.sts.value);
+
+if (sts>42)
+{
+alert("Der Spitzensteuersatz wird auf 42% begrenzt!")
+sts=42;
+}
+document.immo_rechner.sts.value=sts;
+
+invest=ipreis+ipreis*(isteuer+imakler+inotar)/100;
+document.immo_rechner.invest.value=invest+" "+String.fromCharCode(8364)+" ";
+
+
+mpr=auslesen(document.immo_rechner.mpr.value);mpr=mpr.toFixed(2);document.immo_rechner.mpr.value=mpr;
+wfl=Math.round(auslesen(document.immo_rechner.wfl.value));document.immo_rechner.wfl.value=wfl;
+
+miete=mpr*wfl;
+document.immo_rechner.miete.value=miete+" "+String.fromCharCode(8364)+" ";
+
+jplus=miete*12;
+document.immo_rechner.jplus.value=jplus+" "+String.fromCharCode(8364)+" ";
+
+jab=Math.round(0.03*(invest-ipreis*gstk/100));
+document.immo_rechner.jab.value=jab+" "+String.fromCharCode(8364)+" ";
+
+gw=jplus-jab;
+document.immo_rechner.gw.value=gw+" "+String.fromCharCode(8364)+" ";
+
+stgw=gw*sts/100;
+stgw=Math.round(stgw+stgw*0.055);
+
+document.immo_rechner.stgw.value=stgw+" "+String.fromCharCode(8364)+" ";
+
+nst=jplus-stgw;
+document.immo_rechner.nst.value=nst+" "+String.fromCharCode(8364)+" ";
+
+rendite=100*nst/invest;
+document.immo_rechner.rendite.value=rendite.toFixed(2)+" % ";
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=6;i++)document.immo_rechner[i].value=document.immo_rechner[i].value.replace(".",",");
+
+
+document.immo_rechner[11].value=document.immo_rechner[11].value.replace(".",",");
+
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="immo_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Immobilie als Kapitalanlage</h1>
+<div id="kopftext">
+Immobilien als Kapitalanlage sind eine Alternative zur konventionellen Geldanlage. Welche Risiken müssen Investoren beachten?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kapitalanlage Immobilie</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Immobilienpreis&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="ipreis" value="105000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Kostenanteil Grundst&uuml;ck<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="gstk" value="10" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+Grunderwerbsteuer<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="isteuer" value="6.5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+
+<table width="100%" cellspacing="0"><tr><td width="50%">Maklerprovision</td><td>Notarkosten</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="imakler" value="6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" class="td1" name="inotar" value="2" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<table width="100%" cellspacing="0"><tr><td width="50%">Wohnfl&auml;che</td><td>Miete</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="wfl" value="40" onClick="clear_ergebnis()"></td><td class="td2">m²</td></tr></table>
+<table class="tt2"><tr><td><input type="tel" class="td1" name="mpr" value="9" onClick="clear_ergebnis()"></td><td class="td2">&euro;&nbsp;/&nbsp;m²</td></tr></table>
+
+
+Spitzensteuersatz<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="sts" value="35" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Investition<br>
+<input type="tel" class="ausgabe" name="invest" readonly ><br>
+
+Einnahmen nach Steuer<br>
+<input type="tel" class="ausgabe" name="nst" readonly ><br>
+Rendite pro Jahr<br>
+<input type="tel" class="ausgabe_b" name="rendite" readonly ><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none;">
+
+Monatsmiete<br>
+<input type="tel" class="ausgabe" name="miete" readonly ><br>
+<br>
+Jahreseinnahmen<br>
+<input type="tel" class="ausgabe" name="jplus" readonly ><br>
+- Abschreibung<br>
+<input type="tel" class="ausgabe" name="jab" readonly ><br>
+= Gewinn<br>
+<input type="tel" class="ausgabe" name="gw" readonly ><br>
+<br>
+Steuern auf Gewinn<br>
+<input type="tel" class="ausgabe" name="stgw" readonly ><br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Immobilienkauf: Risiken beachten</h2>
+Seit der Null-Zinspolitik der EZB bekommen Sie faktisch keine Zinsen f&uuml;r Ihr Kapital und die Inflation verringert den Wert erheblich. Eine Alternative ist jetzt die Anlage in Immobilien. Die Mietpreise in Ballungszentren steigen. Investieren Sie in Wohnraum ... auch wenn die Wohnungen nicht vermietet sind, k&ouml;nnen Sie die Investition (abz&uuml;glich Grundstückskosten) mit 3% steuerlich geltend machen. Bei einer Vermietung erzielen Sie eine Rendite die weit &uuml;ber dem Anlagezinssatz der Banken liegt.
+
+<ul>
+<li>Investieren Sie nur einen Teil Ihres Kapitals. Das in die Immobilie investierte Kapital ist über einen langen Zeitraum gebunden.</li>
+<li>Beachten Sie bei dieser Investition auch die Verwaltungskosten der Immobilie. Instandhaltungskosten schmälern Ihren Ertrag.</li>
+<li>Wenn Sie eine Wohnung in einem größerem Objekt kaufen werden Sie Teil der Eigentümergemeinschaft. Flure, Treppen und Aufzüge fallen in den Verantwortungsbereich. Auch von der Eigentümergemeinschaft beschlossene Renovierungen belasten Sie als Eigentümer direkt.</li>
+<li>Nach 10 Jahren können Sie die Immobilie verkaufen und zahlen keine Steuern auf den Ertrag. Eine Wertsteigerung der Immobilie zu Ihrem Vorteil ist leider nicht garantiert.</li>
+<li>Bevor Sie in eine Immobilie investieren sollten Sie einen Gutachter beauftragen, der versteckte Mängel erkennt und benennt.</li>
+<li>Mietzahlungen können ausbleiben, wenn Ihr Mieter in finanziellen Schwierigkeiten ist. Auch Leerstandzeiten sollten Sie einkalkulieren.</li>
+</ul>
+
+<h2>Aktuelles Thema: Bezahlbarer Wohnraum</h2>
+Der Berliner Senat hat 2004  64.000 Wohnungen der GSW an einen internationalen Fond verscherbelt. Finanzmathematik war leider noch nie die Stärke der Politiker, siehe BER. Ein R&uuml;ckkauf der Immobilien f&uuml;r Milliardenbetr&auml;ge nach den aktuellen Protesten ist auch keine L&ouml;sung.
+<br>
+Mit den Summen <i>(seit wann hat Berlin Geld?)</i> k&ouml;nnte  neuer bezahlbarer Wohnraum geschaffen werden, der in staatlicher (also nicht gewinnorientierter) Hand bleibt.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

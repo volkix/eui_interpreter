@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundrente, Bruttojahreseinkommen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Grundrente, Bruttojahreseinkommen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rrechner" id="rrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahresbrutto">Beitragspflichtiges Bruttoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="jahresbrutto" id="jahresbrutto" value="24000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="24000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€ / Jahr</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeit">Erwerbstätigkeit</label>
+              <div class="fx-control">
+                <input type="text" name="zeit" id="zeit" value="35" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="35" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kzeit">Kinderberücksichtigungszeit</label>
+              <div class="fx-control">
+                <input type="text" name="kzeit" id="kzeit" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente">Rente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente" id="rente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundrente">Grundrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundrente" id="grundrente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bruttorente">Rente plus Grundrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bruttorente" id="bruttorente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamteinkommen">Monatliches Gesamteinkommen nach Verrentung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamteinkommen" id="gesamteinkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Berechnungsbasis Ihre Entgeltpunkte pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Aufstockung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j30">In die Berechnung der Grundrente fließen nur Zeiten ein, in denen man zwischen 30% und 80% des Durchschnittseinkommen verdient hat. Das wären aktuell</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j30" id="j30" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j80">bis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j80" id="j80" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var r=1;
+var sgr=0;
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=4;i<=6;i++)safeFormElem(document.rrechner, i).value="";
+for (i=11;i<=12;i++)safeFormElem(document.rrechner, i).value="";
+
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+jahresbrutto=auslesen(document.rrechner.jahresbrutto.value);
+if (jahresbrutto>rv_grenzwert)jahresbrutto=rv_grenzwert;
+document.rrechner.jahresbrutto.value=jahresbrutto;
+
+
+zeit=auslesen(document.rrechner.zeit.value);
+if (zeit>50){alert("Erwerbstätigkeit ist nicht realistisch");return}
+document.rrechner.zeit.value=zeit;
+
+kzeit=auslesen(document.rrechner.kzeit.value);
+if (kzeit>30){alert("Kinderberücksichtigungszeit ist nicht realistisch");return}
+document.rrechner.kzeit.value=kzeit;
+
+ep=(jahresbrutto/rv_durchschnitt).toFixed(4);
+rente=Math.round(rentenwert*zeit*ep);
+document.rrechner.rente.value=rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+zeit=zeit+kzeit;
+/* Korrektur wegen gleitendem Übergang 33-34-35 */
+gzeit=0;
+if (zeit>=35){korr=0.8;gzeit=35}
+if (zeit==34){korr=0.6;gzeit=34}
+if (zeit==33){korr=0.4;gzeit=33}
+
+
+ep35=ep*2;
+if (ep35>korr)ep35=korr;
+ep35=(ep35-ep)*0.875
+if (ep35<0)ep35=0;
+if (ep<0.3)ep35=0;
+if (zeit<33)ep35=0;
+
+grundrente=ep35*rentenwert*gzeit;
+grundrente=Math.round(grundrente);
+
+if (grundrente<0)grundrente=0;
+
+document.rrechner.grundrente.value=grundrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+gesamtrente=rente+grundrente;
+document.rrechner.bruttorente.value=gesamtrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.gesamteinkommen.value=(rente+grundrente)+" "+String.fromCharCode(8364)+" ";
+
+document.rrechner.dat0.value=aktuelles_jahr;
+
+
+document.rrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rrechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+document.rrechner.dat4.value=ep;
+document.rrechner.dat5.value=ep35.toFixed(4);
+
+
+document.rrechner.j30.value=Math.round(rv_durchschnitt*0.3)+" "+String.fromCharCode(8364);
+document.rrechner.j80.value=Math.round(rv_durchschnitt*0.8)+" "+String.fromCharCode(8364);
+
+for(i=10;i<=12;i++)safeFormElem(document.rrechner, i).value=safeFormElem(document.rrechner, i).value.replace(".",",");
+
+}
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rrechner", calcId: "grundrente", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

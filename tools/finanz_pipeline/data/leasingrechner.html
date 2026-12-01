@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>LEASINGRECHNER | Leasingraten berechnen | Online-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnung von Leasingraten, ein einfacher Leasingrechner">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/leasingrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+var monatsrate;
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/************************************************************************/
+
+
+
+/********************************************************************/
+function clear_ergebnis()
+{
+for (i=7;i<=11;i++)document.rechner[i].value="";
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function berechne()
+{
+/* Werte auslesen*/
+aw=Math.round(auslesen(document.rechner.neupreis.value));document.rechner.neupreis.value=aw;
+az=Math.round(auslesen(document.rechner.anzahlung.value));document.rechner.anzahlung.value=az;
+
+n=auslesen(document.rechner.laufzeit.value);
+if (n<6){n=6;alert("Die minimale Leasingdauer ist 6 Monate. Die Eingabe wird angepasst!")}
+document.rechner.laufzeit.value=n;
+
+rw=Math.round(auslesen(document.rechner.schlussrate.value));document.rechner.schlussrate.value=rw;
+p=auslesen(document.rechner.zinssatz.value);document.rechner.zinssatz.value=p.toFixed(2);
+
+p=p/100;
+
+kosten_schlussrate=rw*100*(24*p/(24+11*p))/1200;
+
+
+
+K0=aw-rw-az;
+
+kosten_tilgungskredit=K0*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));if(p == "0")kosten_tilgungskredit=100*K0/n/100;
+rate=Math.round(100*(kosten_tilgungskredit+kosten_schlussrate))/100;
+
+aufwand=n*rate;
+zinsen=aufwand-K0;
+
+gesamt=az+rw+aufwand;
+
+document.rechner.monatsrate.value=rate.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.aufwand.value=aufwand.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.zinsen.value=zinsen.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.gesamt.value=gesamt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+restwert=aw;
+for (i=1;i<=n;i++)
+{
+//wertverlust=12/1200;if (i<=12)wertverlust=20/1200;
+
+
+if (i<=12)wertverlust=25/1200;
+if ((i<=36)&&(i>12))wertverlust=20/1200;
+if (i>36)wertverlust=6/1200;
+
+
+
+restwert=restwert-restwert*wertverlust;
+}
+document.rechner.dat1.value=Math.round(restwert)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+/* Punkt in Komma wandeln */
+
+document.rechner[3].value=document.rechner[3].value.replace(".",",");
+for (i=7;i<=11;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+}
+
+/************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Leasingrechner, Leasingrate</h1>
+<div id="kopftext">
+Berechnung von Leasingraten, ein einfacher Leasingrechner.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Leasingrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Anschaffungswert<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="neupreis" value="30000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Anzahlung<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="anzahlung" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+
+
+Laufzeit<br>
+<table class="tt"><tr><td><input class="td1" name="laufzeit" value="48" onClick="clear_ergebnis()"></td><td class="td2">Monate</td></tr></table>
+
+Effektiver Zinssatz<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Kalkulatorischer Restwert<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="schlussrate" value="10000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+<a href="https://a.partner-versicherung.de/click.php?partner_id=150602&ad_id=15&deep=kredit" target="_blank"><input class="button" value="Kreditangebote vergleichen" style="display:none"></a>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Monatsrate<br>
+<input class="ausgabe_b" name="monatsrate" value="" readonly><br>
+<p>
+
+Zahlungen (Laufzeit)<br>
+<input class="ausgabe" name="aufwand" value="" readonly><br>
+davon Zinsen<br>
+<input class="ausgabe" name="zinsen" value="" readonly><br>
+Gesamtkosten<br>
+<input class="ausgabe" name="gesamt" value="" readonly><br>
+
+
+<p><br>
+
+<span style="color:#666">Geschätzter Wiederverkaufswert<br>nach Leasingende<input type="text" style="border:none;background:transparent;color:#666" name="dat1" value="" size="6" readonly></span>
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+Leasing ist eine Finanzierungsform, bei der das Leasinggut vom Leasinggeber dem Leasingnehmer gegen Zahlung eines vereinbarten Leasingentgelts zur Nutzung &uuml;berlassen wird. 
+
+<br>
+Leasingverträge haben einen ähnlichen Charakter wie Mietverträge. Von der Miete unterscheidet sich Leasing durch die Tatsache, dass die mietvertraglich geschuldete Wartungs- und Instandsetzungsleistung bzw. der Gewährleistungsanspruch auf den Leasingnehmer umgewälzt wird.
+<br>
+Nach Ende des Leasingvertrags geht das Leasinggut an den Leasinggeber zur&uuml;ck oder wird an den Leasingnehmer oder einen Dritten ver&auml;u&szlig;ert.
+<p>
+Nutzen Sie meinen unabh&auml;ngigen Leasingrechner um bei Ihrem Autoh&auml;ndler als kompetenter Verhandlungspartner aufzutreten!
+
+
+<h2>Restwert</h2>
+Der <b>Restwert</b> ist der geschätzte Wiederverkaufswert des Fahrzeugs nach Leasingende.
+Dieser vom Händler veranschlagte Wert ist mit <b>Vorsicht</b> zu betrachten. Er wird gerne zu hoch angesetzt um die Leasingraten klein zu halten. Wenn der erzielte Verkaufswert geringer ist, muss der Kunde die Differenz bezahlen.Nach einem BGH-Urteil ist dieses erstaunlicherweise zulässig.
+Ihre einzige Chance ist dann das Fahrzeug zu dem Restwert zu übernehmen. 
+<br>
+Damit Sie keine Überraschungen erleben habe ich den Wiederverkaufswert nach dem Leasingzeitraum überschlägig berechnet! 25%&nbsp;im ersten Jahr und von Restwert bis zum dritten Jahr 20%. 6% jedes weitere Jahr. Da auch die gefahrene Kilometerleistung den Restwert beeinflußt kann das Ergebnis nur ein Schätzwert sein. Schliessen Sie keinen Leasingvertrag ab wenn der Restwert zu hoch angesetzt wurde.
+
+<h2>Rückgabeprotokoll</h2>
+Bei der Rückgabe wird der Zustand des Fahrzeugs begutachtet und ein Rückgabeprotokoll erstellt, welches Sie unterschreiben müssen. Schäden am Fahrzeug werden Ihnen in Rechnung gestellt.
+Normale Gebrauchspuren werden akzeptiert aber die Beseitigung kleiner Dellen oder Lackkratzer müssen Sie bezahlen. Es ist eventuell sinnvoll das Fahrzeug von einem anerkannten Experten vorher begutachten zu lassen, damit Sie bei der Rückgabe keine finanzielle Überraschung erleben.
+<p>
+Ein Leasingfahrzeug sollten Sie pflegen und keine Inspektion auslassen. Die Rechnungen für eventuelle Reparaturen sollten Sie aufbewahren und zum Rückgabetermin mitbringen.
+
+
+<h2>Leasingvorteile</h2>
+<ul>
+<li>Liquidit&auml;t wird geschont</li>
+<li>Leasingraten sind als Betriebsausgaben steuerlich voll absetzbar</li>
+<li>Leasing ist bilanzneutral (kommt der Kreditw&uuml;rdigkeit des Unternehmens zu Gute)</li>
+<li>Leasingkosten sind periodisch wiederkehrende Zahlungen, die parallel zur Nutzung des Leasingobjekts anfallen.</li>
+ 
+<li>Die periodischen Leasingzahlungen dienen der innerbetrieblichen Planung als sichere Kalkulationsgrundlage</li>
+<li>Die Vorteile von Leasing schaffen M&ouml;glichkeiten f&uuml;r betriebliche Innovationen und Rationalisierungen</li>
+<li>keine Entsorgung bei Vertragsende durch den Leasingnehmer - wird nach Ablauf der Leasingzeit an den Leasinggeber zur&uuml;ckgegeben</li>
+</ul>
+
+<h2>Leasingnachteile</h2>
+<ul>
+<li>Der Leasingnehmer erwirbt kein Eigentum am Leasinggut und hat somit keine M&ouml;glichkeiten f&uuml;r einen eventuellen Verkauf bei Nichtnutzung.</li>
+<li>Die Gesamtkosten des Leasing sind, betrachtet man den gesamten Nutzungszeitraum, i.d.R. h&ouml;her als bei einem fremdfinanzierten Kauf des Objektes, weil der Leasinggeber das Ausfallrisiko kalkulieren muss und auch einen Gewinn erwartet.</li>
+<li>Bindung an die Vertragslaufzeit - Unternehmen muss die Leasingraten auch bei Nichtnutzung weiterhin zahlen.</li>
+</ul>
+
+<center><i>Der beschreibende Text, Vorteile und Nachteile, ist ein  Auszug der freien Enzyklop&auml;die <a href="https://de.wikipedia.org/wiki/Leasing" target="_blank">Wikipedia</a></i></center>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

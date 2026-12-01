@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>MUTTERSCHAFTSGELD | Rechner, Leistung berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Einfache Berechnung des Mutterschaftsgeldes und Informationen">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/mutterschaftsgeld.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+
+
+
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=4;i<=8;i++)document.mu_rechner[i].value="";
+
+/*
+document.getElementById("kk").style.display="";
+document.getElementById("bva").style.display="none";
+document.getElementById("leistungen_anzeigen").style.display="";
+document.getElementById("netto_anzeigen").style.display="";
+document.getElementById("kv_anzeigen").style.display="";
+
+if (document.mu_rechner.kv.selectedIndex==1)
+{
+document.getElementById("kk").style.display="none";
+document.getElementById("bva").style.display="";
+}
+*/
+
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+netto=auslesen(document.mu_rechner.netto.value);
+document.mu_rechner.netto.value=netto;
+mutterschaftsgeld=netto/30;
+document.mu_rechner.mugeld.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mu_rechner.tagnetto.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+bva=210;
+document.mu_rechner.bva.value=bva.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (mutterschaftsgeld<=13)
+{
+document.mu_rechner.muarb.value=0+" "+String.fromCharCode(8364)+" ";
+document.mu_rechner.mukasse.value=mutterschaftsgeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+document.mu_rechner.muarb.value=(mutterschaftsgeld-13).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+muk=13;
+document.mu_rechner.mukasse.value=muk.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+
+if (document.mu_rechner.kv.selectedIndex==1)document.mu_rechner.mugeld.value=parseFloat(document.mu_rechner.muarb.value)+2.12+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=4;i<=8;i++)document.mu_rechner[i].value=document.mu_rechner[i].value.replace(".",",");
+
+
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="mu_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Mutterschaftsgeld, steuerfrei</h1>
+<div id="kopftext">
+Einfache Berechnung des Mutterschaftsgeldes und Informationen.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Mutterschaftsgeld <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+<div id="netto_anzeigen">
+Monatsnettolohn<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="netto" value="1000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+<div id="kv_anzeigen">
+
+Krankenversicherung<br>
+<select class="eingabe" name="kv" size="1" onClick="clear_ergebnis()">
+<option>gesetzlich&nbsp;</option>
+<option>privat&nbsp;</option>
+</select>
+</div>
+
+
+<table width="100%" id="krankengeldanspruch" style="display:none"><tr>
+<td class="checkborder">Krankengeldanspruch</td>
+<td class="checkborder" align="right"><input name="kga" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td></tr></table>
+
+<p><br>
+<input class="button" type="button" onclick="berechne()" value="berechnen"><br>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+
+<div class="ueberschrift">Ihr Ergebnis (täglich)</div>
+
+<div id="leistungen_anzeigen">
+Netto bisher<br>
+<input class="ausgabe_b" style="border-bottom:solid 1px #000" name="tagnetto" value="" readonly><br>
+<p>
+<div id="bva" style="display:none">
+Einmalige Zahlung BVA<br>
+<input class="ausgabe" name="bva" value="" readonly><br>
+</div>
+
+<div id="kk">
+Krankenkassenanteil<br>
+<input class="ausgabe" name="mukasse" value="" readonly><br>
+</div>
+
++ Arbeitgeberzuschuss<br>
+<input class="ausgabe" name="muarb" value="" readonly><br>
+= Mutterschaftsgeld<br>
+<input class="ausgabe_b" name="mugeld" value="" readonly><br>
+<p>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<h2>Grundsätzliches</h2>
+F&uuml;r Frauen, die in einem aktiven Arbeitsverh&auml;ltnis stehen, orientiert sich die H&ouml;he des Mutterschaftsgeldes am 
+durchschnittlichen Nettoeinkommen der letzten drei Kalendermonate vor Beginn der Schutzfrist vor der Entbindung. 
+<br>
+Bei einer w&ouml;chentlichen Gehaltszahlung z&auml;hlen die letzten 13 Wochen.
+Das Mutterschaftsgeld betr&auml;gt maximal 13&nbsp;&euro; pro Tag. Bei einem h&ouml;heren Anspruch hat der Arbeitgeber den Mehrbetrag zu zahlen.
+<p>
+
+Privat Krankenversicherte erhalten kein Mutterschaftsgeld von der PKV. Sie erhalten eine einmalige maximale Zahlung von 210&nbsp;&euro; von der Mutterschaftsstelle des Bundesversicherungsamtes. Der Zuschuss des Arbeitgebers wird aber so gerechnet , als wenn der Krankenkassenzuschuss von 13&nbsp;&euro; gezahlt w&uuml;rde.
+<p>
+Kein Mutterschaftsgeld erhalten Hausfrauen, Selbstst&auml;ndige, die nicht bei einer gesetzlichen Kranken­kasse mit Anspruch auf Krankengeld versichert sind und Beamtinnen.
+<p>
+Das Mutterschaftsgeld und der Arbeitgeberzuschuss sind steuer- und sozialabgabenfrei.
+<br> 
+Es unterliegt aber dem <a href="progressionsrechner.html" style="font-weight:bold">Progressionsvorbehalt</a>!
+<p>
+Die Arbeitgeber erhalten durch das Ausgleichsverfahren U2 alle nach dem Mutterschutzgesetz zu zahlenden Bez&uuml;ge erstattet. Rechtsgrundlage ist das Gesetz &uuml;ber den Ausgleich der Arbeitgeberaufwendungen für Entgeltfortzahlung (AAG).
+
+<h2>Fakten</h2>
+Das Mutterschaftsgeld kann fr&uuml;hestens sieben Wochen vor dem mutma&szlig;lichen Ent­bindungstermin beantragt werden, da die diesbez&uuml;gliche &auml;rztliche Bescheinigung fr&uuml;hestens eine Woche vor Beginn der Schutzfrist ausgestellt werden darf.
+<p>
+Das Mutterschaftsgeld wird f&uuml;r einen Zeitraum von 14(18) Wochen gezahlt: 6 Wochen vor der Entbindung bis 8 Wochen nach der Entbindung, bei Fr&uuml;h- oder Mehrlingsgeburten 12 Wochen.
+
+<p>
+Die K&uuml;ndigung einer Frau w&auml;hrend der Schwangerschaft und bis zum Ablauf von vier Monaten nach der Entbindung ist unzul&auml;ssig, wenn dem Arbeitgeber zur Zeit der K&uuml;ndigung die Schwangerschaft oder Entbindung be­kannt war oder innerhalb zwei Wo­chen nach Zugang der K&uuml;ndigung mitge­teilt wird.
+<p>
+Auch &Auml;nderungsk&uuml;ndigungen oder K&uuml;ndigungen eines unbefristeten Probearbeitsverh&auml;lt­nisses oder K&uuml;ndigungen bei Insolvenz sind grunds&auml;tz­lich verboten.
+
+
+<p>
+Die Fehlzeiten aufgrund mutterschutzrechtlicher Besch&auml;ftigungsverbote und der Mutterschutzfristen gelten als Besch&auml;ftigungszeiten.
+<p>
+Der Resturlaub aus der Zeit vor dem Besch&auml;ftigungsverbo­t ist &uuml;bertragbar auf das laufende oder nächste Urlaubs­jahr. Dieser Resturlaub kann auch noch nach der Elternzeit genommen werden.
+<p>
+Damit das Unternehmen die Mutterschutzbestimmun­gen einhalten kann, sollen Frauen dem Unternehmen  ihre Schwangerschaft und den mutma&szlig;lichen Tag der Entbindung mitteilen, sobald ihnen diese Tatsachen bekannt sind.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

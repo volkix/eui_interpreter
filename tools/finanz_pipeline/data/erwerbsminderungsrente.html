@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ERWERBSMINDERUNG ERWERBSUNFÄHIGKEIT | Höhe der Rente berechnen</title>
+<meta name="author" content="Euphorix">
+<meta name="robots" content="index, follow">
+<meta name="description" content="Wer aus gesundheitlichen Gründen in seiner Arbeitsfähigkeit eingeschränkt ist erhält Erwerbsminderungsrente. Zusatzverdienst möglich!">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/erwerbsminderungsrente.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var regelgrenze=new Array("65 Jahre und 6 Monate","65 Jahre und 7 Monate","65 Jahre und 8 Monate","65 Jahre und 9 Monate","65 Jahre und 10 Monate","65 Jahre und 11 Monate","66 Jahre","66 Jahre und 2 Monate","66 Jahre und 4 Monate","66 Jahre und 6 Monate","66 Jahre und 8 Monate","66 Jahre und 10 Monate","67 Jahre","67 Jahre","67 Jahre");
+
+
+/* Beginn mit 2019, Ende mit 2024 */
+var referenzmonate=new Array(770,772,774,776,778,780);
+                                
+/* Zurechnungsmonate 19 bis 31*/
+var zurechnungsmonate=new Array(788,789,790,791,792,793,794,795,796,798,800,802,804);
+/* 19  20  21  22  23  24  25  26  27  28  29  30  31   */
+
+
+
+var bjahr;
+var ajahr;
+var gjahr;
+var detailflag="false";
+var de3;
+var n_punkte;
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+
+}
+/***********************************************************************/
+
+
+function clear_ausgabe()
+{
+
+
+document.rrechner[5].value="";
+
+for (i=7;i<=15;i++)document.rrechner[i].value="";
+
+
+}
+/***********************************************************************/
+
+/***********************************************************************/
+function berechne()
+{
+
+ajahr=aktuelles_jahr;
+if (ajahr>2031)ajahr=2031;
+
+gjahr=parseFloat(document.rrechner.gjahr.value);
+
+if (document.rrechner.gjahr.selectedIndex<=14)
+document.rrechner.regelrente.value=regelgrenze[document.rrechner.gjahr.selectedIndex]+" ";
+else
+document.rrechner.regelrente.value=regelgrenze[14]+" ";
+
+
+if (ajahr<2024)
+{
+rfm=referenzmonate[ajahr-2019];
+rjahr=Math.floor(rfm/12);
+rmonate=rfm-rjahr*12;
+}
+else
+{
+rfm=780;
+rjahr=65;
+rmonate=0;
+}
+if (rmonate==0)document.rrechner.abschlagfrei_alter.value=rjahr+" Jahre ";else document.rrechner.abschlagfrei_alter.value=rjahr+" Jahre "+" "+rmonate+" Monate ";
+
+zrm=zurechnungsmonate[ajahr-2019];
+zjahr=Math.floor(zrm/12);
+zmonate=zrm-zjahr*12;
+if (zmonate==0)document.rrechner.zzeit.value=zjahr+" Jahre ";else document.rrechner.zzeit.value=zjahr+" Jahre "+" "+zmonate+" Monate ";
+
+ralter=ajahr-gjahr;
+document.rrechner.ralter.value=ralter+" Jahre ";
+
+bjahr=parseFloat(document.rrechner.bjahr.value)+gjahr;
+
+if ((ralter-parseFloat(document.rrechner.bjahr.value))<5)
+{
+alert("Sie brauchen eine rentenversicherungspflichtige Mindestzeit von 5 Jahren um die Wartezeit zu erfüllen! Ändern Sie die Eingabe!");
+document.rrechner.bjahr.focus();
+return
+}
+
+
+monate_ralter=ralter*12;
+
+abschlag=(rfm-monate_ralter)*0.3;
+if (abschlag>10.8)abschlag=10.8;
+if (abschlag<0)abschlag=0;
+
+/*35 Jahre Pflichtbeitrag und 63 Jahre gibt keinen Abschlag*/
+bzeit=ralter-(bjahr-gjahr);
+document.rrechner.bzeit.value=bzeit+" Jahre ";
+if ((ralter>=63)&&(bzeit>=35))abschlag=0;
+
+
+
+document.rrechner.abschlag.value=abschlag.toFixed(1)+" % ";
+
+zurechnungszeit=zrm/12-ralter;
+
+if (zurechnungszeit<0)zurechnungszeit=0;
+document.rrechner.zurechnungszeit.value=zurechnungszeit.toFixed(0)+" Jahre ";
+
+rpunkte=auslesen(document.rrechner.rpunkte.value);
+
+if (rpunkte>(ajahr-bjahr)*2)
+{
+alert(rpunkte+" Rentenpunkte können Sie in "+(ajahr-bjahr)+" Jahren nicht erreichen. Korrigieren Sie die Eingaben!");
+document.rrechner.rpunkte.focus();
+return
+}
+document.rrechner.rpunkte.value=rpunkte.toFixed(4);
+
+z_rentenpunkte=rpunkte/(ajahr-bjahr);
+punkte62=zurechnungszeit*z_rentenpunkte;
+document.rrechner.punkte62.value=punkte62.toFixed(1)+" ";
+
+summe_punkte=punkte62+rpunkte;
+document.rrechner.summe_punkte.value=summe_punkte.toFixed(1)+" ";
+
+ew_rente=((punkte62+rpunkte)*rentenwert)/parseFloat(document.rrechner.ewschr.value);
+document.rrechner.erente.value=ew_rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+ew_rente2=ew_rente-abschlag*ew_rente/100;
+document.rrechner.erente1.value=ew_rente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.dat0.value=aktuelles_jahr;
+document.rrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rrechner.dat1.value=rentenwert+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+document.rrechner[2].value=document.rrechner[2].value.replace(".",",");
+document.rrechner[6].value=document.rrechner[6].value.replace(".",",");
+
+for (i=8;i<=20;i++)document.rrechner[i].value=document.rrechner[i].value.replace(".",",");
+document.rrechner[19].value=document.rrechner[19].value.replace(".",",");
+
+}
+/***********************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Erwerbsminderung, Rente bei Erwerbsminderung</h1>
+<div id="kopftext">
+Wer aus gesundheitlichen Gründen in seiner Arbeitsfähigkeit eingeschränkt ist erhält Erwerbsminderungsrente. Zusatzverdienst möglich!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Erwerbsminderungsrente</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Geburtsjahr<br>
+<select class="eingabe" name="gjahr" onChange="clear_ausgabe()">
+<option>1959&nbsp;</option>
+<option>1960&nbsp;</option><option>1961&nbsp;</option><option>1962&nbsp;</option><option>1963&nbsp;</option><option>1964&nbsp;</option><option>1965&nbsp;</option><option>1966&nbsp;</option><option>1967&nbsp;</option><option>1968&nbsp;</option><option>1969&nbsp;</option>
+<option>1970&nbsp;</option><option>1971&nbsp;</option><option>1972&nbsp;</option><option>1973&nbsp;</option><option>1974&nbsp;</option><option>1975&nbsp;</option><option>1976&nbsp;</option><option>1977&nbsp;</option><option>1978&nbsp;</option><option>1979&nbsp;</option>
+<option selected="selected">1980&nbsp;</option><option>1981&nbsp;</option><option>1982&nbsp;</option><option>1983&nbsp;</option><option>1984&nbsp;</option><option>1985&nbsp;</option><option>1986&nbsp;</option><option>1987&nbsp;</option><option>1988&nbsp;</option><option>1989&nbsp;</option>
+<option>1990&nbsp;</option><option>1991&nbsp;</option><option>1992&nbsp;</option><option>1993&nbsp;</option><option>1994&nbsp;</option><option>1995&nbsp;</option><option>1996&nbsp;</option><option>1997&nbsp;</option><option>1998&nbsp;</option><option>1999&nbsp;</option>
+<option>2000&nbsp;</option>
+</select><br>
+
+Alter bei Berufseintritt<br>
+<select class="eingabe" name="bjahr" onChange="clear_ausgabe()">
+<option>15 Jahre&nbsp;</option><option>16 Jahre&nbsp;</option><option>17 Jahre&nbsp;</option><option>18 Jahre&nbsp;</option>
+<option>19 Jahre&nbsp;</option><option selected="selected">20 Jahre&nbsp;</option><option>21 Jahre&nbsp;</option><option>22 Jahre&nbsp;</option><option>23 Jahre&nbsp;</option><option>24 Jahre&nbsp;</option><option>25 Jahre&nbsp;</option><option>26 Jahre&nbsp;</option><option>27 Jahre&nbsp;</option><option>28 Jahre&nbsp;</option><option>29 Jahre&nbsp;</option><option>30 Jahre&nbsp;</option><option>31 Jahre&nbsp;</option><option>32 Jahre&nbsp;</option><option>33 Jahre&nbsp;</option><option>34 Jahre&nbsp;</option><option>35 Jahre&nbsp;</option><option>36 Jahre&nbsp;</option><option>37 Jahre&nbsp;</option><option>38 Jahre&nbsp;</option><option>39 Jahre&nbsp;</option><option>40 Jahre&nbsp;</option><option>41 Jahre&nbsp;</option><option>42 Jahre&nbsp;</option><option>43 Jahre&nbsp;</option><option>44 Jahre&nbsp;</option><option>45 Jahre&nbsp;</option><option>46 Jahre&nbsp;</option><option>47 Jahre&nbsp;</option><option>48 Jahre&nbsp;</option><option>49 Jahre&nbsp;</option><option>50 Jahre&nbsp;</option><option>51 Jahre&nbsp;</option><option>52 Jahre&nbsp;</option><option>53 Jahre&nbsp;</option><option>54 Jahre&nbsp;</option><option>55 Jahre&nbsp;</option><option>56 Jahre&nbsp;</option><option>57 Jahre&nbsp;</option><option>58 Jahre&nbsp;</option>
+<option>59 Jahre&nbsp;</option><option>60 Jahre&nbsp;</option><option>61 Jahre&nbsp;</option><option>62 Jahre&nbsp;</option><option>63 Jahre&nbsp;</option><option>64 Jahre&nbsp;</option><option>65 Jahre&nbsp;</option><option>66 Jahre&nbsp;</option><option>67 Jahre&nbsp;</option>
+</select><br>
+
+Bisherige Entgeltpunkte<br>
+<input class="eingabe" type="tel" name="rpunkte" value="17.0" onclick="clear_ausgabe()"><br>
+
+
+Erwerbseinschr&auml;nkung<br>
+<select class="eingabe" name="ewschr" onChange="clear_ausgabe()">
+	<option value="1">volle Erwerbsminderung&nbsp;</option>
+	<option value="2">teilweise Erwerbsminderung&nbsp;</option>
+</select><br>
+
+<br>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Erwerbsminderungsrente (brutto)<br>
+<input class="ausgabe_b" type="text" name="erente1" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;">
+Aktuelles Alter bei Renteneintritt<br>
+<input class="ausgabe" type="text" name="ralter" value="" readonly><br>
+RV-Beitragszeiten<br>
+<input class="ausgabe" type="text" name="bzeit" value="" readonly><br>
+
+<div style="display:none"
+Referenzalter<br>
+<input class="ausgabe" type="text" name="abschlagfrei_alter" value="" readonly><br>
+Zurechnungszeit<br>
+<input class="ausgabe" type="text" name="zzeit" value="" readonly><br>
+</div>
+
+Zurechnung<br>
+<input class="ausgabe" type="text" name="zurechnungszeit" value="" readonly><br>
+Entgeltpunkte in der Zurechnungszeit&nbsp;<br>
+<input class="ausgabe" type="text" name="punkte62" value="" readonly><br>
+Summe Entgeltpunkte&nbsp;<br>
+<input class="ausgabe" type="text" name="summe_punkte" value="" readonly><br>
+Erwerbsminderungsrente<br>
+<input class="ausgabe" type="text" name="erente" value="" readonly><br>
+Abschlag<br>
+<input class="ausgabe" type="text" name="abschlag" value="" readonly><br>
+<br>
+</div>
+
+
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div style="display:none;">
+Regelrente<br>
+<input class="ausgabe" type="text" name="regelrente" value="" readonly><br>
+</div>
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat1" value="" size="15" readonly><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="15" readonly>
+</div>
+
+<h2>Grundsätzlich</h2>
+Es ist vom Leistungsverm&ouml;gen abh&auml;ngig, ob man eine Erwerbsunf&auml;higkeitsrente wegen voller oder teilweiser Erwerbsminderung erh&auml;lt.
+Die medizinischen Voraussetzungen für eine Rente wegen teilweiser <b>Erwerbsminderung</b> sind erfüllt, wenn Sie wegen Krankheit oder Behinderung nur 3&nbsp;bis&nbsp;6&nbsp;Stunden t&auml;glich arbeiten k&ouml;nnen. Eine Einstufung mit voller Erwerbsminderung bekommt man, wenn man keine 3&nbsp;Stunden t&auml;glich arbeitsf&auml;hig ist.  Ihre Rentenversicherung pr&uuml;ft das anhand &auml;rztlicher Unterlagen. Eventuell fordert sie weitere Gutachten an und stellt dann Ihr Leistungsvermögen fest. 
+Geben Sie Ihre Daten in den Rechner ein und betätigen Sie die Taste &quot;berechnen&quot;
+
+
+
+
+<h2>Voraussetzungen f&uuml;r eine Erwerbsminderungsrente</h2>
+<ul>
+<li>Die allgemeine Wartezeit muss erf&uuml;llt sein, d.h. 5&nbsp;Jahre Versicherungszeit.</li>
+<li>In den letzten 5&nbsp;Jahren m&uuml;ssen 3&nbsp;Jahre Pflichtbeitr&auml;ge gezahlt worden sein.</li>
+<li>Wenn Sie weniger als 6&nbsp;Stunden, aber mindestens 3&nbsp;Stunden am Tag arbeitsf&auml;hig sind, sind Sie teilweise erwerbsgemindert.</li>
+<li>Wenn Sie weniger als 3&nbsp;Stunden t&auml;glich arbeitsf&auml;hig sind, steht Ihnen die volle Erwerbsminderungsrente zu.</li>
+</ul>
+
+<h2>Alter bei Berufeinstieg</h2>
+Hier wird das Alter eingetragen, ab dem Sie als rentenversicherungpflichtiger Arbeitnehmer <b>das erste Mal</b> t&auml;tig wurden. Der Berechnungstzeitraum beginnt ab dem 17. Lebensjahr. 
+
+<h2>Entgeltpunkte und Rentenh&ouml;he</h2>
+Die Entgeltpunkte werden aus Ihrem j&auml;hrlichen, rentenversicherungspflichtigen Bruttoeinkommen und dem Durchschnittseinkommen aller Versicherten ermittelt. Diese Entgeltpunkte werden &uuml;ber die Zeit summiert und dem Steuerpflichtigen j&auml;hrlich von der Deutschen Rentenversicherung mitgeteilt.
+<br>
+Der Mittelwert der aufgelaufenen Rentenpunkte wird bei Eintritt der Erwerbsminderung f&uuml;r die sogenannte <b>Zurechnungszeit</b> angerechnet. Sie werden für die Berechnung der Erwerbsminderungsrente so gestellt, als wenn Sie bis zu Zurechnungszeit rentenversicherungspflichtig weiter gearbeitet h&auml;tten.
+<p>
+F&uuml;r eine korrekte Berechnung ist die Eingabe der bisher erreichten Entgeltpunkte (Rentenpunkte) erforderlich. 
+<br>
+Die Berechnung auf der Basis des aktuellen Bruttoeinkommens, leider h&auml;ufig verwendet, verf&auml;lscht das Ergebnis erheblich. 
+
+
+<h2>Zurechnungszeit</h2>
+Wer in jüngeren Jahren vermindert erwerbsfähig wird, hat in der Regel noch keine ausreichenden Rentenanwartschaften aufbauen können. Damit die Versicherten dennoch eine angemessene Sicherung erhalten, werden Bezieher einer Erwerbsminderungsrente so gestellt, als hätten diese über den Eintritt der Erwerbsminderung hinaus so weitergearbeitet, wie zuvor (Zurechnungszeit). Die Zurechnungszeit wird in Anlehnung an die Anhebung der Regelaltersgrenze bis zum Jahr 2031 schrittweise bis auf 67 Jahre verlängert. Bei einem Beginn der Erwerbsminderungsrente im Jahr 2023 endet die Zurechnungszeit mit 66 Jahren.
+
+
+
+
+<h2>Abschlag</h2>
+
+Das <b>Referenzalter</b> ist der Bezugswert f&uuml;r den Rentenabschlag. F&uuml;r jeden Monat der fr&uuml;heren Verrentung werden Ihnen 0,3% von der Rente abgezogen. Der maximale Abzug ist allerdings auf 10,8% begrenzt. 2025 ist das Referenzalter 66&nbsp;Jahre und 4&nbsp;Monate.
+<br>
+Wenn Sie 35&nbsp;Jahre Pflichtbeiträge gezahlt oder Berücksichtigungszeiten haben, bleibt bei einem Alter ab 63&nbsp;Jahren die Rente abschlagfrei.
+
+
+
+<h2>Hinzuverdienst</h2>
+<a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Allgemeine-Informationen/Rentenarten-und-Leistungen/Erwerbsminderungsrente/erwerbsminderungsrente_node.html" target='_blank'>Auszug Deutsche Rentenversicherung</a>: <i>Erwerbsminderungsrenten können ab 1.&nbsp;Januar&nbsp;2023 unter Beachtung dynamischer Hinzuverdienstgrenzen bezogen werden. Die bis 2022 geltende Hinzuverdienstgrenze in Höhe von 6.300&nbsp;&euro; jährlich gilt ab diesem Zeitpunkt nicht mehr.
+<br>
+Beim Bezug einer Rente wegen teilweiser Erwerbsminderung ergibt sich seit 01.01.2025 eine Hinzuverdienstgrenze von mindestens 39.322,50&nbsp;&euro;, bei Renten wegen voller Erwerbsminderung von 19.661,25&nbsp;&euro;.
+<br>
+Für Erwerbsminderungsrenten gilt allerdings, dass eine Beschäftigung oder selbständige Tätigkeit nur im Rahmen des festgestellten Leistungsvermögens ausgeübt werden darf, welches Grundlage für die Erwerbsminderungsrente ist. Anderenfalls kann der Anspruch auf die Rente trotz Einhaltung der Hinzuverdienstgrenzen entfallen. Bitte informieren Sie sich daher schon vor Aufnahme eines Nebenjobs, welche Auswirkungen dies auf Ihre Rente hat.</i>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solarrechner, Photovoltaikanlage, Amortisation – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Solarrechner, Photovoltaikanlage, Amortisation</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">Dach oder Balkon?</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="clear_ausgabe()"><option value="Dachanlage">Dachanlage</option><option value="Balkonanlage 800W">Balkonanlage 800W</option></select>
+              </div>
+            </div>
+<div id="balkonanlage" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kosten_bk">Kosten mit Speicher</label>
+              <div class="fx-control">
+                <input type="text" name="kosten_bk" id="kosten_bk" value="1400" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1400" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="dachanlage" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="anzahl_modul">Anzahl der Solarmodule</label>
+              <div class="fx-control">
+                <select name="anzahl_modul" id="anzahl_modul" onchange="clear_ausgabe()"><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="abmessung_modul">Abmessung der Solarmodule</label>
+              <div class="fx-control">
+                <select name="abmessung_modul" id="abmessung_modul" onchange="clear_ausgabe()"><option value="1.7">170 cm x 100 cm</option><option value="2.09">190 cm x 110 cm</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wartungskosten">Betriebskosten (Wartung, Zählermiete)</label>
+              <div class="fx-control">
+                <input type="text" name="wartungskosten" id="wartungskosten" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€ / Jahr</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="neigung">Neigungswinkel</label>
+              <div class="fx-control">
+                <select name="neigung" id="neigung" onchange="clear_ausgabe()"><option value="0">0 Grad</option><option value="1">10 Grad</option><option value="2">20 Grad</option><option value="3" selected>30 Grad</option><option value="4">40 Grad</option><option value="5">50 Grad</option><option value="6">60 Grad</option><option value="7">70 Grad</option><option value="8">80 Grad</option><option value="9">90 Grad</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="richtung">Ausrichtung</label>
+              <div class="fx-control">
+                <select name="richtung" id="richtung" onchange="clear_ausgabe()"><option value="0">Süd</option><option value="1">Süd-Ost</option><option value="2" selected>Süd-West</option><option value="3">Ost</option><option value="4">West</option><option value="5">Nord-Ost</option><option value="6">Nord-West</option><option value="7">Nord</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="eigen">Eigenverbrauch der Leistung</label>
+              <div class="fx-control">
+                <select name="eigen" id="eigen" onchange="clear_ausgabe()"><option value="0">---</option><option value="0.1">10%</option><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8" selected>80%</option><option value="0.9">90%</option><option value="1">100%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="stromkosten">Stromkosten pro kWh</label>
+              <div class="fx-control">
+                <input type="text" name="stromkosten" id="stromkosten" value="40" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="40" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">Cent</span>
+              </div>
+            </div>
+<div id="speicher" class="fx-cond-group">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="speicher" id="speicher" value="" checked onclick="clear_ausgabe()">
+                <span>Solaranlage mit Speicher</span>
+              </label>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="anlagekapital">Finanzierung mit Anlagekapital</label>
+              <div class="fx-control">
+                <select name="anlagekapital" id="anlagekapital" onchange="clear_ausgabe()"><option value="0">nein</option><option value="0.01">1% Zinsen</option><option value="0.02">2% Zinsen</option><option value="0.03">3% Zinsen</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nennleistung">Nennleistung der Anlage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nennleistung" id="nennleistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="leistung">Jahresleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="leistung" id="leistung" value="" readonly>
+                
+              </div>
+            </div>
+<div id="erstellungskosten" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kosten">Erstellungskosten (geschätzt)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kosten" id="kosten" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bilanz">Wirtschaftlichkeit der Solaranlage Ertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bilanz" id="bilanz" value="" readonly>
+                
+              </div>
+            </div>
+<div id="betriebskosten" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wartungskosten2">- Betriebskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wartungskosten2" id="wartungskosten2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis_jahr">Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis_jahr" id="ersparnis_jahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsverlust">- Zinsverluste</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsverlust" id="zinsverlust" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="amortisierung">Amortisierung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="amortisierung" id="amortisierung" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+<div id="detail_balkon" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="flaeche">Solarfläche</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="flaeche" id="flaeche" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="flaechenleistung">Strahlungswert der Fläche pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="flaechenleistung" id="flaechenleistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="afaktor">Ausrichtungsfaktor</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="afaktor" id="afaktor" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wgrad2">Wirkungsfaktor</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wgrad2" id="wgrad2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="qfaktor">Qualitätsfaktor der Anlage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="qfaktor" id="qfaktor" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ertrag_kwh">Einspeisung pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ertrag_kwh" id="ertrag_kwh" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vg_kwh">Vergütung Ertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vg_kwh" id="vg_kwh" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ertrag">Ertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ertrag" id="ertrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis_kwh">Eigenverbrauch pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis_kwh" id="ersparnis_kwh" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="watt">Leistung dauerhaft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="watt" id="watt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="stromkosten2">Stromkosten Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="stromkosten2" id="stromkosten2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis">Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis" id="ersparnis" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="balkon-amortisation" class="fx-cond-group">
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+var detailflag="false";
+
+
+faktor=new Array();
+/* Dachneigung 0 10 20 30 40 50 60 70 80 90Grad */
+faktor[0]=new Array(87,93,97,100,100,98,94,88,80,69);		/*Süd*/
+faktor[1]=new Array(40,97,92,95,96,95,93,88,82,75,65);		/*Süd-Ost*/
+faktor[2]=new Array(40,97,92,95,96,95,93,88,82,75,65);		/*Süd-West*/
+faktor[3]=new Array(90,87,86,85,82,79,75,70,63,56,48);	 	/*Ost*/
+faktor[4]=new Array(90,87,86,85,82,79,75,70,63,56,48);	 	/*West*/
+faktor[5]=new Array(87,81,75,69,63,56,50,44,37,31);		/*Nord-Ost*/
+faktor[6]=new Array(87,81,75,69,63,56,50,44,37,31);		/*Nord-West*/
+faktor[7]=new Array(87,79,70,61,52,43,35,28,23,18);		/*Norden*/
+
+var e0=1000;	/* Strahlungswert pro Quadratmeter Fläche */
+var q=0.8;      /* Qualitätsfaktor der Anlage */
+var df      	/* Nutzbare Dachfläche */
+var wgrad=0.22	/* Wirkungsgrad der Solarmodule */
+var vg=0;	/* Einspeisungvergütung in Euro pro kWh ab 1/2022*/
+
+
+
+
+/*****************************************************************/
+function clear_ausgabe()
+{
+
+if (document.rechner.art.selectedIndex==1)
+{
+document.getElementById("dachanlage").style.display="none";
+document.getElementById("balkonanlage").style.display="";
+document.getElementById("speicher").style.display="none";
+document.getElementById("detail_balkon").style.display="none";
+document.getElementById("erstellungskosten").style.display="none";
+document.getElementById("betriebskosten").style.display="none";
+document.getElementById("balkon-amortisation").style.display="";
+}
+else
+{
+document.getElementById("dachanlage").style.display="";
+document.getElementById("balkonanlage").style.display="none";
+document.getElementById("speicher").style.display="";
+document.getElementById("detail_balkon").style.display="";
+document.getElementById("erstellungskosten").style.display="";
+document.getElementById("betriebskosten").style.display="";
+document.getElementById("balkon-amortisation").style.display="";
+}
+
+for (i=12;i<=19;i++)safeFormElem(document.rechner, i).value="";
+for (i=21;i<=32;i++)safeFormElem(document.rechner, i).value="";
+
+document.rechner.stromkosten.style.color="maroon";
+document.rechner.stromkosten.disabled=false;
+
+}
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+function berechne()
+{
+
+anzahl_modul=document.rechner.anzahl_modul.selectedIndex+4;
+am=document.rechner.abmessung_modul.value;
+
+
+if (document.rechner.art.selectedIndex==1)
+{
+anzahl_modul=2;
+am=1.7;
+}
+
+
+
+
+
+flaeche=anzahl_modul*am;
+document.rechner.flaeche.value=flaeche.toFixed(2)+" m² ";
+nennleistung=flaeche*0.2;
+
+
+
+if (document.rechner.art.selectedIndex==1)nennleistung=0.8;
+document.rechner.nennleistung.value=nennleistung.toFixed(2)+" kWp ";
+
+kosten_bk=auslesen(document.rechner.kosten_bk.value);document.rechner.kosten_bk.value=Math.round(kosten_bk)
+
+
+df=am*anzahl_modul;
+neigung=document.rechner.neigung.value;
+richtung=document.rechner.richtung.value;
+
+
+leistung=e0*(faktor[richtung][neigung])/100*df*q*wgrad;
+document.rechner.leistung.value=Math.round(leistung)+" kWh ";
+
+
+/* Erstellungskosten für 1kWp*/
+/* Speicherkosten für 1kWp*/
+
+
+if (nennleistung<6)
+{
+var kp=2300; 
+var ks_1=1000;
+}
+else
+{
+var kp=1800;
+var ks_1=800;
+}
+
+if (document.rechner.speicher.checked==false)ks=0;else ks=ks_1;
+kosten=Math.abs(nennleistung)*(ks+kp)
+
+if (document.rechner.art.selectedIndex==1)kosten=kosten_bk;
+
+kosten=Math.round(kosten/100)*100;
+
+document.rechner.kosten.value=kosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/******************************************/
+
+
+stk=auslesen(document.rechner.stromkosten.value);
+document.rechner.stromkosten.value=stk.toFixed(0);
+document.rechner.stromkosten2.value=stk.toFixed(0)+" Cent / kWh ";
+
+
+if ((stk<1)||(stk>100))
+{
+clear_ausgabe();
+alert("Die Eingabe muss zwischen 1 Cent und 100 Cent sein");
+document.rechner.stromkosten.focus();
+return
+}
+
+stk=stk/100;
+
+if (nennleistung <=10)vg=0.0786;
+if (nennleistung >10)vg=0.068;
+
+
+document.rechner.vg_kwh.value=(100*vg).toFixed(2)+" Cent / kWh ";
+
+if (document.rechner.art.selectedIndex==1)document.rechner.vg_kwh.value="---";
+
+
+
+ev=document.rechner.eigen.value;
+ertrag=Math.round(vg*leistung*(1-ev));
+
+	if (document.rechner.art.selectedIndex==1)ertrag=0;
+document.rechner.ertrag.value=ertrag+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis=Math.round(ev*leistung*stk);
+document.rechner.ersparnis.value=ersparnis+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis_kwh=Math.round(ev*leistung);
+
+document.rechner.ersparnis_kwh.value=ersparnis_kwh+" kWh ";
+
+document.rechner.watt.value=(ersparnis_kwh*1000/(365*24)).toFixed(0)+" Watt ";
+
+ertrag_kwh=Math.abs(leistung-ersparnis_kwh);
+document.rechner.ertrag_kwh.value=ertrag_kwh.toFixed(0)+" kWh ";
+
+
+if (document.rechner.art.selectedIndex==0)
+{
+wk=auslesen(document.rechner.wartungskosten.value);
+document.rechner.wartungskosten.value=wk;
+document.rechner.wartungskosten2.value=wk+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+else wk=0;
+
+
+bilanz=ertrag+ersparnis;
+document.rechner.bilanz.value=bilanz+" "+String.fromCharCode(8364)+" / Jahr ";
+
+ersparnis_jahr=(bilanz-wk);
+document.rechner.ersparnis_jahr.value=ersparnis_jahr.toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+
+zins=document.rechner.anlagekapital.value;
+zinsverlust=Math.round(zins*kosten)
+
+document.rechner.zinsverlust.value=zinsverlust+" "+String.fromCharCode(8364)+" / Jahr ";
+
+amortisierung=Math.round(kosten/(bilanz-wk-zinsverlust));
+document.rechner.amortisierung.value="nach "+amortisierung+" Jahren ";
+
+
+if(amortisierung<=0)document.rechner.amortisierung.value="nie!";
+
+
+document.rechner.flaechenleistung.value=Math.round(df*e0)+" kWh ";
+document.rechner.afaktor.value=faktor[richtung][neigung]/100;
+document.rechner.qfaktor.value=q;
+document.rechner.wgrad2.value=wgrad;
+
+
+/* Punkt in Komma wandeln */
+
+for (i=12;i<=32;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+
+}
+/*****************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "solarrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

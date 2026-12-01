@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immobilie verrenten, Leibrente – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Immobilie verrenten, Leibrente</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="alter">Alter Geschlecht</label>
+              <div class="fx-control">
+                <select name="alter" id="alter" onclick="clear_ausgabe()"><option value="65 Jahre">65 Jahre</option><option value="66 Jahre">66 Jahre</option><option value="67 Jahre">67 Jahre</option><option value="68 Jahre">68 Jahre</option><option value="69 Jahre">69 Jahre</option><option value="70 Jahre">70 Jahre</option><option value="71 Jahre">71 Jahre</option><option value="72 Jahre">72 Jahre</option><option value="73 Jahre">73 Jahre</option><option value="74 Jahre">74 Jahre</option><option value="75 Jahre" selected>75 Jahre</option><option value="76 Jahre">76 Jahre</option><option value="77 Jahre">77 Jahre</option><option value="78 Jahre">78 Jahre</option><option value="79 Jahre">79 Jahre</option><option value="80 Jahre">80 Jahre</option><option value="81 Jahre">81 Jahre</option><option value="82 Jahre">82 Jahre</option><option value="83 Jahre">83 Jahre</option><option value="84 Jahre">84 Jahre</option><option value="85 Jahre">85 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="geschlecht">Geschlecht</label>
+              <div class="fx-control">
+                <select name="geschlecht" id="geschlecht" onclick="clear_ausgabe()"><option value="m">Mann</option><option value="w">Frau</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="verkehrswert">Immobilienwert</label>
+              <div class="fx-control">
+                <input type="text" name="verkehrswert" id="verkehrswert" value="200000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="200000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zf">Zinsfuß</label>
+              <div class="fx-control">
+                <select name="zf" id="zf" onclick="clear_ausgabe()"><option value="0">---</option><option value="1">1%</option><option value="2" selected>2%</option><option value="3">3%</option><option value="4">4%</option><option value="5">5%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="mietzins">Ortsübliche Kaltmiete</label>
+              <div class="fx-control">
+                <input type="text" name="mietzins" id="mietzins" value="500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wkosten">Weitere Kosten</label>
+              <div class="fx-control">
+                <input type="text" name="wkosten" id="wkosten" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einmalzahlung">Einmalzahlung</label>
+              <div class="fx-control">
+                <input type="text" name="einmalzahlung" id="einmalzahlung" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="leibrente">Monatliche Leibrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="leibrente" id="leibrente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="lebenserwartung">Statistische (Rest)Lebenserwartung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="lebenserwartung" id="lebenserwartung" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a_verkehrswert">Immobilienwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a_verkehrswert" id="a_verkehrswert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a_einmalzahlung">- Einmalzahlung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a_einmalzahlung" id="a_einmalzahlung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="beleihungswert">= Kaufpreis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="beleihungswert" id="beleihungswert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="barwert">Barwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="barwert" id="barwert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente">Monatlicher Rentenbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente" id="rente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wohnwert">abz. Wohnwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wohnwert" id="wohnwert" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+bw_m=new Array()
+bw_m[0]=new Array(17.92,17.19,16.48,15.77,15.08,14.39,13.71,13.05,12.39,11.74,11.10,10.48,9.87,9.26,8.67,8.09,7.54,7.01,6.49,6.01,5.55);
+bw_m[1]=new Array(16.157,15.56,14.969,14.382,13.8,13.221,12.643,12.076,11.506,10.945,10.387,9.838,9.297,8.755,8.226,7.707,7.206,6.719,6.246,5.798,5.373);
+bw_m[2]=new Array(14.626,14.132,13.641,13.149,12.659,12.168,11.673,11.186,10.693,10.203,9.714,9.229,8.748,8.263,7.787,7.316,6.86,6.414,5.979,5.564,5.169);
+bw_m[3]=new Array(13.318,12.907,12.496,12.081,11.666,11.247,10.822,10.401,9.972,9.543,9.112,8.682,8.253,7.818,7.387,6.96,6.544,6.134,5.732,5.347,4.979);
+bw_m[4]=new Array(12.194,11.849,11.503,11.151,10.797,10.437,10.071,9.706,9.33,8.953,8.19,7.806,7.414,7.024,6.634,6.253,5.876,5.504,5.146,4.802);
+bw_m[5]=new Array(11.221,10.93,10.637,10.337,10.034,9.723,9.405,9.087,8.757,8.424,8.086,7.744,7.4,7.045,6.691,6.335,5.985,5.638,5.292,4.959,4.637);
+
+
+
+bw_w=new Array()
+bw_w[0]=new Array(21.12,20.29,19.47,18.64,17.83,17.03,16.24,15.46,14.69,13.93,13.18,12.44,11.71,10.99,10.28,9.59,8.92,8.28,7.66,7.08,6.53);
+bw_w[1]=new Array(18.817,18.149,17.482,16.813,16.145,15.485,14.827,14.172,13.517,12.87,12.224,11.583,10.946,10.308,9.681,9.066,8.466,7.883,7.322,6.79,6.282);
+bw_w[2]=new Array(16.849,16.31,15.767,15.219,14.667,14.118,13.565,13.012,12.455,11.9,11.342,10.784,10.226,9.662,9.104,8.553,8.013,7.483,6.971,6.483,6.015);
+bw_w[3]=new Array(15.189,14.751,14.307,13.854,13.395,12.935,12.469,12,11.523,11.045,10.561,10.073,9.582,9.082,8.584,8.089,7.6,7.118,6.65,6.201,5.769);
+bw_w[4]=new Array(13.78,13.421,13.054,12.678,12.294,11.907,11.513,11.112,10.702,10.288,9.866,9.439,9.005,8.559,8.114,7.667,7.224,6.784,6.355,5.941,5.541);
+bw_w[5]=new Array(12.574,12.278,11.974,11.66,11.337,11.009,10.673,10.329,9.975,9.616,9.247,8.87,8.485,8.087,7.687,7.283,6.88,6.478,6.083,5.701,5.329);
+
+
+var detailflag="false";
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=9;i++)safeFormElem(document.rechner, i).value="";
+for (i=11;i<=16;i++)safeFormElem(document.rechner, i).value="";
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+/************************************************************************/
+function berechne()
+{
+
+
+var x=parseFloat(document.rechner.alter.selectedIndex);
+var y=parseFloat(document.rechner.zf.selectedIndex);
+
+
+if (document.rechner.geschlecht.value=="m")
+{
+rest=bw_m[0][x];
+barwert=bw_m[y][x];
+}
+else 
+{
+rest=bw_w[0][x];
+barwert=bw_w[y][x];
+}
+
+document.rechner.barwert.value=barwert;
+document.rechner.lebenserwartung.value=rest.toFixed(1)+" Jahre ";
+
+verkehrswert=Math.round(auslesen(document.rechner.verkehrswert.value));
+document.rechner.verkehrswert.value=verkehrswert;
+document.rechner.a_verkehrswert.value=verkehrswert+" "+String.fromCharCode(8364)+" ";
+
+mz=Math.round(auslesen(document.rechner.mietzins.value));document.rechner.mietzins.value=mz;
+wk=Math.round(auslesen(document.rechner.wkosten.value));document.rechner.wkosten.value=wk;
+
+wohnwert=Math.round(mz+wk);
+
+einmalzahlung=Math.abs(Math.round(auslesen(document.rechner.einmalzahlung.value)));
+document.rechner.einmalzahlung.value=einmalzahlung;
+document.rechner.a_einmalzahlung.value=einmalzahlung+" "+String.fromCharCode(8364)+" ";
+
+beleihungswert=Math.round(verkehrswert-einmalzahlung);
+if (beleihungswert<0)
+{
+alert("Die Einmalzahlung übersteigt den Immobilienenwert. Verringern Sie die Einmalzahlung!") ; 
+return;
+}
+document.rechner.beleihungswert.value=beleihungswert+" "+String.fromCharCode(8364)+" ";
+document.rechner.wohnwert.value=wohnwert+" "+String.fromCharCode(8364);
+
+rente=beleihungswert/barwert/12;
+
+document.rechner.rente.value=rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+leibrente=rente-mz-wk;
+
+if ((mz+wk)>rente)
+{
+alert("Der Wohnwert übersteigt den Rentenbetrag! Kaltmiete zu hoch!"); 
+return;
+}
+
+document.rechner.leibrente.value=leibrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=16;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "leibrente", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

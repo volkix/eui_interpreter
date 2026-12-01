@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>BÜRGERGELD, Anspruch berechnen</title>
+<META name="robots" content="index, follow">
+<meta name="description" content="Berechnen Sie schnell Ihren Anspruch auf Bürgergeld mit meinem Rechner. Freibeträge und Schonvermögen! Lohnt sich Arbeit noch?">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="author" CONTENT="Euphorix">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="expires" content="0">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/buergergeld.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="parameter.js"></script>
+<script type="text/javascript">
+<!--
+var grundbedarf_kind=359;
+var kinderzahl=0;
+var gesamtbedarf="0";
+var detailflag="false";
+var summe_kindergeld=0;
+var mb=0;
+var bedarf_kinder;
+var bedarf_warmwasser_kinder;
+var kind=new Array();
+var steigerung=12;
+
+var alleinerziehend_p=0;
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+
+/******************************************************************/
+
+function clear_ausgabe()
+{
+for(i=20;i<=23;i++)document.h4rechner.elements[i].value="";
+for(i=25;i<=36;i++)document.h4rechner.elements[i].value="";
+
+
+if (document.h4rechner.partner.checked==true)document.getElementById("einkommen_partner").style.display="block";else {document.getElementById("einkommen_partner").style.display="none";document.h4rechner.bruttoeinkommen_p.value=0;document.h4rechner.nettoeinkommen_p.value=0;}
+
+if (document.h4rechner.kinder_anzeigen.checked==true)document.getElementById("kinder").style.display="block";
+else 
+
+{
+document.getElementById("kinder").style.display="none";
+document.h4rechner.kigeld.value="0";
+for(i=0;i<=5;++i)document.h4rechner.kind[i].selectedIndex=0;
+}
+
+
+}
+
+/******************************************************************/
+
+function kinder_einstellen()
+{
+
+/*Bedarf Kinder Bürgergeld*/
+
+bkind1=0;wkind1=0;
+if (parseFloat(document.h4rechner.kind[0].value)>0){bkind1=regelsatz0_5;wkind1=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[0].value)>=6){bkind1=regelsatz6_13;wkind1=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[0].value)>=14){bkind1=regelsatz14_17;wkind1=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[0].value)>=18){bkind1=regelsatz18;wkind1=regelsatz18*0.023;}
+
+bkind2=0;wkind2=0;
+if (parseFloat(document.h4rechner.kind[1].value)>0){bkind2=regelsatz0_5;wkind2=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[1].value)>=6){bkind2=regelsatz6_13;wkind2=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[1].value)>=14){bkind2=regelsatz14_17;wkind2=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[1].value)>=18){bkind2=regelsatz18;wkind2=regelsatz18*0.023;}
+
+bkind3=0;wkind3=0;
+if (parseFloat(document.h4rechner.kind[2].value)>0){bkind3=regelsatz0_5;wkind3=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[2].value)>=6){bkind3=regelsatz6_13;wkind3=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[2].value)>=14){bkind3=regelsatz14_17;wkind3=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[2].value)>=18){bkind3=regelsatz18;wkind3=regelsatz18*0.023;}
+
+
+bkind4=0;wkind4=0;
+if (parseFloat(document.h4rechner.kind[3].value)>0){bkind4=regelsatz0_5;wkind4=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[3].value)>=6){bkind4=regelsatz6_13;wkind4=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[3].value)>=14){bkind4=regelsatz14_17;wkind4=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[3].value)>=18){bkind4=regelsatz18;wkind4=regelsatz18*0.023;}
+
+
+bkind5=0;wkind5=0;
+if (parseFloat(document.h4rechner.kind[4].value)>0){bkind5=regelsatz0_5;wkind5=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[4].value)>=6){bkind5=regelsatz6_13;wkind5=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[4].value)>=14){bkind5=regelsatz14_17;wkind5=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[4].value)>=18){bkind5=regelsatz18;wkind5=regelsatz18*0.023;}
+
+
+
+bkind6=0;wkind6=0;
+if (parseFloat(document.h4rechner.kind[5].value)>0){bkind6=regelsatz0_5;wkind6=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[5].value)>=6){bkind6=regelsatz6_13;wkind6=regelsatz0_5*0.012;}
+if (parseFloat(document.h4rechner.kind[5].value)>=14){bkind6=regelsatz14_17;wkind6=regelsatz0_5*0.014;}
+if (parseFloat(document.h4rechner.kind[5].value)>=18){bkind6=regelsatz18;wkind6=regelsatz0_5*0.023;}
+
+
+bedarf_kinder=bkind1+bkind2+bkind3+bkind4+bkind5+bkind6;
+bedarf_warmwasser_kinder=wkind1+wkind2+wkind3+wkind4+wkind5+wkind6;
+
+
+/*Kindergeld*/
+kinderzahl=0;
+for(i=0;i<=5;++i)if (document.h4rechner.kind[i].value>0)kinderzahl=kinderzahl+1
+
+
+umme_kindergeld=0;
+if (kinderzahl==0)summe_kindergeld=0;
+if (kinderzahl==1)summe_kindergeld=kindergeld12;
+if (kinderzahl==2)summe_kindergeld=kindergeld12+kindergeld12;
+if (kinderzahl==3)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3;
+if (kinderzahl==4)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4;
+if (kinderzahl==5)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4+kindergeld4;
+if (kinderzahl==6)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4+kindergeld4+kindergeld4;
+
+if (document.h4rechner.kindergeld_auto.checked==true)document.h4rechner.kigeld.value=summe_kindergeld;
+
+/* Alleinerziehend Mehrbedarf Kinder*/
+mb=0;
+
+if (kinderzahl==1)
+{
+mb=0;
+for(i=0;i<=5;++i)
+{
+if((document.h4rechner.kind[i].value>0)&&(document.h4rechner.kind[i].value<7))mb=0.36;
+if((document.h4rechner.kind[i].value>6)&&(document.h4rechner.kind[i].value<=18))mb=0.12;
+}
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value<16)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.36
+}
+
+if (kinderzahl==3)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value<16)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.36
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value>15)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.24
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) 
+{
+if((document.h4rechner.kind[i].value<7)&&(document.h4rechner.kind[i].value>0))z=z+1
+if((document.h4rechner.kind[i].value>16)&&(document.h4rechner.kind[i].value>0))z=z+1
+
+if(z==2)mb=0.24
+}
+}
+
+if (kinderzahl==3)mb=0.36;
+if (kinderzahl==4)mb=0.48;
+if (kinderzahl>=5)mb=0.60;
+
+alleinerziehend_p=mb*100;
+
+clear_ausgabe();
+
+/******************* Ende Bedarf Kinder *********************************/}
+
+
+
+
+/******************************************************************/
+
+function clear_eingabe()
+{
+document.h4rechner.partner.checked=false;
+document.h4rechner.schwanger.checked=false;
+document.h4rechner.essen.checked=false;
+document.h4rechner.kinder_anzeigen.checked=false;
+document.h4rechner.kaltmiete.value=0;
+document.h4rechner.heizung.value=0;
+document.h4rechner.bruttoeinkommen.value=0;
+document.h4rechner.nettoeinkommen.value=0;
+document.h4rechner.bruttoeinkommen_p.value=0;
+document.h4rechner.nettoeinkommen_p.value=0;
+document.h4rechner.kigeld.value=0;
+
+clear_ausgabe();
+}
+
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+
+document.h4rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+
+document.h4rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/******************************************************************/
+function berechne()
+{
+var brutto2=0;
+var freibetrag=0;
+var bmax;
+
+bmax=1200;
+if ((document.h4rechner.kinder_anzeigen.checked==true)&&(document.h4rechner.partner.checked==false))bmax=1500;
+
+
+
+/*kindergeld, bedarf kinder*/
+document.h4rechner.regelbedarf_kinder.value=bedarf_kinder;
+kinder_einstellen();
+summe_kindergeld=auslesen(document.h4rechner.kigeld.value);document.h4rechner.kigeld.value=summe_kindergeld;
+
+/*Unterkunft*/
+kaltmiete=Math.round(auslesen(document.h4rechner.kaltmiete.value));document.h4rechner.kaltmiete.value=kaltmiete.toFixed(0);
+heizung=Math.round(auslesen(document.h4rechner.heizung.value));document.h4rechner.heizung.value=heizung.toFixed(0);
+document.h4rechner.bedarf_unterkunft.value=(kaltmiete+heizung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*Einkommen*/
+brutto=auslesen(document.h4rechner.bruttoeinkommen.value);document.h4rechner.bruttoeinkommen.value=brutto.toFixed(0);
+netto=auslesen(document.h4rechner.nettoeinkommen.value);document.h4rechner.nettoeinkommen.value=netto.toFixed(0);
+brutto_p=auslesen(document.h4rechner.bruttoeinkommen_p.value);document.h4rechner.bruttoeinkommen_p.value=brutto_p.toFixed(0);
+netto_p=auslesen(document.h4rechner.nettoeinkommen_p.value);document.h4rechner.nettoeinkommen_p.value=netto_p.toFixed(0);
+
+if (netto>brutto)
+{
+alert("Ihr Nettoeinkommen ist grösser als das Bruttoeinkommen");
+document.h4rechner.nettoeinkommen.focus()
+return
+}
+
+if ((netto<=0)&&(brutto>0))
+{
+alert("Geben Sie Ihr Nettoeinkommen ein");
+return
+}
+
+if (netto_p>brutto_p)
+{
+alert("Ihr Nettoeinkommen des Partners ist grösser als sein Bruttoeinkommen");
+document.h4rechner.nettoeinkommen_p.focus()
+return
+}
+
+if ((netto_p<=0)&&(brutto_p>0))
+{
+alert("Geben Sie Ihr Nettoeinkommen beim Partner ein");
+return
+}
+
+netto=netto+netto_p;
+document.h4rechner.nettoeinkommen2.value=netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Mehrbedarf*/
+if (document.h4rechner.schwanger.checked==true)b_schwanger=Math.round(0.17*regelsatz1);else b_schwanger=0;
+document.h4rechner.bedarf_schwanger.value=b_schwanger+" "+String.fromCharCode(8364)+" ";
+if (document.h4rechner.essen.checked==true)b_essen=Math.round(0.1*regelsatz1); else b_essen=0;
+document.h4rechner.bedarf_essen.value=b_essen+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/* Mehrbedarf Warmwasser*/
+bedarf_warmwasser_eltern=regelsatz1*0.023;
+
+if (document.h4rechner.partner.checked==true) 
+{
+document.h4rechner.bedarf_antragsteller.value=regelsatz2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.bedarf_partner.value=regelsatz2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+b_alleinerziehend=0;
+bedarf_warmwasser_eltern=2*regelsatz2*0.023;
+}
+else
+{
+document.h4rechner.bedarf_antragsteller.value=Math.round(regelsatz1).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.bedarf_partner.value=0+" "+String.fromCharCode(8364)+" ";
+b_alleinerziehend=Math.round(mb*regelsatz1);
+}
+
+if (document.h4rechner.warmwasser.checked==true)bedarf_warmwasser=bedarf_warmwasser_eltern+ bedarf_warmwasser_kinder;else bedarf_warmwasser=0;
+document.h4rechner.bedarf_warmwasser.value=bedarf_warmwasser.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Mehrbedarf Alleinerziehend*/
+
+document.h4rechner.mehrbedarf_alleinerziehend.value=b_alleinerziehend+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.mehrbedarf_alleinerziehend_p.value=alleinerziehend_p+" % ";
+if (b_alleinerziehend==0)document.h4rechner.mehrbedarf_alleinerziehend_p.value="";
+
+mehrbedarf=b_schwanger+b_essen+b_alleinerziehend;
+document.h4rechner.regelbedarf_kinder.value=bedarf_kinder+" "+String.fromCharCode(8364)+" ";
+
+grundfreibetrag=0;
+grundfreibetrag_p=0;
+
+
+/* Freibetrag vom Bruttolohn */
+if (brutto<=0)grundfreibetrag=0
+if (brutto>0)grundfreibetrag=100
+
+if (brutto>=bmax)brutto=bmax;
+
+/*
+freibetrag11=0;
+if (brutto<=538)freibetrag11=100+(brutto-100)*0.2;
+if (brutto>538)freibetrag11=184+(brutto-538)*0.3;
+if (brutto>1000)freibetrag11=328+(brutto-1000)*0.1;
+if (brutto<=100)freibetrag11=100;
+if (brutto<=0)freibetrag11=0;
+
+freibetrag11p=0;
+
+if (brutto_p<=538)freibetrag11_p=100+(brutto_p-100)*0.2;
+if (brutto_p>538)freibetrag11_p=184+(brutto_p-538)*0.3;
+if (brutto_p>1000)freibetrag11_p=328+(brutto_p-1000)*0.1;
+if (brutto_p<=0)freibetrag11_p=0;
+*/
+
+freibetrag11=0;
+if (brutto<=520)freibetrag11=100+(brutto-100)*0.2;
+if (brutto>520)freibetrag11=184+(brutto-520)*0.3;
+if (brutto>1000)freibetrag11=328+(brutto-1000)*0.1;
+if (brutto<=100)freibetrag11=100;
+if (brutto<=0)freibetrag11=0;
+
+freibetrag11p=0;
+
+if (brutto_p<=520)freibetrag11_p=100+(brutto_p-100)*0.2;
+if (brutto_p>520)freibetrag11_p=184+(brutto_p-520)*0.3;
+if (brutto_p>1000)freibetrag11_p=328+(brutto_p-1000)*0.1;
+if (brutto_p<=0)freibetrag11_p=0;
+
+freibetrag=freibetrag11+freibetrag11_p;
+document.h4rechner.freibetrag.value=freibetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.h4rechner.kindergeld.value=summe_kindergeld.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+a_einkommen=netto-freibetrag;if (a_einkommen<=0)a_einkommen=0;
+a_einkommen=a_einkommen+summe_kindergeld;
+
+if (a_einkommen<=0)a_einkommen=0;
+document.h4rechner.a_einkommen.value=a_einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Gesamtbedarf ermitteln */
+bedarf=parseFloat(document.h4rechner.bedarf_antragsteller.value)+parseFloat(document.h4rechner.bedarf_partner.value)+parseFloat(document.h4rechner.regelbedarf_kinder.value)+parseFloat(document.h4rechner.bedarf_unterkunft.value)
+document.h4rechner.bedarf.value=(bedarf+mehrbedarf).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+gesamtbedarf=bedarf+mehrbedarf+bedarf_warmwasser;
+
+leistung=gesamtbedarf-a_einkommen;
+if (leistung<0)leistung=0;
+
+document.h4rechner.leistung.value=leistung.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+gesamteinkommen=netto+summe_kindergeld+leistung;
+document.h4rechner.gesamteinkommen.value=gesamteinkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.h4rechner.dat1.value=regelsatz1+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat2.value=regelsatz2+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat3.value=regelsatz0_5+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat4.value=regelsatz6_13+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat5.value=regelsatz14_17+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat6.value=regelsatz18+" "+String.fromCharCode(8364)+" ";
+
+}
+/******************************************************************/
+
+// -->
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+
+</head>
+
+<body onload="berechne()">
+<form name="h4rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Bürgergeld,  Anspruch berechnen</h1>
+Berechnen Sie schnell Ihren Anspruch auf Bürgergeld. Freibeträge und Schonvermögen! Lohnt sich Arbeit noch?
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Bürgergeld-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+<div style="text-align:center;padding:8px;font-size:16px;background:#DDD;">Lebenssituation</div>
+<br>
+
+<table width="100%"><tr>
+<td class="checkborder">Bedarfgemeinschaft mit Partner</td>
+<td class="checkborder" align="right"><input name="partner" style="align:right" class="checkbox" type="checkbox" checked onclick="clear_ausgabe()"></td>
+</tr><tr>
+<td class="checkborder">Kinder in der Bedarfgemeinschaft</td>
+<td class="checkborder" align="right"><input name="kinder_anzeigen" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+
+<div id="kinder" style="display:none">
+Alter der Kinder<br>
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2" name="kind" size="1" onChange="kinder_einstellen()">
+<option value="0" selected="selected">---&nbsp;</option><option value="1">bis 1 Jahr&nbsp;</option><option value="2">2 Jahre&nbsp;</option><option value="3">3 Jahre&nbsp;</option><option value="4">4 Jahre&nbsp;</option><option value="5">5 Jahre&nbsp;</option><option value="6">6 Jahre&nbsp;</option><option value="7">7 Jahre&nbsp;</option><option value="8">8 Jahre&nbsp;</option><option value="9">9 Jahre&nbsp;</option><option value="10">10 Jahre&nbsp;</option><option value="11">11 Jahre&nbsp;</option><option value="12">12 Jahre&nbsp;</option><option value="13">13 Jahre&nbsp;</option><option value="14">14 Jahre&nbsp;</option><option value="15">15 Jahre&nbsp;</option><option value="16">16 Jahre&nbsp;</option><option value="17">17 Jahre&nbsp;</option><option value="18">18 Jahre&nbsp;</option><option value="19">19 Jahre&nbsp;</option><option value="20">20 Jahre&nbsp;</option><option value="21">21 Jahre&nbsp;</option><option value="22">22 Jahre&nbsp;</option><option value="23">23 Jahre&nbsp;</option><option value="24">24 Jahre&nbsp;</option>
+</select>
+</div>
+
+<table width="100%"><tr>
+<td class="checkborder">Schwangerschaft ab 12. Woche</td>
+<td class="checkborder" align="right"><input name="schwanger" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr><tr>
+<td class="checkborder">Besondere Ern&auml;hrung</td>
+<td class="checkborder" align="right"><input name="essen" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+
+
+<p>
+<div style="text-align:center;padding:8px;font-size:16px;background:#DDD;">Ausgaben</div>
+<br>
+
+
+Kaltmiete und Nebenkosten <br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kaltmiete" value="900" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Heizkosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="heizung" value="100" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table width="100%"><tr>
+<td class="checkborder">Warmwasser (Durchlauferhitzer, Gasboiler)</td>
+<td class="checkborder" align="right"><input name="warmwasser" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+<p>
+
+
+<div style="text-align:center;padding:8px;font-size:16px;background:#DDD;">Einnahmen</div>
+<br>
+<table cellspacing="0" cellpading="0" width="100%"><tr><td width="50%">Antragsteller Brutto</td><td>Antragsteller Netto</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="bruttoeinkommen" value="0" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="nettoeinkommen" value="0" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+
+<div id="einkommen_partner" style="display:none">
+<table cellspacing="0" cellpading="0" width="100%"><tr><td width="50%">Partner Brutto</td><td>Partner Netto</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="bruttoeinkommen_p" value="0" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="tel" name="nettoeinkommen_p" value="0" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+
+Kindergeld, Unterhalt  <br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kigeld" value="" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+<table width="100%"><tr>
+<td class="checkborder">Kindergeld automatisch eintragen</td>
+<td class="checkborder" align="right"><input name="kindergeld_auto" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Bedarf<br>
+<input class="ausgabe" type="text" name="bedarf" value=""  readonly><br>
+Angerechnetes Einkommen<br>
+<input class="ausgabe" type="text" name="a_einkommen" value=""  readonly><br>
+<b>Monatliches Bürgergeld</b><br>
+<input class="ausgabe_b" type="text" name="leistung" value=""  readonly><br>
+<p>
+Gesamteinkommen mit Bürgergeld<br>
+<input class="ausgabe" type="text" name="gesamteinkommen" value=""  readonly>
+
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+<div id="detail" style="display:none">
+<b>Bedarf</b>
+<p>
+Antragsteller<br>
+<input class="ausgabe" type="text" name="bedarf_antragsteller" value="" readonly><br>
+Partner<br>
+<input class="ausgabe" type="text" name="bedarf_partner" value=""  readonly><br>
+Sozialgeld (Kinder)<br>
+<input class="ausgabe" type="text" name="regelbedarf_kinder" value=""  readonly><br>
+Unterkunft&nbsp;(Miete, Heizkosten)<br>
+<input class="ausgabe" type="text" name="bedarf_unterkunft" value=""  readonly><br>
+
+
+Warmwasser (Mehrbedarf)&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_warmwasser" value=""  readonly><br>
+
+
+
+Alleinerziehend (Mehrbedarf)<br>
+<input class="ausgabe2" type="text" name="mehrbedarf_alleinerziehend_p" value=""  readonly>
+<input class="ausgabe2" type="text" name="mehrbedarf_alleinerziehend" value=""  readonly><br>
+
+Schwangerschaft&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_schwanger" value=""  readonly><br>
+Ern&auml;hrung&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_essen" value=""  readonly><br>
+
+<p><br>
+<b>Einkommen</b>
+<p>
+Erwerbseinkommen netto<br>
+<input class="ausgabe" type="text" name="nettoeinkommen2" value=""  readonly><br>
+Erwerbseinkommen Freibetrag<br>
+<input class="ausgabe" type="text" name="freibetrag" value=""  readonly><br>
+
+Kindergeld, Unterhalt<br>
+<input class="ausgabe" type="text" name="kindergeld" value=""  readonly><br>
+
+</div>
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+
+<div id="text">
+
+<div class="info">
+Formulare und Merkblätter zum Bürgergeld erhalten Sie bei der <a href="https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/buergergeld/buergergeld-beantragen" target="_blank">Bundesagentur für Arbeit</a>.  
+</div>
+
+
+<h2>Grundsätzlich</h2>
+2023 wurde Hartz4 durch ein Bürgergeld ersetzt. Die Regelleistungen und auch die Freibeträge von Einnahmen wurden erhöht.
+<br>
+Mit der Umbenennung staatlicher Sozialleistung von Hartz4 nach Bürgergeld entfällt der negativ konnotierte Begriff Hartz4. Die Anhebung der Leistung wäre ohnehin überfällig (Inflation, Energiekosten). Im Prinzip ist es &quot;alter Wein in neuen Schläuchen&quot;.
+<br>
+Die Auswirkungen (Veränderungen) können Sie mit diesem Rechner sehen. Berechnen Sie Ihren Anspruch. Die Berechnung ist natürlich ohne Gewähr. 
+
+<p>
+Das <b>Bürgergeld</b> wird ab dem 1.Juli 2026 zum <a href="grundsicherungsgeld.html" style="font-weight:bold">Grundsicherungsgeld</a>.
+
+
+
+
+
+
+
+
+
+<div class="rahmendaten">
+<h2>Regelbedarf und Sozialgeld</h2>
+<ul>
+<li>Regelbedarfsstufe 1<br>
+Alleinstehende oder alleinerziehende Leistungsberechtigte
+<br><input  type="text" name="dat1" class="ausgabe_nl" style="font-weight:bold;"  value="" size="5" readonly>
+</li>
+<li>Regelbedarfsstufe 2<br>
+Ehegatten und Lebenspartner sowie andere erwachsene Leistungsberechtigte, die in einem gemeinsamen Haushalt leben
+<br><input  type="text" name="dat2" class="ausgabe_nl" style="font-weight:bold;" value="" size="5" readonly>
+</li>
+<li>Regelbedarfsstufe 3
+<br>Erwachsene Leistungsberechtigte, die keinen eigenen Haushalt führen
+<br><input  type="text" name="dat6" class="ausgabe_nl" style="font-weight:bold;" value="" size="5" readonly>
+</li>
+<li>Regelbedarfsstufe 4<br>
+Jugendliche von 14 bis unter 18 Jahren
+<br><input  type="text" name="dat5" class="ausgabe_nl" style="font-weight:bold;" value="" size="5" readonly>
+</li>
+<li>Regelbedarfsstufe 5<br>
+Kinder von 6 bis unter 14 Jahren
+<br><input  type="text" name="dat4" class="ausgabe_nl" style="font-weight:bold;" value="" size="5" readonly>
+</li>
+<li>Regelbedarfsstufe 6<br>
+Kinder bis unter 6 Jahren
+<br><input  type="text" name="dat3" class="ausgabe_nl" style="font-weight:bold;" value="" size="5" readonly>
+</li>
+</ul>
+</div>
+
+<h2>Mehrbedarf Alleinerziehende</h2>
+Die Ansprüche auf Mehrbedarf sind im <a href="https://www.gesetze-im-internet.de/sgb_2/__21.html"  target="_blank">Sozialgesetzbuch SGB II, §21</a> geregelt. Die prozentuellen Zuschläge beziehen sich immmer auf den Regelbedarf, 563&nbsp;&euro; im Jahr 2025.
+<p>
+<table class="tabelle"><tr>
+<th>Kinder</th><th>Alter (Jahre)</th><th colspan="2">Mehrbedarf</th>
+</tr><tr>
+<td>1</td><td>unter 7 </td><td>36 %<td>202,68&nbsp;&euro;</td>
+</tr><tr>
+<td>1</td><td>ab 7</td><td>12 %</td><td>67,56&nbsp;&euro;</td>
+</tr><tr>
+<td>2</td><td>unter 16</td><td>36 %</td><td>202,68&nbsp;&euro;</td>
+</tr><tr>
+<td>2</td><td>über 16</td><td>24 %</td><td>135,12&nbsp;&euro;</td>
+</tr><tr>
+<td>2</td><td>1 unter 7<br>1 über 16</td><td>24 %</td><td>135,12&nbsp;&euro;</td>
+</tr><tr>
+<td>3</td><td></td><td>36 %</td><td>202,68&nbsp;&euro;</td>
+</tr><tr>
+<td>4</td><td></td><td>48 %</td><td>270,24&nbsp;&euro;</td>
+</tr><tr>
+<td>5+</td><td></td><td>60 %</td><td>337,80&nbsp;&euro;</td>
+</tr></table>
+
+
+<h2>Zusatzleistungen</h2>
+Neben dem Regelsatz können Sie auch Zusatzleistungen erhalten,
+<ul>
+<li>Erstausstattung einer neuen Wohnung wenn Sie kein Mobiliar haben.</li>
+<li>Erstausstattungen bei Schwangerschaft und Geburt. Zuschuss für den  Kauf eines Kinderwagens.</li>
+</ul>
+
+
+
+<h2>Angemessener Wohnraum</h2>
+Eine Person hat einen Anspruch auf 45m². Für jede weitere Person kommen 15m² hinzu.
+
+
+<h2>Kaltmiete und Nebenkosten</h2>
+Die Miete wird vom Jobcenter übernommen, wenn Sie angemessen ist. Basis für die Beurteilung ist der Mietspiegel des Wohnortes. Wenn die Mietkosten zu hoch sind, wird ein Kostensenkungsverfahren eingeleitet. Sie können z.B. durch die Untervermietung eines Zimmers die Kosten senken. Eine Untervermietung ist allerdings in den meisten Fällen nicht zulässig (Mietvertrag). Auch wenn die Mietkosten zu hoch sind, kann dieses für 6 Monate toleriert werden. Sie müssen sich allerdings eine Wohnung mit angemessener Miete suchen.
+Die Umzugskosten werden vom Jobcenter nicht übernommen.
+
+<h2>Heizkosten, Warmwasser</h2>
+Heizkosten gehören normalerweise zu den Nebenkosten und werden vom Jobcenter übernommen, aber auch hier nur die angemessenen Heizkosten.
+<p>
+Wenn die Warmwasseraufbereitung dezentral erfolgt, also z.B. mit einem Durchlauferhitzer, wird dieses nicht vom Regelbedarf gedeckt, sondern extra abgerechnet. Die Kosten für die Warmwasserversorgung müssen aber angemessen sein.<br> 
+Bei Erwachsenen ist der Mehrbedarf 2,3% vom Regelbedarf, bei Kindern ist der Mehrbedarf reduziert. 1,4% von Regelbedarfsstufe&nbsp;4 und 1,2% von Regelbedarfsstufe&nbsp;5 und 0,8% von Regelbedarfsstufe&nbsp;6. Überschlägig ist die Mehrbedarfspauschale 10&nbsp;&euro; monatlich für eine Person.
+
+
+<h2>Mehrbedarf besondere Ernährung</h2>
+Bei einer besonderen krankheitsbedingten Ernährung kann man einen Mehrbedarf erhalten. Dieser Mehrbedarf ist eine Pauschale von 10%.
+Mit einem ärztliche Attest muss nachgewiesen werden, dass die kostenintensive Ernährung aufgrund einer Krankheit notwendig ist.
+
+
+<h2>Weitere Änderungen</h2>
+Während einer Karenzzeit von 12 Monaten kann der Bürgergeldempfänger seine Wohnung bei voller Mietkostenübernahme behalten auch wenn die Wohnung nach den Vorschriften zu gross ist.
+<p>
+<b>Schonvermögen</b>: Erspartes bis 40.000&nbsp;&euro; wird nicht angerechnet. Bei weiteren Haushaltsangehörigen sind es 15.000&nbsp;&euro;.
+<br>
+Nach Ablauf der Karenzzeit reduziert sich das Schonvermögen des Bürgergeldempfängers auch auf 15.000&nbsp;&euro;.
+
+<p>
+Ein Weiterbildungsgeld von 150&nbsp;&euro; wird eingeführt.
+<p>
+Der <b>Grundfreibetrag</b> bei Erwerbseinkommen ist 100&nbsp;&euro;.
+<p>
+
+
+Freibeträge
+<ul>
+<li>Einkommensanteil von 101&nbsp;&euro; bis 520&nbsp;&euro;: Freibetrag 20%</li>
+<li>Einkommensanteil von 521&nbsp;&euro; bis 1000&nbsp;&euro;: Freibetrag 30%</li>
+<li>Einkommensanteil von 1001&nbsp;&euro; ...<br>
+bis 1200&nbsp;&euro; (Partnerschaft): Freibetrag 10%<br>
+bis 1500&nbsp;&euro; (Alleinerziehend): Freibetrag 10%
+</li>
+</ul>
+
+
+
+
+<p>
+Hinzuverdienst von Schülern, Studenten und Auszubildenden: Freibetrag 538&nbsp;&euro;.
+
+<h2>Leistungsminderungen beim Bürgergeld <span style="font-size:16px">(Auszug <a href="https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/buergergeld-2124684" style="font-size:16px"  target="_blank">BMF</a>)</span></h2>
+
+Wer Termine nicht wahrnimmt, muss auch weiterhin mit <b>Sanktionen</b> rechnen. Leistungsminderungen wegen wiederholter Pflichtverletzungen und Meldeversäumnisse betragen dann höchstens 30 Prozent des maßgebenden monatlichen Regelbedarfs. Kosten der Unterkunft und Heizung werden nicht gemindert. Es gibt keine Leistungsminderung, sollte sie im konkreten Einzelfall zu einer außergewöhnlichen Härte führen. Die verschärften Sonderregelungen für die unter 25-jährigen Hilfeempfänger entfallen.
+
+
+
+<h2>Rentenversicherung</h2>
+Für die Zeit in der Bürgergeld bezogen wird werden keine Beiträge in die Rentenversicherung gezahlt. Jeder Monat in der Grundsicherung verringert also künftige Rentenzahlungen.
+
+
+
+<h2>Krankenversicherung</h2>
+Bezieher von Bürgergeld sind weiter bei der bisherigen gesetzlichen Krankenkasse versichert. Den Krankenkassenbeitrag und den Beitrag zur Pflegeversicherung zahlt das Jobcenter. 
+<p>
+Auch wenn Sie Bürgergeld beziehen müssen Sie eventuell einen Kostenanteil für Medikamente oder Hilfsmittel übernehmen. Mit meinem <a href="zuzahlungsrechner.html">Zuzahlungsrechner</a> können Sie Ihre Belastungsgrenze ermitteln.
+
+
+
+<h2>Bürgergeld und Minijob oder Mindestlohn</h2>
+
+Angemessener Wohnraum: eine Person hat einen Anspruch auf 45m². Für jede weitere Person kommen 15m² hinzu.
+<p>
+
+<b>Beispiel: Ehepaar, zwei Kinder 8 und 11 Jahre alt, Miete 900&nbsp;&euro;, Heizkosten und Warmwasser 100&nbsp;&euro;.</b>
+<p>
+<i style="line-height:14px;font-size:15px">Das Gesamtnetto ist mit Kindergeld (518&nbsp;&euro;).</i>
+<table class="tabelle" cellspacing="0"><tr>
+<th colspan="2" align="center" style="line-height:20px">Einkommen<br>brutto&nbsp;&nbsp;&nbsp;&nbsp;netto&nbsp;&nbsp;</th><th>Bürgergeld</th><th style="line-height:20px">Gesamt<br>netto</th>
+</tr><tr>
+<td>-</td><td>-</td><td>2.274&nbsp;&euro;</td><td style="font-weight:bold;">2.792&nbsp;&euro;</td>
+</tr><tr>
+<td>603&nbsp;&euro;</td><td>603&nbsp;&euro;</td><td>1.880&nbsp;&euro;</td><td style="font-weight:bold;">3.001&nbsp;&euro;</td>
+</tr><tr>
+<td>2.288&nbsp;&euro;</td><td>1.810&nbsp;&euro;</td><td>812&nbsp;&euro;</td><td style="font-weight:bold;">3.140&nbsp;&euro;</td>
+</tr></table>
+<p>
+<div class="info">
+Eine Arbeit mit Minijob (603&nbsp;&euro;) ergibt ein finanzielles Plus von monatlich 209&nbsp;&euro;.
+<br>
+Eine Arbeit mit Mindestlohn (2.288&nbsp;&euro;) ergibt ein finanzielles Plus von monatlich 348&nbsp;&euro;.
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

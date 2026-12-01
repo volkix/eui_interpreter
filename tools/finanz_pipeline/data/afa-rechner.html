@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ABSCHREIBUNGSRECHNER | AfA berechnen | Online-Rechner</title>
+<meta name="description" content="Absetzung für Abnutzung (AfA) ist die steuerliche Abschreibung von Wirtschaftsgütern im Nutzungszeitraum.">
+<META NAME="robots" content="index, follow">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/afa-rechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var n;
+var i=1;
+var startjahr;
+var jahr;
+var restbuchwert;
+var restbuchwert_text;
+var abschreibung;
+var tabelle="false";
+
+
+/*********************************************************************/
+function clear_ergebnis()
+{
+tabelle="false";
+for (i=1;i<=21;i++)document.getElementById("afatabelle").deleteRow(1);
+}
+/*********************************************************************/
+
+
+/*********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(wert);
+}
+/*********************************************************************/
+
+
+
+
+/************************************************************************/
+
+function appendTR(){
+
+var TR="";
+var TD="";
+
+  TR = document.createElement("tr");
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahr;
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = abschreibung.toFixed(2).replace(".",",")+" "+String.fromCharCode(8364);
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = restbuchwert.toFixed(2).replace(".",",")+" "+String.fromCharCode(8364);
+
+  // Neue Tabellenzelle an Zeile "anhängen"
+  TR.appendChild(TD);
+  // Neue Zeile in Tabelle "einhängen"
+  document.getElementById("afatabelle").appendChild(TR);
+
+}
+
+/*********************************************************************/
+function rechner()
+{
+
+n=parseFloat(document.afa_rechner.dauer.value);
+c=auslesen(document.afa_rechner.akosten.value);document.afa_rechner.akosten.value=c;
+if (document.afa_rechner.bn.selectedIndex==0)c=c-c/(1+1/0.19);
+
+ajahr=2010+document.afa_rechner.anschaffungsjahr.selectedIndex;
+amonat=document.afa_rechner.anschaffungsmonat.value;
+abschreibung0=Math.round(100*c/n)/100;
+
+abschreibung1=abschreibung0;
+abschreibung_m=abschreibung0/12;
+
+restbuchwert=c;
+if (amonat<12)n=n+1;
+
+var i=0;
+
+
+do
+{
+	i=i+1;
+	abschreibung=abschreibung0;
+	if (i==1)abschreibung=abschreibung_m*amonat;
+	if (amonat<12 && i==n)abschreibung=abschreibung0-abschreibung_m*amonat;
+	restbuchwert=restbuchwert-abschreibung;
+	jahr=ajahr+i-1;
+	if (tabelle=="false")appendTR();
+}
+while (i<=n-2)
+
+jahr=jahr+1;
+abschreibung=restbuchwert;restbuchwert=0;
+if (tabelle=="false")appendTR();
+
+
+
+
+tabelle="true";
+
+}
+/*********************************************************************/
+
+
+// -->
+</script>
+
+<style type="text/css">
+<!--
+#afatabelle td{font-size:18px;border-bottom:solid 1px #CCC}
+#afatabelle {background:transparent;text-align:center}
+
+-->
+</style>
+
+</head>
+<body onLoad="rechner()">
+
+<form name="afa_rechner" action="">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Abschreibungsrechner</h1>
+Absetzung für Abnutzung (AfA) ist die steuerliche Abschreibung von Wirtschaftsgütern im Nutzungszeitraum.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Abschreibungs-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Anschaffungszeitpunkt<br>
+<select class="eingabe2" name="anschaffungsmonat" size="1"  onChange="clear_ergebnis()">
+<option value="12">Januar&nbsp;</option>
+<option value="11">Februar&nbsp;</option>
+<option value="10">M&auml;rz&nbsp;</option>
+<option value="9">April&nbsp;</option>
+<option value="8" selected="selected">Mai&nbsp;</option>
+<option value="7">Juni&nbsp;</option>
+<option value="6">Juli&nbsp;</option>
+<option value="5">August&nbsp;</option>
+<option value="4">September&nbsp;</option>
+<option value="3">Oktober&nbsp;</option>
+<option value="2">November&nbsp;</option>
+<option value="1">Dezember&nbsp;</option>
+</select>
+
+
+<select class="eingabe2" name="anschaffungsjahr" size="1"  onChange="clear_ergebnis()">
+<option value="">2010&nbsp;</option>
+<option value="">2011&nbsp;</option>
+<option value="">2012&nbsp;</option>
+<option value="">2013&nbsp;</option>
+<option value="">2014&nbsp;</option>
+<option value="">2015&nbsp;</option>
+<option value="">2016&nbsp;</option>
+<option value="">2017&nbsp;</option>
+<option value="">2018&nbsp;</option>
+<option value="">2019&nbsp;</option>
+<option value="">2020&nbsp;</option>
+<option value="">2021&nbsp;</option>
+<option value="" selected="selected">2022&nbsp;</option>
+<option value="">2023&nbsp;</option>
+<option value="">2024&nbsp;</option>
+<option value="">2025&nbsp;</option>
+<option value="">2026&nbsp;</option>
+<option value="">2027&nbsp;</option>
+<option value="">2028&nbsp;</option>
+<option value="">2029&nbsp;</option>
+<option value="">2030&nbsp;</option>
+<option value="">2031&nbsp;</option>
+<option value="">2032&nbsp;</option>
+<option value="">2033&nbsp;</option>
+<option value="">2034&nbsp;</option>
+<option value="">2035&nbsp;</option>
+</select>
+<br>
+
+Anschaffungskosten<br>
+<select class="eingabe2" style="font-weight:normal;margin-top:4px" name="bn" size="1" onChange="clear_ergebnis()">
+<option>Brutto&nbsp;</option>
+<option>Netto&nbsp;</option>
+</select>
+
+<table class="tt2" style="float:right;margin-left:3px;"><tr><td><input class="td1" type="text" name="akosten" value="1000" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+Nutzungsdauer<br>
+<select class="eingabe" name="dauer" size="1" onChange="clear_ergebnis()">
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5" selected="selected">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+<option value="19">19 Jahre&nbsp;</option>
+<option value="20">20 Jahre&nbsp;</option>
+</select>
+<br>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen" name="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<table cellpadding="6px" cellspacing="2" width="100%">
+	<tbody id="afatabelle">
+	    	<tr valign="top">
+	      		<td align="left" width="30px">Jahr</td><td>Abschreibung</td><td>Restwert</td>
+	    	</tr>
+    	</tbody>
+</table>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<h2>Grundsätzliches</h2>
+
+Mit dem Afa-Rechner berechnen Sie den j&auml;hrlichen Abschreibungsbetrag aus den Anschaffungskosten und einem vorgegebenen Nutzungszeitraum.
+<p>
+Bei der &uuml;blichen linearen Abschreibung werden die Anschaffungs- oder Herstellungskosten des Wirtschaftsgutes gleichm&auml;&szlig;ig auf die Jahre der Nutzungsdauer aufgeteilt. Dabei wird jedes Jahr der gleiche Betrag abgeschrieben und am Ende der Nutzungsdauer ist das Wirtschaftsgut vollst&auml;ndig abgeschrieben. 
+Wenn die Anschaffung unterj&auml;hrig get&auml;tigt wurde, wird der Abschreibungsbetrag im ersten Jahre auf die Nutzungsmonate des Wirtschaftsguts umgerechnet. 
+<p>
+Bei einer Nutzung des Wirtschaftsgutes über den Abschreibungszeitraum hinaus, verbleibt ein Buchwert von 1&nbsp;&euro; als Erinnerungswert in der Bilanz!
+
+
+<h2>AfA bei Kleingewerbe</h2>
+Ein umsatzsteuerpflichtiger Unternehmer oder Selbst&auml;ndiger setzt bei der Abschreibung immer den Nettobetrag an, weil die Umsatzsteuer verrechnet wird (Umsatzsteuer, Vorsteuer).
+<br>
+Der Kleingewerbetreibende ist von der Umsatzsteuer befreit. Vorsteuer und Umsatzsteuer haben keine Relevanz und es wird daher mit dem Bruttobetrag gerechnet.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

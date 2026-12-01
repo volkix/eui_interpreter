@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>GRUNDERWERBSTEUERRECHNER | Steuer berechnen</TITLE>
+<META NAME="description" CONTENT="Der Grunderwerbsteuerrechner berechnet abhängig vom Bundesland die Steuer beim Erwerb von Eigenheimen.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/grunderwerbsteuer.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=3;i<=6;i++)document.gest[i].value="";
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function rechner()
+{
+var k=1;
+var z=1;
+var steuer=0;
+
+k=auslesen(document.gest.kaufpreis.value);
+document.gest.kaufpreis.value=k;
+document.gest.kaufpreis2.value=k;
+
+st=eval(document.gest.bula.value);
+document.gest.steuer_p.value=st.toFixed(1)+" % ";
+steuer=k*st/100;
+if (k<=2500)steuer=0;
+document.gest.steuer.value=steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+summe=k+steuer;
+document.gest.summe.value=summe.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*  Punkt in Komma wandeln */
+
+for (i=3;i<=5;i++)document.gest[i].value=document.gest[i].value.replace(".",",");
+}
+/************************************************************************/
+
+// -->
+
+</script>
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="gest">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Grunderwerbsteuer nach Bundesl&auml;ndern</h1>
+<div id="kopftext">
+Der Grunderwerbsteuerrechner berechnet abhängig vom Bundesland die Steuer beim Erwerb von Eigenheimen.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Grunderwerbsteuer-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Kaufpreis&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kaufpreis" value="200000 &euro;&nbsp;" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Bundesland<br>
+<select class="eingabe" name="bula" size="1" onchange="clear_ausgabe()"> 
+<option value="5">Baden-W&uuml;rttemberg&nbsp;</option> 
+<option value="3.5">Bayern&nbsp;</option> 
+<option value="6">Berlin&nbsp;</option> 
+<option value="6.5">Brandenburg&nbsp;</option> 
+<option value="5">Bremen&nbsp;</option> 
+<option value="5.5">Hamburg&nbsp;</option> 
+<option value="6">Hessen&nbsp;</option> 
+<option value="6">Mecklenburg-Vorpommern&nbsp;</option> 
+<option value="5">Niedersachsen&nbsp;</option> 
+<option value="6.5">Nordrhein-Westfalen&nbsp;</option> 
+<option value="5">Rheinland-Pfalz&nbsp;</option> 
+<option value="6.5">Saarland&nbsp;</option> 
+<option value="5.5">Sachsen&nbsp;</option> 
+<option value="5">Sachsen-Anhalt&nbsp;</option> 
+<option value="6.5">Schleswig-Holstein&nbsp;</option> 
+<option value="5.0">Th&uuml;ringen&nbsp;</option> 
+</select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen">
+</div>
+
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Kaufpreis<br>
+<input class="ausgabe" type="text" name="kaufpreis2" value="" readonly><br>
+Steuersatz&nbsp;<br>
+<input class="ausgabe" type="text" name="steuer_p" value="" readonly><br>
+Grunderwerbsteuer<br>
+<input class="ausgabe_b" type="text" name="steuer" value="" readonly><br>
+Gesamtkosten&nbsp;<br>
+<input class="ausgabe" type="text" name="summe" value="" readonly><br>
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+Mit dem Grunderwerbsteuerrechner berechnen Sie die Grunderwerbsteuer nach dem Grunderwerbsteuergesetz.
+Zu einem Grundst&uuml;ck im Sinne des Grunderwerbsteuergesetzes (GrESt) geh&ouml;ren neben dem Grund und Boden auch die mit dem Grund und Boden fest verbundenen Sachen! 
+<p>
+Bei einer Immobilie ist immer der Gesamtpreis die Basis und nicht nur das Grundst&uuml;ck oder der Grundst&uuml;cksanteil.
+Von der Grunderwerbsteuer ausgenommen sind Grundst&uuml;cke bis zum Wert von 2500 &euro; oder der Erwerb eines Grundstücks durch Personen, die mit dem Ver&auml;u&szlig;erer in <b>gerader Linie verwandt</b> sind. N&auml;heres regelt das Grunderwerbsteuergesetz <a href="https://www.gesetze-im-internet.de/grestg_1983/__3.html" target="_blank">GrEStG&nbsp;&sect;3</a>.
+
+
+<h2>H&ouml;he der Grunderwerbsteuer</h2>
+Der Steuersatz war früher auf 3,5% festgelegt. Ab 2006 dürfen die Bundesländer den Grunderwerbssteuersatz selbst festlegen.
+Der Steuersatz ist deshalb unterschiedlich in den Bundesländern. Er liegt aktuell zwischen 3,5% und 6,5%.
+<p>
+<table class="tabelle"><tr>
+<th>Bundesland</th><th>&nbsp;Steuersatz&nbsp;</th></tr><tr>
+<td>Baden-Württemberg</td><td align="center">5,0%</td></tr><tr>
+<td>Bayern</td><td align="center">3,5%</td></tr><tr>
+<td>Berlin</td><td align="center">6,0%</td></tr><tr>
+<td>Brandenburg</td><td align="center">6,5%</td></tr><tr>
+<td>Bremen</td><td align="center">5,0%</td></tr><tr>
+<td>Hamburg</td><td align="center">5,5%</td></tr><tr>
+<td>Hessen</td><td align="center">6,0%</td></tr><tr>
+<td>Mecklenburg-Vorp.</td><td align="center">6,0%</td></tr><tr>
+<td>Niedersachsen</td><td align="center">5,0%</td></tr><tr>
+<td>Nordrhein-Westfalen</td><td align="center">6,5%</td></tr><tr>
+<td>Rheinland-Pfalz</td><td align="center">5,0%</td></tr><tr>
+<td>Saarland</td><td align="center">6,5%</td></tr><tr>
+<td>Sachsen</td><td align="center">5,5%</td></tr><tr>
+<td>Sachsen-Anhalt</td><td align="center">5,0%</td></tr><tr>
+<td>Schleswig-Holstein</td><td align="center">6,5%</td></tr><tr>
+<td>Thüringen</td><td align="center">5,0%</td></tr><tr>
+</tr></table>
+<p>
+Die Grunderwerbsteuer ist die wichtigste Steuereinnahme der Länder.
+<p>
+Das Saarland war bei Steuererhöhungen besonders aktiv!
+
+<table class="tabelle"><tr>
+<th>Jahr</th><th>&nbsp;Steuersatz&nbsp;</th></tr><tr>
+<td>2010</td><td align="center">3,5%</td></tr><tr>
+<td>2011</td><td align="center">4,0%</td></tr><tr>
+<td>2012</td><td align="center">4,5%</td></tr><tr>
+<td>2013</td><td align="center">5,5%</td></tr><tr>
+<td>2015</td><td align="center">6,5%</td></tr><tr>
+</tr></table>
+
+
+
+<h2>Grunderwerbsteuer <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+Die Grunderwerbsteuer (GrESt) ist eine Steuer, die beim Erwerb eines Grundstücks oder Grundstückanteils anfällt. Sie wird auf Grundlage des Grunderwerbsteuergesetzes erhoben und ist eine Ländersteuer, die diese an die Kommunen weiterreichen können.
+Sie zählt zu den Nebenkosten beim Grundstückskauf.
+<br>
+Die Grunderwerbsteuer macht etwa 1,8% des Steueraufkommens in Deutschland von rund 12,2 Milliarden Euro aus (Jahr&nbsp;2023) und hat an den Steuereinnahmen der Länder einen Anteil von rund 5%.
+
+<h2>Grundst&uuml;cke <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+Unter Grundstücken im Sinne des Grunderwerbsteuergesetzes sind Grundstücke im Sinne des bürgerlichen Rechts zu verstehen. Zu den Bestandteilen eines Grundstücks gehören neben dem Grund und Boden auch die mit dem Grund und Boden fest verbundenen Sachen. Das bedeutet: die Steuer wird beim Kauf eines Hauses mit Grundstück auf den Gesamtpreis und nicht nur den Grundstückswert erhoben. Kauft man dagegen ein unbebautes Grundstück und baut selbst ein Haus darauf, fällt die Grunderwerbsteuer nur für das unbebaute Grundstück an. 
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

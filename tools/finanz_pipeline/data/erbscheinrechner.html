@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ERBSCHEINRECHNER | Notar- und Gerichtskosten</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Wann brauchen Sie einen Erbschein und welche Kosten fallen an.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/erbscheinrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var r=1;
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=2;i<=4;i++)document.es_rechner[i].value="";
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+wert=auslesen(document.es_rechner.wert.value);document.es_rechner.wert.value=wert;
+streitwert=wert;
+
+/* Tabelle B */
+
+gkosten=0;
+if (streitwert<=500)gkosten=15;
+if (streitwert>500 && streitwert<=2000)gkosten=15+4*Math.round((streitwert-500)/500.1+0.5);
+if (streitwert>2000 && streitwert<=10000)gkosten=27+6*Math.round((streitwert-2000)/1000.1+0.5);
+if (streitwert>10000 && streitwert<=25000)gkosten=75+8*Math.round((streitwert-10000)/3000.1+0.5);
+if (streitwert>25000 && streitwert<=50000)gkosten=115+10*Math.round((streitwert-25000)/5000.1+0.5);
+if (streitwert>50000 && streitwert<=200000)gkosten=165+27*Math.round((streitwert-50000)/15000.1+0.5);
+if (streitwert>200000 && streitwert<=500000)gkosten=435+50*Math.round((streitwert-200000)/30000.1+0.5);
+if (streitwert>500000 && streitwert<=5000000)gkosten=935+80*Math.round((streitwert-500000)/50000.1+0.5);
+if (streitwert>5000000 && streitwert<=10000000)gkosten=8135+130*Math.round((streitwert-5000000)/200000.1+0.5);
+if (streitwert>10000000 && streitwert<=20000000)gkosten=11385+150*Math.round((streitwert-10000000)/250000.1+0.5);
+if (streitwert>20000000 && streitwert<=30000000)gkosten=17385+280*Math.round((streitwert-20000000)/500000.1+0.5);
+if (streitwert>30000000)gkosten=22985+120*Math.round((streitwert-30000000)/1000000.1+0.5);
+
+
+document.es_rechner.gebuehr.value=gkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+versicherung=gkosten;
+document.es_rechner.versicherung.value=versicherung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=gkosten+versicherung;
+document.es_rechner.summe.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=2;i<=4;i++)document.es_rechner[i].value=document.es_rechner[i].value.replace(".",",");
+
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="es_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Erbscheinrechner, Notar- und Gerichtskosten berechnen</h1>
+<div id="kopftext">
+Wann brauchen Sie einen Erbschein und welche Kosten fallen an.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Erbschein Kostenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Nachlasswert<br>
+<table class="tt"><tr><td><input class="td1" name="wert" value="50000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Geb&uuml;hr Erbschein<br>
+<input class="ausgabe" name="gebuehr" value="" readonly><br>
+Eidesstattliche Versicherung<br>
+<input class="ausgabe" name="versicherung" value="" readonly><br>
+Summe<br>
+<input class="ausgabe_b" name="summe" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<h2>Grundsätzliches</h2>
+Wenn kein notarielles Testament vorliegt, ist h&auml;ufig ein Erbschein erforderlich. Banken, Versicherung und staatliche Institutionen fordern einen Nachweis, wenn Sie ein Erbe antreten wollen.
+Bei der Beantragung eines Erbscheins entstehen Kosten. Der Rechner ermittelt diese Kosten auf der Basis des Gerichts- und Notarkostengesetzes - GNotKG.
+<p>
+Neben der einfachen Geb&uuml;hr f&uuml;r den Antrag auf Erteilung eines Erbscheins fällt auch noch eine  zus&auml;tzliche Geb&uuml;hr f&uuml;r die Abnahme der eidesstattlichen Versicherung in gleicher H&ouml;he an. Das Nachlassgericht kann aber auf die Abgabe einer eidesstattlichen Versicherung verzichten.
+<p>
+Auszug aus der Kostentabelle B des GNotKG
+<table class="tabelle"><tr>
+<th>&nbsp;Nachlasswert&nbsp;</th><th>&nbsp;Einfache Geb&uuml;hr&nbsp;</th></tr><tr>
+<td>1.000&nbsp;&euro;</td><td>19&nbsp;&euro;</td></tr><tr>
+<td>10.000&nbsp;&euro;</td><td>75&nbsp;&euro;</td></tr><tr>
+<td>100.000&nbsp;&euro;</td><td>273&nbsp;&euro;</td></tr><tr>
+<td>500.000&nbsp;&euro;</td><td>935&nbsp;&euro;</td></tr><tr>
+<td>1.000.000&nbsp;&euro;</td><td>1735&nbsp;&euro;</td></tr>
+</table>
+
+<p>
+Ein Erbschein ist immer notwendig, wenn kein notarielles Testament vorliegt, Sie eine Immobilie erben und eine Umschreibung des Eigentümers veranlassen wollen. Eine Eintrags&auml;nderung im Grundbuch ist nur mit einem Nachweis m&ouml;glich.
+<p>
+
+Ein Erbschein ist nicht notwendig, wenn ...
+<ul>
+<li>ein notarielles Testament vorliegt</li>
+<li>bereits Vollmachten von Erblasser vorliegen</li>
+</ul>
+Sie k&ouml;nnen den Antrag f&uuml;r einen Erbschein bei einem Notar oder der Nachlassabteilung des Amtsgerichts stellen.
+
+
+<h2>Erbschein  <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+
+&quot;<i>Der Erbschein ist in Deutschland ein amtliches Zeugnis in Form einer öffentlichen Urkunde das für den Rechtsverkehr feststellt, wer Erbe ist und welchen Verfügungsbeschränkungen dieser unterliegt. Der Erbschein stellt dabei auf das Erbrecht zur Zeit des Erbfalls ab, so dass spätere Veränderungen grundsätzlich unberücksichtigt bleiben. 
+<p>
+Beim Tod des Erblassers ist für berechtigte Dritte zunächst unklar, wer dessen Rechtsnachfolge als legitimer Erbe angetreten hat. Der Erbschein soll diese Unsicherheit im Rechtsverkehr beseitigen. Erteilung und Wirkungen des Erbscheins ergeben sich aus dem Bürgerliches Gesetzbuch. </i>&quot;
+
+<br>
+<span class="stichworte">erbscheinrechner, notar,  gerichtskosten berechnen, erbschein beantragen, kosten für erbschein tabelle, antrag auf erbschein</span>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

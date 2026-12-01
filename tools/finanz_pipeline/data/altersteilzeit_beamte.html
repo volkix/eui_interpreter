@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ALTERSTEILZEIT BEAMTE| Besoldung A3 bis A16 | Nettogehalt</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Altersteilzeitrechner für Bundesbeamte der Besoldungsgruppe A3-A16. Mit Teilzeit gleitend, oder mit Blockmodell früher aus dem aktiven Berufsleben ausscheiden!">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/altersteilzeit_beamte.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script type="text/javascript" async src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var ARBGRENZ;
+var STKL;
+var PV23=0;
+var SOLZ=0;
+var STEUER=0;
+var JBRUTTO=0;
+var KFB=0;
+var detailflag="false";
+
+
+/* Bund ab 1.4.2022 http://oeffentlicher-dienst.info/ */
+/*
+var A3  =new Array(0,2370.74,2424.23,2477.74,2520.81,2563.87,2606.95,2650.03,2693.09);
+var A4  =new Array(0,2420.35,2484.28,2548.22,2599.12,2650.03,2700.93,2751.81,2798.82);
+var A5  =new Array(0,2438.59,2518.20,2582.14,2644.81,2707.47,2771.42,2834.04,2895.40);
+var A6  =new Array(0,2490.79,2583.48,2677.42,2749.20,2823.61,2895.40,2974.99,3044.17);
+var A7  =new Array(0,2614.79,2697.03,2805.37,2916.26,3024.59,3134.23,3216.46,3298.67);
+var A8  =new Array(0,2766.18,2865.38,3005.00,3145.99,3286.92,3384.81,3483.99,3581.88);
+var A9  =new Array(0,2985.43,3083.32,3237.34,3393.94,3547.92,3652.61,3761.51,3867.71);
+var A10  =new Array(0,3195.55,3329.98,3524.46,3719.80,3918.78,4057.26,4195.70,4334.22);
+var A11  =new Array(0,3652.61,3858.28,4062.62,4268.31,4409.46,4550.62,4691.78,4832.97);
+var A12  =new Array(0,3916.11,4159.44,4404.10,4647.41,4816.81,4983.50,5151.55,5322.29);
+var A13  =new Array(0,4592.31,4820.84,5048.02,5276.57,5433.86,5592.51,5749.77,5904.36);
+var A14  =new Array(0,4722.70,5017.10,5312.87,5607.27,5810.26,6014.63,6217.60,6421.96);
+var A15  =new Array(0,5772.62,6038.82,6241.80,6444.82,6647.81,6849.46,7051.12,7251.40);
+var A16  =new Array(0,6368.18,6677.40,6911.29,7145.22,7377.79,7613.07,7846.97,8078.22);
+*/
+
+/* Bund ab 1.3.2024 */
+/*
+var A3  =new Array(0,2706.99,2763.31,2819.66,2865.01,2910.36,2955.72,3001.08,3046.42);
+var A4  =new Array(0,2759.23,2826.55,2893.88,2947.47,3001.08,3054.68,3108.26,3157.76);
+var A5  =new Array(0,2778.44,2862.26,2929.59,2995.58,3061.57,3128.91,3194.84,3259.46);
+var A6  =new Array(0,2833.40,2931.00,3029.92,3105.51,3183.86,3259.46,3343.26,3416.11);
+var A7  =new Array(0,2963.97,3050.57,3164.65,3281.42,3395.49,3510.94,3597.53,3684.10);
+var A8  =new Array(0,3123.39,3227.85,3374.87,3523.33,3671.73,3774.80,3879.24,3982.32);
+var A9  =new Array(0,3354.26,3457.34,3619.52,3784.42,3946.56,4056.80,4171.47,4283.30);
+var A10  =new Array(0,3575.51,3717.07,3921.86,4127.55,4337.08,4482.89,4628.67,4774.53);
+var A11  =new Array(0,4056.80,4273.37,4488.54,4705.13,4853.76,5002.40,5151.04,5299.72);
+var A12  =new Array(0,4334.26,4590.49,4848.12,5104.32,5282.70,5458.23,5635.18,5814.97);
+var A13  =new Array(0,5046.30,5286.94,5526.17,5766.83,5932.45,6099.51,6265.11,6427.89);
+var A14  =new Array(0,5183.60,5493.61,5805.05,6115.06,6328.80,6544.01,6757.73,6972.92);
+var A15  =new Array(0,6289.17,6569.48,6783.22,6997.00,7210.74,7423.08,7635.43,7846.32);
+var A16  =new Array(0,6916.29,7241.90,7488.19,7734.52,7979.41,8227.16,8473.46,8716.97);
+*/
+
+
+/* Bund ab 1.4.2025  Prognose*/
+
+var A3  =new Array(0,2816.99,2873.31,2929.66,2975.01,3020.36,3065.72,3111.08,3156.42);
+var A4  =new Array(0,2869.23,2936.55,3003.88,3057.47,3111.08,3164.68,3218.26,3267.76);
+var A5  =new Array(0,2888.44,2972.26,3039.59,3105.58,3171.57,3238.91,3304.84,3369.46);
+var A6  =new Array(0,2943.40,3041.00,3139.92,3215.51,3293.86,3369.46,3453.26,3526.11);
+var A7  =new Array(0,3073.97,3160.57,3274.65,3391.42,3505.49,3620.94,3707.53,3794.62);
+var A8  =new Array(0,3233.39,3337.85,3484.87,3633.33,3781.88,3888.04,3995.62,4101.79);
+var A9  =new Array(0,3464.26,3567.34,3729.52,3897.95,4064.96,4178.50,4296.61,4411.80);
+var A10  =new Array(0,3685.51,3828.58,4039.52,4251.38,4467.19,4617.38,4767.53,4917.77);
+var A11  =new Array(0,4178.50,4401.57,4623.20,4846.28,4999.37,5152.47,5305.57,5458.71);
+var A12  =new Array(0,4464.29,4728.20,4993.56,5257.45,5441.18,5621.98,5804.24,5989.42);
+var A13  =new Array(0,5197.69,5445.55,5691.96,5939.83,6110.42,6282.50,6453.06,6620.73);
+var A14  =new Array(0,5339.11,5658.42,5979.20,6298.51,6518.66,6740.33,6960.46,7182.11);
+var A15  =new Array(0,6477.85,6766.56,6986.72,7206.91,7427.06,7645.77,7864.49,8081.71);
+var A16  =new Array(0,7123.78,7459.16,7712.84,7966.56,8218.79,8473.97,8727.66,8978.48);
+
+
+
+
+
+
+/*********************************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/*********************************************************************************************/
+
+
+/*********************************************************************************************/
+
+function clear_ergebnis()
+{
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+document.getElementById("manuell").style.display="none";
+document.getElementById("gruppe_a").style.display="";
+}
+else
+{
+document.getElementById("manuell").style.display="";
+document.getElementById("gruppe_a").style.display="none";
+}
+
+for (i=9;i<=12;i++)document.rechner[i].value="";
+for (i=14;i<=21;i++)document.rechner[i].value="";
+
+}
+/*********************************************************************************************/
+
+
+/*********************************************************************************************/
+function berechne()
+{
+berechne_tz(1)
+vnetto=parseFloat(document.rechner.netto.value);
+document.rechner.vollzeitnetto.value=vnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vbrutto=parseFloat(document.rechner.monatsbrutto.value);
+document.rechner.vollzeitbrutto.value=vbrutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+berechne_tz(0.5)
+//aufstockung=0.83*vnetto-netto;
+aufstockung=0.2*monatsbrutto;
+
+document.rechner.aufstockung.value=aufstockung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.auszahlung.value=(netto+aufstockung).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+document.rechner[5].value=document.rechner[5].value.replace(".",",");
+for (i=9;i<=21;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+
+/*********************************************************************************************/
+function berechne_tz(tzfaktor)
+{
+
+
+amtszulage=auslesen(document.rechner.amtszulage.value);
+document.rechner.amtszulage.value=amtszulage.toFixed(2);
+
+
+amtszulage=amtszulage*tzfaktor;
+document.rechner.amtszulage1.value=amtszulage.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+grundgehalt_m=auslesen(document.rechner.brutto_m.value);document.rechner.brutto_m.value=grundgehalt_m;
+
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+	switch( parseFloat(document.rechner.gruppeA.value))
+		{
+		case 2: grundgehalt=A2[parseFloat(document.rechner.stufe.value)] ;break;
+		case 3: grundgehalt=A3[parseFloat(document.rechner.stufe.value)] ;break;
+		case 4: grundgehalt=A4[parseFloat(document.rechner.stufe.value)] ;break;
+		case 5: grundgehalt=A5[parseFloat(document.rechner.stufe.value)];break;
+		case 6: grundgehalt=A6[parseFloat(document.rechner.stufe.value)];break;
+ 		case 7: grundgehalt=A7[parseFloat(document.rechner.stufe.value)] ;break;
+		case 8: grundgehalt=A8[parseFloat(document.rechner.stufe.value)] ;break;
+		case 9: grundgehalt=A9[parseFloat(document.rechner.stufe.value)];break;
+		case 10: grundgehalt=A10[parseFloat(document.rechner.stufe.value)]; break;
+		case 11: grundgehalt=A11[parseFloat(document.rechner.stufe.value)] ;break;
+		case 12: grundgehalt=A12[parseFloat(document.rechner.stufe.value)] ;break;
+		case 13: grundgehalt=A13[parseFloat(document.rechner.stufe.value)] ;break;
+		case 14: grundgehalt=A14[parseFloat(document.rechner.stufe.value)] ;break;
+		case 15: grundgehalt=A15[parseFloat(document.rechner.stufe.value)] ;break;
+		case 16: grundgehalt=A16[parseFloat(document.rechner.stufe.value)] ;break;
+		}
+}
+else grundgehalt=grundgehalt_m;
+
+
+grundgehalt=grundgehalt*tzfaktor;
+document.rechner.grundgehalt.value=grundgehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.rechner.status.selectedIndex==0)famz=0;
+if (document.rechner.status.selectedIndex==1)famz=151.16;
+
+
+famz=famz*tzfaktor;
+document.rechner.famz_a.value=famz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+monatsbrutto=grundgehalt+famz+amtszulage;
+document.rechner.monatsbrutto.value=monatsbrutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+ZKF=0;
+STKL=document.rechner.selectstkl.selectedIndex +1;
+BULAND=4;
+HFB=0;
+
+if (STKL==1)VSP=1900;
+if (STKL==2){VSP=1900;}
+if (STKL==3)VSP=3000;
+if (STKL==4)VSP=1900;
+
+JBRUTTO=12*monatsbrutto;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+
+/* Steuer */
+ZVE = JBRUTTO-1036-VSP-HFB;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+document.rechner.lohnsteuer.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Kirchensteuer */
+
+kist=STEUER*parseFloat(document.rechner.kirchensteuer.value);
+kist=Math.floor(100*kist)/100;
+document.rechner.kist.value=kist.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Steuer für Soli (mit Kinderfreibetrag) */
+ZVE = JBRUTTO-1036-VSP-KFB-HFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+SOLZ=Math.floor(100*SOLZ)/100;
+document.rechner.soli.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+netto=monatsbrutto-STEUER-SOLZ-kist;
+document.rechner.netto.value=netto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+}
+/*********************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Altersteilzeit für Bundesbeamte. Nettogehalt berechnen</h1>
+
+Altersteilzeitrechner für Bundesbeamte der Besoldungsgruppe A3-A16. Mit Teilzeit gleitend, oder mit Blockmodell früher aus dem aktiven Berufsleben ausscheiden!
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Altersteilzeit-Rechner, Beamte</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+<b>Berechnungsbasis</b><br>
+<select  class="eingabe" style="font-weight:bold;" name="berechnungsbasis" size="1"  onChange="clear_ergebnis()">
+<option>Bundestabelle A&nbsp;</option>
+<option>Manuelle Eingabe&nbsp;</option>
+</select><br>
+<br>
+
+<div id="manuell" style="display:none;">
+Grundgehalt<br>
+<table class="tt"><tr><td><input class="td1" name="brutto_m" value="4000" onClick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+<div id="gruppe_a">
+<table width="100%"><tr><td width="50%">Besoldungsgruppe</td><td>Stufe</td></tr></table>
+<select class="eingabe2" style="float:left;margin-right:3px;" name="gruppeA" size="1" onChange="clear_ergebnis()">
+<option value="3">A 3&nbsp;</option>
+<option value="4">A 4&nbsp;</option>
+<option value="5">A 5&nbsp;</option>
+<option value="6">A 6&nbsp;</option>
+<option value="7">A 7&nbsp;</option>
+<option value="8" selected>A 8&nbsp;</option>
+<option value="9">A 9&nbsp;</option>
+<option value="10">A 10&nbsp;</option>
+<option value="11">A 11&nbsp;</option>
+<option value="12">A 12&nbsp;</option>
+<option value="13">A 13&nbsp;</option>
+<option value="14">A 14&nbsp;</option>
+<option value="15">A 15&nbsp;</option>
+<option value="16">A 16</option>
+</select>
+<select class="eingabe2" name="stufe" size="1"  onChange="clear_ergebnis()"><option value="1">1&nbsp;</option><option value="2">2&nbsp;</option><option value="3">3&nbsp;</option><option value="4">4&nbsp;</option><option value="5">5&nbsp;</option><option value="6">6&nbsp;</option><option value="7">7&nbsp;</option><option value="8" selected="selected">8&nbsp;</option></select><br>
+</div>
+
+
+Familienstand<br>
+<select class="eingabe" name="status" size="1"  onChange="clear_ergebnis()">
+<option>ledig&nbsp;</option>
+<option>verheiratet&nbsp;</option>
+</select><br>
+
+Stellen- und Amtszulage<br>
+<table class="tt"><tr><td><input class="td1" name="amtszulage" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Lohnsteuerklasse<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onChange="clear_ergebnis()"><option value="1">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3">III&nbsp;</option><option value="4">IV&nbsp;</option><option value="5">V&nbsp;</option>
+</select><br>
+
+Kirchensteuer<br>
+<select  class="eingabe" name="kirchensteuer" size="1"  onChange="clear_ergebnis()"><option selected value="0">keine&nbsp;</option><option value="0.08">8%&nbsp;</option><option value="0.09">9%&nbsp;</option></select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Vollzeitbrutto<br>
+<input class="ausgabe" name="vollzeitbrutto" value="" readonly><br>
+Vollzeitnetto<br>
+<input class="ausgabe" name="vollzeitnetto" value="" readonly><br>
+<br>
+Teilzeitbrutto<br>
+<input class="ausgabe" name="monatsbrutto" value="" readonly><br>
+<b>Teilzeitnetto</b><br>
+<input class="ausgabe_b" name="auszahlung" value="" readonly><br>
+
+
+<p>
+<input type="button" class="button" style="width:99%" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;">
+Grundgehalt<br>
+<input class="ausgabe" name="grundgehalt" value="" readonly><br>
+Familienschlag<br>
+<input class="ausgabe" name="famz_a" value="" readonly><br>
+Stellen- und Amtszulage<br>
+<input class="ausgabe" name="amtszulage1" value="" readonly><br>
+
+Lohnsteuer<br>
+<input class="ausgabe" name="lohnsteuer" value="" readonly><br>
+Soli<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" name="kist" value="" readonly><br>
+
+Gesetzliches Netto<br>
+<input class="ausgabe" name="netto" value="" readonly><br>
+ATZ Aufstockung<br>
+<input class="ausgabe" name="aufstockung" value="" readonly><br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<h2>Grundsätzliches</h2>
+Besoldungstabellen der Länder haben von der Bundestabelle abweichende Grundgehälter und in einigen Bundesländern mehr als 8 Besoldungstufen. Landesbeamte sollten als Berechnungsbasis "Manuelle Eingabe" nutzen!
+<p>
+Es besteht kein Anspruch auf Altersteilzeit für Bundesbeamte. Wegen der Belastung durch  finanzielle Ausgleichsmaßnahmen (Aufstockung) wurde Altersteilzeit stark eingeschränkt und häufig nur noch in Personalüberhangbereichen zugelassen. Auf Bundesebene regelt § 93 BBG die Voraussetzungen, unter denen Altersteilzeit beantragt werden kann.
+<br>
+Klären Sie in Ihrer Dienststelle die Möglichkeit.
+<p>
+Die ATZ-Aufstockung ist eine steuerfreie Zahlung und steht unter <a href="progressionsrechner.html">Progressionsvorbehalt</a>. Sie müssen bei der jährlichen Einkommensteuererklärung mit Nachzahlungen rechnen.
+
+
+
+<h2>Weitere Rechner, Bundesbeamte</h2>
+<a href="pensionsrechner.html">Pensionsrechner</a>: Bezüge (brutto, netto) nach Erreichen der Altersgrenze oder bei Dienstunfähigkeit.
+<br>
+<a href="gehaltsrechner_beamte.html">Besoldungsrechner</a>: Nettogehalt der Besoldungsgruppen A3 bis A16.
+
+
+<h2>Blockmodell</h2>
+Beim Blockmodell wird die Zeit bis zum Renteneintritt in zwei Abschnitte unterteilt.
+Das Blockmodell beginnt mit der Arbeitsphase, dann folgt ohne Unterbrechung  die Freistellungsphase.
+Die Freistellungsphase muss am Ende der Altersteilzeit, d. h. unmittelbar vor Beginn des Ruhestands liegen.
+
+<h2>Gesetzliche Rahmenbedingungen</h2>
+<i>Deutscher Bundestag, Drucksache 18/ 11117, 18. Wahlperiode, 06.02.2017</i>
+<br>
+Altersteilzeit ist eine besondere Form der Teilzeit. Sie ist ab dem 60. Lebensjahr möglich und kann in festgelegten Restrukturierungs- und Stellenabbaubereichen bewilligt werden. Außerhalb solcher Bereiche ist Altersteilzeit im Rahmen einer gesetzlich vorgegebenen Quote möglich. Altersteilzeit kann entweder im Teilzeit- oder im Blockmodell in Anspruch genommen werden. Während beim Teilzeitmodell die regelmäßige wöchentliche Arbeitszeit über den gesamten Zeitraum verteilt wird, ist das Blockmodell in eine Arbeits- und eine sich anschließende Freistellungsphase untergliedert. Beamtinnen und Beamte erhalten bei einer Altersteilzeitbeschäftigung eine anteilige Besoldung entsprechend der ermäßigten Arbeitszeit. Zusätzlich wird ihnen ein nicht ruhegehaltfähiger Zuschlag von 20 Prozent der Dienstbezüge gewährt, die ihnen nach der reduzierten Arbeitszeit während der Altersteilzeit zustehen. Dies gilt sowohl für die Arbeits- als auch für die Freistellungsphase. Rechtsgrundlage ist § 93 BBG und die <a href="https://www.bmi.bund.de/SharedDocs/downloads/DE/gesetzestexte/rundschreiben/altersteilzeit-rundschreiben.pdf?__blob=publicationFile&v=1" target="_block">Beamtenaltersteilzeitverordnung (BATZV)</a>. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

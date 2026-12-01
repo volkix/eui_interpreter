@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbeitslosengeld 1, ALG-Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Arbeitslosengeld 1, ALG-Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="al_rechner" id="al_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">Monatsbruttoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="2400" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2400" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="sonderzahlung">Jährliche Einmalzahlung</label>
+              <div class="fx-control">
+                <input type="text" name="sonderzahlung" id="sonderzahlung" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectstkl">Lohnsteuerklasse</label>
+              <div class="fx-control">
+                <select name="selectstkl" id="selectstkl" onclick="clear_ergebnis()"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder" id="kinder" value="" onclick="clear_ergebnis()">
+                <span>Sie erhalten Kindergeld?</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="alg1">Monatliches Arbeitslosengeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="alg1" id="alg1" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tag_brutto">Tägliches Bruttoentgelt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tag_brutto" id="tag_brutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tag_steuer">Lohnsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tag_steuer" id="tag_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tag_soz">Sozialversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tag_soz" id="tag_soz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tag_netto">Nettoentgelt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tag_netto" id="tag_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tag_leistung">Tägliches Arbeitlosengeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tag_leistung" id="tag_leistung" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Beitragsbemessungsgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var STKL=3;
+var KFB=0;
+var ZTABFB=0;
+var ZKF=0;
+var VSP=0;
+var RV=rv_satz;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var steuerjahr=aktuelles_jahr;
+var KZTAB;
+var SOLZLZZ=0;
+var PV=pv_satz;
+var PV23=pvz_satz;
+var detailflag="false";
+
+
+/*********************************************************************************/
+
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_ergebnis()
+{
+
+safeFormElem(document.al_rechner, 5).value="";
+for (i=7;i<=11;i++)safeFormElem(document.al_rechner, i).value="";
+
+}
+/*********************************************************************************/
+
+
+/*********************************************************************************/
+function berechne()
+{
+var tag_steuer=0;
+var tag_leistung=0;
+var tag_brutto=0;
+var splitfaktor=1;
+
+
+monatsbrutto=Math.round(auslesen(document.al_rechner.brutto.value));document.al_rechner.brutto.value=monatsbrutto;
+sonderzahlung=Math.round(auslesen(document.al_rechner.sonderzahlung.value));document.al_rechner.sonderzahlung.value=sonderzahlung;
+
+JBRUTTO=monatsbrutto*12+sonderzahlung;
+ARBGRENZ=rv_grenzwert;
+
+
+
+if (JBRUTTO>ARBGRENZ)JBRUTTO=ARBGRENZ;
+if (document.al_rechner.kinder.checked==true)leistungsfaktor=0.67;else leistungsfaktor=0.6;
+
+tag_brutto=JBRUTTO/365;
+tag_soz=Math.floor(100*tag_brutto*0.20)/100;
+
+
+STKL=document.al_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+//VORSORGEFREI=JVS(JBRUTTO,1,1);
+
+/*mit Pauschale Anpassung an Arbeitsagentur*/
+VORSORGEFREI=JBRUTTO*0.2;
+
+
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER(ZVE)
+
+MONATSSTEUER=Math.floor(ST/12);
+
+
+tag_steuer=ST/365;
+tag_leistung=tag_brutto-tag_steuer-tag_soz;
+
+tag_alg1=tag_leistung*leistungsfaktor;
+
+monat_alg1=tag_alg1.toFixed(2)*30;
+
+
+
+document.al_rechner.tag_brutto.value=tag_brutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_steuer.value=tag_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_soz.value=tag_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_leistung.value=tag_leistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_leistung.value=tag_alg1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.al_rechner.tag_netto.value=tag_leistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.al_rechner.alg1.value=monat_alg1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.al_rechner.dat0.value=aktuelles_jahr;
+document.al_rechner.dat2.value=rv_grenzwert+" "+String.fromCharCode(8364)+" oder "+rv_grenzwert/12+" "+String.fromCharCode(8364)+" / Monat";
+
+
+
+/* Punkt in Komma wandeln */
+for (i=5;i<=11;i++)safeFormElem(document.al_rechner, i).value=safeFormElem(document.al_rechner, i).value.replace(".",",");
+
+
+}
+/*********************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.al_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.al_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "al_rechner", calcId: "arbeitslosengeld1", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

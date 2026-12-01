@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>PFÄNDUNGSRECHNER | Pfändungstabelle, Lohnpfändung</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Lohnpfändung, pfändungsfreies Einkommen berechnen nach der offiziellen Pfändungstabelle. Was ist ein P-Konto?">
+<meta name="Keywords" content="">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/pfaendungsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/* Grundfreibetrag Selbst, Ehefrau, weitere Unterhaltsberechtigte */
+grundfrei=new Array();
+grundfrei[0]=pfaendungsuntergrenze;
+grundfrei[1]=pfaendung1;
+grundfrei[2]=pfaendung2;
+grundfrei[3]=pfaendung2;
+grundfrei[4]=pfaendung2;
+grundfrei[5]=pfaendung2;
+
+var detailflag="false";
+
+faktor=new Array(0.3,0.5,0.6,0.7,0.8,0.9);
+
+
+/**********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/**********************************************************************************/
+
+
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+for(i=3;i<=6;i++)document.p_rechner.elements[i].value="";
+}
+/**********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.p_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.p_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+/**********************************************************************************/
+function berechne()
+{
+var u=document.p_rechner.unterhalt.value;
+var g=0;
+var p1=0;
+
+netto=auslesen(document.p_rechner.monatsnetto.value);
+document.p_rechner.monatsnetto.value=netto;
+
+mb=netto-pfaendung_oben; if (mb<=0)mb=0;
+
+anetto=netto-mb;
+anetto=10*Math.floor(anetto/10);
+
+for (i=0;i<=u;++i)g=g+grundfrei[i];
+
+f=parseFloat(faktor[document.p_rechner.unterhalt.value]);
+p1=anetto-g-f*(anetto-g);if (p1<=0)p1=0;
+
+
+document.p_rechner.anetto.value=anetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";;
+
+document.p_rechner.pfrei.value=g.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.psumme.value=(p1+mb).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.p_rechner.pfps.value=(anetto-g).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.upp.value=100*f+" %";;
+
+document.p_rechner.apf.value=p1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.vpf.value=mb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.vnetto.value=(parseFloat(document.p_rechner.monatsnetto.value)-parseFloat(document.p_rechner.psumme.value)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.dat0.value=aktuelles_jahr;
+document.p_rechner.dat1.value=pfaendungsuntergrenze.toFixed(2)+" "+String.fromCharCode(8364)+".";
+
+u_freibetrag=g-pfaendungsuntergrenze;
+document.p_rechner.dat2.value=pfaendung1.toFixed(2)+" "+String.fromCharCode(8364)+".";
+document.p_rechner.dat3.value=pfaendung2.toFixed(2)+" "+String.fromCharCode(8364)+".";
+document.p_rechner.dat4.value=pfaendung_oben.toFixed(2)+" "+String.fromCharCode(8364)+".";
+
+/*    Punkt in Komma wandeln  */
+
+for (i=0;i<=16;i++)document.p_rechner[i].value=document.p_rechner[i].value.replace(".",",");
+}
+/**********************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="p_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Pfändungsrechner</h1>
+<div id="kopftext">
+Lohnpfändung, pfändungsfreies Einkommen berechnen nach der offiziellen Pfändungstabelle. Was ist ein P-Konto?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Pfändungsrechner, Lohnpfändung <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Monatliches Nettoeinkommen <br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="monatsnetto" value="3000"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Unterhaltsberechtigte Personen<br>
+<select class="eingabe" name="unterhalt" size="1"   onClick="clear_ergebnis()"><option value="0">0&nbsp;</option><option value="1" selected>1&nbsp;</option><option value="2">2&nbsp;</option><option value="3">3&nbsp;</option><option value="4">4&nbsp;</option><option value="5">5 oder mehr&nbsp;</option></select><br>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Freibetrag<br>
+<input class="ausgabe" type="text" name="pfrei" value="" readonly><br>
+Anteilig unpfändbar<br>
+<input class="ausgabe" type="text" name="upp" value="" readonly><br>
+
+<br>
+Unpfändbares Einkommen<br>
+<input class="ausgabe" type="text" name="vnetto" value="" readonly><br>
+<br>
+Pfändbarer Anteil<br>
+<input class="ausgabe_b"  type="text" name="psumme" value="" readonly><br>
+
+
+<div id="detail" style="display:none;">
+<p>
+Bereinigtes Nettoeinkommen<br>
+<input class="ausgabe" type="text" name="anetto" value="" readonly><br>
+Pfändbar (vollständig)<br>
+<input class="ausgabe" type="text" name="vpf" value="" readonly><br>
+= Pf&auml;ndungsbasis<br>
+<input class="ausgabe" type="text" name="pfps" value="" readonly><br>
+Pfändbar (anteilig)<br>
+<input class="ausgabe" type="text" name="apf" value="" readonly><br>
+<br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Grundfreibetrag <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly><br>
+Freibetrag für den ersten Unterhaltsberechtigten <input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly><br>
+Freibetrag für jeden weiteren Unterhaltsberechtigten <input class="ausgabe_nl" type="text" name="dat3" value="" size="10" readonly><br>
+Vollst&auml;ndig pf&auml;ndbar ist der Teil des monatlichen Arbeitseinkommen &uuml;ber<input class="ausgabe_nl"  type="text" name="dat4" value="" size="10" readonly>
+</div>
+
+<h2>Grundsätzliches</h2>
+Eine Pfändung ist eine staatliche Maßnahme der Zwangsvollstreckung, um Geldforderungen eines Gläubigers einzutreiben.
+Lohnpf&auml;ndung oder Gehaltspf&auml;ndung ist dafür ein effizientes Mittel. Sie wollen wissen, wieviel von Ihrem Einkommen gepf&auml;ndet werden kann? Mein Pfändungsrechner berechnet den Betrag einfach und schnell! Das bereinigte Nettoeinkommen ist das abgerundete, durch 10 teilbare Nettoeinkommen.
+<br>
+In die Berechnung des pfändbaren Einkommens werden Freibeträge für m&ouml;gliche Unterhaltsberechtigte einbezogen: Ehegatte, Kinder, Lebenspartner, fr&uuml;here Lebenspartner/Ehegatte, evtl. auch Eltern oder Gro&szlig;eltern. 
+Die Pf&auml;ndungsfreigrenze gilt ab <b>Juli 2026</b> und ist bis zum <b>Juni 2027</b> festgeschrieben.
+
+
+
+<h2>Ablauf einer Lohnpfändung</h2>
+Lohnpfändung oder Gehaltspfändung ist eine Vollstreckungsmaßnahme. Der Gläubiger muss einen Vollstreckungsbescheid beim Gericht erwirken. Der Bescheid kann nicht sofort angewendet werden, sondern muss erst dem Schuldner zugestellt werden. Der Schuldner wird damit über eine bevorstehende Vollstreckung informiert und kann sie eventuell abwenden.
+<br>
+Der Gerichtsvollzieher übermittelt dann den Pfändungs- und Überweisungsbeschluss an den Arbeitgeber.
+Der Arbeitgeber überweist dann die Schuld, gegrenzt durch den pfändbaren Teil des Arbeitseinkommens, direkt an den Gläubiger.
+
+
+<h2>Was darf nicht gepfändet werden? </h2>
+<b>Unpf&auml;ndbar</b> sind nach &sect;850a ZPO:
+<ul>
+<li>Weihnachtsverg&uuml;tungen bis 50% des monatlichen Arbeitseinkommen, h&ouml;chstens aber bis zum Betrag von 500&nbsp;&euro;,</li>
+<li>50% des Arbeitseinkommen durch Mehrarbeitsstunden,</li>
+<li>Urlaubsgeld, wenn es den Rahmen des &Uuml;blichen (ein Monatsgehalt) nicht übersteigt,</li>
+<li>Aufwandsentsch&auml;digungen, Ausl&ouml;sungsgelder und sonstige soziale Zulagen für ausw&auml;rtige Besch&auml;ftigungen</li>
+</ul>
+
+
+<h2>Wie hoch ist der Pfändungsfreibetrag?</h2>
+Ab dem Grenzwert ist das Nettoeinkommen vollständig pfändbar.
+<br>
+Aus dem verbleibenden Betrag wird das bereinigte Nettoeinkommen (in&nbsp;10&nbsp;&euro;-Stufen) ermittelt.  
+Davon wird der Grundfreibetrag abgezogen. Dieser Freibetrag erhöht sich abhängig von der Zahl der unterhaltsberechtigten Personen.  Die Differenz aus dem bereinigten Nettoeinkommen und dem Freibetrag ist die Pfändungsbasis. Abhängig von der Zahl der unterhaltsberechtigten Personen wird daraus ein unpfändbarer Anteil ermittelt.
+
+<ul>
+<li>kein Unterhaltsberechtigter: 30%</li>
+<li>ein Unterhaltsberechtigter: 50%</li>
+<li>zwei Unterhaltsberechtigte: 60%</li>
+<li>drei Unterhaltsberechtigte: 70%</li>
+<li>vier Unterhaltsberechtigte: 80%</li>
+<li>fünf und mehr Unterhaltsberechtigte: 90%</li>
+</ul>
+Vollständige Pfändung und anteilige Pfändung werden addiert.
+<p>
+
+
+<h2>Entgeltumwandlung vor einer Pf&auml;ndung</h2>
+Bei einer <b>Entgeltumwandlung</b> wird die reduzierte H&ouml;he des Nettoeinkommens als pf&auml;ndbarer Arbeitslohn angenommen. Dieses gilt nur wenn die Entgeltumwandlung <b>vor</b> der Pf&auml;ndung erfolgt ist. Wenn die Entgeltumwandlung allerdings nur erfolgte um die Unterhaltsverpflichtungen klein zu halten, ist dieses sittenwidrig!  
+
+<h2>Pf&auml;ndung und private Krankenversicherung</h2>
+Bei einer <b>privaten Krankenversicherung</b> werden nicht die vollen Kosten der PKV ber&uuml;cksichtigt. Die Berechnung des ma&szlig;geblichen Nettoeinkommens erfolgt mit den S&auml;tzen der gesetzlichen Krankenversicherung.
+
+<h2>Pf&auml;ndungssicheres P-Konto</h2>
+Seit dem 1. Juli 2010 k&ouml;nnen Verbraucher ein <b>pf&auml;ndungssicheres Konto</b> (P-Konto) einrichten. Die rechtlichen Grundlagen findet man im <a href="https://www.gesetze-im-internet.de/zpo/__850k.html" target="_blank">&sect;850k</a> der Zivilprozessordnung (ZPO). 
+Die unpf&auml;ndbaren Betr&auml;ge sind die oben genannten Freibetr&auml;ge
+<p>
+Das <b>P-Konto</b> ist kein neues Girokonto, sondern nur eine Umwandlung des bestehenden Kontos bei Ihrer Bank oder Sparkasse. Die Bankverbindung (BLZ, Kontonummer) bleibt also bestehen. 
+Da das P-Konto auf Anfrage der Schufa gemeldet werden darf, entstehen eventuell Auswirkungen auf die Bonit&auml;t des Inhabers.
+
+
+
+
+<h2>Pfändung, Auszug Wikipedia</h2>
+<i>Begleicht der Schuldner die fälligen Forderungen des Gläubigers nicht, so kann der Gläubiger seine Forderungen im Rahmen der Zwangsvollstreckung mit Hilfe der Gerichte zwangsweise einzutreiben versuchen. Voraussetzung ist ein vollstreckbarer Titel (etwa § 704 ZPO) mit Vollstreckungsklausel (§ 725 ZPO) und dessen Zustellung an den Schuldner. Häufigster Titel ist der Vollstreckungsbescheid (§ 688 Abs. 1 ZPO), der die Zahlung einer bestimmten Geldsumme in Euro zum Gegenstand hat. Erhebt der Schuldner gegen einen Mahnbescheid keinen Widerspruch, ergeht auf Antrag des Gläubigers ein Vollstreckungsbescheid (§ 692 Abs. 1 ZPO), aus dem der Gläubiger die Zwangsvollstreckung betreiben kann.
+<p>
+Der Pfändung unterliegen diejenigen beweglichen Sachen des Schuldners, die sich in seinem Eigentum befinden. Die Folge einer wirksamen Pfändung ist die Verstrickung und das Pfändungspfandrecht. Eine Pfändung ist kraft Gesetzes untersagt, wenn Unpfändbarkeit vorliegt.
+<p>
+In Deutschland richtet sich die Pfändung nach den Vorschriften der Zivilprozessordnung (ZPO). Sie setzt im privaten Recht einen Vollstreckungstitel voraus, der dem Schuldner zugestellt werden muss. Den vollstreckbaren Titel ersetzt im öffentlichen Recht die Vollstreckungsanordnung.</i>
+<br>
+<a href="https://de.wikipedia.org/wiki/Pf%C3%A4ndung" style="font-size:16px">Wikipedia</a>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

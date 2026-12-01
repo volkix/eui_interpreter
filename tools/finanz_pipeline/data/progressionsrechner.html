@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>PROGRESSIONSRECHNER |  Progressionsvorbehalt, Steuerprogression berechnen</TITLE>
+<meta name="description" content="Progressionsvorbehalt bei Lohnersatzleistungen ergibt Nachzahlungen.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/progressionsrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="jahressteuer.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/***********************************************************************/
+function clear_ausgabe()
+{
+for (i=6;i<=7;i++)document.p_rechner[i].value="";
+for (i=9;i<=13;i++)document.p_rechner[i].value="";
+}
+
+
+/***********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.p_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.p_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/***********************************************************************/
+
+
+
+
+
+function steuer_2025()
+{
+
+grundfreibetrag=12096;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfreibetrag) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+
+function steuer_2026()
+
+{
+grundfreibetrag=12348;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+
+
+function steuer_2027()
+
+{
+grundfreibetrag=12564;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+return Math.floor(steuer)
+}
+
+
+
+/***********************************************************************/
+function berechne()
+{
+leistung=auslesen(document.p_rechner.leistung.value);document.p_rechner.leistung.value=leistung.toFixed(0);
+jbrutto=auslesen(document.p_rechner.einkommen.value);
+if(jbrutto <=0)
+
+{
+alert("Das zu versteuernde Jahreseinkommen kann nicht 0 sein!");
+document.p_rechner.einkommen.focus();
+return;
+}
+
+document.p_rechner.einkommen.value=jbrutto.toFixed(0);
+
+if (document.p_rechner.status.checked)split=2;else split=1;
+
+zve=jbrutto+leistung;
+zve=zve/split;
+if (document.p_rechner.steuerjahr.selectedIndex==0)steuer2=steuer_2027(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==1)steuer2=steuer_2026(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==2)steuer2=steuer_2025(zve);
+
+
+
+
+steuer2=steuer2*split;
+document.p_rechner.f_steuer.value=steuer2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+p2=Math.round(10000*(steuer2/zve/split))/100;
+document.p_rechner.f_steuersatz.value=p2.toFixed(2)+" % ";
+
+fp_steuer=jbrutto*p2/100;
+
+
+document.p_rechner.fp_steuer.value=fp_steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+zve=jbrutto/split;
+if (document.p_rechner.steuerjahr.selectedIndex==0)steuer1=steuer_2027(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==1)steuer1=steuer_2026(zve);
+if (document.p_rechner.steuerjahr.selectedIndex==2)steuer1=steuer_2025(zve);
+
+
+
+
+steuer1=steuer1*split;
+document.p_rechner.j_steuer.value=steuer1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+p1=Math.floor(10000*(steuer1/zve/split))/100;
+//document.p_rechner.j_steuersatz.value=p1.toFixed(2)+" % ";
+
+p_steuer=jbrutto*p2/100;
+
+st_leistung=Math.abs(p_steuer-steuer1);
+
+
+kist=st_leistung* document.p_rechner.kirchensteuer.value;
+
+sl=st_leistung+kist;
+if (sl<=1)sl=0;
+document.p_rechner.sl.value=sl.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+psl=100*((st_leistung+kist)/leistung);
+if (leistung<=0)psl=0;document.p_rechner.psl.value=psl.toFixed(2)+" % ";
+
+document.p_rechner.f_einkommen.value=(jbrutto+leistung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=13;i++)document.p_rechner[i].value=document.p_rechner[i].value.replace(".",",");
+}
+/***********************************************************************/
+
+
+// -->
+
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="p_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Progressionsrechner, Steuermehrbelastung berechnen</h1>
+<div id="kopftext">
+Progressionsvorbehalt bei Lohnersatzleistungen ergibt Nachzahlungen.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Progressionsvorbehalt Steuerrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Steuerjahr&nbsp;<br>
+<select class="eingabe" style="font-weight:bold" name="steuerjahr" size="1"  onChange="clear_ausgabe()">
+<option value="2027">2027&nbsp;</option>
+<option value="2026">2026&nbsp;</option>
+<option value="2025">2025&nbsp;</option>
+
+
+</select><br>
+
+J&auml;hrliche Lohnersatzleistung&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="leistung" value="8000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Zu versteuerndes Jahreseinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen" value="30000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Kirchensteuer<br>
+<select class="eingabe" name="kirchensteuer" onchange="clear_ausgabe()">
+<option value="0" selected="selected">keine&nbsp;</option>
+<option value="0.08">8%&nbsp;</option><option value="0.09">9%&nbsp;</option>
+</select>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Ehegattensplitting</td>
+<td class="checkborder" align="right"><input name="status" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Steuermehrbelastung<br>
+<input class="ausgabe_b" type="text" name="sl" readonly><br>
+&#8222;Steuersatz&#8220; Lohnersatzleistung<br>
+<input class="ausgabe" type="text" name="psl" readonly>
+
+
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none;">
+Einkommensteuer auf das zu versteuernde Jahreseinkommen ohne Lohnersatzleistung<br>
+<input class="ausgabe" type="text" name="j_steuer" readonly><br>
+<p>
+<br>
+
+Jahreseinkommen+ Lohnersatzleistung (fiktiv)&nbsp;<br>
+<input class="ausgabe" type="text" name="f_einkommen" readonly><br>
+Einkommensteuer auf fiktives Einkommen<br>
+<input class="ausgabe" type="text" name="f_steuer" readonly><br>
+Progressionssteuersatz<br>
+<input class="ausgabe" type="text" name="f_steuersatz" readonly><br>
+<p>
+<br>
+Einkommensteuer auf das zu versteuernde Jahreseinkommen mit Lohnersatzleistung
+<input class="ausgabe" type="text" name="fp_steuer" readonly><br>
+<p>
+<br>
+<i style="font-size:14px">
+Bei Lohnersatzleistungen wird die Einkommensteuer auf das zu versteuernde Einkommen nicht mit dem &quot;normalen&quot; Steuersatz, sondern mit dem Progressionssteuersatz berechnet.
+</i>
+
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+
+<h2>Grunds&auml;tzliches</h2>
+Lohnersatzleistungen werden netto ausgezahlt. Da diese Leistungen aber unter Progressionsvorbehalt stehen, erh&ouml;ht sich der Steuersatz, mit dem Ihre anderen Einnahmen versteuert werden.
+Mit diesem Rechner k&ouml;nnen Sie ermitteln, wie hoch die Mehrbelastung <i>(Einkommensteuer)</i> durch das Elterngeld oder andere Lohnersatzleistungen ist.
+Tragen Sie Ihre Werte in den Progressions-Rechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+<h2>Leistungen unter  Progressionsvorbehalt</h2>
+Unter Progressionsvorbehalt gem&auml;&szlig; &sect;32b EStG stehen folgende steuerfreie Eink&uuml;nfte:
+<ul>
+<li>Arbeitslosengeld (ALG I)</li>
+<li>Elterngeld & Mutterschaftsgeld</li>
+<li>Kurzarbeitergeld & Insolvenzgeld</li>
+<li>Krankengeld & Verletztengeld</li>
+<li>Leistungen nach dem Altersteilzeitgesetz</li>
+</ul>
+
+
+<h2>Steuer bei Progressionsvorbehalt</h2>
+Die Steuerlast in Deutschland ist progressiv, d.h. der Steuersatz richtet sich nach der H&ouml;he des Einkommens.
+<ul>
+<li>Kleines Einkommen, kleiner Steuersatz. 
+<br>Beispiel ledig, 20.000&nbsp;&euro; zu versteuerndes Einkommen: mittlerer Steuersatz ca. 13%.</li>
+<li>Hohes Einkommen, hoher Steuersatz. 
+<br>
+Beispiel ledig, 60.000&nbsp;&euro; zu versteuerndes Einkommen: mittlerer Steuersatz ca. 28%.</li>
+</ul>
+Wenn Sie <b>Lohnersatzleistungen</b> erhalten wird das <b>normale</b> Bruttoeinkommen mit dem <b>fiktiven</b> Steuersatz versteuert, der sich aus dem normalen Bruttoeinkommen <b>plus</b> der Lohnersatzleistung errechnet. Wenn Sie z.B. ohne Lohnersatzleistung (Normalbrutto) einen Steuersatz von 12% h&auml;tten und mit Lohnersatzleistungen einen Steuersatz von 14%, wird die Lohnersatzleistung Ihre Einkommensteuer um 2% erh&ouml;hen! 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>BENZIN, DIESEL | Steuern und Abgaben berechnen</title>
+
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Mineralölsteuer, Mehrwertsteuer und CO2 Abgabe sind an Kraftstoffpreisen beteiligt. Berechnen Sie hier die jeweiligen Anteile.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/abgabenbelastung-benzin-diesel.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************/
+
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=4;i<=12;i++)document.spritrechner[i].value=""
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+literpreis=auslesen(document.spritrechner.literpreis.value);document.spritrechner.literpreis.value=literpreis.toFixed(2);
+menge=auslesen(document.spritrechner.menge.value);
+menge=Math.round(menge);
+document.spritrechner.menge.value=menge;
+
+
+brutto=literpreis*menge;
+document.spritrechner.brutto.value=brutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+mehrwertsteuer=brutto*(1-1/1.19);
+document.spritrechner.mehrwertsteuer.value=mehrwertsteuer.toFixed(4)+" "+String.fromCharCode(8364)+" ";
+netto=brutto-mehrwertsteuer;
+
+if (document.spritrechner.kraftstoff.selectedIndex==0)
+{
+energiesteuer=menge*0.6545;
+co2=menge*co2_steuer*2.37/1000;
+bv=menge*0.0046;
+}
+else 
+{
+energiesteuer=menge*0.4704;
+co2=menge*co2_steuer*2.65/1000;
+bv=menge*0.0039;
+}
+
+document.spritrechner.bevoratung.value=bv.toFixed(4)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.spritrechner.energiesteuer.value=energiesteuer.toFixed(4)+" "+String.fromCharCode(8364)+" ";
+document.spritrechner.co2.value=co2.toFixed(4)+" "+String.fromCharCode(8364)+" ";
+
+nettopreis=brutto-mehrwertsteuer-energiesteuer-co2-bv;
+
+staat=brutto-nettopreis;
+document.spritrechner.staat.value=staat.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+brutto_ohne=nettopreis+nettopreis*0.19;
+document.spritrechner.brutto_ohne.value=brutto_ohne.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=1;i<=12;i++)document.spritrechner[i].value=document.spritrechner[i].value.replace(".",",");
+
+}
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+<script type="text/javascript" src="parameter.js"></script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="spritrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Steuern auf Benzin und Diesel</h1>
+Mineralölsteuer, Energiesteuer, Mehrwertsteuer und CO2 Abgabe sind an Kraftstoffpreisen beteiligt. Staatliche Abzocke!
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Diesel- und Benzinpreis, Abgaben&nbsp;<script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Kraftstoff<br>
+<select class="eingabe" name="kraftstoff" size="1"  onChange="clear_ausgabe()">
+<option>Benzin&nbsp;</option>
+<option>Diesel&nbsp;</option>
+</select><br>
+
+Preis pro Liter
+<table class="tt"><tr><td><input class="td1" type="tel" name="literpreis" value="2,13" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Kraftstoffmenge
+<table class="tt"><tr><td><input class="td1" type="tel" name="menge" value="1" onClick="clear_ausgabe()"></td><td class="td2">Liter</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+<p>
+<a href='https://www.tankstellenpreise.de' target='_blank' style="font-size:18px">Aktuelle Tankstellenpreise</a>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Verkaufspreis<br>
+<input class="ausgabe" style="font-weight:bold" name="brutto" value="" readonly><br>
+Mehrwertsteuer<br>
+<input class="ausgabe" name="mehrwertsteuer" value="" readonly><br>
+Energiesteuer<br>
+<input class="ausgabe" style="color:red;font-weight:bold" name="energiesteuer" value="" readonly><br>
+CO<sub style="font-size:15px;">2</sub> Steuer<br>
+<input class="ausgabe" style="color:red;font-weight:bold" name="co2" value="" readonly><br>
+Erdölbevorratungsabgabe<br>
+<input class="ausgabe" name="bevoratung" value="" readonly><br>
+
+<b>Der Staat kassiert</b><br>
+<input class="ausgabe_b" name="staat" value="" readonly><br>
+<p><br>
+Verkaufspreis inkl. MwSt.<br>ohne&nbsp;staatliche&nbsp;Sonderabgaben 
+<br>
+<input class="ausgabe" name="brutto_ohne" value="" readonly>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<h2>Mehrwertsteuer</h2>
+Sie zahlen Mehrwertsteuer auf den Verkaufspreis von Benzin und Diesel. Der Verkaufspreis enthält aber die Energiesteuer und weitere Abgaben. 
+Folglich zahlen Sie Mehrwertsteuer auf Steuern und Abgaben die der Staat bereits einbehalten hat!
+<br>
+<div class="info">
+Die Preisgestaltung bei Benzin und Diesel ist in Deutschland ein bemerkenswerter Vorgang, <b>der Staat kassiert doppelt</b>! 
+</div>
+
+
+<h2>Energiesteuer</h2>
+Die Energiesteuer, frühere Bezeichnung Mineralölsteuer, ist eine Verbrauchsteuer. Die Höhe der Steuer ist für Benzin und Diesel unterschiedlich. Die Steuer wird beim Hersteller oder beim Verkäufer erhoben und auf den Warenpreis aufgeschlagen.
+<br>
+Das jährliche Steueraufkommen von rund 39 Milliarden Euro ist eine wichtige Einnahmequelle für den Staatshaushalt.
+<p>
+Energiesteuer für einen Liter ... 
+<ul>
+<li>Diesel: 47,04 Cent</li>
+<li>Benzin: 65,45 Cent</li>
+</ul>
+
+
+<h2>Erdölbevorratungsabgabe</h2>
+Wikipedia: &quot;Als strategische Ölreserve bezeichnet man eine strategische Bevorratung von Erdöl, Benzin, Heizöl und Erdöl-Zwischenprodukten. Die Reserve dient dazu, einen potenziellen, kurzfristigen Erdöl-Versorgungsengpass eines Landes zu überbrücken.&quot;
+<br>
+Aktuell betragen die Bevorratungskosten in Deutschland für einen Liter ... 
+<ul>
+<li>Diesel: 0,39 Cent</li>
+<li>Benzin: 0,46 Cent</li>
+</ul>
+
+<h2>CO<sub style="font-size:15px;">2</sub>-Abgabe</h2>
+Die Abgabe wird jährlich gesteigert. Preis pro Tonne CO<sub style="font-size:15px;">2</sub>:
+<ul>
+<li>2021: 25&nbsp;&euro;</li>
+<li>2022: 30&nbsp;&euro;</li>
+<li>2023: 35&nbsp;&euro;</li>
+<li>2024: 45&nbsp;&euro;</li>
+<li>2025: 55&nbsp;&euro;</li>
+<li>2026: 65&nbsp;&euro;</li>
+</ul>
+
+
+2026 müssen für den Ausstoß vom 1000&nbsp;kg CO<sub style="font-size:15px;">2</sub> 65&nbsp;&euro; bezahlt werden. Pro Liter Benzin entstehen bei der Verbrennung 2,37&nbsp;kg und beim Diesel&nbsp;2,65&nbsp;kg.
+<br>
+Wenn Sie z.B. mit Ihrem Benziner 50&nbsp;Liter getankt haben, entstehen bei der Verbrennung 118,5&nbsp;kg CO<sub style="font-size:15px;">2</sub>. 
+<br>
+Das kostet 65&nbsp;&euro;&nbsp;x&nbsp;118,5/1000&nbsp;=&nbsp;7,70&nbsp;&euro;.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+<p><br>
+
+</body>
+</html>

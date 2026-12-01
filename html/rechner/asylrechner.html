@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundleistung Asyl – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Recht &amp; Sonstiges</span>
+        <h1 class="fx-title">Grundleistung Asyl</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="arechner" id="arechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="partner">löschen Asylbewerbung</label>
+              <div class="fx-control">
+                <select name="partner" id="partner" onchange="clear_ausgabe()"><option value="0">ohne Ehepartner</option><option value="1" selected>mit Ehepartner</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="k5">Anzahl Kinder im Alter 0-5 Jahre</label>
+              <div class="fx-control">
+                <select name="k5" id="k5" onchange="clear_ausgabe()"><option value="--">--</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="k13">Anzahl Kinder im Alter 6-13 Jahre</label>
+              <div class="fx-control">
+                <select name="k13" id="k13" onchange="clear_ausgabe()"><option value="--">--</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="k17">Anzahl Kinder im Alter 14-17 Jahre</label>
+              <div class="fx-control">
+                <select name="k17" id="k17" onchange="clear_ausgabe()"><option value="--">--</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="k18">Anzahl Kinder ab 18 Jahre</label>
+              <div class="fx-control">
+                <select name="k18" id="k18" onchange="clear_ausgabe()"><option value="--">--</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="leistung">Monatliche Gesamtleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="leistung" id="leistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sachleistung">Monatliche Sachleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sachleistung" id="sachleistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="barleistung">Monatliche Barleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="barleistung" id="barleistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j_leistung">Jährliche Gesamtleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j_leistung" id="j_leistung" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+var detailflag="false";
+
+
+/****************************************************************************/
+
+/****************************************************************************/
+
+
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+document.arechner.partner.selectedIndex=0;
+document.arechner.k5.selectedIndex=0;
+document.arechner.k13.selectedIndex=0;
+document.arechner.k17.selectedIndex=0;
+document.arechner.k18.selectedIndex=0;
+
+
+clear_ausgabe();
+}
+/******************************************************************/
+
+
+
+
+/****************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=6;i<=9;i++)safeFormElem(document.arechner, i).value="";
+
+}
+/****************************************************************************/
+
+
+/****************************************************************************/
+function berechne()
+{
+
+k1=0;k1b=0;
+k2=0;k2b=0;
+k3=0;k3b=0;
+k4=0;k4b=0;
+k5=0;k5b=0;
+k6=0;k6b=0;
+
+if (document.arechner.partner.selectedIndex==0) 
+{
+sach_antragsteller=253;
+bar_antragsteller=202;
+sach_partner=0;
+bar_partner=0;
+}
+
+
+if (document.arechner.partner.value==1) 
+{
+sach_antragsteller=227;
+bar_antragsteller=182;
+sach_partner=227;
+bar_partner=182;
+}
+
+
+
+
+k1s=document.arechner.k5.selectedIndex*179;
+k1b=document.arechner.k5.selectedIndex*130;
+
+
+k2s=document.arechner.k13.selectedIndex*202;
+k2b=document.arechner.k13.selectedIndex*135;
+
+k3s=document.arechner.k17.selectedIndex*267;
+k3b=document.arechner.k17.selectedIndex*138;
+
+k4s=document.arechner.k18.selectedIndex*202;
+k4b=document.arechner.k18.selectedIndex*163;
+
+
+sach_gesamt=k1s+k2s+k3s+k4s+sach_antragsteller+sach_partner;
+document.arechner.sachleistung.value=sach_gesamt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+bar_gesamt=k1b+k2b+k3b+k4b+bar_antragsteller+bar_partner;
+document.arechner.barleistung.value=bar_gesamt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.arechner.leistung.value=(bar_gesamt+sach_gesamt).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.arechner.j_leistung.value=(12*(bar_gesamt+sach_gesamt)).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+}
+/****************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.arechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.arechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "arechner", calcId: "asylrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

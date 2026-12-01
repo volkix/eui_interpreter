@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>EINKOMMENSTEUERRECHNER 2027 2026 2025 ... | Steuern berechnen</title>
+<META NAME="description" CONTENT="Einkommensteuer nach aktuellen Vorgaben des BMF berechnen. Wie hoch ist der Grenzsteuersatz? Steuerformulare!">
+<META NAME="robots" content="index, follow">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/einkommensteuer.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var steuer=0;
+var zve=0;
+var split=1;
+var detailflag="false";
+
+var soli=0;
+
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=12;i++)document.st_rechner[i].value="";
+}
+
+/************************************************************************/
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/************************************************************************/
+
+
+function steuer_2025()
+{
+
+grundfrei=12096;
+x=Math.floor(zve);
+
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfrei) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+function steuer_2026()
+{
+
+grundfrei=12348;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+
+function steuer_2027()
+{
+grundfrei=12564;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+return Math.floor(steuer)
+}
+
+/***************************************************************/
+
+/************************************************************************/
+
+function solizuschlag(x)
+{
+x=steuer;
+
+freigrenze=972;minfaktor=0.2
+
+if (jahr>=2021){freigrenze=16956; minfaktor=0.119}
+if (jahr>=2023){freigrenze=18130; minfaktor=0.119}
+if (jahr>=2025){freigrenze=19950; minfaktor=0.119}
+if (jahr>=2026){freigrenze=20350; minfaktor=0.119}
+
+
+SOLZFREI = freigrenze * split;
+if (steuer> SOLZFREI)
+
+	{
+	SOLZJ =(steuer * 0.055);
+	SOLZMIN = (steuer - SOLZFREI) *minfaktor;
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	}
+	else
+
+	SOLZJ=0;
+	return SOLZJ;
+}
+
+/************************************************************************/
+
+
+/************************************************************************/
+function berechne()
+{
+
+
+jahr=eval(document.st_rechner.steuerjahr.value);
+
+
+e=auslesen(document.st_rechner.einkommen.value);document.st_rechner.einkommen.value=e;
+
+split=eval(document.st_rechner.splitting.value);
+
+zve=(e+100)/split;
+
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027();
+steuer2=split*(steuer);
+soli=solizuschlag(steuer2);
+kist=document.st_rechner.kirchensteuer.value*steuer2/100;
+steuer2=steuer2+soli+kist;
+
+
+zve=e/split;
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027();
+steuer=split*(steuer);
+document.st_rechner.est.value=steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kist=document.st_rechner.kirchensteuer.value*steuer/100;
+
+soli=solizuschlag(steuer);
+steuer=steuer+soli+kist;
+
+
+dsteuer=100*(steuer2-steuer)/100;
+document.st_rechner.differenzsteuersatz.value=dsteuer.toFixed(2)+" % ";
+
+
+//soli=solizuschlag(steuer);
+document.st_rechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+kist=document.st_rechner.kirchensteuer.value*steuer/100;
+document.st_rechner.kist.value=kist.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=parseFloat(document.st_rechner.est.value)+soli+parseFloat(document.st_rechner.kist.value);
+
+document.st_rechner.summe.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.st_rechner.durchschnittsteuersatz.value=(100*steuer/e).toFixed(2)+" % ";
+
+document.st_rechner.dat0.value=jahr;
+
+document.st_rechner.dat1.value=grundfrei+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+for (i=5;i<=12;i++)document.st_rechner[i].value=document.st_rechner[i].value.replace(".",",");
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.st_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.st_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+</head>
+
+<body onload="berechne()">
+<form name="st_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Einkommensteuer, Steuerrechner</h1>
+
+<div id="kopftext">
+Einkommensteuer nach aktuellen Vorgaben des BMF berechnen. Wie hoch ist der Grenzsteuersatz? Steuerformulare!
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Einkommensteuer-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Zu versteuerndes Jahreseinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen" value="60000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Kirchensteuer<br>
+<select  class="eingabe" name="kirchensteuer" size="1"  onClick="clear_ausgabe()"><option selected value="0">keine&nbsp;</option><option value="8">8%&nbsp;</option><option value="9">9%&nbsp;</option></select><br>
+
+
+Ehegattensplitting<br>
+<select class="eingabe" name="splitting" size="1"  onClick="clear_ausgabe()">
+<option value="1">nein&nbsp;</option>
+<option value="2">ja&nbsp;</option></select><br>
+
+
+
+Steuerjahr&nbsp;<br>
+<select class="eingabe" name="steuerjahr" size="1"  onClick="clear_ausgabe()">
+<option value="2027">2027&nbsp;</option>
+<option value="2026" selected="selected">2026&nbsp;</option>
+<option value="2025">2025&nbsp;</option>
+
+</select>
+
+<div class="berechnen" style="margin-top:0px">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+	
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+
+Einkommensteuer<br>
+<input class="ausgabe_b" type="text" name="est" readonly><br>
+<p>
+<br>
+
+
+Solidarit&auml;tsbeitrag&nbsp;<br>
+<input class="ausgabe" type="text" name="soli" readonly><br>
+Kirchensteuer&nbsp;<br>
+<input class="ausgabe" type="text" name="kist" readonly><br>
+Steuerbelastung gesamt<br>
+<input class="ausgabe" type="text" name="summe" readonly><br>
+
+
+
+<br><br>
+
+Durchschnittssteuersatz<br>
+<input class="ausgabe" type="text" name="durchschnittsteuersatz" readonly><br>
+
+Differenzsteuersatz<br>
+<input class="ausgabe" type="text" name="differenzsteuersatz" readonly><br>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly>
+</div>
+
+<h2>Grunds&auml;tzlich</h2>
+Sie fragen sich, ob Sie Steuern erstattet bekommen oder nachzahlen m&uuml;ssen?
+Dieser Einkommensteuerrechner f&uuml;r den Erfassungszeitraum 2025 bis 2027 verwendet die Vorgaben des Bundesfinanzministeriums.
+<br>
+Das zu versteuernde Jahreseinkommen ist das Bruttoeinkommen reduziert um die Freibetr&auml;ge (Werbungskosten, absetzbare Sozialabgaben, sonstige Aufwendungen). Tragen Sie Ihre Werte in den Einkommensteuerrechner ein.
+
+
+<h2>Steuersatz, Durchschnitt und Differenz</h2>
+Der Durchschnittssteuersatz ist der Quotient aus Einkommensteuer und dem zu versteuernden Einkommen.
+<br> 
+Der Differenzsteuersatz ist ein theoretischer Wert, der die Steuerprogression deutlich macht.
+Er basiert auf einem angenommenen, zus&auml;tzlichen zu versteuernden Einkommen von 100&nbsp;&euro; und die darauf bezogene Einkommensteuer.
+
+
+<h2>Abziehbare Ausgaben</h2>
+Die Beitr&auml;ge zur Altersvorsorge (gesetzliche Rentenversicherung, Basisrente) sind nicht in voller H&ouml;he absetzbar.
+Im Jahr 2020 sind 90% dieser Aufwendungen steuerlich abzugsf&auml;hig. Der Anteil steigt jedes Jahr um zwei Prozentpunkte. Erst ab dem Jahr 2025 w&uuml;rde das das Finanzamt Ihre Altersvorsorgeaufwendungen in voller H&ouml;he ber&uuml;cksichtigt. 
+<br>
+Ab 2023 gilt diese Regelung nicht mehr, es sind 100% absetzbar.
+
+<p>
+Eigene Beitr&auml;ge zur Krankenversicherung (Basisabsicherung) und Pflegeversicherung sind unbegrenzt als Vorsorgeaufwendungen absetzbar. 
+Der Krankenkassenbeitrag wird bei der Berechnung um 4% Krankentagegeld  gek&uuml;rzt. Bei Rentnern ist der Beitrag ungek&uuml;rzt abziehbar.
+<br>
+Privat Versicherte k&ouml;nnen nur den Beitragsanteil zum Basistarif  in voller H&ouml;he absetzen.
+<p>
+Werbungskosten sind Aufwendungen zur Sicherung und zur Erhaltung der Einnahmen.<br>
+Beispiel: <a href="pendlerpauschale.html">Fahrtkosten zur Arbeit</a>, Kontof&uuml;hrungsgeb&uuml;hren und Arbeitsmittel.
+<br>
+Der Pauschbetrag bis 2025 ist 1230&nbsp;&euro;, 2026 1285&nbsp;&euro;, ab 2027 1430&nbsp;&euro;. Rentenempf&auml;nger haben einen Freibetrag von&nbsp;102&nbsp;&euro;.
+
+<p>
+Auf Betriebsrenten und Pensionen erhalten Sie mit Vollendung des 63.&nbsp;Lebensjahres einen <b>Versorgungsfreibetrag</b> und einen Zuschlag zum Versorgungsfreibetrag. Diese Freibetr&auml;ge erhalten Sie erst, wenn
+Sie das 63. Lebensjahr, oder mit Schwerbehinderung das 60.&nbsp;Lebensjahr, vollendet haben. 
+<p>
+
+Einen Altersentlastungsbetrag erhalten Sie, wenn Sie nach dem 64.&nbsp;Lebensjahr noch Arbeitslohn beziehen. Dieses gilt <b>nicht</b> f&uuml;r Betriebsrenten! Der Wert ist vom Renteneintrittsjahr abh&auml;ngig.
+
+
+
+<h2>Service des Bundesfinanzministeriums</h2>
+<a href="https://www.formulare-bfinv.de" target="_blank">Steuerformulare zum Ausf&uuml;llen</a>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

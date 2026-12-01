@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>EHEGATTENUNTERHALT / Trennungsunterhalt, nachehelicher Unterhalt, aktuell 2026</TITLE>
+<META NAME="description" CONTENT="Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="GOOGLEBOT" CONTENT="NOARCHIVE">
+<META NAME="robots" content="index, follow">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/ehegattenunterhalt.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var faktor=new Array(0,1,1.05,1.1,1.15,1.2,1.28,1.36,1.44,1.52,1.6,1.68,1.76,1.84,1.92,2.0);
+var grundbedarf=new Array(0,698,653,558,486);
+
+var netto;
+var detailflag="false";
+
+
+/****************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=9;i++)document.u_rechner[i].value="";
+
+}
+
+/****************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.u_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.u_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/****************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/****************************************************************/
+
+
+
+/****************************************************************/
+function berechne()
+{
+
+clear_ausgabe();
+
+
+netto_u=auslesen(document.u_rechner.netto_u.value);document.u_rechner.netto_u.value=netto_u.toFixed(0);
+netto_e=auslesen(document.u_rechner.netto_e.value);document.u_rechner.netto_e.value=netto_e.toFixed(0);
+
+if (netto_e>netto_u)
+{
+alert("Mit dem Bruttoeinkommen wären Sie unterhaltspflichtige! Korrigieren Sie die Eingabe oder tragen Sie sich als Unterhaltspflichtiger ein. ")
+document.u_rechner.netto_e.focus();
+return
+}
+
+
+aufwendung_u=auslesen(document.u_rechner.aufwendung_u.value);document.u_rechner.aufwendung_u.value=aufwendung_u.toFixed(0);
+//netto_u=auslesen(document.u_rechner.netto_u.value);document.u_rechner.netto_u.value=netto_u.toFixed(0);
+aufwand1=netto_u*0.05;
+eigenbedarf_u=1600;
+
+if (aufwand1<50)aufwand1=50;
+if (aufwand1>150)aufwand1=150;
+netto_u_anrechenbar=netto_u-aufwand1-aufwendung_u;
+if (netto_u_anrechenbar<0)netto_u_anrechenbar=0;
+document.u_rechner.netto_u_anrechenbar.value=netto_u_anrechenbar.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+aufwendung_e=auslesen(document.u_rechner.aufwendung_e.value);document.u_rechner.aufwendung_e.value=aufwendung_e.toFixed(0);
+//netto_e=auslesen(document.u_rechner.netto_e.value);document.u_rechner.netto_e.value=netto_e.toFixed(0);
+aufwand2=netto_e*0.05;
+netto_e=netto_e-aufwand2-aufwendung_e;
+if (netto_e<0)netto_e=0;
+document.u_rechner.netto_am.value=netto_e.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+unterhalt=0.45*(netto_u_anrechenbar-netto_e);
+if (unterhalt<0)unterhalt=0;
+
+
+x=netto_u_anrechenbar-1600;
+if (unterhalt>x)unterhalt=x
+if (unterhalt<=0)unterhalt=0;
+
+
+document.u_rechner.unterhalt.value=unterhalt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nettoverbleib_u=netto_u_anrechenbar-unterhalt;
+document.u_rechner.nettoverbleib_u.value=nettoverbleib_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nettoverbleib_e=netto_e+unterhalt;
+document.u_rechner.nettoverbleib_e.value=nettoverbleib_e.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/****************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="u_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Ehegattenunterhalt</h1>
+<div id="kopftext">
+Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Ehegattenunterhalt</script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<p>
+
+<b>Unterhaltspflichtiger</b>, Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto_u" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Anrechenbare Aufwendungen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="aufwendung_u" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<b>Unterhaltsempf&auml;nger</b>, Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto_e" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Anrechenbare Aufwendungen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="aufwendung_e" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Netto&nbsp;Unterhaltspflichtiger (anrechenbar)<br>
+<input class="ausgabe"  type="text" name="netto_u_anrechenbar" value="" readonly><br>
+Netto&nbsp;Unterhaltsempf&auml;nger (anrechenbar)<br>
+<input class="ausgabe" type="text" name="netto_am" value="" readonly><br>
+<p>
+Unterhaltsleistung&nbsp;<br>
+<input class="ausgabe_b" type="text" name="unterhalt" value="" readonly><br>
+
+
+<p><br>
+Netto Unterhaltspflichtiger
+<input class="ausgabe"  type="text" name="nettoverbleib_u" value="" readonly><br>
+Netto Unterhaltsempf&auml;nger
+<input class="ausgabe" type="text" name="nettoverbleib_e" value="" readonly>
+
+
+
+
+
+<!--/div--> <!-- Ende Detail -->
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten" style="display:none">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Eigenbedarf des erwerbst&auml;tigen Unterhaltpflichtigen (Existenzminimum):<input class="ausgabe_nl" type="text" name="dat1" value="" size="6" readonly><br>
+Eigenbedarf des <b>nicht</b> erwerbst&auml;tigen Unterhaltpflichtigen:<input class="ausgabe_nl" type="text" name="dat2" value="" size="6" readonly>
+</div>
+
+<h2>Grundsätzlich</h2>
+Ein Anspruch des Ehegatten mu&szlig; nicht unbedingt erf&uuml;llt werden, wenn der Unterhaltsverpflichtete ein zu geringes Einkommen hat. Wenn die Ehegatten ein etwa gleich hohes Einkommen haben besteht kein Anspruch auf Unterhalt f&uuml;r den (Ex)Partner. Tragen Sie Ihre Werte in den Unterhaltsrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<br>
+Ehegattenunterhalt kann grunds&auml;tzlich durch einen Ehevertrag ausgeschlossen werden!
+<p>
+
+Vom <a href="gehaltsrechner.html">Nettoeinkommen</a> des Unterhaltspflichtigen und des getrennt lebenden Unterhaltsempf&auml;ngers werden f&uuml;r das <b>anrechenbare</b> Nettoeinkommen 5% berufsbedingte Kosten (min. 50&nbsp;&euro;, max. 150&nbsp;&euro;) abgezogen . 
+H&ouml;here Aufwendungen als diese Pauschale m&uuml;ssen nachgewiesen werden, Eingabefeld &quot;Anrechenbare Aufwendungen&quot;. 
+<p>
+Wenn Sie eine <b>selbstgenutzte Immobilie</b> mit einer Hypothek finanzieren, k&ouml;nnen Sie diese Kosten (bis maximal 4% vom Bruttoeinkommen) als Altersvorsorge abziehen.
+
+<p>
+Das bereinigte Einkommen wird nach der <a href="https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2026/DT_2026.pdf" target="_blank">D&uuml;sseldorfer Tabelle 2026</a> einer Einkommensstufe zugeordnet. Nach dieser Tabelle werden auch die Unterhaltsbetr&auml;ge der 
+Kinder klassifiziert.
+<br>
+
+<h2>Monatlicher Eigenbedarf</h2>
+Der Selbstbehalt liegt beim Existenzminimum. Wenn die Unterhaltsleistungen h&ouml;her sind als die Differenz aus dem anrechenbaren Nettoeinkommen und diesem Selbstbehalt werden die Unterhaltss&auml;tze der Kinder <b>durch einen Faktor reduziert</b>. 
+
+
+<h2>Fakten Ehegattenunterhalt</h2>
+Der Ehegattenunterhalt betr&auml;gt 45% von der Differenz aus Resteinkommen des Unterhaltleistenden und dem anrechenbaren Nettoeinkommen des getrennt lebenden Unterhaltbeziehers. Das Existenzminimum muss gesichert sein!
+
+<p>
+Wenn Sie die Unterschrift verweigern, wird der Unterhaltstitel beim zuständigen Amtsgericht eingeklagt. Das Gericht wird die  Unterhaltsverpflichtung best&auml;tigen und Sie werden die Gerichtskosten zahlen m&uuml;ssen
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

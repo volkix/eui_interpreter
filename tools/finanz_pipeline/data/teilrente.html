@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>Teilrente - Rechner,  Rentenabschlag</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content=".">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/teilrente.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!---
+
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+
+function clear_ergebnis()
+{
+for (i=6;i<=12;i++)document.rv_rechner[i].value="";
+}
+
+/********************************************************************************/
+
+/********************************************************************************/
+function berechne()
+{
+/*   arente Bescheid vor Verrentung     */
+
+brente=parseFloat(document.rv_rechner.arente.value);
+
+b_zeit=document.rv_rechner.b_zeit.value;
+if (b_zeit>10)b_zeit=10;
+document.rv_rechner.b_zeit.value=b_zeit;
+
+
+rentenwert_vollzeit=rentenwert+rentenwert*b_zeit*3.4/100;
+document.rv_rechner.test6.value=rentenwert_vollzeit;
+
+
+
+monatsgehalt=document.rv_rechner.monatsgehalt.value;
+zrente=(b_zeit*monatsgehalt*12/rv_durchschnitt)*rentenwert_vollzeit;
+
+brente=brente+zrente;
+document.rv_rechner.brente.value=(brente).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/**********************************************************************/
+
+/* Rente nach Teilrentenzeit */
+
+trs=document.rv_rechner.teilrentensatz.value
+if (trs>48)trs=48;document.rv_rechner.teilrentensatz.value=trs;
+if (trs<=0)trs=1;document.rv_rechner.teilrentensatz.value=trs;
+
+teilrente=brente-(trs*rentenwert_vollzeit/12);
+
+//document.rv_rechner.teilrente.value=teilrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*
+teilrente2=brente-(trs*rentenwert_vollzeit/12);
+document.rv_rechner.teilrente2.value=teilrente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+*/
+
+
+
+
+/*   Teilente ohne  Abschlag    */
+//tr=parseFloat(document.rv_rechner.teilrente.value)
+tr=teilrente;
+
+
+teilrentensatz=document.rv_rechner.trs.value;
+teilrente=tr*teilrentensatz/100;
+document.rv_rechner.teilrente_oa.value=Math.round(teilrente)+" "+String.fromCharCode(8364)+" ";
+
+
+/*   Teilente mit  Abschlag    */
+trs=trs*0.3;
+document.rv_rechner.abschlag_p.value=trs.toFixed(1)+" %";
+
+abschlag=Math.round(teilrente*trs/100);
+document.rv_rechner.abschlag.value=Math.round(abschlag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rv_rechner.teilrente_abschlag.value=Math.round(teilrente-abschlag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+teilrente2=brente-abschlag;
+document.rv_rechner.teilrente.value=teilrente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+rentenpunkte=monatsgehalt*12/rv_durchschnitt;
+document.rv_rechner.test1.value=rentenpunkte.toFixed(4);
+
+document.rv_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.rv_rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rv_rechner.dat3.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364);
+document.rv_rechner.dat4.value=rentenwert_vollzeit.toFixed(2)+" "+String.fromCharCode(8364);
+
+rentenpunkte=monatsgehalt*12/rv_durchschnitt;
+rw=rentenpunkte*rentenwert;
+document.rv_rechner.test2.value=rw.toFixed(4);
+document.rv_rechner.test3.value=(rw/12).toFixed(4);
+document.rv_rechner.test4.value=(b_zeit*rw).toFixed(4);
+document.rv_rechner.test5.value=brente;
+
+
+/* Punkt in Komma wandeln */
+for (i=5;i<=22;i++)document.rv_rechner[i].value=document.rv_rechner[i].value.replace(".",",");
+
+}
+/********************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rv_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Teilrente, Abschlag</h1>
+<div id="kopftext">
+Die Regelaltersgrenze für den Renteneintritt wird bis 2029 schrittweise auf 67 Jahre angehoben.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Teilrente, Abschlag, Vollrente</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Aktuelles Monatsgehalt (brutto)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="monatsgehalt" value="3000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Rentenbescheid vor Teilverrentung
+<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="arente" value="1000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Zeit bis zur Verrentung
+<br>
+<select class="eingabe" name="b_zeit" size="1" onchange="clear_ergebnis()">
+<option value="0"> ---&nbsp;</option>
+<option value="1">1&nbsp;Jahr&nbsp;</option>
+<option value="2">2&nbsp;Jahre&nbsp;</option>
+<option value="3">3&nbsp;Jahre&nbsp;</option>
+<option value="4">4&nbsp;Jahre&nbsp;</option>
+<option value="5" selected="selected">5&nbsp;Jahre&nbsp;</option>
+<option value="6">6&nbsp;Jahre&nbsp;</option>
+<option value="7">7&nbsp;Jahre&nbsp;</option>
+<option value="8">8&nbsp;Jahre&nbsp;</option>
+<option value="9">9&nbsp;Jahre&nbsp;</option>
+<option value="10">10&nbsp;Jahre&nbsp;</option>
+</select>
+
+Teilrente - Rentenanteil<br>
+<select class="eingabe" name="trs" size="1" onchange="clear_ergebnis()">
+<option value="10">10%&nbsp;</option>
+<option value="20">20%&nbsp;</option>
+<option value="30">30%&nbsp;</option>
+<option value="40">40%&nbsp;</option>
+<option value="50">50%&nbsp;</option>
+<option value="60">60%&nbsp;</option>
+<option value="70">70%&nbsp;</option>
+<option value="80">80%&nbsp;</option>
+<option value="90">90%&nbsp;</option>
+<option selected="selected"  value="99.99">99,99%&nbsp;</option>
+</select>
+
+Teilrentenzeit
+<table class="tt"><tr><td><input class="td1" type="tel" name="teilrentensatz" value="12" onClick="clear_ergebnis()"></td><td class="td2">Monat(e)</td></tr></table>
+
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+<p>
+</div>
+
+
+
+
+<div class="rechner_ausgabefeld">
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Vollrente<br>
+<input class="ausgabe" type="text" name="brente" value="" readonly><br>
+
+Rente nach Teilrentenzeit<br>
+<input class="ausgabe_b" type="text" name="teilrente" value="" readonly><br>
+
+
+
+<p><br>
+
+
+
+
+Teilrente ohne Abschlag<br>
+<input class="ausgabe" type="text" name="teilrente_oa" value="" readonly><br>
+
+- Abschlag<br>
+<input class="ausgabe2" type="text" name="abschlag_p" value="" readonly>
+<input class="ausgabe2" type="text" name="abschlag" value="" readonly><br>
+
+Teilrente<br>
+<input class="ausgabe_b" type="text" name="teilrente_abschlag" value="" readonly><br>
+<p>
+<center style="font-size:12px">Die Ergebnisse sind gerundet!</center>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div style="display:none">
+<p>
+Rentenpunkte <input name="test1"><br>
+Rente pro Jahr <input name="test2"><br>
+Rente pro Monat <input name="test3"><br>
+Rente nach Zeit <input name="test4"><br>
+Vollrente <input name="test5"><br>
+Rentenwert bei Vollrente <input name="test6">
+
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="15" readonly><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="15" readonly><br>
+Rentenwert aktuell: <input class="ausgabe_nl" type="text" name="dat3" value="" size="15" readonly><br>
+<i>Statistista (10 Jahre) Rentenwert +3,4% / Jahr.</i><br>
+Rentenwert zur Verrentungszeit: <input class="ausgabe_nl" type="text" name="dat4" value="" size="15" readonly><br>
+</div>
+
+<h2>Grundsätzliches</h2>
+Die Regelaltersgrenze f&uuml;r den Renteneintritt wird bis 2029 schrittweise auf 67&nbsp;Jahre angehoben. Wer auch zuk&uuml;nftig ab dem vollendeten 63.&nbsp;Lebensjahr die vorgezogene Altersrente f&uuml;r langj&auml;hrig Versicherte in Anspruch nehmen will (Voraussetzung: 35 Versicherungsjahre), muss mit h&ouml;heren Rentenverlusten als bisher rechnen. 
+<p>
+Eine Teilrente ermöglicht einen flexiblen Übergang in den Ruhestand, indem sie Abschläge reduziert und steuerliche Freibeträge sichert, während man weiterarbeitet und neue Rentenansprüche erwirbt - ein großer Vorteil, besonders beim früheren Rentenbeginn oder bei Pflege. 
+
+
+
+
+<h2>Teilrente</h2>
+Sie können ohne Einschränkungen weiterarbeiten und parallel zu ihrem Gehalt auch einen Teil der Rente beziehen, wahlweise zwischen 10% und 99,99%. Für jeden Monat des vorgezogenen Rentenbezugs wird der <b>vorgezogene</b> Rentenanteil um 0,3% gekürzt. Das sind 3,6% pro Jahr, bei vier Jahren (maximum) haben Sie einen Verlust von 14,4%. 
+
+
+
+<h2>Vorteile</h2>
+
+Flexibilität: Sie können Ihre Arbeitszeit reduzieren, ohne sofort komplett aufzuhören, und so schrittweise in Rente gehen.
+Die Abschläge errechnen sich aus der Teilrente und der Teilrentenzeit.
+<p>
+Steuervorteile: Sie sichern sich einen höheren steuerfreien Rentenanteil, da der steuerpflichtige Teil der Rente vom Rentenbeginn abhängt. Sie gehen 4 Jahre in Teilrente und haben dann einen Steuervorteil von 2% für die gesamte Rentenzeit.
+<p>
+Zusätzliche Rentenansprüche: Durch Weiterarbeit sammeln Sie Entgeltpunkte, die Ihre spätere Vollrente erhöhen können.
+<br>
+Sie können ohne Einschränkungen weiterarbeiten und parallel zu ihrem Gehalt auch einen Teil der Rente beziehen, wahlweise zwischen 10% und 99,99%. <p>
+Sozialversicherungsstatus: Sie bleiben in der Kranken- und Pflegeversicherung versicherungspflichtig und haben weiterhin Anspruch auf Krankengeld, was bei einer Vollrente entfällt.
+<p>
+Pflegevorteil: Bei Pflege eines Angehörigen bleibt die Rentenversicherungspflicht bestehen, was zu höheren Rentenansprüchen führt. 
+
+<h2>Nachteile</h2>
+Betriebsrente: Viele Anbieter zahlen die Betriebsrente nur bei einer Vollrente aus, was die Teilrente unattraktiv machen kann.
+Einkommensabhängige Leistungen: Die Teilrente wird als Einkommen gewertet und kann Ihren Anspruch auf andere Sozialleistungen (z. B. ALG II) reduzieren.
+Arbeitsvertragliche Klauseln: Ihr Arbeitgeber muss eine Kombination aus Teilrente und Weiterarbeit mittragen; Altersgrenzen-Klauseln im Arbeitsvertrag können dem entgegenstehen. 
+
+<h2>Fazit</h2>
+Die Teilrente ist ideal, um den Übergang zu gestalten, Abschläge zu minimieren und gleichzeitig Rentenansprüche aufzubauen, besonders wenn Sie weiterarbeiten oder pflegebedürftige Angehörige betreuen. Prüfen Sie jedoch unbedingt die Regelungen zu Ihrer Betriebsrente und sprechen Sie frühzeitig mit Ihrem Arbeitgeber und der Deutschen Rentenversicherung. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

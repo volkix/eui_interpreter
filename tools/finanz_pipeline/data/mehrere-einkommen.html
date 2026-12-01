@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>Mehrere Einkommen | Progression und Einkommensteuer berechnen | Online-Rechner</TITLE>
+<META NAME="description" CONTENT="Mehrfacheinnahmen. Grenzwert und Durchschnittsbelastung">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/mehrere-einkommen.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var steuer=0;
+var zve=0;
+var split=1;
+var grundfreibetrag=0;
+var jahr;
+var taste=new Array();
+var detailflag="false";
+
+
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=14;i++)document.st_rechner[i].value="";
+for (i=16;i<=25;i++)document.st_rechner[i].value="";
+
+document.st_rechner[26].value="";
+document.st_rechner[27].value="";
+
+}
+/*******************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.st_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.st_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/*******************************************************************/
+
+
+
+
+
+function steuer_2025()
+{
+
+GFB=12096;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17444){y = (x - GFB) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+
+function steuer_2026()
+{
+
+GFB=12348;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer= (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+
+
+/*
+function steuer_2027()
+{
+
+GFB=12348;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer= (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+*/
+
+
+
+function steuer_2027()
+{
+GFB=12564;
+x=Math.floor(zve);
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+return Math.floor(steuer)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*******************************************************************/
+
+
+/*******************************************************************/
+function berechne()
+{
+
+jahr=parseFloat(document.st_rechner.steuerjahr.value);
+
+
+
+
+e_steuer=auslesen(document.st_rechner.e_steuer.value);document.st_rechner.e_steuer.value=e_steuer;
+v_steuer=auslesen(document.st_rechner.v_steuer.value);document.st_rechner.v_steuer.value=v_steuer;
+einkommen1=auslesen(document.st_rechner.einkommen1.value);document.st_rechner.einkommen1.value=einkommen1;
+einkommen2=auslesen(document.st_rechner.einkommen2.value);document.st_rechner.einkommen2.value=einkommen2;
+einkommen=einkommen1+einkommen2;
+document.st_rechner.einkommen.value=einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+split=eval(document.st_rechner.status.value);
+
+zve=einkommen/split;
+
+
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027()
+
+steuer12=split*(steuer);
+document.st_rechner.steuer12.value=steuer12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+zve=einkommen1/split;
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027();
+
+steuer1=split*(steuer);
+document.st_rechner.steuer1.value=steuer1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+steuer2=steuer12-steuer1;
+document.st_rechner.steuer2.value=steuer2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Soli*/
+
+
+
+if (jahr>=2023)
+{
+freigrenze=17543; 
+minfaktor=0.119
+}
+
+
+
+SOLZFREI = freigrenze * split;
+
+if (steuer12> SOLZFREI)
+	{
+	SOLZJ =(steuer12 * 0.055);
+	SOLZMIN = (steuer12 - SOLZFREI) *minfaktor;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+}
+else
+SOLZJ=0;
+
+soli12=SOLZJ;
+document.st_rechner.soli12.value=soli12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+if (steuer1> SOLZFREI)
+	{
+	SOLZJ =(steuer1 * 0.055);
+	SOLZMIN = (steuer1 - SOLZFREI) *minfaktor;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+}
+else
+SOLZJ=0;
+
+soli1=SOLZJ;document.st_rechner.soli1.value=soli1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+soli2=soli12-soli1;document.st_rechner.soli2.value=soli2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Kirchensteuer*/
+
+kist12=document.st_rechner.kirchensteuer.value*steuer12/100;
+document.st_rechner.kist12.value=kist12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.st_rechner.einkommen_nst.value=(einkommen-steuer12-soli12-kist12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kist1=document.st_rechner.kirchensteuer.value*steuer1/100;
+document.st_rechner.kist1.value=kist1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kist2=document.st_rechner.kirchensteuer.value*steuer2/100;
+document.st_rechner.kist2.value=kist2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/*Netto pro Einnahme*/
+
+netto1=einkommen1-steuer1-soli1-kist1;
+document.st_rechner.netto1.value=netto1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+netto2=einkommen2-steuer2-soli2-kist2;
+document.st_rechner.netto2.value=netto2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/*Abgabequote*/
+
+abgaben1=100*(1-netto1/einkommen1);
+if (netto1<=0)abgaben1=0;
+document.st_rechner.abgaben1.value=abgaben1.toFixed(1)+" % ";
+
+
+abgaben2=100*(1-netto2/einkommen2);
+if (netto2<=0)abgaben2=0;
+document.st_rechner.abgaben2.value=abgaben2.toFixed(1)+" % ";
+
+
+bilanz=e_steuer+v_steuer-steuer12-soli12-kist12;
+
+
+
+if (bilanz<0)
+{
+document.st_rechner.bilanz_text.value="Nachzahlung";
+document.st_rechner.bilanz.style.color="red";
+}
+else 
+{
+document.st_rechner.bilanz_text.value="Erstattung"
+document.st_rechner.bilanz.style.color="green";
+}
+
+bilanz=Math.abs(bilanz);
+document.st_rechner.bilanz.value=bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.st_rechner.dat0.value=jahr;
+document.st_rechner.dat1.value=GFB+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=27;i++)document.st_rechner[i].value=document.st_rechner[i].value.replace(".",",");
+
+}
+
+// -->
+
+</script>
+
+
+</HEAD>
+
+<body onLoad="berechne(2026)">
+<form action="" name="st_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Mehrere Einkommen</h1>
+<div id="kopftext">
+Mehrfacheinnahmen. Grenzwert und Durchschnittsbelastung.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Grund-und Nebeneinkommen Steuerrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Zu versteuerndes Grundeinkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen1" value="45000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Zu versteuernde Nebeneinnahmen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen2" value="5000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+Status<br>
+<select class="eingabe" name="status" size="1"  onClick="clear_ausgabe()">
+<option value="1">alleinstehend&nbsp;</option>
+<option value="2" selected="selected">verheiratet&nbsp;</option></select><br>
+Kirchensteuer<br>
+<select class="eingabe" name="kirchensteuer" size="1"  onClick="clear_ausgabe()">
+<option value="0">keine&nbsp;</option>
+<option value="8">8%&nbsp;</option>
+<option value="9">9%&nbsp;</option></select><br>
+Einbehaltene Steuern und Soli<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="e_steuer" value="5500" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Vorauszahlung Steuern und Soli<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="v_steuer" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br><p>
+
+<b>Abrechnungszeitraum</b>&nbsp;<br>
+<select class="eingabe" name="steuerjahr" size="1" style="font-weight:bold" onClick="clear_ausgabe()">
+<option value="2027">2027&nbsp;</option>
+<option value="2026">2026&nbsp;</option>
+<option value="2025">2025&nbsp;</option>
+
+</select>
+<div class="berechnen" style="margin-top:0px">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Gesamteinkommen<br>	
+<input class="ausgabe" type="text" name="einkommen" readonly><br>
+Steuern<br>
+<input class="ausgabe" type="text" name="steuer12" readonly><br>
+Soli<br>
+<input class="ausgabe" type="text" name="soli12" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" type="text" name="kist12" readonly><br>
+Gesamteinkommen nach Steuer<br>
+<input class="ausgabe_b" type="text" name="einkommen_nst" readonly><br>
+<br>
+
+<input name="bilanz_text" readonly style="border:none;color:#000;background:transparent"><br>
+<input id="bilanz" class="ausgabe" style="font-weight:bold;font-size:24px" type="text" name="bilanz" readonly>
+
+
+<br>
+
+<br>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;">
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Grundeinkommen</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Nebeneinnahmen</td></tr></table>
+<br>
+Steuern<br>
+<input class="ausgabe2" type="text" name="steuer1" readonly>
+<input class="ausgabe2" type="text" name="steuer2" readonly><br>
+Soli<br>
+<input class="ausgabe2" type="text" name="soli1" readonly>
+<input class="ausgabe2" type="text" name="soli2" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe2" type="text" name="kist1" readonly>
+<input class="ausgabe2" type="text" name="kist2" readonly><br>
+Abgabenquote<br>
+<input class="ausgabe2" type="text" name="abgaben1" readonly>
+<input class="ausgabe2" type="text" name="abgaben2" readonly><br>
+Netto<br>
+<input class="ausgabe2" type="text" name="netto1" readonly>
+<input class="ausgabe2" type="text" name="netto2" readonly><br>
+</div>
+
+
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly>
+</div>
+
+
+
+<h2>Grunds&auml;tzlich</h2>
+Sie kennen Ihr zu versteuerndes Grundeinkommen (Bruttoeinkommen nach Abzug der Freibetr&auml;ge, Vorsorgeaufwendungen und Werbungskosten)? 
+Sie haben weitere zu versteuernde Einnahmen, z.B. Nebenjob, Mieten, Gewerbe ... 
+<br>
+Berechnen Sie hier das reale Netto der Nebeneinnahmen bedingt durch die Steuerprogression <i>(Detailergebnis)</i> und das Gesamtnetto. Leisten Sie eine Steuervorauszahlung? M&uuml;ssen Sie Steuern nachzahlen oder bekommen Sie eine Erstattung?
+<p>
+
+Mit dieser einfachen Steuerberechnung f&uuml;r Einkommensteuerpflichtige der Jahre 2023 bis 2026 k&ouml;nnen Sie schnell die Steuerlast, den Soli, sowie die Durchschnittsbelastung und die Grenzbelastung ermitteln.
+<p>
+Wenn Sie Nebeneink&uuml;nfte haben geht das Finanzamt mit dem Steuerbescheid davon aus, dass Ihre Nebeneinnahmen im folgenden Jahr in gleicher H&ouml;he weiter erzielt werden und wird die Steuervorauszahlungen pro Quartal entsprechend anpassen. Das ist nat&uuml;rlich nicht immer zutreffend. Falls die Einnahmen einbrechen, werden Sie zu hoch belastet. Wer gibt schon gerne dem Finanzamt einen zinsfreien Kredit.
+<br>
+Mit dem Rechner k&ouml;nnen Sie auf der Basis des Grundeinkommens und der zu erwartenden Einnahmen aus dem Zusatzeinkommen die Steuerlast ermitteln. Eventuell ist dann eine reduzierung der Steuervorauszahlungen vern&uuml;nftig! 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>ARBEITSZEITRECHNER, Nettoarbeitszeit</TITLE>
+<META NAME="description" CONTENT="Wie lange arbeiten Sie täglich. Der Rechner berechnet Ihre reale Arbeitszeit mit Berücksichtigung von Pausen.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/arbeitszeitrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=11;i++)document.az_rechner[i].value="";
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function rechner()
+{
+
+p1=auslesen(document.az_rechner.pause1.value);document.az_rechner.pause1.value=p1;
+p2=auslesen(document.az_rechner.pause2.value);document.az_rechner.pause2.value=p2;
+p3=auslesen(document.az_rechner.pause3.value);document.az_rechner.pause3.value=p3;
+
+pausenzeit=(p1+p2+p3)/60;
+document.az_rechner.pausenzeit.value=pausenzeit.toFixed(2)+" Stunden"
+
+anfang=document.az_rechner.beginn_s.selectedIndex+document.az_rechner.beginn_m.selectedIndex/60;
+
+ende=document.az_rechner.ende_s.selectedIndex+document.az_rechner.ende_m.selectedIndex/60;
+
+az_brutto=ende-anfang;
+
+if (ende<anfang)
+{
+anfang=24-anfang;
+az_brutto=anfang+ende;
+}
+
+
+document.az_rechner.arbeitszeit_brutto.value=az_brutto.toFixed(2)+" Stunden";
+az_netto=az_brutto-pausenzeit;
+if (az_netto<0)az_netto=0;
+document.az_rechner.arbeitszeit_netto.value=az_netto.toFixed(2)+" Stunden";
+
+
+/*Wandlung in Stunde und Minuten*/
+az_netto_h=Math.floor(az_netto);
+if (az_netto_h<0)az_netto_h=0;
+
+
+az_netto_m=(az_netto-az_netto_h)*60;
+document.az_rechner.arbeitszeit_netto_sm.value=az_netto_h+" Stunden " +az_netto_m.toFixed(0)+" Minuten ";
+
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=10;i++)document.az_rechner[i].value=document.az_rechner[i].value.replace(".",",");
+
+}
+/**********************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="az_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Arbeitszeitrechner, Nettoarbeitszeit</h1>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Arbeitszeitrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Arbeitsbeginn<br>
+<table width="100%"  style="border:solid 1px #999;border-radius:6px" cellspacing="2"><td>
+<nobr>
+<select class="eingabe" style="margin-top:0px;width:70%;margin:0px;border:none;border-radius:0px;font-weight:bold" name="beginn_s" size="1" onchange="clear_ausgabe()"> 
+<option>00&nbsp;:&nbsp;</option><option>01&nbsp;:&nbsp;</option><option>02&nbsp;:&nbsp;</option><option>03&nbsp;:&nbsp;</option><option>04&nbsp;:&nbsp;</option><option>05&nbsp;:&nbsp;</option><option>06&nbsp;:&nbsp;</option><option>07&nbsp;:&nbsp;</option><option selected="selected">08&nbsp;:&nbsp;</option><option>09&nbsp;:&nbsp;</option><option>10&nbsp;:&nbsp;</option><option>11&nbsp;:&nbsp;</option><option>12&nbsp;:&nbsp;</option><option>13&nbsp;:&nbsp;</option><option>14&nbsp;:&nbsp;</option><option>15&nbsp;:&nbsp;</option><option>16&nbsp;:&nbsp;</option>
+<option>17&nbsp;:&nbsp;</option><option>18&nbsp;:&nbsp;</option><option>19&nbsp;:&nbsp;</option><option>20&nbsp;:&nbsp;</option><option>21&nbsp;:&nbsp;</option><option>22&nbsp;:&nbsp;</option><option>23&nbsp;:&nbsp;</option>
+</select>
+
+<select class="eingabe" style="margin-top:0px;width:30%;margin:0px;border:none;border-radius:0px;font-weight:bold" name="beginn_m" size="1" onchange="clear_ausgabe()"> 
+<option>00&nbsp;</option><option>01&nbsp;</option><option>02&nbsp;</option><option>03&nbsp;</option><option>04&nbsp;</option><option>05&nbsp;</option><option>06&nbsp;</option><option>07&nbsp;</option><option>08&nbsp;</option><option>09&nbsp;</option><option>10&nbsp;</option><option>11&nbsp;</option><option>12&nbsp;</option><option>13&nbsp;</option><option>14&nbsp;</option><option>15&nbsp;</option><option>16&nbsp;</option><option>17&nbsp;</option><option>18&nbsp;</option><option>19&nbsp;</option><option>20&nbsp;</option><option>21&nbsp;</option><option>22&nbsp;</option><option>23&nbsp;</option><option>24&nbsp;</option><option>25&nbsp;</option><option>26&nbsp;</option><option>27&nbsp;</option><option>28&nbsp;</option><option>29&nbsp;</option><option>30&nbsp;</option><option>31&nbsp;</option><option>32&nbsp;</option><option>33&nbsp;</option><option>34&nbsp;</option><option>35&nbsp;</option><option>36&nbsp;</option><option>37&nbsp;</option><option>38&nbsp;</option><option>39&nbsp;</option><option>40&nbsp;</option><option>41&nbsp;</option><option>42&nbsp;</option><option>43&nbsp;</option><option>44&nbsp;</option><option>45&nbsp;</option><option>46&nbsp;</option><option>47&nbsp;</option><option>48&nbsp;</option><option>49&nbsp;</option><option>50&nbsp;</option><option>51&nbsp;</option><option>52&nbsp;</option><option>53&nbsp;</option><option>54&nbsp;</option><option>55&nbsp;</option><option>56&nbsp;</option><option>57&nbsp;</option><option>58&nbsp;</option><option>59&nbsp;</option>
+</select>
+</nobr>
+</td><td style="width:50px;text-align:center;background:#EEE;font-size:20px">Uhr</td></tr></table>
+<br>
+
+
+1. Pause<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pause1" value="15" onClick="clear_ausgabe()"></td><td class="td2">Minuten</td></tr></table>
+2. Pause<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pause2" value="30" onClick="clear_ausgabe()"></td><td class="td2">Minuten</td></tr></table>
+3. Pause<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pause3" value="0" onClick="clear_ausgabe()"></td><td class="td2">Minuten</td></tr></table>
+<br>
+
+Arbeitsende<br>
+<table width="100%"  style="border:solid 1px #999;border-radius:6px" cellspacing="2"><td>
+<nobr>
+<select class="eingabe" style="margin-top:0px;width:70%;margin:0px;border:none;border-radius:0px;font-weight:bold" name="ende_s" size="1" onchange="clear_ausgabe()"> 
+<option>00&nbsp;:&nbsp;</option><option>01&nbsp;:&nbsp;</option><option>02&nbsp;:&nbsp;</option><option>03&nbsp;:&nbsp;</option><option>04&nbsp;:&nbsp;</option><option>05&nbsp;:&nbsp;</option><option>06&nbsp;:&nbsp;</option><option>07&nbsp;:&nbsp;</option><option>08&nbsp;:&nbsp;</option><option>09&nbsp;:&nbsp;</option><option>10&nbsp;:&nbsp;</option><option>11&nbsp;:&nbsp;</option><option>12&nbsp;:&nbsp;</option><option>13&nbsp;:&nbsp;</option><option>14&nbsp;:&nbsp;</option><option>15&nbsp;:&nbsp;</option><option selected="selected">16&nbsp;:&nbsp;</option>
+<option>17&nbsp;:&nbsp;</option><option>18&nbsp;:&nbsp;</option><option>19&nbsp;:&nbsp;</option><option>20&nbsp;:&nbsp;</option><option>21&nbsp;:&nbsp;</option><option>22&nbsp;:&nbsp;</option><option>23&nbsp;:&nbsp;</option>
+</select>
+
+<select class="eingabe" style="margin-top:0px;width:30%;margin:0px;border:none;border-radius:0px;font-weight:bold" name="ende_m" size="1" onchange="clear_ausgabe()"> 
+<option>00&nbsp;</option><option>01&nbsp;</option><option>02&nbsp;</option><option>03&nbsp;</option><option>04&nbsp;</option><option>05&nbsp;</option><option>06&nbsp;</option><option>07&nbsp;</option><option>08&nbsp;</option><option>09&nbsp;</option><option>10&nbsp;</option><option>11&nbsp;</option><option>12&nbsp;</option><option>13&nbsp;</option><option>14&nbsp;</option><option selected="selected">15&nbsp;</option><option>16&nbsp;</option><option>17&nbsp;</option><option>18&nbsp;</option><option>19&nbsp;</option><option>20&nbsp;</option><option>21&nbsp;</option><option>22&nbsp;</option><option>23&nbsp;</option><option>24&nbsp;</option><option>25&nbsp;</option><option>26&nbsp;</option><option>27&nbsp;</option><option>28&nbsp;</option><option>29&nbsp;</option><option>30&nbsp;</option><option>31&nbsp;</option><option>32&nbsp;</option><option>33&nbsp;</option><option>34&nbsp;</option><option>35&nbsp;</option><option>36&nbsp;</option><option>37&nbsp;</option><option>38&nbsp;</option><option>39&nbsp;</option><option>40&nbsp;</option><option>41&nbsp;</option><option>42&nbsp;</option><option>43&nbsp;</option><option>44&nbsp;</option><option>45&nbsp;</option><option>46&nbsp;</option><option>47&nbsp;</option><option>48&nbsp;</option><option>49&nbsp;</option><option>50&nbsp;</option><option>51&nbsp;</option><option>52&nbsp;</option><option>53&nbsp;</option><option>54&nbsp;</option><option>55&nbsp;</option><option>56&nbsp;</option><option>57&nbsp;</option><option>58&nbsp;</option><option>59&nbsp;</option>
+</select>
+</nobr>
+</td><td style="width:50px;text-align:center;background:#EEE;font-size:20px">Uhr</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen" name="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Arbeitzeit brutto<br>
+<input class="ausgabe" type="text" name="arbeitszeit_brutto" value="" readonly ><br>
+Pausenzeit<br>
+<input class="ausgabe" type="text" name="pausenzeit" value="" readonly ><br>
+Arbeitzeit netto<br>
+<input class="ausgabe" style="border:none" type="text" name="arbeitszeit_netto" value="" readonly ><br>
+<p>
+<input class="ausgabe_b" type="text" name="arbeitszeit_netto_sm" value="" readonly ><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+
+
+<h2>Arbeitszeit, gesetzliche Regeln</h2>
+Das <a href="https://www.gesetze-im-internet.de/arbzg" target="_blank">Arbeitszeitgesetz (ArbZG)</a> dient der Sicherheit und dem Gesundheitsschutz der Arbeitnehmer in der Bundesrepublik Deutschland. Arbeitszeit ist die Zeit vom Beginn bis zum Ende der Arbeit ohne die Ruhepausen.
+<br>
+Nach §3 ArbZG darf die werktägliche Arbeitszeit der Arbeitnehmer 8&nbsp;Stunden nicht überschreiten. Sie kann auf bis zu 10&nbsp;Stunden nur verlängert werden, wenn innerhalb von sechs Kalendermonaten oder innerhalb von 24&nbsp;Wochen im Durchschnitt 8&nbsp;Stunden werktäglich nicht überschritten werden.
+<br>
+Nach §4 ArbZG ist die Arbeit durch im voraus feststehende Ruhepausen zu unterbrechen.
+<ul>
+<li>30 Minuten bei einer Arbeitszeit von mehr als 6 bis 9&nbsp;Stunden</li>
+<li>45 Minuten bei einer Arbeitszeit von mehr als 9&nbsp;Stunden</li>
+</ul>
+Ruhepausen können in mindestens 15&nbsp;Minuten Zeitabschnitte aufgeteilt werden. Länger als 6&nbsp;Stunden hintereinander dürfen Arbeitnehmer nicht ohne Ruhepause beschäftigt werden.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

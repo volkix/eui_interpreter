@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ABGELTUNGSTEUER, Kapitalertragsteuer berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Online Berechnung der Abgeltungssteuer (Kapitalertragsteuer) auf Zinsgewinne, Fonds und Aktien">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!--link rel="canonical" href="https://euphorix.org/finanz/abgeltungsteuer.html"-->
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+
+/********************************************************************/
+function clear_ergebnis()
+{
+
+for (i=5;i<=9;i++)document.astrechner[i].value="";
+
+
+if (document.astrechner.fb.selectedIndex==2)document.getElementById("fw").style.display="";else document.getElementById("fw").style.display="none";
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function berechne()
+{
+brutto=Math.round(auslesen(document.astrechner.brutto.value));
+document.astrechner.brutto.value=brutto;
+
+
+freibetrag=auslesen(document.astrechner.fb.value);
+fb2=auslesen(document.astrechner.fb2.value);document.astrechner.fb2.value=fb2;
+if (document.astrechner.fb.selectedIndex==2)freibetrag=fb2;
+
+p=eval(document.astrechner.ksteuer.value);
+sbrutto=brutto-freibetrag;
+steuer=sbrutto/(4+p);
+
+if (steuer<0)steuer=0;
+soli=steuer*0.055;
+kist=steuer*p;
+
+
+
+document.astrechner.steuer.value=steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.astrechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.astrechner.kist.value=kist.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+gesamt=steuer+soli+kist;
+document.astrechner.gesamt.value=gesamt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+netto=brutto-gesamt;
+document.astrechner.netto.value=netto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=9;i++)document.astrechner[i].value=document.astrechner[i].value.replace(".",",");
+}
+/********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.astrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.astrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+
+/************************************************************************/
+
+// -->
+
+</script>
+
+</head>
+<body onLoad="berechne()">
+
+
+<form name="astrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+
+<div id="container">
+
+
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Abgeltungsteuer, Kapitalertragsteuer</h1>
+Berechnung der Abgeltungssteuer (Kapitalertragsteuer) auf Zinsgewinne, Fonds und Aktien.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Abgeltungsteuer  <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Kapitaleink&uuml;nfte&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="brutto" value="4000"  onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Kirchensteuer<br>
+<select class="eingabe" name="ksteuer" size="1"   onChange="clear_ergebnis()">
+<option selected value="0">keine&nbsp;</option><option value="0.08">8 %&nbsp;</option><option value="0.09">9 %&nbsp;</option></select><br>
+Sparerpauschbetrag&nbsp;<br>
+<select class="eingabe" name="fb" size="1"  onClick="clear_ergebnis()">
+<option value="1000">1000 &euro;&nbsp;</option><option value="2000">2000 &euro;&nbsp;</option><option value="0">anderer Freibetrag&nbsp;</option></select><br>
+<table class="tt" style="margin-top:0px;display:none" id="fw"><tr><td><input type="tel" class="td1" name="fb2" value="0"  onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div class="berechnen">
+<input class="button"  type="button" onclick="berechne()" value="berechnen">
+</div>
+
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Abgeltungsteuer&nbsp;<br>
+<input class="ausgabe" name="steuer" value="" readonly><br>
+Solidarit&auml;tszuschlag&nbsp;<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer&nbsp;<br>
+<input class="ausgabe"  name="kist" value="" readonly><br>
+
+Gesamtbelastung&nbsp;<br>
+<input class="ausgabe"  name="gesamt" value="" readonly><br>
+
+Kapitalertrag nach Steuer<br>
+<input class="ausgabe_b"  name="netto" value="" readonly><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+<h2>Sparerpauschbetrag</h2>
+
+Wie bei der ehemaligen Kapitalertragssteuer gibt es auch hier einen <b>Freibetrag</b>, den sogenannten Sparerpauschbetrag.
+Erst wer Kapitaleinkünfte über <b>1.000&nbsp;&euro;</b> (alleinstehend, getrennt veranlagt) oder <b>2.000&nbsp;&euro;</b> (verheiratet, gemeinsam veranlagt) hat, muss das Finanzamt an seinen Kapitalerträgen beteiligen!
+<br>
+Der Sparerfreibetrag ist im Rechner wählbar. Wenn Sie den Sparer-Freibetrag bereits teilweise verbraucht haben, können Sie auch einen anderen Freibetrag in den Rechner eingeben.
+
+<h2>Befreiung von der Abgeltungsteuer</h2>
+Bei einem niedrigen Einkommen ( z.B. Rentner) <a href="rente-steuer.html">sollten Sie prüfen</a>, ob eine <b>Nichtveranlagungsbescheinigung</b> sinnvoll ist.
+<br>
+Die NV-Bescheinigung wird beim Finanzamt beantragt, wenn man belegen kann, daß die Gesamteinkünfte unterhalb der Steuerpflicht-Grenze liegen. Nach Vorlage der Bescheinigung bei Ihrer Bank werden dann keine Zinsabschläge mehr einbehalten.
+
+<h2>Geringverdiener und Abgeltungssteuer</h2>
+Falls Ihr <b>Steuersatz unter 25%</b> liegt, hat der Fiskus zu viel Geld als Zinsabschlag eingezogen. Mit der Einkommensteuererklärung und den darin ausgewiesenen Zinseinkünften können Sie dieses wieder korrigieren!
+
+<h2>Abgeltungsteuer <span style="font-weight:normal">(Definition Wikipedia)</span></h2>
+Eine Abgeltungsteuer im weiteren Sinne ist eine Quellensteuer, durch die der Steuerabzug bei der auszahlenden Stelle abgegolten ist und daher eine gesonderte Veranlagung des Leistungsempfängers mit Anwendung des individuellen Steuersatzes überflüssig macht. Die bekannteste Form sind bestimmte Anwendungen der Kapitalertragsteuer, welche auch, soweit eine Abgeltungswirkung eintritt, teilweise synonym als Abgeltungsteuer bezeichnet wird. Auch bestimmte Erhebungsformen für beschränkt Steuerpflichtige (z.&nbsp;B. bei inländischen Einkünften von ausländischen Künstlern, Sportlern oder Aufsichtsräten) sind als Abgeltungsteuern ausgestaltet. 
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>FIRMENWAGENRECHNER | GELDWERTER VORTEIL | 1% Regelung</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnen Sie den geldwerten Vorteil mit diesem Firmenwagenrechner. Wieviel Geld sparen Sie im Vergleich zum Privatfahrzeug. Verbrenner, Plug-In Hybrid, Elektro.">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/firmenwagenrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var pauschal=true;
+
+/***************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/***************************************************************************/
+
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=7;i++)
+document.f_rechner[i].value="";
+}
+/***************************************************************************/
+
+
+/***************************************************************************/
+function berechne()
+{
+
+preis=auslesen(document.f_rechner.apreis.value);document.f_rechner.apreis.value=preis;
+bmess=100*Math.floor(preis/100);
+entfernung=auslesen(document.f_rechner.akm.value);
+if (entfernung>500)
+{
+alert("Die Entfernung ist unrealistisch!");
+document.f_rechner.akm.focus();
+return;
+}
+document.f_rechner.akm.value=entfernung;
+
+
+if (document.f_rechner.art.selectedIndex==0)
+{
+avorteil=(bmess*0.01);
+evorteil=(bmess*0.0003*entfernung);
+}
+
+if (document.f_rechner.art.selectedIndex==1)
+{
+avorteil=(bmess/2*0.01);
+evorteil=(bmess/2*0.0003*entfernung);
+}
+
+if (document.f_rechner.art.selectedIndex==2)
+{
+avorteil=(bmess/4*0.01);
+evorteil=(bmess/4*0.0003*entfernung);
+
+if (bmess>70000)
+	{
+	avorteil=(bmess/2*0.01);
+	evorteil=(bmess/2*0.0003*entfernung);	
+	}
+}
+
+vorteil=evorteil+avorteil;
+
+
+steuersatz=auslesen(document.f_rechner.steuersatz.value);document.f_rechner.steuersatz.value=steuersatz;
+
+document.f_rechner.vorteil.value=vorteil.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+m_steuer=vorteil*steuersatz/100;
+document.f_rechner.m_steuer.value=m_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+j_steuer=m_steuer*12;
+document.f_rechner.j_steuer.value=j_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/*  Punkt in Komma wandeln */
+
+for (i=1;i<=7;i++)
+document.f_rechner[i].value=document.f_rechner[i].value.replace(".",",");
+
+
+
+}
+/***************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onload="berechne()">
+<form action="" name="f_rechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Firmenwagen, geldwerter Vorteil</h1>
+<div id="kopftext">
+Berechnen Sie den geldwerten Vorteil mit diesem Firmenwagenrechner. Wieviel Geld sparen Sie im Vergleich zum Privatfahrzeug.
+Verbrenner, Plug-In Hybrid, Elektro.
+
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Firmenwagenrechner 1%-Methode</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Bruttolistenpreis des PKW<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="apreis" value="35000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+PKW Antriebsart<br>
+<select class="eingabe" name="art" size="1" onChange="clear_ergebnis()">
+<option>Verbrenner&nbsp;</option>
+<option>Plug-In Hybrid&nbsp;</option>
+<option>Elektro&nbsp;</option>
+</select>
+<br>
+
+
+Entfernung zur Arbeitsst&auml;tte<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="akm" value="24" onClick="clear_ergebnis()"></td><td class="td2">km</td></tr></table>
+
+Ihr Spitzensteuersatz<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="steuersatz" value="28" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+</div><!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Geldwerter Vorteil<br>
+<input class="ausgabe_b" name="vorteil" value="" readonly><br>
+<p>
+<br>
+Monatliche Kosten (Steuer)<br>
+<input class="ausgabe" name="m_steuer" value="" readonly><br>
+Jährliche Kosten (Steuer)<br>
+<input class="ausgabe" name="j_steuer" value="" readonly><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+<h2>Grundsätzliches</h2>
+Ein <b>Firmenwagen</b> oder Dienstwagen ist f&uuml;r Arbeitnehmer und Arbeitgeber lohnend. Der Arbeitnehmer hat mit einer <b>Gehaltsumwandlung</b> steuerliche Vorteile, der Arbeitgeber kann die Fahrzeugfinanzierung als Betriebsausgaben steuerlich absetzen.
+Tragen Sie den Listenpreis des Fahrzeugs (es gilt immer der Neupreis) und die Entfernung zur Arbeitsst&auml;tte ein und ermitteln Sie den zu versteuernden geldwerten Vorteil Ihres Firmenwagens mit der Taste &quot;berechnen&quot;.
+<p>
+Die private Nutzung eines Firmenwagens wird als Bestandteil des Gehalts angesehen. Da die Nutzung eines Dienstwagens als geldwerter Vorteil gesehen wird, erfolgt nach dem deutschen Steuerrecht eine Versteuerung. Diese Versteuerung ist nach der Pauschalisierungsmethode m&ouml;glich. Der Firmenwagenrechner ermittelt den geldwerten Vorteil den Sie in den <a href="gehaltsrechner.html">Gehaltsrechner</a> eintragen k&ouml;nnen um damit die realen Kosten des Firmenwagens zu ermitteln.
+
+<h2>Beispiel mit den Default-Zahlen im Rechner</h2> 
+Ein Gehalt von 4000&nbsp;&euro; ergibt 2024 in der Steuerklasse III ein Monatsnetto von 2918&nbsp;&euro;. Mit einem geldwerten Vorteil von 602&nbsp;&euro; ergibt sich ein Monatsnetto von 2670&nbsp;&euro;. Der Vorteil von 602&nbsp;&euro; kostet Sie also nur 248&nbsp;&euro;! 
+<br>
+Da der Firmenwagen auch privat genutzt werden kann haben Sie einen enormen Vorteil. Das Fahrzeug mit einem Listenpreis von 40.000&nbsp;&euro; kann auch privat genutzt werden und kostet Sie faktisch monatlich nur 248&nbsp;&euro;
+
+<h2>1% Regelung</h2>
+Die Nutzung eines <b>Firmenwagens</b> auch f&uuml;r private Zwecke wird &uuml;blicherweise mit einem Pauschalansatz nach der 1%-Regelung 
+nach &sect;&nbsp;8&nbsp;Abs.&nbsp;2&nbsp;EStG verrechnet. F&uuml;r jeden Monat wird 1% des Brutto-Listenpreises einschlie&szlig;lich aller Extras angesetzt und die Entfernung von der Wohnung zur Firma mit 0,03% des Listenpreises pro Kilometer bewertet. 
+Die Berechnungsbasis ist immer der Listenpreis des <b>Neuwagens</b> und nicht der geringere Preis eines g&uuml;nstigeren Jahreswagens! 
+
+
+<h2>Sonderregelung Elektrofahrzeuge</h2>
+Der geldwerte Vorteil (Listenpreis) des Fahrzeugs wird geviertelt, bei Hybridfahrzeugen halbiert.
+Für jeden Monat wird 1% des geldwerten Vorteils einschließlich aller Extras angesetzt und die Entfernung von der Wohnung zur Firma mit 0,03% pro Kilometer bewertet. Damit hat man einen erhebliche Steuervorteil. Die Nutzung eines E-Fahrzeugs als Firmenwagen ist wirtschaftlicher als ein Verbrenner.
+Bei Fahrzeugen über 70.000&nbsp;&euro; (ab 2025 95.000&nbsp;&euro;) wird die Berechnungsbasis (Listenpreis) nur halbiert.
+
+
+
+<h2>Fahrtenbuch</h2>
+Wenn Sie das Fahrzeug intensiver gesch&auml;ftlich nutzen und dieses steuerlich ber&uuml;cksichtigt werden soll, muss als
+Alternative zur &quot;Ein-Prozent-Regelung&quot; ein Fahrtenbuch gef&uuml;hrt werden. 
+Damit kann der tats&auml;chliche Anteil der privaten Nutzung nachgewiesen werden. Auch die Kosten f&uuml;r Abschreibungen, Treibstoff und Werkstatt werden entsprechend dem Anteil privater Fahrten zu dienstlichen Fahrten aufgeteilt. Dieses Verfahren ist aufwendig, wird selten genutzt und deshalb in diesem Rechner nicht ber&uuml;cksichtigt.
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KURZARBEITERGELD berechnen. Nettoeinkommen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Kurzarbeitergeld wird zum reduzierten Netto als Ausgleich gezahlt. Berechnen Sie mit dem Kurzarbeitergeldrechner Ihren Anspruch.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/kurzarbeitergeld.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var STKL=3;
+var KFB=0;
+var ZTABFB=0;
+var ZKF=0;
+var VSP=0;
+var RV=rv_satz;
+
+var ARBGRENZ;
+var KPGRENZ=kv_grenzwert;
+var steuerjahr=aktuelles_jahr;
+var KZTAB;
+var PV=pv_satz;
+var PV23=pvz_satz;
+var detailflag="false";
+var PVS=0;
+
+var kv_satz=14;
+/************************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=5;i<=9;i++)document.kug_rechner[i].value="";
+
+}
+/************************************************************************************/
+
+
+
+/************************************************************************************/
+function berechne()
+{
+
+ARBGRENZ=rv_grenzwert;
+
+if (document.kug_rechner.kinder.checked==true)faktor=0.67; else faktor=0.6;
+brutto1=Math.round(auslesen(document.kug_rechner.brutto1.value));
+
+if (brutto1>ARBGRENZ/12)
+{
+alert("Das Sollentgelt wird auf Beitragsbemessungsgrenze der Rentenversicherung reduziert!");
+brutto1=ARBGRENZ/12;
+}
+
+document.kug_rechner.brutto1.value=brutto1.toFixed(0);
+
+brutto2=Math.round(auslesen(document.kug_rechner.brutto2.value));document.kug_rechner.brutto2.value=brutto2.toFixed(0);
+if (brutto2>brutto1/2)zeitraum=0;
+
+x=10;
+do
+x=x+20;
+while (x<=brutto1)
+
+
+brutto1_korr=x-10;
+if (brutto1<10)brutto1_korr=0;
+
+JBRUTTO1=brutto1_korr*12;
+STKL=document.kug_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO1,1,1);
+ZVE = JBRUTTO1-TABELLEFREI-VORSORGEFREI+72;
+JAHRESSTEUER(ZVE)
+steuer1=Math.round(ST/12);
+SOLZ=SOLIBERECHNUNG(ST);
+soli1=Math.round(SOLZ/12);
+soz1=brutto1_korr*0.2;
+netto1=brutto1_korr-steuer1-soli1-soz1;
+document.kug_rechner.sollansatz.value=netto1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*******************************************************************************/
+
+x=10;
+do
+x=x+20;
+while (x<=brutto2)
+brutto2_korr=x-10;
+if (brutto2<10)brutto2_korr=0;
+
+if (brutto2>brutto1)
+{
+alert("Das Gehalt in der Kurzarbeitskrise kann nicht grösser sein als das Normalgehalt!!"+"\n"+"Korrigieren Sie die Eingabe!");
+document.kug_rechner.brutto2.focus();
+return;
+}
+
+JBRUTTO2=brutto2_korr*12;
+STKL=document.kug_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO2,1,1);
+ZVE = JBRUTTO2-TABELLEFREI-VORSORGEFREI+72;
+JAHRESSTEUER(ZVE)
+steuer2=Math.round(ST/12);
+SOLZ=SOLIBERECHNUNG(ST);
+soli2=Math.round(SOLZ/12);
+soz2=brutto2_korr*0.2;
+netto2=brutto2_korr-steuer2-soli2-soz2;
+
+
+document.kug_rechner.istansatz.value=netto2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.kug_rechner.differenz.value=(netto1-netto2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.kug_rechner.kinder.checked==true)faktor=0.67; else faktor=0.6;
+kurzarbeitentgelt=Math.round(faktor*(netto1-netto2));
+document.kug_rechner.kurzarbeitentgelt.value=kurzarbeitentgelt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.kug_rechner.netto_kurz.value=(kurzarbeitentgelt+netto2).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.kug_rechner.dat0.value=aktuelles_jahr;
+document.kug_rechner.dat1.value=kv_grenzwert+" "+String.fromCharCode(8364);
+document.kug_rechner.dat2.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+}
+/************************************************************************************/
+
+
+/************************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/************************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onload="berechne()">
+<form name="kug_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Kurzarbeitergeld berechnen. Nettoeinkommen?</h1>
+<div id="kopftext">
+Kurzarbeitergeld wird zum reduzierten Netto als Ausgleich gezahlt. Berechnen Sie mit dem Kurzarbeitergeldrechner Ihren Anspruch.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kurzarbeitergeld</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Reguläres Brutto<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto1" value="3000" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Reduziertes Brutto<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto2" value="1500" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Steuerklasse<br>
+<select class="eingabe" name="selectstkl" size="1" onChange="clear_ergebnis()"><option value="1">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3">III&nbsp;</option><option value="4">IV&nbsp;</option><option value="7">V&nbsp;</option><option value="6">VI&nbsp;</option>
+</select><br>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Kinder auf der Lohnsteuerkarte</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+	</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Reguläres Netto<br>
+<input class="ausgabe" type="text" name="sollansatz" value="" readonly><br>
+Reduziertes Netto<br>
+<input class="ausgabe" type="text" name="istansatz" value="" readonly><br>
+Nettoverlust<br>
+<input class="ausgabe" type="text" name="differenz" value="" readonly><br>
+<p><br>
+
+
+
+
+Kurzarbeitergeld<br>
+<input class="ausgabe_b" type="text" name="kurzarbeitentgelt" value="" readonly><br>
+<p>
+Netto mit Kurzarbeitergeld<br>
+<input class="ausgabe" type="text" name="netto_kurz" value="" readonly><br>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Bemessungsgrenze Kranken- und Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly><br>
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly><br>
+Das Kurzarbeitergeld unterliegt dem <a href="progressionsrechner.html">Progressionsvorbehalt</a>!
+</div>
+
+
+<h2>Grundsätzliches</h2>
+Kurzarbeit ist eine M&ouml;glichkeit f&uuml;r Unternehmen, bei schwieriger Wirtschaftslage K&uuml;ndigungen zu vermeiden.
+Der durch Kurzarbeit entstehende Verdienstausfall wird  durch das vom Staat gezahlte Kurzarbeitergeld (Kug) teilweise ausgeglichen. Zust&auml;ndig ist die Bundesagentur f&uuml;r Arbeit. 
+
+
+
+
+<h2>Wann kann  Kurzarbeitergeld gezahlt werden?</h2>
+Ein Unternehmen kann Kurzarbeit anmelden:
+<ul>
+    <li>Bei einem "erheblichen Arbeitsausfall", der auf wirtschaftlichen oder unabwendbaren Gr&uuml;nden resultiert.<br>
+    Der Arbeitsausfall darf nur vor&uuml;bergehend sein und eine Besserung der Lage soll in Aussicht sein.</li>
+    <li>Der Arbeitsausfall ist nicht vermeidbar.</li>
+    <li>Mindestens ein Drittel der besch&auml;ftigten Arbeitnehmer verliert mindestens zehn Prozent des Bruttoentgelts.</li>
+    <li>Der Arbeitsausfall ist der Arbeitsagentur mit  einer Stellungname  des Betriebsrates schriftlich anzuzeigen.</li>
+</ul>
+
+Kurzarbeit mit der Folge des Wegfalls des Verg&uuml;tungsanspruchs darf der Arbeitgeber nur anordnen, wenn dies in einem Tarifvertrag, in einer Betriebsvereinbarung oder in einer Individualvereinbarung (Arbeitsvertrag) vereinbart worden ist.
+<br>
+In Betrieben mit Betriebsrat ist die Anordnung von Kurzarbeit dar&uuml;ber hinaus nur wirksam, wenn der Betriebsrat der Kurzarbeit zugestimmt hat.
+
+<h2>Wie berechnet sich das Kurzarbeitergeld?</h2>
+Zus&auml;tzlich zu dem durch Kurzarbeit reduzierten Arbeitsentgelt erh&auml;lt der betroffene Arbeitnehmer je nach Familienstand w&auml;hrend des Bezugszeitraums des Kurzarbeitergelds von der Bundesagentur Leistungen in H&ouml;he von 60 bzw. 67 Prozent der <b>Nettoentgeltdifferenz</b> (&sect; 178 SGB III). Bei der Ermittlung der Nettoentgelte wird f&uuml;r den Sozialversichungsabzug pauschal 21% des jeweiligen Bruttoentgelts angesetzt! Kranken-, Pflege-, Renten- und Unfallversicherungsbeitr&auml;ge werden weitergezahlt, so dass der Arbeitnehmer dort keine Anspr&uuml;che verliert. F&uuml;r die Zeit, die der Arbeitnehmer tats&auml;chlich besch&auml;ftigt ist, muss er die Sozialversicherungsbeitr&auml;ge aber wie &uuml;blich anteilig tragen.
+
+<h2>Wie lange bekommt man Kurzarbeitergeld?</h2>
+Kurzarbeit ist grunds&auml;tzlich auf 6 Monate begrenzt. Liegen jedoch au&szlig;ergew&ouml;hnliche Verh&auml;ltnisse auf dem Arbeitsmarkt vor, kann sie durch Rechtsverordnung auf bis zu 24 Monate ausgedehnt werden.
+<p>
+Die Bezugsdauer gilt einheitlich f&uuml;r alle im Betrieb besch&auml;ftigten Arbeitnehmer. Bei zusammenh&auml;ngenden Unterbrechungen des Kurzarbeitergeldes von einem Monat verl&auml;ngert sich die Bezugsdauer entsprechend, bei einer mindestens dreimonatigen zusammenh&auml;ngenden Unterbrechung beginnt die Bezugsdauer neu.
+
+
+<h2>Wie wird das Kurzarbeitergeld gezahlt?</h2>
+Das Kurzarbeitergeld wird netto gezahlt. Die Nettozahlung steht aber unter Progressionsvorbehalt und erhöht Ihre Steuer bei der jährlichen Einkommensteuererklärung.  
+
+
+
+<h2>Kurzarbeit und Sozialversicherung</h2>
+Das Kurzarbeitergeld ist nicht lohnsteuerpflichtig und kein Entgelt im Rahmen der Sozialversicherung. Als Bemessungsgrundlage für Kranken-, Pflege- und Rentenversicherung gilt ein sogenanntes fiktives Arbeitsentgelt. Das fiktive Arbeitsentgelt ist 80% der Differenz von regulären und reduzierten Brutto. Den Beitrag trägt der Arbeitgeber allein. 
+Der Beitragszuschlag zur Pflegeversicherung für Kinderlose wird von der  Bundesagentur für Arbeit getragen.
+
+
+<h2>Kurzarbeit und Nebenjob</h2>
+Es ist zu unterscheiden, ob man den Nebenjob bereits vor der Kurzarbeit aufgenommen hatte oder während der Kurzarbeitsphase.
+Im ersten Fall wird der Ertrag des Nebenjobs nicht auf das Kurzarbeitergeld angerechnet. Wenn der Nebenjob während der Kurzarbeit aufgenommen wurde, führen die Einnahmen zu einer Reduzierung des Kurzarbeitergeldes. Für die Berechnung müssen Sie den Nebenverdienst zum reduzierten Brutto addieren!
+<p> 
+Beispiel: Steuerklasse I, keine Kinder, 450&nbsp;&euro; Einnahmen aus Nebenjob<br>
+<ul>
+<li>
+Ohne Anrechnung<br>
+<i>
+Reguläres Brutto 2500&nbsp;&euro;<br>
+Reduziertes Brutto 1250&nbsp;&euro;<br>
+Kurzarbeitergeld 476&nbsp;&euro;<p>
+</i>
+</li>
+<li>
+Mit Anrechnung<br>
+<i>
+Reguläres Brutto 2500&nbsp;&euro;<br>
+Reduziertes Brutto 1250&nbsp;&euro;+450&nbsp;&euro;<br>
+Kurzarbeitergeld 292&nbsp;&euro;<p>
+</i>
+</li>
+</ul>
+Das Kurzarbeitergeld wird bei Anrechnung des Nebenjobs um 184&nbsp;&euro; gekürzt!
+
+
+
+<h2>Arbeitsangebote der Agentur f&uuml;r Arbeit!</h2>
+Die Agentur f&uuml;r Arbeit kann Bezieher von Kurzarbeitergeld vor&uuml;bergehend in eine andere Arbeit vermitteln (Zweitarbeitsverh&auml;ltnis). Die Arbeitnehmer sind verpflichtet, der Aufforderung der Arbeitsagentur zu folgen und eine angebotene zumutbare Besch&auml;ftigung anzunehmen. Treten sie eine solche Besch&auml;ftigung ohne wichtigen Grund und trotz Belehrung &uuml;ber die Rechtsfolgen nicht an, wird das Kurzarbeitergeld in der Regel f&uuml;r die Dauer von 3 Wochen versagt (Sperrzeit). Der Verdienst aus dem Zweitarbeitsverh&auml;ltnis erh&ouml;ht das Ist-Entgelt des Arbeitnehmers, dieser erh&auml;lt dadurch weniger Kurzarbeitergeld.
+
+
+<h2>Weiterf&uuml;hrende Links</h2>
+<ul>
+<li><a href="https://www.arbeitsagentur.de/unternehmen/finanziell/kurzarbeitergeld-uebersicht-kurzarbeitergeldformen" target="_blank">Bundesagentur f&uuml;r Arbeit</a> Informationen f&uuml;r Unternehmen</li>
+<li><a href="https://www.arbeitsagentur.de/finanzielle-hilfen/kurzarbeitergeld-arbeitnehmer" target="_blank">Bundesagentur f&uuml;r Arbeit</a> Informationen f&uuml;r Arbeitnehmer</li>
+<li><a href="https://www.bmas.de/DE/Themen/Arbeitsmarkt/Arbeitsfoerderung/kug.html" target="_blank">Bundesministerium f&uuml;r Arbeit und Soziales (BMAS)</a></li>
+</ul>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

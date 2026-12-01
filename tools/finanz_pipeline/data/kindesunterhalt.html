@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>KINDESUNTERHALT / aktuell 2026</TITLE>
+<META NAME="description" CONTENT="Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="GOOGLEBOT" CONTENT="NOARCHIVE">
+<META NAME="robots" content="index, follow">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/kindesunterhalt.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var faktor=new Array(0,1,1.05,1.1,1.15,1.2,1.28,1.36,1.44,1.52,1.6,1.68,1.76,1.84,1.92,2.0);
+var grundbedarf=new Array(0,698,653,558,486);
+
+var netto;
+var detailflag="false";
+
+
+
+/****************************************************************/
+function clear_kinder()
+{
+document.u_rechner.kind1.selectedIndex=0;
+document.u_rechner.kind2.selectedIndex=0;
+document.u_rechner.kind3.selectedIndex=0;
+document.u_rechner.kind4.selectedIndex=0;
+clear_ausgabe()
+}
+
+
+
+/****************************************************************/
+function clear_ausgabe()
+{
+for (i=10;i<=18;i++)document.u_rechner[i].value="";
+
+
+
+
+
+document.getElementById("partner").style.display="none";
+document.getElementById("partner2").style.display="none";
+document.getElementById("kind").style.display="";
+document.getElementById("ku").style.display="";
+
+
+
+
+if (document.u_rechner.k_unterhalt.selectedIndex==0)
+{
+document.getElementById("k1").style.display="block";
+document.getElementById("k2").style.display="none";
+document.getElementById("k3").style.display="none";
+document.getElementById("k4").style.display="none";
+
+document.getElementById("k1u").style.display="block";
+document.getElementById("k2u").style.display="none";
+document.getElementById("k3u").style.display="none";
+document.getElementById("k4u").style.display="none";
+}
+
+if (document.u_rechner.k_unterhalt.selectedIndex==1)
+{
+document.getElementById("k1").style.display="block";
+document.getElementById("k2").style.display="block";
+document.getElementById("k3").style.display="none";
+document.getElementById("k4").style.display="none";
+
+document.getElementById("k1u").style.display="block";
+document.getElementById("k2u").style.display="block";
+document.getElementById("k3u").style.display="none";
+document.getElementById("k4u").style.display="none";
+}
+
+if (document.u_rechner.k_unterhalt.selectedIndex==2)
+{
+document.getElementById("k1").style.display="block";
+document.getElementById("k2").style.display="block";
+document.getElementById("k3").style.display="block";
+document.getElementById("k4").style.display="none";
+
+document.getElementById("k1u").style.display="block";
+document.getElementById("k2u").style.display="block";
+document.getElementById("k3u").style.display="block";
+document.getElementById("k4u").style.display="none";
+}
+
+
+if (document.u_rechner.k_unterhalt.selectedIndex==3)
+{
+document.getElementById("k1").style.display="block";
+document.getElementById("k2").style.display="block";
+document.getElementById("k3").style.display="block";
+document.getElementById("k4").style.display="block";
+
+document.getElementById("k1u").style.display="block";
+document.getElementById("k2u").style.display="block";
+document.getElementById("k3u").style.display="block";
+document.getElementById("k4u").style.display="block";
+}
+
+
+}
+
+/****************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.u_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.u_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/****************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/****************************************************************/
+
+
+
+/****************************************************************/
+function berechne()
+{
+clear_ausgabe();
+aufwendung_v=auslesen(document.u_rechner.aufwendung_v.value);document.u_rechner.aufwendung_v.value=aufwendung_v.toFixed(0);
+netto_vater=auslesen(document.u_rechner.netto_v.value);document.u_rechner.netto_v.value=netto_vater.toFixed(0);
+aufwand1=netto_vater*0.05;
+
+
+
+if (aufwand1<50)aufwand1=50;
+if (aufwand1>150)aufwand1=150;
+
+netto=netto_vater-aufwand1-aufwendung_v;
+
+
+
+if(netto<=eigenbedarf_u)
+{
+alert("Bei diesem Nettogehalt besteht keine Unterhaltspflicht.");
+document.u_rechner.netto_v.focus();return;
+}
+
+if (netto<0)netto=0;
+
+netto_av=netto;
+document.u_rechner.netto_av.value=netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+aufwendung_m=auslesen(document.u_rechner.aufwendung_m.value);document.u_rechner.aufwendung_m.value=aufwendung_m.toFixed(0);
+netto_mutter=auslesen(document.u_rechner.netto_m.value);document.u_rechner.netto_m.value=netto_mutter.toFixed(0);
+aufwand2=netto_mutter*0.05;
+
+netto_mutter=netto_mutter-aufwand2-aufwendung_m;
+
+
+if (netto_mutter<0)netto_mutter=0;
+netto_am=netto_mutter;
+document.u_rechner.netto_am.value=netto_mutter.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+n=0;
+
+switch (true)
+{
+case netto<2100:
+gruppe=1;
+break;
+case netto<2500:
+gruppe=2;
+break;
+case netto<2900:
+gruppe=3;
+break;
+case netto<3300:
+gruppe=4;
+break;
+case netto<3700:
+gruppe=5;
+break;
+case netto<4100:
+gruppe=6;
+break;
+case netto<4500:
+gruppe=7;
+break;
+case netto<4900:
+gruppe=8;
+break;
+case netto<5300:
+gruppe=9;
+break;
+case netto<5700:
+gruppe=10;
+break;
+case netto<6400:
+gruppe=11;
+break;
+
+case netto<7200:
+gruppe=12;
+break;
+case netto<8200:
+gruppe=13;
+break;
+case netto>9700:
+gruppe=14;
+break;
+case netto>11200:
+gruppe=15;
+break;
+
+}
+
+
+/* Kindergeld wird immer zur Hälfte abgezogen */
+
+if (document.u_rechner.kind1.value==1)kg=kindergeld12;else kg=kindergeld12/2;if (document.u_rechner.kind1.value==0)kg=0;
+ukind1=Math.ceil(grundbedarf[document.u_rechner.kind1.value]*faktor[gruppe])-kg;
+
+if (document.u_rechner.kind2.value==1)kg=kindergeld12;else kg=kindergeld12/2;if (document.u_rechner.kind2.value==0)kg=0;
+ukind2=Math.ceil(grundbedarf[document.u_rechner.kind2.value]*faktor[gruppe])-kg;
+
+if (document.u_rechner.kind3.value==1)kg=kindergeld3;else kg=kindergeld3/2;if (document.u_rechner.kind3.value==0)kg=0;
+ukind3=Math.ceil(grundbedarf[document.u_rechner.kind3.value]*faktor[gruppe])-kg;
+
+if (document.u_rechner.kind4.value==1)kg=kindergeld4;else kg=kindergeld4/2;if (document.u_rechner.kind4.value==0)kg=0;
+ukind4=Math.ceil(grundbedarf[document.u_rechner.kind4.value]*faktor[gruppe])-kg;
+
+
+eigenbedarf_u=1600;
+
+/*Summe der Einsatzbeträge der Unterhaltsberechtigten */ 
+su=ukind1+ukind2+ukind3+ukind4;
+
+
+
+/* Eigenbedarf berücksichtigen*/
+verteilungsmasse=netto-eigenbedarf_u;if (verteilungsmasse<0)verteilungsmasse=0;
+
+
+if (verteilungsmasse>su)
+{
+document.u_rechner.ukind1.value=ukind1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind2.value=ukind2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind3.value=ukind3.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind4.value=ukind4.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+/*Faktor ermitteln*/
+fu=verteilungsmasse/su;
+
+document.u_rechner.ukind1.value=(ukind1*fu).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind2.value=(ukind2*fu).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind3.value=(ukind3*fu).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.ukind4.value=(ukind4*fu).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+
+kusumme=parseFloat(document.u_rechner.ukind1.value)+parseFloat(document.u_rechner.ukind2.value)+parseFloat(document.u_rechner.ukind3.value)+parseFloat(document.u_rechner.ukind4.value);
+
+
+document.u_rechner.usumme.value=(kusumme).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.u_rechner.uk05.value=grundbedarf[4]+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.uk611.value=grundbedarf[3]+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.uk1217.value=grundbedarf[2]+" "+String.fromCharCode(8364)+" ";
+document.u_rechner.uk18.value=grundbedarf[1]+" "+String.fromCharCode(8364)+" ";
+
+
+document.u_rechner.dat0.value=aktuelles_jahr;
+document.u_rechner.dat1.value=eigenbedarf_u+" "+String.fromCharCode(8364);
+document.u_rechner.dat2.value=eigenbedarf_un+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+for (i=11;i<=20;i++)document.u_rechner[i].value=document.u_rechner[i].value.replace(".",",");
+
+}
+/****************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="u_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Kindesunterhalt</h1>
+<div id="kopftext">
+Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kindesunterhalt</script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+
+
+<!--Ehegatten- oder Kindesunterhalt?<br>
+<select class="eingabe" style="font-weight:bold" name="art" size="1" onChange="clear_ausgabe()">
+<option value="0">Ehegattenunterhalt&nbsp;</option>
+<option value="1" selected="selected">Kindesunterhalt&nbsp;</option>
+</select><br-->
+
+<p>
+
+<b>Unterhaltspflichtiger</b>, Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto_v" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Anrechenbare Aufwendungen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="aufwendung_v" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+<div id="partner" style="display:block;">
+<p><br>
+<b>Unterhaltsempf&auml;nger</b>, Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto_m" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Anrechenbare Aufwendungen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="aufwendung_m" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="kind" style="display:none">
+<p><br>
+Kinder<br>
+<select class="eingabe" name="k_unterhalt" size="1" onChange="clear_kinder()"><option value="0">1&nbsp;</option><option value="1">2&nbsp;</option><option value="2">3&nbsp;</option><option value="3">4&nbsp;</option>
+</select>
+<br>
+<select id="k1" style="display:none;" class="eingabe" name="kind1" size="1" onChange="clear_ausgabe()">
+<option value="0">Alter 1.Kind&nbsp;?&nbsp;</option><option value="4">0 - 5 Jahre&nbsp;</option><option value="3">6 - 11 Jahre&nbsp;</option><option value="2">12 - 17 Jahre&nbsp;</option><option value="1">18 Jahre und älter, in Ausbildung&nbsp;</option></select>
+<select id="k2" style="display:none;" class="eingabe" name="kind2" size="1" onChange="clear_ausgabe()">
+<option value="0">Alter 2.Kind&nbsp;?&nbsp;</option><option value="4">0 - 5 Jahre&nbsp;</option><option value="3">6 - 11 Jahre&nbsp;</option><option value="2">12 - 17 Jahre&nbsp;</option><option value="1">18 Jahre und älter, in Ausbildung&nbsp;</option></select>
+<select id="k3" style="display:none;" class="eingabe" name="kind3" size="1" onChange="clear_ausgabe()">
+<option value="0">Alter 3.Kind&nbsp;?&nbsp;</option><option value="4">0 - 5 Jahre&nbsp;</option><option value="3">6 - 11 Jahre&nbsp;</option><option value="2">12 - 17 Jahre&nbsp;</option><option value="1">18 Jahre und älter, in Ausbildung&nbsp;</option></select>
+<select id="k4" style="display:none;" class="eingabe" name="kind4" size="1" onChange="clear_ausgabe()">
+<option value="0">Alter 4.Kind&nbsp;?&nbsp;</option><option value="4">0 - 5 Jahre&nbsp;</option><option value="3">6 - 11 Jahre&nbsp;</option><option value="2">12 - 17 Jahre&nbsp;</option><option value="1">18 Jahre und älter, in Ausbildung&nbsp;</option></select><br>
+</div>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Netto&nbsp;Unterhaltspflichtiger (anrechenbar)<br>
+<input class="ausgabe"  type="text" name="netto_av" value="" readonly><br>
+
+
+
+<div id="partner2" style="display:none;">
+Netto&nbsp;Unterhaltsempf&auml;nger (anrechenbar)<br>
+<input class="ausgabe" type="text" name="netto_am" value="" readonly><br>
+<p>
+Unterhaltsleistung&nbsp;<br>
+<!--input class="ausgabe_b" type="text" name="umutter" value="" readonly><br-->
+</div>
+
+
+
+<div id="ku" style="display:none;">
+<div id="k1u" style="display:none;">
+Unterhalt 1. Kind<br>
+<input class="ausgabe" type="text" name="ukind1" value="" readonly><br>
+</div>
+<div id="k2u" style="display:none;">
+Unterhalt 2. Kind<br>
+<input class="ausgabe" type="text" name="ukind2" value="" readonly><br>
+</div>
+<div id="k3u" style="display:none;">
+Unterhalt 3. Kind<br>
+<input class="ausgabe" type="text" name="ukind3" value="" readonly><br>
+</div>
+<div id="k4u" style="display:none;">
+Unterhalt 4. Kind<br>
+<input class="ausgabe" type="text" name="ukind4" value="" readonly><br>
+</div>
+<p>
+Unterhaltsleistung<br>
+<input class="ausgabe_b" type="text" name="usumme" value="" readonly><br>
+
+</div>
+
+
+
+<!--/div--> <!-- Ende Detail -->
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten" style="display:none">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Eigenbedarf des erwerbst&auml;tigen Unterhaltpflichtigen (Existenzminimum):<input class="ausgabe_nl" type="text" name="dat1" value="" size="6" readonly><br>
+Eigenbedarf des <b>nicht</b> erwerbst&auml;tigen Unterhaltpflichtigen:<input class="ausgabe_nl" type="text" name="dat2" value="" size="6" readonly>
+</div>
+
+
+<h2>Grundsätzlich</h2>
+Welchen Kindesunterhalt haben Sie zu zahlen? Der Rechner ermittelt die Leistung auf der Basis der D&uuml;sseldorfer Tabelle (Stand: 01.01.2026).
+Auch  volljährige Kinder, die sich in einer Ausbildung (Schule, Studium) befinden, haben einen Unterhaltsanspruch.
+<br>
+Tragen Sie Ihre Werte in den Unterhaltsrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+
+Vom <a href="gehaltsrechner.html">Nettoeinkommen</a> des Unterhaltspflichtigen und des getrennt lebenden Unterhaltsempf&auml;ngers werden f&uuml;r das <b>anrechenbare</b> Nettoeinkommen 5% berufsbedingte Kosten (min. 50&nbsp;&euro;, max. 150&nbsp;&euro;) abgezogen . 
+H&ouml;here Aufwendungen als diese Pauschale m&uuml;ssen nachgewiesen werden, Eingabefeld &quot;Anrechenbare Aufwendungen&quot;. 
+<p>
+Wenn Sie eine <b>selbstgenutzte Immobilie</b> mit einer Hypothek finanzieren, k&ouml;nnen Sie diese Kosten (bis maximal 4% vom Bruttoeinkommen) als Altersvorsorge abziehen.
+
+<p>
+Das bereinigte Einkommen wird nach der <a href="https://www.olg-duesseldorf.nrw.de/infos/Duesseldorfer_Tabelle/Tabelle-2026/DT_2026.pdf" target="_blank">D&uuml;sseldorfer Tabelle 2026</a> einer Einkommensstufe zugeordnet. Nach dieser Tabelle werden auch die Unterhaltsbetr&auml;ge der 
+Kinder klassifiziert.
+<br>
+Mindestunterhalt f&uuml;r Kinder
+<ul>
+<li>0-5 Jahre:<input class="ausgabe_nl" type="text" name="uk05" value="" size="6"></li>
+<li>6-11 Jahre:<input class="ausgabe_nl" type="text" name="uk611" value="" size="6"></li>
+<li>12-17 Jahre:<input class="ausgabe_nl" type="text" name="uk1217" value="" size="6"></li>
+<li>ab 18 Jahre:<input class="ausgabe_nl" type="text" name="uk18" value="" size="6"></li>
+</ul>
+
+Von dem ermittelten Unterhalt wird bei nicht vollj&auml;hrigen Kindern immer das halbe Kindergeld und bei Vollj&auml;hrigen das ganze Kindergeld abgezogen. Ab 2026 ist das Kindergeld für jedes Kind 259&nbsp;&euro;.
+<br>
+<b>Das Kindergeld wird im Unterhaltsrechner abgezogen und nur die Zahlbetr&auml;ge angezeigt!</b>
+
+
+<h2>Monatlicher Eigenbedarf</h2>
+Der Selbstbehalt liegt beim Existenzminimum. Wenn die Unterhaltsleistungen h&ouml;her sind als die Differenz aus dem anrechenbaren Nettoeinkommen und diesem Selbstbehalt werden die Unterhaltss&auml;tze der Kinder <b>durch einen Faktor reduziert</b>. 
+
+
+<h2>Kinder haben eigenes Einkommen</h2>
+Wenn ein unterhaltsberechtigtes Kind ein eigenes Einkommen hat, ist zu unterscheiden, ob das Kind vollj&auml;hrig oder minderj&auml;hrig ist. Das Einkommen des Kindes muss in jedem Fall auf den Unterhalt beider Elternteile angerechnet werden.
+<br>
+Das Einkommen der Kinder wird im Rechner <b>nicht</b> berücksichtigt!
+
+<p>
+
+
+<h2>Kindesunterhalt, Unterhaltstitel</h2>
+Wundern Sie sich nicht, wenn Sie einen formalen Brief vom Jugendamt bekommen. 
+Sie werden als Unterhaltsschuldner aufgefordert, die Unterhaltspflicht f&uuml;r Ihre Kinder vor dem Jugendamt anzuerkennen. Dieses erfolgt in einem kostenlosen, einfachen Verfahren zur Unterhaltsfeststellung und Unterhaltstitulierung. Der Titel ist eine vollstreckbare Urkunde, die bei ausbleibender Zahlung des Kindesunterhalts zur Gehaltspf&auml;ndung f&uuml;hren kann.
+<br>
+Es sind zwei Formen des Unterhaltstitels m&ouml;glich.
+<ul>
+<li>Beim <b>statischen</b> Titel wird der aktuell errechnete Unterhalt als fester Betrag eingetragen.</li>
+<li>Beim <b>dynamischen</b> Titel wird festgelegt, da&szlig; der Betrag sich m&ouml;glichen &Auml;nderungen automatisch anpasst. Dieses erfolgt in den meisten F&auml;llen durch den Eintrag des Prozentsatzes.
+Die Urkunde muss dann nicht ge&auml;ndert werden, wenn sich die Rahmenbedingungen <i>(Mindestunterhalt, andere Altersstufe)</i> &auml;ndern.</li>
+</ul>
+
+
+<p>
+Wenn Sie die Unterschrift verweigern, wird der Unterhaltstitel beim zuständigen Amtsgericht eingeklagt. Das Gericht wird die  Unterhaltsverpflichtung best&auml;tigen und Sie werden die Gerichtskosten zahlen m&uuml;ssen
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

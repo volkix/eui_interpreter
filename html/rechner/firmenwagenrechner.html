@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firmenwagen, geldwerter Vorteil – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Firmenwagen, geldwerter Vorteil</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="f_rechner" id="f_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="apreis">Bruttolistenpreis des PKW</label>
+              <div class="fx-control">
+                <input type="text" name="apreis" id="apreis" value="35000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="35000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">PKW Antriebsart</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="clear_ergebnis()"><option value="Verbrenner">Verbrenner</option><option value="Plug-In Hybrid">Plug-In Hybrid</option><option value="Elektro">Elektro</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="akm">Entfernung zur Arbeitsstätte</label>
+              <div class="fx-control">
+                <input type="text" name="akm" id="akm" value="24" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="24" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">km</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuersatz">Ihr Spitzensteuersatz</label>
+              <div class="fx-control">
+                <input type="text" name="steuersatz" id="steuersatz" value="28" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="28" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vorteil">Geldwerter Vorteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vorteil" id="vorteil" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_steuer">Monatliche Kosten (Steuer)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_steuer" id="m_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="j_steuer">Jährliche Kosten (Steuer)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="j_steuer" id="j_steuer" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var pauschal=true;
+
+/***************************************************************************/
+
+/***************************************************************************/
+
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=7;i++)
+safeFormElem(document.f_rechner, i).value="";
+}
+/***************************************************************************/
+
+
+/***************************************************************************/
+function berechne()
+{
+
+preis=auslesen(document.f_rechner.apreis.value);document.f_rechner.apreis.value=preis;
+bmess=100*Math.floor(preis/100);
+entfernung=auslesen(document.f_rechner.akm.value);
+if (entfernung>500)
+{
+alert("Die Entfernung ist unrealistisch!");
+document.f_rechner.akm.focus();
+return;
+}
+document.f_rechner.akm.value=entfernung;
+
+
+if (document.f_rechner.art.selectedIndex==0)
+{
+avorteil=(bmess*0.01);
+evorteil=(bmess*0.0003*entfernung);
+}
+
+if (document.f_rechner.art.selectedIndex==1)
+{
+avorteil=(bmess/2*0.01);
+evorteil=(bmess/2*0.0003*entfernung);
+}
+
+if (document.f_rechner.art.selectedIndex==2)
+{
+avorteil=(bmess/4*0.01);
+evorteil=(bmess/4*0.0003*entfernung);
+
+if (bmess>70000)
+	{
+	avorteil=(bmess/2*0.01);
+	evorteil=(bmess/2*0.0003*entfernung);	
+	}
+}
+
+vorteil=evorteil+avorteil;
+
+
+steuersatz=auslesen(document.f_rechner.steuersatz.value);document.f_rechner.steuersatz.value=steuersatz;
+
+document.f_rechner.vorteil.value=vorteil.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+m_steuer=vorteil*steuersatz/100;
+document.f_rechner.m_steuer.value=m_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+j_steuer=m_steuer*12;
+document.f_rechner.j_steuer.value=j_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/*  Punkt in Komma wandeln */
+
+for (i=1;i<=7;i++)
+safeFormElem(document.f_rechner, i).value=safeFormElem(document.f_rechner, i).value.replace(".",",");
+
+
+
+}
+/***************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "f_rechner", calcId: "firmenwagenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>KALTE PROGRESSION | Reallohnverlust berechnen | Online-Rechner</TITLE>
+<meta name="description" content="Reallohnverlust trotz Gehaltserhöhungen. Heimliche Steuererhöhung!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/kalte-progression.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="jahressteuer.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/***********************************************************************/
+function clear_ausgabe()
+{
+for (i=4;i<=9;i++)document.p_rechner[i].value="";
+}
+
+/***********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.getElementById("detail_ein").style.display="none";
+document.getElementById("detail_aus").style.display="block";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.getElementById("detail_ein").style.display="block";
+document.getElementById("detail_aus").style.display="none";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/***********************************************************************/
+
+
+/***********************************************************************/
+function berechne()
+{
+
+brutto1=auslesen(document.p_rechner.einkommen1.value);
+document.p_rechner.einkommen1.value=brutto1.toFixed(0);
+
+brutto2=auslesen(document.p_rechner.einkommen2.value);
+if (brutto2<brutto1){alert("Das zukünfige Einkommen muss höher sein als das aktuelle Einkommen!");document.p_rechner.einkommen2.focus();return};
+
+document.p_rechner.einkommen2.value=brutto2.toFixed(0);
+
+split=parseFloat(document.p_rechner.status.value);
+KZTAB=split;
+
+zve=brutto1/split;
+steuer1=STEUERBERECHNUNG(zve);
+steuer1=steuer1*split;
+soli1=SOLIBERECHNUNG(steuer1);
+summe1=steuer1+soli1;
+
+zve=brutto2/split;
+steuer2=STEUERBERECHNUNG(zve);
+steuer2=steuer2*split;
+soli2=SOLIBERECHNUNG(steuer2);
+summe2=steuer2+soli2;
+
+
+st_brutto=100*(brutto2-brutto1)/brutto1;
+document.p_rechner.st_brutto.value=st_brutto.toFixed(2)+" % ";
+
+/*
+st_steuer=100*(summe2-summe1)/summe1;
+document.p_rechner.st_steuer.value=st_steuer.toFixed(2)+" % ";
+*/
+
+st_netto=100*((brutto2-summe2)-(brutto1-summe1))/(brutto1-summe1);
+document.p_rechner.st_netto.value=st_netto.toFixed(2)+" % ";
+
+a_netto=brutto1-summe1;
+document.p_rechner.a_netto.value=a_netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+differenz=st_brutto-st_netto;
+document.p_rechner.differenz.value=differenz.toFixed(2)+" % ";
+
+z_netto=brutto2-summe2;
+document.p_rechner.z_netto.value=z_netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+realverlust=((a_netto+a_netto*st_brutto/100)-z_netto).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.realverlust.value=realverlust;
+
+
+
+
+document.p_rechner.berechnungsjahr.value=STEUERJAHR;
+document.p_rechner.dat1.value=GRUNDFREIBETRAG+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=11;i++)document.p_rechner[i].value=document.p_rechner[i].value.replace(".",",");
+
+/***********************************************************************/
+}
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="p_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Kalte Progression, Reallohnverlust</h1>
+<div id="kopftext">
+Reallohnverlust trotz Gehaltserhöhungen. Heimliche Steuererhöhung!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kalte Progression</div>
+<div class="rechner"> <!-- Anfang Rechner -->
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Zu versteuerndes Jahreseinkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen1" value="30000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Künftiges Jahreseinkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen2" value="30600" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Status<br>
+<select class="eingabe" name="status" size="1"  onClick="clear_ausgabe()">
+<option value="1">Grundtarif (ledig)&nbsp;</option>
+<option value="2">Splitting (verheiratet)&nbsp;</option>
+</select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+	
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Jahresnetto bisher<br>
+<input class="ausgabe" type="text" name="a_netto" readonly>
+Jahresnetto nachher<br>
+<input class="ausgabe" type="text" name="z_netto" readonly><br>
+
+<br><br>
+Steigerung Bruttoeinkommen<br>
+<input class="ausgabe" type="text" name="st_brutto" readonly><br>
+Steigerung Nettoeinkommen<br>
+<input class="ausgabe" type="text" name="st_netto" readonly><br>
+Differenz<br>
+<input class="ausgabe" type="text" name="differenz" readonly><br><br>
+
+J&auml;hrlicher Realverlust<br>
+<input class="ausgabe_b" type="text" name="realverlust" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="berechnungsjahr" value="" size="5" readonly></h2>
+Grundfreibetrag: <input  type="text" name="dat1" class="ausgabe_nl" value="" size="10" readonly>
+</div>
+
+
+Die kalte Progression ist faktisch eine Steuermehrbelastung. Um dieses auszuschlie&szlig;en m&uuml;sste der Gesetzgeber die Tarifkennlinie und den Grundfreibetrag jedes Jahr an die Preissteigerungsrate anpassen. 
+Wenn Sie Ihren &quot;Wohlstand&quot; im n&auml;chsten Jahr behalten wollen, sollten Sie beim statistischen Bundesamt die prognostizierte Inflationsrate ermitteln und darauf achten, dass die Nettosteigerung h&ouml;her ist!  
+
+
+<h2>Beispiel</h2>
+Sie sind ledig, konfessionslos und verdienen aktuell 30.000&nbsp;&euro; im Jahr und bekommen als Ausgleich f&uuml;r die Inflation von 2% eine entsprechende Gehaltserh&ouml;hung. Soweit ... so gut.
+Das Bruttoeinkommen steigt um 600&nbsp;&euro; auf 30.600&nbsp;&euro;. Das Nettoeinkommen steigt wegen der Progression aber nur von 25.300&nbsp;&euro; auf 25.724&nbsp;&euro;. Ohne Progression w&uuml;rde das Nettoeinkommen 25.806&nbsp;&euro; betragen. Sie haben einen Reallohnverlust von 82&nbsp;&euro;.
+
+
+<h2>Kalte Progression <span style="font-weight:normal">(Definition Wikipedia)</span></h2>
+Kalte Progression ist die Steuermehrbelastung, die im zeitlichen Verlauf entsteht, wenn die Eckwerte eines progressiven Steuertarifes nicht an die Preissteigerungsrate angepasst werden. Im weiteren Sinne wird darunter auch die Steuermehrbelastung verstanden, die dann eintritt, wenn die Tarifeckwerte nicht an die durchschnittliche Einkommensentwicklung angepasst werden. Dagegen gehört jene progressive Besteuerung, die lediglich auf die Einkommensunterschiede zwischen den Steuerpflichtigen in ein und demselben Veranlagungszeitraum abzielt, nicht zu diesem Sachverhalt. 
+<p>
+<div class="info"> 
+Ein <a href="http://dip21.bundestag.de/dip21/btd/19/018/1901844.pdf">Antrag der AfD</a> am 26. April 2018 im Bundestag, solche &quot;heimlichen Steuererh&ouml;hungen&quot; zu unterbinden, wurde von <b>allen</b> anderen Parteien in gewohnter Eintracht abgelehnt!
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

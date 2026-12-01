@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KRANKENVERSICHERUNGSBEITRAG | Rechner für Selbstständige</title>
+<META NAME="description" CONTENT="Selbstständig und freiwillig krankenversichert. Welche Kosten entstehen?">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/krankenversicherungsbeitrag.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script type="text/javascript" async src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!-- 
+
+
+
+/*---------------------------------------------------------------*/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+
+
+/*---------------------------------------------------------------*/
+function clear_ausgabe()
+{
+for (i=6;i<=9;i++)document.kvrechner[i].value="";
+}
+
+
+
+/*---------------------------------------------------------------*/
+function berechne()
+{
+var fiktives_mindesteinkommen=1248.33;
+
+brutto=Math.round(auslesen(document.kvrechner.einkommen.value));document.kvrechner.einkommen.value=brutto;
+if (brutto>kv_grenzwert/12)brutto=kv_grenzwert/12;
+if (brutto<fiktives_mindesteinkommen)brutto=fiktives_mindesteinkommen;
+
+
+
+kvz=auslesen(document.kvrechner.zusatzbeitrag.value);document.kvrechner.zusatzbeitrag.value=kvz.toFixed(2);
+
+if (document.kvrechner.krankengeld.checked==true)kvsatz=0.146; else kvsatz=0.14;
+kv=brutto*kvsatz;
+document.kvrechner.krankenversicherung.value=kv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+zusatzbeitrag=brutto*kvz/100;
+document.kvrechner.z_krankenversicherung.value=zusatzbeitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+if (document.kvrechner.anzahl_kinder.value==0)pvsatz=4.2;
+if (document.kvrechner.anzahl_kinder.value==1)pvsatz=3.6;
+if (document.kvrechner.anzahl_kinder.value==2)pvsatz=3.35;
+if (document.kvrechner.anzahl_kinder.value==3)pvsatz=3.1;
+if (document.kvrechner.anzahl_kinder.value==4)pvsatz=2.85;
+if (document.kvrechner.anzahl_kinder.value>=5)pvsatz=2.6;
+
+
+pv=brutto*pvsatz/100;
+document.kvrechner.pflegeversicherung.value=pv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=kv+zusatzbeitrag+pv;
+document.kvrechner.summe.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.kvrechner.dat1.value=kv_grenzwert+" "+String.fromCharCode(8364);
+document.kvrechner.dat2.value=fiktives_mindesteinkommen+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+document.kvrechner[1].value=document.kvrechner[1].value.replace(".",",");
+for (i=5;i<=12;i++)document.kvrechner[i].value=document.kvrechner[i].value.replace(".",",");
+
+
+}
+
+// -->
+</script>
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+</HEAD>
+
+<body onload="berechne()">
+<form action="" name="kvrechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Selbstständige, Beitrag freiwillig krankenversichert</h1>
+<div id="kopftext">
+Selbstständig und freiwillig krankenversichert. Welche Kosten entstehen?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">KV-Beitrag</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+
+Monatseinkommen<br>
+<span style="font-size:12px">... mit Kapitalerträgen und Mieteinnahmen</span>
+<table class="tt"><tr><td><input class="td1" type="text" name="einkommen" value="3000" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+KV-Zusatzbeitrag<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="zusatzbeitrag" value="2,5" onclick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+Kinder<br>
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ausgabe()"> 
+<option value="0">nein&nbsp;</option>
+<option value="1">ja&nbsp;</option>
+
+<optgroup label="Kinder unter 25 Jahre" id="kinder25">
+<option value="1">1 Kind&nbsp;</option> 
+<option value="2">2 Kinder&nbsp;</option> 
+<option value="3">3 Kinder&nbsp;</option> 
+<option value="4">4 Kinder&nbsp;</option>  
+<option value="5">5 oder mehr Kinder&nbsp;</option>  
+</optgroup>
+</select>
+
+<table width="100%"><tr>
+<td class="checkborder">Krankengeld</td>
+<td class="checkborder" align="right"><input name="krankengeld" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+<br>
+<div class="berechnen">	
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Krankenversicherung<br>
+<input class="ausgabe" type="text" name="krankenversicherung" value="" readonly><br>
+Zusatzbeitrag zur KV<br>
+<input class="ausgabe" type="text" name="z_krankenversicherung" value="" readonly><br>
+Pflegeversicherung<br>
+<input class="ausgabe" type="text" name="pflegeversicherung" value="" readonly><br>
+<br>
+Gesamtbeitrag<br>
+<input class="ausgabe_b" type="text" name="summe" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<div class="rahmendaten">
+<h2>Rahmendaten</h2>
+
+Beitragsbemessungsgrenze:<input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly><br>
+Fiktives monatliches Mindesteinkommen:<input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly><br>
+
+</div>
+
+
+<h2>Grundsätzlich</h2>
+Selbstständige sind teilweise von der Sozialversicherungspflicht befreit. Kein Beitrag zu Rentenversicherung und Arbeitslosenversicherung. Eine Krankenversicherung ist aber verpflichtend.
+ Die freiwillige Krankenversicherung hat feste Konditionen (14%), nur die Zusatzbeiträge unterscheiden sich.
+<br>
+Der Rechner ermittelt die Beiträge der freiwilligen Versicherung.
+
+
+
+<h2>Beitrag freiwillige Krankenversicherung</h2>
+Bei der freiwilligen Krankenversicherung ist der Beitragssatz 14,6%. Wenn Sie auf Krankengeld verzichten ermäßigt sich der Beitragssatz auf 14%. Das Krankengeld können Sie im Rechner abwählen.
+<p>
+Die <b>Beitragsbemessungsgrenze</b> zählt auch für freiwillig Versicherte. Wenn Ihr Jahreseinkommen über dieser Grenze liegt, wird sich Ihr Beitrag nicht erhöhen!
+<p>
+Auch <b>ohne Einkommen</b> ist das fiktive Mindesteinkommen  die Berechnungsbasis und der minimale Krankenkassenbeitrag ist folglich 174,77&nbsp;&euro;. Dazu kommt noch die Pflegeversicherung und der Zusatzbeitrag zur Krankenversicherung. Wenn Sie kinderlos sind und auch Krankengeld erhalten wollen ist Ihr Beitrag etwa 265&nbsp;&euro;&nbsp;!
+<p>
+Der Beitrag verringert sich nicht, auch wenn Sie kein Einkommen haben.
+
+
+<h2>Beitrag Pflegeversicherung</h2>
+
+Kinderlose Mitglieder der sozialen Pflegeversicherung m&uuml;ssen einen h&ouml;heren Beitragssatz zahlen, wenn sie &uuml;ber 23 Jahre alt sind.
+<br>
+Ab 2024 wurde der Beitragssatz nach der Kinderzahl differenziert. Ab dem zweiten bis zum fünften Kind unter 25 jahren gibt es einen Abschlag pro Kind. 
+<ul>
+<li>ohne Kinder: 4,2% </li>
+<li>1 Kind: 3,6% (lebenslang) </li>
+<li>2 Kinder: 3,35% </li>
+<li>3 Kinder: 3,1% </li>
+<li>4 Kinder: 2,85% </li>
+<li>5 und mehr Kinder: 2,6% </li>
+</ul>
+
+
+<h2>Krankengeld</h2>
+Krankengeld erhält man ab dem 43. Tag der Arbeitsunfähigkeit.
+Der Beitragsanteil des Krankengelds ist 0,6%. Bei Einkünften unterhalb des fiktiven Mindesteinkommens ist es ein Kostenfaktor von 6,79&nbsp;&euro;. Man sollte nicht auf den Krankengeldanspruch  verzichten um die 6,79&nbsp;&euro; zu sparen. 
+
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

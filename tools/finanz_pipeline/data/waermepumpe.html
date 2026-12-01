@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>WÄRMEPUMPE, RECHNER | Lohnt sich der Umstieg! Energieverbrauch und Kosten</TITLE>
+<META NAME="description" CONTENT="Mit dem Rechner können Sie Kosten abschätzen. Wann amortisiert sich der Umstieg?">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=utf-8">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/waermepumpe.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=9;i<=16;i++)document.rechner[i].value="";
+
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function berechne()
+{
+gaspreis=auslesen(document.rechner.gaspreis.value);document.rechner.gaspreis.value=gaspreis.toFixed(1);
+strompreis=auslesen(document.rechner.strompreis.value);document.rechner.strompreis.value=strompreis.toFixed(1);
+gasverbrauch=auslesen(document.rechner.gasverbrauch.value);document.rechner.gasverbrauch.value=gasverbrauch;
+document.rechner.jahresverbrauch.value=gasverbrauch+" kWh ";
+kosten=auslesen(document.rechner.kosten.value);document.rechner.kosten.value=kosten;
+
+foerderung=auslesen(document.rechner.wp_foerderung.value);
+if (foerderung>70)foerderung=70;
+document.rechner.wp_foerderung.value=foerderung;
+
+kosten2=kosten-kosten*foerderung/100;
+document.rechner.kosten2.value=kosten2+" "+String.fromCharCode(8364)+" ";
+
+
+
+kosten =kosten-kosten*foerderung/100;
+document.rechner.wp_anschaffung.value=kosten+" "+String.fromCharCode(8364)+" ";
+
+
+
+jaz=1+document.rechner.jaz.selectedIndex*0.2;
+
+jahreskosten=gasverbrauch*gaspreis/100;
+document.rechner.jahreskosten.value=jahreskosten+" "+String.fromCharCode(8364)+" ";
+
+wp_strom=gasverbrauch/jaz
+document.rechner.wp_strom.value=wp_strom.toFixed(0)+" kWh ";
+
+jahreskosten_wp=wp_strom*strompreis/100;
+document.rechner.jahreskosten_wp.value=jahreskosten_wp.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/***************************************************/
+zins=document.rechner.anlagekapital.value;
+zinsverlust=Math.round(zins*kosten)
+document.rechner.zinsverlust.value=zinsverlust+" "+String.fromCharCode(8364)+" / Jahr ";
+ersparnis_wp=jahreskosten-jahreskosten_wp
+/***************************************************/
+
+
+if (ersparnis_wp>=0)
+{
+document.rechner.ersparnis_wp.style.color="#000";
+document.rechner.ersparnis_wp.value=Math.abs(ersparnis_wp).toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+else
+{
+document.rechner.ersparnis_wp.style.color="#C00";
+document.rechner.ersparnis_wp.value=Math.abs(ersparnis_wp).toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+
+amortisation=Math.round(kosten/(ersparnis_wp-zinsverlust));
+
+
+if (amortisation>0)
+document.rechner.amortisation.value="nach "+amortisation+" Jahren ";
+if (amortisation<=0)
+document.rechner.amortisation.value="nie "
+
+
+/* Nach der Berechnung Punkt in Komma wandeln */
+document.rechner[0].value=document.rechner[0].value.replace(".",",");
+document.rechner[1].value=document.rechner[1].value.replace(".",",");
+
+for (i=9;i<=16;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+
+}
+/**********************************************************************/
+
+
+// -->
+</script>
+
+
+<script type="text/javascript" src="datenschutz.js"></script>
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Wärmepumpe, lohnt sich der Umstieg?</h1>
+<div id="kopftext">
+Mit dem Rechner können Sie Kosten abschätzen und die Amortisationszeit ermitteln.
+<br>
+Es lohnt sich wirtschaftlich nur für die Anbieter!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Wärmepumpenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<table width="100%" cellpadding="0"><tr><td width="50%">Gaspreis</td><td>Strompreis</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px"><tr><td><input class="td1" type="text" name="gaspreis" value="13" onClick="clear_ausgabe()"></td><td class="td2">Ct&nbsp;/&nbsp;kWh</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="text" name="strompreis" value="38" onClick="clear_ausgabe()"></td><td class="td2">Ct&nbsp;/&nbsp;kWh</td></tr></table>
+
+Bisheriger Jahresverbrauch Gas<br> 
+<table class="tt"><tr><td><input class="td1" type="text" name="gasverbrauch" value="12000" onClick="clear_ausgabe()"></td><td class="td2">kWh</td></tr></table>
+<br>
+<p>
+
+<div>
+Jahresarbeitszahl<br>
+<select class="eingabe" name="jaz" size="1" onChange="clear_ausgabe()">
+<option>1,0&nbsp;</option>
+<option>1,2&nbsp;</option>
+<option>1,4&nbsp;</option>
+<option>1,6&nbsp;</option>
+<option>1,8&nbsp;</option>
+<option>2,0&nbsp;</option>
+<option>2,2&nbsp;</option>
+<option>2,4&nbsp;</option>
+<option>2,6&nbsp;</option>
+<option>2,8&nbsp;</option>
+<option>3,0&nbsp</option>
+<option>3,2&nbsp;</option>
+<option>3,4&nbsp;</option>
+<option selected="selected">3,6&nbsp;</option>
+<option>3,8&nbsp;</option>
+<option>4,0&nbsp;</option>
+<option>4,2&nbsp;</option>
+<option>4,4&nbsp;</option>
+<option>4,6&nbsp;</option>
+<option>4,8&nbsp;</option>
+<option>5,0&nbsp;</option>
+</select>
+</div>
+
+<table width="100%" cellpadding="0"><tr><td width="50%">Kosten</td><td>Förderung</td></tr></table>
+<table class="tt2" style="float:left;margin-right:3px"><tr><td><input class="td1" type="text" name="kosten" value="30000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<table class="tt2"><tr><td><input class="td1" type="text" name="wp_foerderung" value="30" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+Kosten nach Förderung<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="kosten2" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+Finanzierung mit Anlagekapital<br>
+<select class="eingabe" name="anlagekapital" size="1" onChange="clear_ausgabe()">
+<option value="0"> nein&nbsp;</option>
+<option value="0.01">1% Zinsen&nbsp;</option>
+<option value="0.02">2% Zinsen&nbsp;</option>
+<option value="0.03">3% Zinsen&nbsp;</option>
+</select>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Gasheizung</div>
+
+Jahresverbrauch Gas<br>
+<input class="ausgabe" type="text" name="jahresverbrauch" readonly><br>
+Jahreskosten Gas<br>
+<input class="ausgabe" type="text" name="jahreskosten" readonly><br>
+
+<p>
+<div class="ueberschrift">Wärmepumpe</div>
+
+<div style="display:none">
+Projektkosten<br>
+<input class="ausgabe" type="text" name="wp_anschaffung" readonly><br-->
+</div>
+
+Jahresverbrauch Strom<br>
+<input class="ausgabe" type="text" name="wp_strom" readonly><br>
+Jahreskosten Strom<br>
+<input class="ausgabe" type="text" name="jahreskosten_wp" readonly><br>
+
+<p>
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Ersparnis / <span style="color:#C00">Verlust</span><br>
+<input class="ausgabe" type="text" name="ersparnis_wp" readonly><br>
+
+- Zinsverluste<br>
+<input class="ausgabe" type="text" style="color:red" name="zinsverlust" readonly><br>
+
+<div id="am">
+Amortisation<br>
+<input class="ausgabe_b" type="text" name="amortisation" readonly><br>
+</div>
+<p>
+<center>Wärmepumpen halten im Durchschnitt 15&nbsp;bis&nbsp;20&nbsp;Jahre&nbsp;!!</center>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+
+<h2>Grundsätzliches</h2>
+
+<a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Erdgas-Strom-DurchschnittsPreise/_inhalt.html" target="_blank">Statistisches Bundesamt</a>. Durchschnittspreise November&nbsp;2026: Gas&nbsp;<b>11,6&nbsp;CT&nbsp;/&nbsp;kWh</b>, Strom&nbsp;<b>38,0&nbsp;Ct&nbsp;/&nbsp;kWh</b>.
+<p>
+
+
+Anbieter von Wärmepumpen sind aktuell in Goldgräberstimmung und verdienen sich eine goldene Nase.
+<br> 
+<div class="info">
+Vergessen Sie die nichtssagenden, trickreichen Werbesprüche von <b>Enpal</b> (guenstig-heizen.de) mit dem Lockruf <b>...</b>
+<br>
+Beispiel: "Finger weg von Wärmepumpen wenn&nbsp;<b>...</b> bla, bla , bla " 
+<br> 
+Meine Meinung: "Finger weg von Enpal"
+<br>
+Der Firmengründer, Mario Kohle, macht seinem Namen "alle Ehre". Muss ich neidlos anerkennen!
+
+</div>
+<p>
+Wer seine funktionierende  Gasheizung durch eine Wärmepumpe ersetzten will, sollte nachrechnen ob sich diese Entscheidung lohnt.
+Die Kosten sind erheblich und die Amortisation des finanziellen Aufwands sollte man auch sehen.
+<p>
+Stellen Sie Ihren Jahresgasverbrauch und die <b>aktuellen Preise</b> für Gas und Strom ein. Variieren Sie die Investitionskosten der Anlage und die Jahresarbeitszahl.
+Die mögliche Ersparnis und der Amortisationszeitraum  (bedenken Sie Ihr Alter) wird Ihnen in dem Rechner sofort angezeigt.
+
+
+
+<h2>Amortisation beachten!</h2>
+<b>Das Geld für die teure Wärmepumpe liegt meistens nicht in der Schublade&nbsp;;-)</b>
+<br> 
+Kreditkosten oder fehlende Guthabenzinsen reduzieren ihre scheinbare Ersparnis und  der Amortisationszeitraum verlängert sich erheblich!
+
+
+<h2>70% staatliche Förderung? Vorsicht!</h2>
+Wärmepumpen sind im Vergleich zu bewährten Gasheizungen sehr teuer. Hersteller werben deshalb gerne mit dem Hinweis auf staatliche Förderung bei Bestandsgebäuden. 
+<p>
+<ul>
+
+<li>Basisförderung <b>30&nbsp;%</b><br>
+<i>Erhält jeder private Hauseigentümer für den Einbau einer effizienten Wärmepumpe.</i><br><br></li>
+<li>Klimageschwindigkeits-Bonus <b>20&nbsp;%</b><br>
+<i>Für den Austausch funktionstüchtiger fossiler Heizungen (z. B. Öl, Gas) im selbstgenutzten Eigentum.
+<br>"Klimageschwindigkeit" ist ein <a href="klimahysterie.html">Sonderthema</a>!</i><br><br></li>
+<li>Einkommensbonus <b>30&nbsp;%</b><br>
+<i>Für Haushalte mit einem zu versteuernden Jahreseinkommen unter 40.000&nbsp;&euro;.</i></li>
+<li>Effizienz-Bonus <b>5&nbsp;%</b><br>
+<i>Wenn die Wärmepumpe ein natürliches Kältemittel nutzt oder Erdwärme/Wasser als Quelle verwendet.</i></li>
+</ul>
+
+<div class="info">
+Achtung: staatliche Förderung erhält man nach aber nur wenn Bedingungen eingehalten werden.
+<br>
+Für eine Förderung ist eine nach einem Jahr <b>gemessene</b> JAZ von mindestens 3,0 nach VDI 4650 erforderlich, die aber häufig nicht erreicht wird! 
+</div>
+
+<p>
+Folgende Voraussetzungen müssen bei Bestandsgebäuden erfüllt werden:
+
+<ul>
+<li>Einbau mindestens eines Wärmemengenzählers</li>
+<li>Einbau eines Stromzählers (bei elektrisch betriebenen Wärmepumpen)</li>
+<li>Durchführung des hydraulischen Abgleichs der Heizungsanlage</li>
+<li>Anpassung der Heizkurve an das entsprechende Gebäude</li>
+</ul>
+Wärmemenge und Stromverbrauch der Wärmepumpe (eines Jahres) werden ermittelt und die JAZ errechnet.
+
+<h2>Jahresarbeitszahl, JAZ</h2>
+Die wichtigste Größe bei einer Entscheidung für eine Wärmepumpe ist die Jahresarbeitszahl (JAZ). Sie gibt das Verhältnis von zugeführter Energie (Strom) und abgegebener Energie (Wärme) an.
+<p>
+<center><b style="border:solid 1px #999;padding:10px;border-radius:3px">JAZ = Energieabgabe / Energiezufluss</b></center>
+<p>
+Die JAZ ist abhängig von der Art der Energiegewinnung. Luft-Wasser-Wärmepumpen sind verhältnismäßig günstig und werden häufig verwendet.
+Erd- und Wasserwärmepumpen haben einen höheren Wirkungrad. Der Installationsaufwand ist aber erheblich und die Kosten entsprechend hoch. Die Isolation des Gebäudes und die Art der Heizung sind auch ein wichtiger Faktor. Bei einem Neubau mit guter Wärmedämmung und Fussbodenheizung (Vorlauftemperatur 30°-40°) kann eine Wärmepumpe sinnvoll sein.
+<p>
+
+Die Anbieter von Luft-Wärmepumpen geben gerne eine Jahresarbeitszahl von 4 an. Für einem Wärmebedarf von 10.000kWh wäre nur eine Stromzufluss von 2.500kWh notwendig. Auch wenn die Stromkosten doppelt so hoch wären wie die Gaskosten hätten Sie eine Heizkostenersparnis von 50%! Realistisch ist aber ein JAZ von 2,6 (siehe Fraunhofer-Institut). Dann wäre die Heizkostenersparnis nur noch 23% und die Amortisationszeit würde sich mehr als verdoppeln!
+
+<h2>Realistische JAZ</h2>
+Hersteller geben gerne den höheren COP-Wert an. COP-Wert (coefficient of performance) ist aber der Laborwert des Wärmepumpenaggregats. 
+<br>
+Die im <b>praktischen Betrieb</b> ermittelte Arbeitszahl ist aber der wichtigere Wert, weil er aktuelles Nutzerverhalten und Klimabedingungen berücksichtigt.
+<p>
+Das Fraunhofer-Institut für Bauphysik IBP hat die Energieeffizienz elektrisch angetriebener Wärmepumpen an fünfzehn <b>energetisch optimierten Gebäuden</b> (Fußbodenheizung) getestet. 
+
+<ul>
+<li><b>Luft-Wärmepumpen</b>:  relativ gleichmäßige Verteilung der JAZ im Bereich zwischen 1,9 und 3,3. <b>Mittelwert 2,6</b>.</li>
+<li>Erdreich-Wärmepumpen:  schwankende Verteilung der JAZ im Bereich zwischen 2 und 4,6. Mittelwert 3,3.</li>
+<li>Wasser-Wärmepumpen: schwankende Verteilung der JAZ im Bereich zwischen 2,7 und 4,4. Mittelwert 3,6.</li>
+</ul>
+
+<div class="info">
+Im gesamten Wärmepumpenkreislauf (Heizungs- und Trinkwarmwasserverteilung und Speicherverluste) ist die Energieeffizienz noch geringer und Sie bekommen vermutlich <b>keine</b> staatliche Förderung! 
+</div>
+
+
+<h2>Womit heizt Deutschland?</h2>
+<ol>
+<li><b>Gas: 56%</b></li>
+<li>Heizöl: 17,1%</li>
+<li>Fernwärme: 15,5%</li>
+<li><b>Wärmepumpe</b>: 4,6%</li>
+<li>Holz: 4,1%</li>
+<li>Strom: 2,5%</li>
+</ol>
+Daten von <a href='https://de.statista.com/infografik/27327/anteil-der-energietraeger-beim-heizen-des-wohnungsbestandes-in-deutschland' target='_blank'>Statista</a>
+
+
+
+
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+
+<p><br>
+</body>
+</html>
+

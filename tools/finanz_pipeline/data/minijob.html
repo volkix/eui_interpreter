@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>MINIJOBRECHNER | Geringfügige Beschäftigung</TITLE>
+<META NAME="description" CONTENT="Rechner für geringfügige Beschäftigung. Arbeitgeberbelastung betrieblich oder privat.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/minijob.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var PV;
+var PV23;
+var detailflag="false";
+rvs=18.6/100; /* Beitragssatz Rentenversicherung aks Dezimalwert*/
+
+/**********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+
+if (document.mrechner.art.selectedIndex==0)document.getElementById("umlage3").style.display="block";else document.getElementById("umlage3").style.display="none";
+
+for (i=4;i<=7;i++)document.mrechner[i].value="";
+for (i=9;i<=24;i++)document.mrechner[i].value="";
+
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function berechne()
+{
+var rv_satz=18.6;
+
+
+mg1=minigrenze;
+
+brutto=Math.round(auslesen(document.mrechner.brutto.value));
+if (brutto>mg1) 
+{
+alert("Das Bruttoeinkommen liegt über der Minijobgrenze von "+mg1+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe!");
+document.mrechner.brutto.focus();
+return;
+}
+
+if (brutto<50) 
+{
+alert("Das Bruttoeinkommen sollte nicht unter 50 Euro monatlich liegen.");
+document.mrechner.brutto.focus();
+return;
+}
+document.mrechner.brutto.value=brutto;
+
+
+/*Betrieb*/
+if (document.mrechner.art.selectedIndex==0)
+{
+uvp=1.3;
+kvp=13;
+rvp=15;
+rvp_an=3.6;
+stp=2;
+u1p=0.8;
+u2p=0.22;
+u3p=0.15;
+}
+
+/*Privat*/
+if (document.mrechner.art.selectedIndex==1)
+{
+uvp=1.6;
+kvp=5;
+rvp=5;
+rvp_an=13.6;
+stp=2;
+u1p=0.8;
+u2p=0.22;
+u3p=0;
+}
+
+ag_rv=brutto*rvp/100;
+ag_kv=brutto*kvp/100;
+
+ag_st=brutto*stp/100;
+an_st=brutto*stp/100;
+u1=Math.round(brutto*u1p)/100;
+u2=Math.round(brutto*u2p)/100;
+u3=Math.round(brutto*u3p)/100;
+ag_uv=brutto*uvp/100;
+
+rvan=brutto*rvp_an/100;
+document.mrechner.an_rvp.value=rvp_an.toFixed(1)+"% ";
+
+
+/* Mindestbeitrag RV Basis 175 Euro, AG rechnet mit Realbrutto, AN zahlt Differenzbetrag zu 175 Euro*/
+if (brutto<=175)
+	{
+	rvan=175*rvs-ag_rv;
+	document.mrechner.an_rvp.value="";
+	}
+
+if (document.mrechner.rvfrei.checked==true)
+{
+rvan=0;
+document.mrechner.an_rvp.value="-"
+}
+
+
+document.mrechner.an_rv.value=rvan.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.netto.value=(brutto-rvan).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_rvp.value=rvp+"% ";
+document.mrechner.ag_rv.value=ag_rv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_kvp.value=kvp+"% ";
+document.mrechner.ag_kv.value=ag_kv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.stp.value=stp+"% ";
+document.mrechner.ag_st.value=ag_st.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u1p.value=u1p+"% ";
+document.mrechner.u1.value=u1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u2p.value=u2p.toFixed(2)+"% ";
+document.mrechner.u2.value=u2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u3p.value=u3p+"% ";
+document.mrechner.u3.value=u3+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_uvp.value=uvp+"% ";
+document.mrechner.ag_uv.value=ag_uv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+ag_aufwand=brutto+ag_rv+ag_kv+ag_st+u1+u2+u3+ag_uv;
+document.mrechner.ag_aufwand.value=ag_aufwand.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+abgaben_p=rvp+kvp+stp+u1p+u2p+u3p+uvp;
+document.mrechner.abgaben_p.value=abgaben_p.toFixed(2)+" % ",
+
+abgaben=ag_rv+ag_kv+ag_st+u1+u2+u3+ag_uv;
+document.mrechner.abgaben.value=(Math.round(abgaben*100)/100).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.mrechner.dat0.value=aktuelles_jahr;
+document.mrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.mrechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+
+
+
+/* Punkt in Komma wandeln */
+for (i=4;i<=28;i++)document.mrechner[i].value=document.mrechner[i].value.replace(".",",");
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail2").style.display="block";
+document.mrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail2").style.display="none";
+document.mrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+// -->
+</script>
+
+
+</HEAD>
+
+<body onload="berechne()">
+<form action="" name="mrechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Minijob, Nebenjob</h1>
+<div id="kopftext">
+Rechner für geringfügige Beschäftigung. Arbeitgeberbelastung betrieblich oder privat.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Minijob-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Bruttolohn<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto" value="603" onClick="clear_ergebnis()"></td><td class="td2">&euro;&nbsp;/&nbsp;Monat</td></tr></table>
+
+Besch&auml;ftigung<br>
+<select class="eingabe" name="art" size="1"  onChange="clear_ergebnis()">
+<option>Betrieb, gewerblich&nbsp;</option><option>Privathaushalt&nbsp;</option></select><br>
+
+<p>
+<table width="100%"><tr>
+<td class="checkborder">Verzicht auf Rentenversicherungspflicht</td>
+<td class="checkborder" align="right"><input name="rvfrei" style="align:right" class="checkbox"  type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<div style="text-align:center;font-size:16px;background:#DDD;padding:6px;">Arbeitnehmer</div>
+<br>
+
+Rentenversicherung<br>
+<input class="ausgabe2" type="text" name="an_rvp" value="" readonly>
+<input class="ausgabe2" type="text" name="an_rv" value="" readonly><br>
+
+<b>Nettolohn</b>&nbsp;<br>
+<input class="ausgabe_b" type="text" name="netto" value="" readonly><br>
+<br>
+<div style="text-align:center;font-size:16px;background:#DDD;padding:6px;">Arbeitgeber</div>
+<br>
+
+<b>Lohnkosten</b><br>
+<input class="ausgabe_b" type="text" name="ag_aufwand" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail2" style="display:none;">
+Rentenversicherung<br>
+<input class="ausgabe2" type="text" name="ag_rvp" value="" readonly>
+<input class="ausgabe2" type="text" name="ag_rv" value="" readonly><br>
+
+
+Krankenversicherung<br>
+<input class="ausgabe2" type="text" name="ag_kvp" value="" readonly>
+<input class="ausgabe2" type="text" name="ag_kv" value="" readonly><br>
+
+
+Pauschalsteuer<br>
+<input class="ausgabe2" type="text" name="stp" value="" readonly>
+<input class="ausgabe2" type="text" name="ag_st" value="" readonly><br>
+
+<div id="u1u3a">
+Umlage U1<br>
+<input class="ausgabe2" type="text" name="u1p" value="" readonly>
+<input class="ausgabe2" type="text" name="u1" value="" readonly><br>
+
+Umlage U2<br>
+<input class="ausgabe2" type="text" name="u2p" value="" readonly>
+<input class="ausgabe2" type="text" name="u2" value="" readonly><br>
+
+<div id="umlage3">
+Umlage U3<br>
+<input class="ausgabe2" type="text" name="u3p" value="" readonly>
+<input class="ausgabe2" type="text" name="u3" value="" readonly><br>
+</div>
+
+</div>
+Unfallversicherung<br>
+<input class="ausgabe2" type="text" name="ag_uvp" value="" readonly>
+<input class="ausgabe2" type="text" name="ag_uv" value="" readonly><br>
+
+Summe Abgaben<br>
+
+<input class="ausgabe2" type="text" name="abgaben_p" value="" readonly>
+<input class="ausgabe2" type="text" name="abgaben" value="" readonly>
+
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat3" value="" size="10" readonly>
+</div>
+
+<h2>Grundsätzlich</h2>
+Ein Minijob ist eine geringf&uuml;gige Besch&auml;ftigung (Nebenjob) bei der das regelm&auml;&szlig;ige monatliche Arbeitsentgeld 603&nbsp;&euro; nicht &uuml;berschreitet. Dieser Rechner zeigt auch die Arbeitgeberbelastung durch Umlagen an und unterscheidet zwischen gewerblichen und privaten Arbeitgebern.
+<br>
+Geben Sie in den Minijobrechner ihre Daten ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+Besch&auml;ftigungen von Mitarbeitern mit den Steuerklassen V und VI werden im Rechner nicht abgebildet!
+
+
+
+<h2>Minijob und Krankenversicherung</h2>
+Mit einen Minijob sind Sie nicht krankenversichert. Eine Lösung wäre eine  Familienversicherung.
+<br> 
+Bei einer Familienversicherung darf aber Ihr Gesamteinkommen 633&nbsp;&euro; nicht überschreiten.
+Falls Sie einen Minijob haben und mit weiteren Einnahmen diesen Grenzwert überschreiten, müssen Sie sich freiwillig versichern.
+
+<h2>Arbeitnehmer Rentenversicherung</h2>
+Ab 2013 m&uuml;ssen Minijobber einen Eigenanteil zur Rentenversicherung zahlen, wenn sie sich nicht befreien lassen! 
+Der Arbeitgeber zahlt eine Pauschale von 15% und der Arbeitnehmer die Differenz zum normalen Rentenversicherungsbeitrag, also derzeit 3,6%.
+
+
+<p>
+Minijobber können sich bei ihrem Arbeitgeber jederzeit mit einem schriftlichen Antrag von der Rentenversicherungspflicht befreien lassen. Der Arbeitgeber zahlt dann nur noch seinen Pauschalbeitrag zur Rentenversicherung.
+
+
+<h2>Befreiung vom RV-Eigenbetrag?</h2>
+Wenn Sie keinen Eigenbetrag zur Rentenversicherung zahlen, entf&auml;llt die Anrechnung der Besch&auml;ftigungszeit f&uuml;r die sp&auml;tere Altersrente! 
+<br>
+Entscheiden Sie selbst! Ein Anspruch auf Altersrente haben Sie erst wenn Sie 35 Jahre anrechenbare Zeit haben. Mit der <b>eigenen</b> Einzahlung in die deutsche Rentenversicherung bei einem Minijob verzichten Sie monatlich auf 3,6%, aber jeder Monat wird als anrechenbare Zeit für die Rente gewertet.
+
+
+
+
+
+<h2>Betrieb gewerblich, Arbeitgeberbelastung</h2>
+Rentenversicherung 15% 
+<br>
+Krankenversicherung 13%
+<p>
+Pauschalsteuer 2%
+<br>
+<i>Die Pauschalsteuer zahlt grunds&auml;tzlich der Arbeitgeber. Es besteht aber die M&ouml;glichkeit, die Pauschalsteuer innerbetrieblich auf den Arbeitnehmer &quot;abzuw&auml;lzen&quot;.</i> 
+<p>
+U1 Umlage Krankheit 0,8%
+<br>
+U2 Umlage Mutterschaft 0,22%
+<br>
+U3 Insolvenzgeld 0,15%
+<br>
+Unfallversicherung 1,3%
+<p>
+
+<h2>Privathaushalt, Arbeitgeberbelastung</h2>
+
+Rentenversicherung 5%
+<br>
+Krankenversicherung 5%
+<br>
+Pauschalsteuer 2%
+<p>
+U1 Umlage Krankheit 0,8%
+<br>
+U2 Umlage Mutterschaft 0,22%
+<br>
+Unfallversicherung 1,6%
+<p>
+Wenn Sie eine Haushaltshilfe auf 603&nbsp;&euro;-Basis beschäftigen haben Sie Steuervorteile. In Ihrer Einkommensteuererklärung können Sie 20% des Aufwands von Ihrer Steuer abziehen. Bei 300&nbsp;&euro; haben Sie 343,86&nbsp;&euro; Lohnkosten. Ihre Einkommensteuer reduziert sich  um 68,77&nbsp;&euro;. Die Haushaltshilfe kostet faktisch nur 274,91&nbsp;&euro;.
+<h2>Urlaubsanspruch bei Minijobs</h2>
+Auch der Arbeitnehmer mit einem Minijob hat einen gesetzlichen Anspruch auf bezahlten Erholungsurlaub. Der volle Urlaubsanspruch wird erstmalig nach sechsmonatigem Bestehen des Arbeitsverh&auml;ltnisses erworben (&sect;4&nbsp;BUrLG). Nach dem Bundesurlaubsgesetz betr&auml;gt der Urlaub 24 Werktage im Jahr. Dieser gesetzliche Anspruch basiert auf 6 Werktagen pro Woche. Es ist nicht entscheidend, wie viele Arbeitsstunden geleistet wurden, es z&auml;hlen nur die Werktage pro Woche.
+<br>
+F&uuml;r jeden Monat des Bestehen des Arbeitsverh&auml;ltnisses hat der Arbeitnehmer einen Anspruch auf ein Zw&ouml;lftel des Jahresurlaubs.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ABFINDUNGSRECHNER | Steuern auf Abfindung, was bleibt netto</title>
+<META name="robots" content="index, follow">
+<meta name="description" content="Welche Nettoabfindung erhalten Sie und wieviel Steuern belasten die Abfindung?">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META charset="utf-8">
+
+<!--META http-equiv="content-type" content="text/html; charset=iso-8859-1"-->
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/abfindungsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="jahressteuer.js"></script>
+<script type="text/javascript" async src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var steuer=0;
+var zve=0;
+var split=1;
+var abf=0;
+var ST=0;
+var detailflag="false";
+var KZTAB;
+
+
+var kv_anteil1=new Array(0.60,0.55,0.50,0.45,0.40,0.35);	
+var kv_anteil5=new Array(0.55,0.50,0.45,0.40,0.35,0.30);
+var kv_anteil10=new Array(0.50,0.45,0.40,0.35,0.30,0.25);
+var kv_anteil15=new Array(0.45,0.40,0.35,0.30,0.25,0.25);
+var kv_anteil20=new Array(0.40,0.35,0.30,0.25,0.25,0.25);
+var kv_anteil25=new Array(0.35,0.30,0.25,0.25,0.25,0.25);
+var kv_anteil30=new Array(0.30,0.25,0.25,0.25,0.25,0.25);
+var kv_anteil35=new Array(0.25,0.25,0.25,0.25,0.25,0.25);
+
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=5;i<=7;i++)document.afrechner[i].value="";
+for (i=9;i<=20;i++)document.afrechner[i].value="";
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function clear_ausgabe2()
+{
+
+document.afrechner.kvb.value="";
+document.afrechner.beitragspflicht.value="";
+document.afrechner.ag_kalendertag.value="";
+document.afrechner.zuordnung.value="";
+document.afrechner.kv_beitrag.value="";
+}
+/************************************************************************/
+
+
+
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.afrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.afrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function berechne()
+{
+
+var brutto_oa=0;
+
+brutto_oa=auslesen(document.afrechner.einkommen.value);document.afrechner.einkommen.value=brutto_oa.toFixed(0);
+document.afrechner.brutto_oa.value=brutto_oa.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+abf=auslesen(document.afrechner.abfindung.value);document.afrechner.abfindung.value=abf.toFixed(0);
+document.afrechner.abfindung2.value=abf.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.afrechner.splitting.selectedIndex==1)
+{split=2; KZTAB=2;}else {split=1;KZTAB=1;}
+
+
+zve_oa=brutto_oa/split;
+steuer_oa=split*STEUERBERECHNUNG(zve_oa);
+
+
+if (steuer_oa<=0)steuer_oa=0.00001;
+//alert(steuer_oa)
+
+
+document.afrechner.lst_oa.value="Lohnsteuer "+steuer_oa.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kist_oa=steuer_oa*document.afrechner.kirchensteuer.value;
+document.afrechner.kist_oa.value="Kirchensteuer "+kist_oa.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+zve_ma=(brutto_oa+abf/5)/split;
+steuer_ma=split*STEUERBERECHNUNG(zve_ma);
+diff=5*(steuer_ma-steuer_oa);
+steuer_ma=steuer_oa+diff;
+document.afrechner.lst_ma.value="Lohnsteuer "+steuer_ma.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kist_ma=steuer_ma*document.afrechner.kirchensteuer.value;
+document.afrechner.kist_ma.value="Kirchensteuer "+kist_ma.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+soli_ma=SOLIBERECHNUNG(steuer_ma);
+document.afrechner.soli_ma.value="Soli "+soli_ma.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+soli_oa=soli_ma*steuer_oa/steuer_ma;
+document.afrechner.soli_oa.value="Soli "+soli_oa.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+brutto_ma=brutto_oa+abf;
+document.afrechner.brutto_ma.value=brutto_ma.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.afrechner.steuer_oa.value=(steuer_oa+soli_oa+kist_oa).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+netto_oa=brutto_oa-steuer_oa-soli_oa-kist_oa;
+document.afrechner.netto_oa.value=Math.abs(netto_oa).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.afrechner.steuer_ma.value=Math.abs((steuer_ma+soli_ma+kist_ma)).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+netto_ma=brutto_ma-steuer_ma-soli_ma-kist_ma;
+document.afrechner.netto_ma.value=netto_ma.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+steuer_abfindung=(steuer_ma+soli_ma+kist_ma)-(steuer_oa+soli_oa+kist_oa);
+
+document.afrechner.steuer.value=Math.abs(steuer_abfindung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.afrechner.nettoabfindung.value=(abf-steuer_abfindung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*ohne Fünftel*********************************/
+zve_oa=brutto_oa/split;
+steuer_oa=split*STEUERBERECHNUNG(zve_oa);
+kist_oa=steuer_oa*document.afrechner.kirchensteuer.value;
+zve_ma=(brutto_oa+abf)/split;
+steuer_ma=split*STEUERBERECHNUNG(zve_ma);
+diff=(steuer_ma-steuer_oa);
+steuer_ma=steuer_oa+diff;
+kist_ma=steuer_ma*document.afrechner.kirchensteuer.value;
+soli_ma=SOLIBERECHNUNG(steuer_ma);
+soli_oa=soli_ma*steuer_oa/steuer_ma;
+brutto_ma=brutto_oa+abf;
+netto_oa=brutto_oa-steuer_oa-soli_oa-kist_oa;
+netto_ma=brutto_ma-steuer_ma-soli_ma-kist_ma;
+steuer_abfindung=(steuer_ma+soli_ma+kist_ma)-(steuer_oa+soli_oa+kist_oa);
+
+/****************************************************/
+document.afrechner.dat1.value=GRUNDFREIBETRAG+" "+String.fromCharCode(8364);
+
+
+
+berechne2()
+}
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+function berechne2()
+{
+
+abf3=auslesen(document.afrechner.abfindung3.value);document.afrechner.abfindung3.value=abf3.toFixed(0);
+brutto=auslesen(document.afrechner.brutto.value);document.afrechner.brutto.value=brutto;
+if (brutto>kv_grenzwert/12)brutto=Math.round(kv_grenzwert/12);
+document.afrechner.brutto.value=brutto;
+
+
+if (document.afrechner.zu.selectedIndex==0)p=kv_anteil1[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==1)p=kv_anteil5[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==2)p=kv_anteil10[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==3)p=kv_anteil15[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==4)p=kv_anteil20[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==5)p=kv_anteil25[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==6)p=kv_anteil30[document.afrechner.za.selectedIndex];
+if (document.afrechner.zu.selectedIndex==7)p=kv_anteil35[document.afrechner.za.selectedIndex];
+
+p_anteil=100*p;
+kv_anteil=p*abf3;
+document.afrechner.kvb.value=p_anteil+"%  "+kv_anteil+" "+String.fromCharCode(8364)+" ";
+
+bp=Math.round(abf3/brutto);
+document.afrechner.beitragspflicht.value=bp+" Monate ";
+
+ag_kalendertag=brutto/30;
+document.afrechner.ag_kalendertag.value=ag_kalendertag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+zuordnung=kv_anteil/ag_kalendertag;
+document.afrechner.zuordnung.value=zuordnung.toFixed(0)+" Tage ";
+
+kv_beitrag=Math.round(ag_kalendertag*0.196*zuordnung);
+document.afrechner.kv_beitrag.value=kv_beitrag+" "+String.fromCharCode(8364)+" ";
+
+}
+/************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.afrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.afrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+
+/* Punkt in Komma wandeln */
+for (i=9;i<=20;i++)document.afrechner[i].value=document.afrechner[i].value.replace(".",",");
+
+
+}
+/************************************************************************/
+
+
+// -->
+
+</script>
+
+</head>
+
+<body onload="berechne()">
+
+<form name="afrechner" action="">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Abfindungsrechner, Steuerbelastung</h1>
+
+Welche Nettoabfindung erhalten Sie und wieviel Steuern belasten diese Abfindung?
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Abfindungsrechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Abfindung&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="abfindung" value="20000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Jahresbrutto<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einkommen" value="40000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+Kirchensteuer<br>
+<select class="eingabe" name="kirchensteuer" size="1"  onClick="clear_ausgabe()">
+<option value="0">nein&nbsp;</option><option value="0.08">8%&nbsp;</option><option value="0.09">9%&nbsp;</option></select><br>
+
+Ehegattensplitting<br>
+<select class="eingabe" name="splitting" size="1"  onClick="clear_ausgabe()">
+<option>nein&nbsp;</option><option>ja&nbsp;</option></select><br>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Abfindung<br>
+<input class="ausgabe" name="abfindung2" value="" readonly><br>
+- Steuer<br>
+<input class="ausgabe" name="steuer" value="" readonly><br>
+= Nettoabfindung<br>
+<input class="ausgabe_b" name="nettoabfindung" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id ="detail" style="display:none">
+<p><br>
+
+<b>Jahresbrutto</b><br>
+<input class="ausgabe" name="brutto_oa" value="" readonly>
+
+- Steuer <br>
+<input class="ausgabe" name="steuer_oa" value="" readonly><br>
+= Jahresnetto <br>
+<input class="ausgabe" name="netto_oa" value="" readonly><br>
+
+<! Nebenrechnung -->
+<div style="border:solid 1px #CCC;border-radius:6px;background:#EEE;padding:6px;">
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="lst_oa" value="" readonly><br>
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="soli_oa" value="" readonly><br>
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="kist_oa" value="" readonly><br>
+</div>
+
+<p><br>
+<b>Jahresbrutto mit Abfindung</b><br>
+<input class="ausgabe" name="brutto_ma" value="" readonly>
+- Steuer <br>
+<input class="ausgabe" name="steuer_ma" value="" readonly><br>
+= Jahresnetto mit Abfindung<br> <br>
+<input class="ausgabe" name="netto_ma" value="" readonly><br>
+
+<! Nebenrechnung -->
+<div style="border:solid 1px #CCC;border-radius:6px;background:#EEE;padding:6px;">
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="lst_ma" value="" readonly><br>
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="soli_ma" value="" readonly><br>
+<input class="ausgabe" style="font-size:14px;text-align:left;border:none" name="kist_ma" value="" readonly><br>
+</div>
+
+<p>
+
+</div>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten</h2>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly>
+</div>
+
+
+<h2>F&uuml;nftelregelung</h2>
+Die Steuerprogression w&uuml;rde im Normalfall zu einer sehr großen Steuerbelastung des Arbeitnehmers f&uuml;hren.
+<br>
+Zur Abfederung dieser Belastung wird die F&uuml;nftelregelung nach <a href="https://www.gesetze-im-internet.de/estg/__34.html" target="_blank">§34 EStG</a> herangezogen. Die Steuer für die Abfindung beträgt das f&uuml;nffache des Differenzbetrags aus der Steuerlast des normalen zu versteuernden Einkommens und der Steuerlast des um ein F&uuml;nftel der Abfindung erh&ouml;hten Einkommens. 
+<p>
+<b>Steuerbelastung der Abfindung</b>: In den Detailergebnissen werden die Steuern für das Jahresbrutto <b>mit</b> Abfindung und das Jahresbrutto <b>ohne</b> Abfindung angezeigt. Die Steuer für die Abfindung ist die Differenz dieser Steuern. 
+
+
+
+<h2>Sozialversicherung</h2>
+Sozialversicherungsbeitr&auml;ge werden nur auf Arbeitsentgelt erhoben.
+Eine Entlassungsabfindung ist kein Arbeitsentgelt im Sinne der Sozialversicherung und deshalb <b>nicht sozialversicherungspflichtig</b>!
+<p>
+Einmalzahlungen aus Direktversicherungen oder Pensionskassen <b>sind sozialversicherungspflichtig</b>. Wenn statt eines monatlichen Bezugs eine Kapitalabfindung gezahlt wird,
+gilt eine fiktive monatliche Einnahme von 1/120 der Einmalzahlung f&uuml;r maximal 10 Jahre als Basis f&uuml;r die Berechnung der Sozialversicherungsbeitr&auml;ge.
+
+
+<p>
+Wenn das Bruttoeinkommen den KV-Grenzwert übersteigt, wird dieser Wert eingetragen.
+<br>
+Die Berechnung erfolgt mit den Beitragssätzen: Krankenversicherung 14,6% - Zusatzbeitrag 2,9% - Pflegeversicherung 3,4%.
+Die Werte können natürlich individuell abweichen. Für einen Überblick auf die Belastung der Abfindung durch die Sozialversicherung ist es aber unerheblich.
+
+
+<h2>Progression</h2>
+Wenn zus&auml;tzliche Leistungen bezogen werden die dem Progressionsvorbehalt unterliegen, wie Arbeitslosengeld, Altersteilzeitaufstockung o. &auml;. wird die Berechnung komplexer. Dieser Fall ist hier nicht erfa&szlig;t. 
+<br>
+Wird die Abfindung als "echte" Abfindung gezahlt, fallen keine Sozialabgaben an weil diese Ausgleichszahlung kein Arbeitsentgelt ist. Ausnahme freiwillig versichert. 
+<p>
+Bei der Zahlung von Abfindungen kommt der Arbeitnehmer schnell in die Progressionszone. Mit der F&uuml;nftelregelung wird die Progression abgeschw&auml;cht. Es entsteht ein steuerlicher Vorteil &auml;hnlich dem Ehegattensplitting.
+<br>
+Rechenbeispiel, ledig, keine Kirchensteuer: bei 20000&nbsp;&euro; zu versteuerndem Arbeitseinkommen und 100000 &euro; Abfindung h&auml;tte man <b>ohne</b> F&uuml;nftelregelung 40,6% Abgaben und mit der F&uuml;nftelregelung &quot;nur&quot; 30,9%.   
+<p>
+
+Sie sollten beachten, das die Einkommensh&ouml;he die Besteuerung der Abfindung negativ beeinflusst. Wenn Sie kein Einkommen haben ist der Steuervorteil maximal! Bei sehr hohen Abfindungen wirkt sich die Steuererm&auml;&szlig;igung durch die F&uuml;nftelregelung kaum aus.
+
+
+<h2>Gesetzliche Mindesthöhe</h2>
+Nach dem <a href="https://www.gesetze-im-internet.de/kschg/__1a.html" target="_blank">Kündigungsschutzgesetz</a> ist der Abfindungsanspruch bei betriebsbedingter Kündigung geregelt.
+<p>
+Auszug:<br>
+<i>§1a Abfindungsanspruch bei betriebsbedingter Kündigung
+(1) Kündigt der Arbeitgeber wegen dringender betrieblicher Erfordernisse nach §1&nbsp;Abs.&nbsp;2&nbsp;Satz&nbsp;1 und erhebt der Arbeitnehmer bis zum Ablauf der Frist des §4&nbsp;Satz&nbsp;1 keine Klage auf Feststellung, dass das Arbeitsverhältnis durch die Kündigung nicht aufgelöst ist, hat der Arbeitnehmer mit dem Ablauf der Kündigungsfrist Anspruch auf eine Abfindung. Der Anspruch setzt den Hinweis des Arbeitgebers in der Kündigungserklärung voraus, dass die Kündigung auf dringende betriebliche Erfordernisse gestützt ist und der Arbeitnehmer bei Verstreichenlassen der Klagefrist die Abfindung beanspruchen kann.<br>
+(2) Die Höhe der Abfindung beträgt 0,5 Monatsverdienste für jedes Jahr des Bestehens des Arbeitsverhältnisses. §10&nbsp;Abs.&nbsp;3 gilt entsprechend. Bei der Ermittlung der Dauer des Arbeitsverhältnisses ist ein Zeitraum von mehr als sechs Monaten auf ein volles Jahr aufzurunden.
+</i>
+
+
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div></div></div>
+</form>
+
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<TITLE>RENTENAUSGLEICH | Rechner für Ausgleichszahlung</TITLE>
+<META NAME="description" CONTENT="Vorzeitig in Rente ohne Abschlag. Sonderzahlungen mit Steuervorteil">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/rentenausgleich.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+
+for (i=5;i<=9;i++)document.ra_rechner[i].value="";
+for (i=14;i<=16;i++)document.ra_rechner[i].value="";
+}
+/*******************************************************************/
+
+
+/*******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/*******************************************************************/
+
+
+/*******************************************************************/
+function rechner()
+{
+
+rv_grenzwert=rv_grenzwert; 
+rv_durchschnitt=rv_durchschnitt; 
+rentenwert=rentenwert;
+
+
+rentenerwartung=auslesen(document.ra_rechner.erwartung.value);document.ra_rechner.erwartung.value=rentenerwartung;
+if (rentenerwartung>3000)
+{
+alert("Geben Sie einen realistischen Wert für die Rentenerwartung ein!");
+document.ra_rechner.erwartung.focus();
+return;
+}
+
+var monate=document.ra_rechner.monate.value;
+var fehlbetrag=rentenerwartung*monate*0.003;
+var rentenpunkte=Math.round(10000*rentenerwartung/rentenwert)/10000;
+var fehlpunkte=Math.round(10000*rentenpunkte*monate*0.003)/10000;
+
+var faktor=1-(monate*0.003);
+var korr_durchschnitt=Math.round(rv_durchschnitt/faktor);
+var ausgleich=fehlpunkte*rv_satz/100*korr_durchschnitt;
+
+document.ra_rechner.abschlag.value=(monate*0.3).toFixed(1)+" % ";
+document.ra_rechner.ausgleich.value=ausgleich.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+document.ra_rechner.rentenpunkte.value=rentenpunkte;
+document.ra_rechner.faktor.value=Math.round(1000*faktor)/1000;
+document.ra_rechner.fehlbetrag.value=fehlbetrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sozab=fehlbetrag*0.112;
+document.ra_rechner.sozab.value=sozab.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.fehlbetrag2.value=(parseFloat(document.ra_rechner.fehlbetrag.value)-parseFloat(document.ra_rechner.sozab.value)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.ra_rechner.rentenpunkte.value=rentenpunkte;
+document.ra_rechner.faktor.value=Math.round(1000*faktor)/1000;
+document.ra_rechner.dat1.value=rv_durchschnitt+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.dat2.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.dat3.value=rv_satz+" % ";
+document.ra_rechner.fehlpunkte.value=fehlpunkte;
+document.ra_rechner.dat0.value=aktuelles_jahr;
+
+/* Punkt in Komma wandeln*/
+for (i=5;i<=17;i++)document.ra_rechner[i].value=document.ra_rechner[i].value.replace(".",",");
+}
+/*******************************************************************/
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="ra_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Ausgleichszahlung Rente</h1>
+<div id="kopftext">
+Vorzeitig in Rente ohne Abschlag. Sonderzahlungen mit Steuervorteil.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rentenausgleich-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+
+<div class="ueberschrift">Ihre Angaben</div>
+
+Vorgezogener Rentenbeginn&nbsp;<br>
+<select class="eingabe" name="monate" size="1" onChange="clear_ausgabe()">
+<option value="1">1 Monat&nbsp;</option>
+<option value="2">2 Monate&nbsp;</option>
+<option value="3">3 Monate&nbsp;</option>
+<option value="4">4 Monate&nbsp;</option>
+<option value="5">5 Monate&nbsp;</option>
+<option value="6">6 Monate&nbsp;</option>
+<option value="7">7 Monate&nbsp;</option>
+<option value="8">8 Monate&nbsp;</option>
+<option value="9">9 Monate&nbsp;</option>
+<option value="10">10 Monat&nbsp;</option>
+<option value="11">11 Monate&nbsp;</option>
+<option value="12">12 Monate&nbsp;</option>
+<option value="13">13 Monate&nbsp;</option>
+<option value="14">14 Monate&nbsp;</option>
+<option value="15">15 Monate&nbsp;</option>
+<option value="16">16 Monate&nbsp;</option>
+<option value="17">17 Monate&nbsp;</option>
+<option value="18">18 Monate&nbsp;</option>
+<option value="19">19 Monate&nbsp;</option>
+<option value="20">20 Monate&nbsp;</option>
+<option value="21">21 Monate&nbsp;</option>
+<option value="22">22 Monate&nbsp;</option>
+<option value="23">23 Monate&nbsp;</option>
+<option value="24" selected="selected">24 Monate&nbsp;</option>
+<option value="25">25 Monate&nbsp;</option>
+<option value="26">26 Monate&nbsp;</option>
+<option value="27">27 Monate&nbsp;</option>
+<option value="28">28 Monate&nbsp;</option>
+<option value="29">29 Monate&nbsp;</option>
+<option value="30">30 Monate&nbsp;</option>
+<option value="31">31 Monate&nbsp;</option>
+<option value="32">32 Monate&nbsp;</option>
+<option value="33">33 Monate&nbsp;</option>
+<option value="34">34 Monate&nbsp;</option>
+<option value="35">35 Monate&nbsp;</option>
+<option value="36">36 Monate&nbsp;</option>
+<option value="37">37 Monate&nbsp;</option>
+<option value="38">38 Monate&nbsp;</option>
+<option value="39">39 Monate&nbsp;</option>
+<option value="40">40 Monate&nbsp;</option>
+<option value="41">41 Monate&nbsp;</option>
+<option value="42">42 Monate&nbsp;</option>
+<option value="43">43 Monate&nbsp;</option>
+<option value="44">44 Monate&nbsp;</option>
+<option value="45">45 Monate&nbsp;</option>
+<option value="46">46 Monate&nbsp;</option>
+<option value="47">47 Monate&nbsp;</option>
+<option value="48">48 Monate&nbsp;</option>
+</select><br>
+
+Rentenerwartung zu diesem Zeitpunkt<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="erwartung" value="1200" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+<div id="steuer_e" style="display:none;">
+Jahresbruttoeinkommen<br>
+<input class="eingabe" type="text" name="jahresbrutto" value=""  onClick="clear_ausgabe()"><br>
+
+Status<br>
+<select class="eingabe" name="splitting" size="1" onClick="clear_ausgabe()">
+<option value="1">ledig&nbsp;</option>
+<option value="2">verheiratet&nbsp;</option>
+</select><br>
+</div>
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Rentenabschlag&nbsp;<br>
+<input class="ausgabe" type="text" name="abschlag" value="" readonly><br>
+Rentenverlust (monatlich)<br>
+<input class="ausgabe" type="text" name="fehlbetrag" value="" readonly><br>
+Sozialabgaben (11,2%)&nbsp;<br>
+<input class="ausgabe" type="text" name="sozab" value="" readonly><br>
+Realverlust (monatlich)<br>
+<input class="ausgabe" type="text" name="fehlbetrag2" value="" readonly><br>
+
+<br>
+RV-Ausgleichszahlung<br>
+<input class="ausgabe_b" type="text" name="ausgleich" value="" readonly ><br>
+<br>
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Jahresdurchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat1" size="16" value="" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat2" size="16" value="" readonly><br>
+Rentenversicherungsbeitrag: <input class="ausgabe_nl" type="text" name="dat3" size="16" value="" readonly><p>
+</div>
+
+
+<h2>Grundsätzliches</h2>
+Sonderzahlung zum Ausgleich von Rentenabschl&auml;gen! &Uuml;ber 50% aller Besch&auml;ftigten gehen vorzeitig in Rente und nehmen die <b>Verluste durch Abschl&auml;ge</b> in Kauf. Pro Monat der vorzeitigen Verrentung werden 0,3% Abschlag abgezogen. Wer diese dauerhafte Renteneinbu&szlig;e nicht m&ouml;chte, kann sich von der Deutschen Rentenversicherung eine Ausgleichszahlung errechnen lassen ... oder meinen Rechner nutzen!
+<br>
+F&uuml;r eine <b>&uuml;berschlägige Betrachtung</b> reicht der Ansatz: <b>Ausgleichszahlung&nbsp;=&nbsp;250&nbsp;x&nbsp;Rentenverlust</b>. (Gute Idee einer Nutzerin)
+<p>
+
+<div class="info">
+Bis Juni 2017 waren Ausgleichszahlungen ab dem 55.Lebensjahr m&ouml;glich. Ab Juli 2017 ist dieses bereits ab 50 Jahren m&ouml;glich. Zweimal j&auml;hrlich k&ouml;nnen Teilzahlungen geleistet werden. 
+</div>
+
+
+<h2>Kennzahlen bei Verrentung</h2>
+Entgeltpunkte: <input class="ausgabe_nl" type="text" name="rentenpunkte" size="16" value="" readonly>
+<br>
+Fehlende (auszugleichende) Entgeltpunkte bei vorzeitiger Verrentung: <input class="ausgabe_nl" type="text" name="fehlpunkte" size="16" value="" readonly>
+<br>
+Zugangsfaktor: <input class="ausgabe_nl" type="text" name="faktor" size="16" value="" readonly>
+
+
+<h2>Wie berechnet sich ein Ausgleichsbetrag?</h2>
+Zun&auml;chst werden die Entgeltpunkte (Rente/aktueller Rentenwert) f&uuml;r die ungek&uuml;rzte Rente zum Verrentungszeitpunkt ermittelt.
+<br>
+Beispiel:
+
+Die ungek&uuml;rzte Rente basiert auf 40&nbsp;Entgeltpunkten und Sie wollen 2 Jahre fr&uuml;her ohne 7,2% Abschlag in Rente gehen. Die auszugleichenden Entgeltpunkte errechnen sich wie folgt: 40 Entgeltpunkte x 0,072 = 2,88 Entgeltpunkte. 
+Die deutsche Rentenversicherung ermittelt dann wegen der vorzeitigen Rente den Zugangsfaktor mit 100% - 7,2% = 92,8% (0,928).
+<br>
+F&uuml;r einen Entgeltpunkt ist 2026 ein Jahresdurchschnittseinkommen von 51.944&nbsp;&euro; erforderlich. Dieser Betrag wird durch den Zugangsfaktor dividiert. 51.944&nbsp;&euro; / 0,928 = 55.974&nbsp;&euro;. Dieser Wert wird mit den fehlenden Entgeltpunkten multipliziert. Daraus resultiert ein rentenversicherungspflichtiges Einkommen von 55.974&nbsp;&euro; x 2,88 = 161.205&nbsp;&euro;. F&uuml;r dieses fehlende Einkommen sind bei 18,6% RV-Beitrag 29.984&nbsp;&euro; als Kompensation nachzuzahlen.
+<p> 
+Informationen an der Quelle: <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2019/190808_vorzeitiger_ruhestand.html" target="_blank">Sonderzahlungen</a> zum Ausgleich von Rentenabschl&auml;gen der Deutschen Rentenversicherung.
+<p>
+Die zus&auml;tzlichen Einzahlungen in die Deutsche Rentenversicherung k&ouml;nnen nach dem Flexirentengesetz bereits ab dem 50.&nbsp;Lebensjahr vorgenommen werden. Es kann aus steuerlichen Gr&uuml;nden sinnvoll sein, die Zahlungen &uuml;ber mehrere Jahre zu verteilen.
+
+
+<h2>Lohnt sich eine Ausgleichszahlung?</h2>
+Diese Frage muss individuell gepr&uuml;ft werden. Die Dauer der Rentenzahlung und der Steuervorteil durch die zus&auml;tzlichen Einzahlungen in die Rentenkasse sind die entscheidenden Parameter.
+<p>
+
+40 Entgeltpunke ergeben eine monatliche Rente von 40*40,79&nbsp;&euro; gleich 1631&nbsp;&euro;. Mit den Verlust von 2,88 Entgeltpunkten ergibt sich eine Rentenkürzung von monatlich 117&nbsp;&euro;.<br>
+<br>
+Die Kompensationszahlung von 29.984&nbsp;&euro; amortisiert sich erst nach 21&nbsp;Jahren, dann sind Sie 86&nbsp;Jahre alt!! 
+<p>
+Es kann sinnvoller sein, die erforderliche Ausgleichszahlung zur Bank zu bringen und monatlich den bei der Rente fehlenden Betrag abzuheben. Benutzen Sie meinen <a href="entnahmeplan.html">Entnahmeplanrechner</a> und rechnen Sie nach!
+
+
+
+<h2>Ausgleichszahlung und Steuern</h2>
+Es kann <b>steuerlich sinnvoll</b> sein, hohe Ausgleichszahlungen auf mehrere Jahre zu verteilen.
+<p>
+Altersvorsorge (Beitrag zur Rentenversicherung) ist steuerlich absetzbar.
+<br>
+Kleiner Wermutstropfen: der Arbeitgeberanteil wird mitgez&auml;hlt.
+Von der Summe der Einzahlungen (AG+AN) wird der prozentual steuerlich wirksame Anteil ermittelt und erst davon der Arbeitgeberbeitrag abgezogen. 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>STEUERKLASSENRECHNER | welche Kombination oder IV mit Faktor?</title>
+<meta name="description" content="Der Steuerklassenrechner zeigt Ihnen die optimale Steuerklassenwahl bei einer gemeinsamen Veranlagung mit dem Ehepartner. 4/4, 3/5 oder 5/3.">
+<META NAME="robots" content="index, follow">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/steuerklasssenrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+
+var detailflag="false";
+
+
+
+summe=new Array();
+summen_text=new Array();
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+var KV=kv_satz;
+var RV=rv_satz;
+var ALV=av_satz;
+var PV=pv_satz;
+var PV23=0;
+var KVZ=0;
+var SOLZ=0;
+var STEUER=0;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var JBRUTTO=0;
+var pauschal=true;
+var detailflag="false";
+
+var PVS=0;
+
+/************************************************************************/
+function clear_ergebnis()
+{
+for (i=7;i<=23;i++)document.stkrechner[i].value="";
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+if (wert<0)wert=Math.abs(wert);
+return Math.round(wert);
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function berechne()
+{
+brutto_1=auslesen(document.stkrechner.brutto_1.value);
+
+if (brutto_1<=0)
+{
+alert("Ehepartner 1: Der Bruttobetrag  muss größer Null sein")
+document.stkrechner.brutto_1.focus();
+return;
+}
+document.stkrechner.brutto_1.value=brutto_1;
+brutto_1=brutto_1;
+
+
+
+brutto_2=auslesen(document.stkrechner.brutto_2.value);
+if (brutto_2<=0)
+{
+alert("Ehepartner 2: Der Bruttobetrag  muss größer Null sein")
+document.stkrechner.brutto_2.focus();
+return;
+}
+document.stkrechner.brutto_2.value=brutto_2;
+brutto_2=brutto_2;
+
+
+/************************ Berechnung Gehalt A ********************************/
+
+summen_text[0]="Kombination 3/5";
+summen_text[1]="Kombination 5/3";
+summen_text[2]="Kombination 4/4";
+
+
+
+STKL=4;
+
+if (document.stkrechner.kindfrei_1.selectedIndex==1)PV23=0;else PV23=pvz_satz;
+
+
+
+
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+ZVE_1 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+STEUER_A=STEUER;
+document.stkrechner.steuer4_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+STKL=3;
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer3_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+
+STKL=5;
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer5_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+/************************ Berechnung Gehalt B ********************************/
+
+STKL=4;
+
+if (document.stkrechner.kindfrei_2.selectedIndex==1)PV23=0;else PV23=pvz_satz;
+
+
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+ZVE_2 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+STEUER_B=STEUER;
+document.stkrechner.steuer4_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+STKL=3;
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer3_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+STKL=5;
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer5_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+summe[0]=parseFloat(document.stkrechner.steuer4_1.value)+parseFloat(document.stkrechner.steuer4_2.value);
+document.stkrechner.summe44.value=summe[0]+" "+String.fromCharCode(8364)+" ";
+summe[1]=parseFloat(document.stkrechner.steuer3_1.value)+parseFloat(document.stkrechner.steuer5_2.value);
+document.stkrechner.summe35.value=summe[1]+" "+String.fromCharCode(8364)+" ";
+summe[2]=parseFloat(document.stkrechner.steuer5_1.value)+parseFloat(document.stkrechner.steuer3_2.value);
+document.stkrechner.summe53.value=summe[2]+" "+String.fromCharCode(8364)+" ";
+
+
+STKL=4;
+ZVE=(ZVE_1+ZVE_2)/2;
+JAHRESSTEUER();
+STEUER=Math.round(2*ST);
+
+
+
+
+abrechnung44=summe[0]-STEUER;
+abrechnung35=summe[1]-STEUER;
+abrechnung53=summe[2]-STEUER;
+
+
+
+if (abrechnung44<0)document.stkrechner.abrechnung44.style.color="red";else document.stkrechner.abrechnung44.style.color="black";
+if (abrechnung35<0)document.stkrechner.abrechnung35.style.color="red";else document.stkrechner.abrechnung35.style.color="black";
+if (abrechnung53<0)document.stkrechner.abrechnung53.style.color="red";else document.stkrechner.abrechnung53.style.color="black";
+
+document.stkrechner.abrechnung44.value=abrechnung44+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.abrechnung35.value=abrechnung35+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.abrechnung53.value=abrechnung53+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE1 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+
+
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+ZVE2 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+
+
+ZVE=(ZVE1+ZVE2)/2;
+JAHRESSTEUER();
+STEUER=ST*2;
+
+
+/************************ Faktor ********************************/
+
+f=STEUER/summe[0];
+if (summe[0]==0)f=0;
+document.stkrechner.faktor.value=f.toFixed(3);
+document.stkrechner.faktor.value=document.stkrechner.faktor.value.replace(".",",");
+
+
+/************************ Berechnung mit Faktor ********************************/
+
+STKL=4;
+
+document.stkrechner.steuer4_1f.value=(STEUER_A*f).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.steuer4_2f.value=(STEUER_B*f).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.stkrechner.summe44f.value=(STEUER_A+STEUER_B)*f+" "+String.fromCharCode(8364)+" ";
+
+/*****************************************************************************************/
+
+
+
+ZVE=(ZVE_1+ZVE_2)/2;
+JAHRESSTEUER();
+STEUER=Math.round(2*ST);
+
+x=(STEUER_A+STEUER_B)*f;
+
+document.stkrechner.abrechnung44f.value=(STEUER-x)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.stkrechner.berechnungsjahr.value=STEUERJAHR;
+/* Eckdaten ausgeben */
+
+
+document.stkrechner.dat1.value=KPGRENZ+" "+String.fromCharCode(8364)+" / Jahr";
+document.stkrechner.dat2.value=ARBGRENZ+" "+String.fromCharCode(8364)+" / Jahr";
+
+}
+/************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail_1").style.display="block";
+document.getElementById("detail_2").style.display="block";
+document.getElementById("detail_3").style.display="block";
+document.getElementById("detail_4").style.display="block";
+document.stkrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail_1").style.display="none";
+document.getElementById("detail_2").style.display="none";
+document.getElementById("detail_3").style.display="none";
+document.getElementById("detail_4").style.display="none";
+document.stkrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+</script>
+
+
+
+
+</head>
+
+<body onload="berechne()">
+<form name="stkrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Steuerklassenrechner</h1>
+<div id="kopftext">
+Der Steuerklassenrechner zeigt Ihnen die optimale Steuerklassenwahl bei einer gemeinsamen Veranlagung mit dem Ehepartner. 4/4, 3/5 oder 5/3.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Steuerklassen-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Ehepartner 1</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Ehepartner 2</td></tr></table>
+<br>
+
+Jahresbrutto<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="brutto_1" value="30000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+
+<table class="tt2"><tr><td><input type="tel" class="td1" name="brutto_2" value="20000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Kinder<br>
+<select class="eingabe2" name="kindfrei_1" size="1"   onClick="clear_ergebnis()"><option>nein&nbsp;</option><option>ja&nbsp;</option></select>
+<select class="eingabe2" name="kindfrei_2" size="1"   onClick="clear_ergebnis()"><option>nein&nbsp;</option><option>ja&nbsp;</option></select><br>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+
+<table border="0" width="100%" cellpadding="6px"><tr><td style="text-align:center;font-size:16px;background:#DDD;">Steuerklasse III - V</td></tr></table>
+<br>
+<div id="detail_2" style="display:none">
+<table width="100%" cellpadding="0"><tr><td width="50%">Ehepartner 1</td><td>Ehepartner 2</td></tr></table>
+<input class="ausgabe2" name="steuer3_1" value="" readonly>
+<input class="ausgabe2" name="steuer5_2" value="" readonly><br>
+Summe<br>
+<input class="ausgabe" name="summe35" value="" readonly><br>
+</div>
+Erstattung / Nachzahlung (negativ)<br>
+<input class="ausgabe_b" name="abrechnung35" value="" readonly><br>
+<p>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td style="text-align:center;font-size:16px;background:#DDD;">Steuerklasse V - III</td></tr></table>
+<br>
+<div id="detail_3" style="display:none">
+<table width="100%" cellpadding="0"><tr><td width="50%">Ehepartner 1</td><td>Ehepartner 2</td></tr></table>
+<input class="ausgabe2" name="steuer5_1" value="" readonly>
+<input class="ausgabe2" name="steuer3_2" value="" readonly><br>
+Summe<br>
+<input class="ausgabe" name="summe53" value="" readonly><br>
+</div>
+Erstattung / Nachzahlung (negativ)<br>
+<input class="ausgabe_b" name="abrechnung53" value="" readonly>
+
+
+<table border="0" width="100%" cellpadding="6px"><tr><td style="text-align:center;font-size:16px;background:#DDD;">Steuerklasse IV - IV</td></tr></table>
+<br>
+<div id="detail_1" style="display:none">
+<table width="100%" cellpadding="0"><tr><td width="50%">Ehepartner 1</td><td>Ehepartner 2</td></tr></table>
+<input class="ausgabe2" name="steuer4_1" value="" readonly>
+<input class="ausgabe2" name="steuer4_2" value="" readonly><br>
+Summe <br>
+<input class="ausgabe" name="summe44" value="" readonly><br>
+</div>
+Erstattung / Nachzahlung (negativ)<br>
+<input class="ausgabe_b" name="abrechnung44" value="" readonly><br>
+<p>
+<table border="0" width="100%" cellpadding="6px"><tr><td style="text-align:center;font-size:16px;background:#DDD;">Steuerklasse IV - IV  &nbsp;mit Faktor:<input name="faktor" size="4" readonly style="border:none;background:transparent;font-size:16px"></td></tr></table>
+<br>
+<div id="detail_4" style="display:none">
+<table width="100%" cellpadding="0"><tr><td width="50%">Ehepartner 1</td><td>Ehepartner 2</td></tr></table>
+<input class="ausgabe2" name="steuer4_1f" value="" readonly>
+<input class="ausgabe2" name="steuer4_2f" value="" readonly><br>
+Summe <br>
+<input class="ausgabe" name="summe44f" value="" readonly><br>
+</div>
+Erstattung / Nachzahlung (negativ)<br>
+<input class="ausgabe_b" name="abrechnung44f" value="" readonly><br>
+<p>
+
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="berechnungsjahr" value="" size="5" readonly></h2>
+
+Beitragsbemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat2" value="" size="30" readonly><br>
+Beitragsbemessungsgrenze Krankenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="30" readonly>
+</div>
+<p>
+
+<h2>Grundsätzliches</h2>
+Die Steuerklassenkombination 4/4 ist dann sinnvoll, wenn beide in etwa das gleiche Einkommen haben. Sie sollten bedenken,
+dass die monatlich entrichtete Lohnsteuer nur eine Vorauszahlung ist, die am Jahresende nach der Einkommensteuererkl&auml;rung auf die Jahresgesamtsteuer angerechnet wird. Tragen Sie Ihre Einkommen (Jahresbrutto) in den Steuerklassenrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<br>
+Die Berechnung erfolgt für das aktuelle Jahr.
+<p>
+Wenn die Einkommensverh&auml;ltnisse 60% zu 40% sind, sollte der Besserverdienende die Steuerklasse 3 w&auml;hlen und der andere die Steuerklasse 5.
+Bei einem abweichenden Verh&auml;ltnis kommt es immer zu Steuernachzahlungen. Wenn die Steuernachzahlung &uuml;ber 400 &euro; liegt, wird das Finanzamt im folgenden Jahr Steuervorauszahlungen pro Quartal verlangen.
+<p>
+Der Steuerklassenrechner geht von einer Pflichtversicherung in der Sozialversicherung aus. Private Krankenversicherung, Freibetr&auml;ge, Kirchensteuer und private Altersvorsorge sind nicht ber&uuml;cksichtigt. F&uuml;r die Entscheidung bei der Steuerklassenwahl ist dieser Ansatz hinreichend genau.
+<br>
+Wer &Uuml;berzahlungen oder Unterzahlungen vermeiden will, sollte die Steuerklasse 4 mit Faktor nehmen.
+<br>
+<a href="https://www.bmf-steuerrechner.de" target=_blank">BMF</a> (Berechnung der Lohnsteuer - Faktorverfahren)
+
+
+
+<h2>Lohnsteuerklassen (Wikipedia)</h2>
+<ul style="list-style:circle;">
+<li>
+Lohnsteuerklasse III:<br>
+Die Steuerklasse III gilt f&uuml;r verheiratete bzw. eingetragene Lebenspartner, die nicht dauernd getrennt leben und nicht die Steuerklasse IV gew&auml;hlt haben. Der ebenfalls berufst&auml;tige Ehepartner/Lebenspartner erh&auml;lt dann die Steuerklasse V. Auch wenn der andere Partner nicht berufst&auml;tig oder selbstst&auml;ndig ist, wird die Lohnsteuerklasse III zugewiesen.
+Verwitwete bis zum Ende des auf den Tod des Ehegatten/Lebenspartners folgenden Kalenderjahres.
+Der verstorbene Ehegatte/Lebenspartner muss zum Zeitpunkt seines Todes unbeschr&auml;nkt einkommensteuerpflichtig gewesen sein.
+Die Ehegatten/Lebenspartner d&uuml;rfen bis zum Zeitpunkt des Todes nicht dauernd getrennt gelebt haben.<br><br>
+</li>
+
+<li>Lohnsteuerklasse IV:<br>
+In die Steuerklasse IV fallen verheiratete/verpartnerte Arbeitnehmer, wenn beide Partner unbeschr&auml;nkt einkommensteuerpflichtig sind und nicht dauernd getrennt leben. Wenn allerdings f&uuml;r einen Partner die Steuerklasse III gilt, f&auml;llt der andere nicht in Steuerklasse IV, sondern in Steuerklasse V. Ehegatten/Lebenspartner, die beide berufst&auml;tig sind, k&ouml;nnen die Steuerklasse einmal im Jahr &auml;ndern lassen.
+
+Die Lohnsteuerklassen IV/IV (im Gegensatz zu III/V) sollten von Ehegatten/Lebenspartnern gew&auml;hlt werden, bei denen beide ungef&auml;hr gleich viel verdienen. Da jedoch bei Steuerklasse IV/IV - vor allem bei stark unterschiedlichen Einkommen der Partner - w&auml;hrend des Jahres zu viel Steuer einbehalten wird, f&uuml;hrt in der Regel die Abgabe einer Steuererkl&auml;rung zu einer Steuererstattung.<br><br>
+</li>
+
+<li>Lohnsteuerklasse IV mit Faktor:<br>
+Textauszug Bundesministerium der Finanzen:<br>
+<i style="font-size:16px">Anstelle der Steuerklassenkombination III/V können Ehegatten oder Lebenspartner auch die Steuerklassenkombination IV/IV mit Faktor wählen. Durch die Steuerklassenkombination IV/IV in Verbindung mit dem vom Finanzamt zu berechnenden und als Lohnsteuerabzugsmerkmal zu bildenden Faktor wird erreicht, dass für jeden Ehegatten oder Lebenspartner durch Anwendung der Steuerklasse IV der Grundfreibetrag beim Lohnsteuerabzug berücksichtigt wird und sich die einzubehaltende Lohnsteuer durch Anwendung des Faktors von 0,... (stets kleiner als eins) entsprechend der Wirkung des Splittingverfahrens reduziert. Der Faktor ist ein steuermindernder Multiplikator, der sich bei unterschiedlich hohen Arbeitslöhnen der Ehegatten oder Lebenspartner aus der Wirkung des Splittingverfahrens errechnet. Das Faktorverfahren kann mit dem Vordruck "Antrag auf Steuerklassenwechsel bei Ehegatten/Lebenspartnern" entweder elektronisch unter "Mein Elster" (www.elster.de) oder beim Wohnsitzfinanzamt beantragt werden. Der gebildete
+Faktor gilt dann für zwei Kalenderjahre.<br><br></i>
+</li>
+
+
+<li>Lohnsteuerklasse V:<br>
+Die Steuerklasse V ist anzuwenden, wenn beide Ehegatten/Lebenspartner beantragen, den anderen Ehegatten/Lebenspartner in die Steuerklasse III einzureihen. Dies wird dann der Fall sein, wenn die Ehegatten/Lebenspartner stark unterschiedlich hohe Einkommen haben. Erh&auml;lt der Besserverdienende die Steuerklasse III und der Geringerverdienende die Steuerklasse V, wird eventuell zu wenig Steuer einbehalten. Die Abgabe einer Steuererkl&auml;rung zum Jahresende ist daher zwingend, sofern beide Ehegatten ein Einkommen bezogen haben.
+</li>
+</ul>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

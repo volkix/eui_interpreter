@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Übergangsgeld – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Übergangsgeld</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">Regelmäßiges Bruttoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="2700" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2700" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto">Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="netto" id="netto" value="1800" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1800" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hinzu">Beitragspflichtige Einmalzahlung (Weihnachtsgeld, Urlaubsgeld)</label>
+              <div class="fx-control">
+                <input type="text" name="hinzu" id="hinzu" value="600" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="600" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder" id="kinder" value="" onclick="clear_ausgabe()">
+                <span>Kinder im Haushalt und / oder Lebenspartner nicht erwerbstätig</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tn_ue">Übergangsgeld pro Tag (netto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tn_ue" id="tn_ue" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mn_ue">Übergangsgeld pro Monat (netto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mn_ue" id="mn_ue" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_kumb">pro Tag Kumuliertes Bruttoeinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_kumb" id="m_kumb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="t_kumb">T kumb</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="t_kumb" id="t_kumb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_kumn">Kumuliertes Nettoeinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_kumn" id="m_kumn" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="t_kumn">T kumn</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="t_kumn" id="t_kumn" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mb_ue">Übergangsgeld (brutto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mb_ue" id="mb_ue" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="tb_ue">Tb ue</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="tb_ue" id="tb_ue" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_soz">- Sozialabgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_soz" id="m_soz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="t_soz">T soz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="t_soz" id="t_soz" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var pvz=0;
+var pb=0.7;
+var pn=0.9;
+var pa=1;
+var detailflag="false";
+
+/******************************************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=6;i++)safeFormElem(document.rechner, i).value="";
+for (i=8;i<=15;i++)safeFormElem(document.rechner, i).value="";
+
+}
+/******************************************************************************************/
+
+
+
+/******************************************************************************************/
+
+/******************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/******************************************************************************************/
+function berechne()
+{
+brutto=auslesen(document.rechner.brutto.value);document.rechner.brutto.value=brutto;
+netto=auslesen(document.rechner.netto.value);document.rechner.netto.value=netto;
+if (netto>brutto)
+{
+alert("Netto kannn nicht größer als Brutto sein! Korrigieren Sie die Eingaben!");
+return;
+}
+
+hinzu=auslesen(document.rechner.hinzu.value);document.rechner.hinzu.value=hinzu;
+
+/*kumuliertes Brutto*/
+kbrutto=((brutto+hinzu/12)).toFixed(2);
+/* Deckelung auf 2xrv_bezugsgroesse_abl */
+
+
+if (kbrutto>rv_grenzwert/12)kbrutto=rv_grenzwert/12;
+
+f=(brutto+hinzu/12)/brutto;
+/*kumuliertes Netto*/
+knetto=(netto*f).toFixed(2);
+
+
+tbrutto=(brutto/30+hinzu/360).toFixed(2);
+document.rechner.m_kumb.value=kbrutto+" "+String.fromCharCode(8364)
+document.rechner.t_kumb.value=tbrutto+" "+String.fromCharCode(8364)
+
+
+document.rechner.m_kumn.value=knetto+" "+String.fromCharCode(8364)+" ";
+tnetto=(knetto/30).toFixed(2)
+document.rechner.t_kumn.value=tnetto+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.rechner.kinder.checked)p=0.75;else p=0.68;
+
+t_regelentgelt=Math.min(p*0.8*kbrutto/30,p*knetto/30);
+t_regelentgelt=Math.floor(100*t_regelentgelt)/100;
+
+
+document.rechner.tb_ue.value=t_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+m_regelentgelt=t_regelentgelt*30;
+document.rechner.mb_ue.value=m_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+soz=0;
+document.rechner.m_soz.value=soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.t_soz.value=soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.rechner.tn_ue.value=t_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.mn_ue.value=(30*auslesen(document.rechner.tn_ue.value)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=16;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+}
+
+/******************************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "uebergangsgeldrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

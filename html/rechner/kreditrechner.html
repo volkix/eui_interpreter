@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kreditrechner für Ratenkredite – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Kredite &amp; Finanzierung</span>
+        <h1 class="fx-title">Kreditrechner für Ratenkredite</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="krechner" id="krechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">Was wollen Sie berechnen?</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="clear_ergebnis()"><option value="Monatliche Rate">Monatliche Rate</option><option value="Zinssatz">Zinssatz</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kredit">Kreditbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="kredit" id="kredit" value="10000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="10000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Laufzeit</label>
+              <div class="fx-control">
+                <input type="text" name="zeitraum" id="zeitraum" value="48" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="48" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Monate</span>
+              </div>
+            </div>
+<div id="zins_eingabe" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Zinssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="6,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="6,00" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zart">Zart</label>
+              <div class="fx-control">
+                <select name="zart" id="zart" onclick="clear_ergebnis()"><option value="0">% nominal</option><option value="1" selected>% effektiv</option></select>
+              </div>
+            </div>
+</div>
+<div id="rate_eingabe" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="rate2">Monatliche Rate</label>
+              <div class="fx-control">
+                <input type="text" name="rate2" id="rate2" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamtaufwand">Gesamtaufwand</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamtaufwand" id="gesamtaufwand" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsaufwand">Zinsen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsaufwand" id="zinsaufwand" value="" readonly>
+                
+              </div>
+            </div>
+<div id="rate_ausgabe" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rate">Monatliche Rate</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rate" id="rate" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="zins_ausgabe" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinssatz2">Zinssatz (eff.)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinssatz2" id="zinssatz2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+
+var p=0;
+var n=0;
+var s=0;
+var z=0;
+
+/******************************************************************/
+function clear_ergebnis()
+{
+
+if (document.krechner.art.selectedIndex==0)
+{
+document.getElementById("zins_eingabe").style.display="";
+document.getElementById("rate_ausgabe").style.display="";
+document.getElementById("rate_eingabe").style.display="none";
+document.getElementById("zins_ausgabe").style.display="none";
+}
+else
+{
+document.getElementById("zins_eingabe").style.display="none";
+document.getElementById("rate_ausgabe").style.display="none";
+document.getElementById("rate_eingabe").style.display="";
+document.getElementById("zins_ausgabe").style.display="";
+}
+
+
+
+for (i=7;i<=10;i++)safeFormElem(document.krechner, i).value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+s=Math.round(auslesen(document.krechner.kredit.value));document.krechner.kredit.value=s;
+
+n=Math.round(auslesen(document.krechner.zeitraum.value));document.krechner.zeitraum.value=n.toFixed(0);
+if(n =="0"){alert("Eingabefehler! Die Laufzeit kann nicht 0 Monate sein.");document.krechner.zeitraum.focus();return;}
+
+p=auslesen(document.krechner.zinssatz.value);document.krechner.zinssatz.value=p.toFixed(2);
+
+p=p/100;
+q=1+p/12;
+
+
+
+/*
+if (rate2>(2*s/n))
+{
+alert("Mit der Rate hätten Sie einen Zinssatz von 50%. Korrigieren Sie den Wert!")
+return
+}
+*/
+
+if (document.krechner.art.selectedIndex==0)
+	{
+		if (document.krechner.zart.selectedIndex==0)
+		{
+			/* Sparkassenformel nominal */
+			if (p>0)rate=s*Math.pow(q,n)*(q-1)/(Math.pow(q,n)-1);else rate=s/n;
+		}
+		else
+		{
+			/* Effektivformel */
+			if (p>0)rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));else rate=s/n;
+		}
+
+
+
+
+		document.krechner.rate.value=rate.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		x=n*rate-s
+		if (x<0)x=0;
+		document.krechner.gesamtaufwand.value=(s+x).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		document.krechner.zinsaufwand.value=x.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+	}
+	else
+	{
+
+	rate2=auslesen(document.krechner.rate2.value);
+	if (rate2<s/n)
+	{
+	alert("Mit der eingegebenen Rate können Sie den Kredit nicht in "+n+" Monaten tilgen.\nEs wird die kleinste monatliche Rate (zinslos, nur Tilgung) eingetragen")	
+	rate2=s/n;
+	document.krechner.rate2.value=rate2.toFixed(2);
+	}
+		x=n*rate2-s
+		if (x<0)x=0;
+		document.krechner.gesamtaufwand.value=(s+x).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		document.krechner.zinsaufwand.value=x.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+		var p=0;
+
+		do
+			{
+			p=p+0.00001;
+			rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));
+			}
+
+		while (rate<rate2)
+
+		document.krechner.zinssatz2.value=(100*p).toFixed(2)+" % ";
+
+	}
+
+
+
+/* Punkt in Komma wandeln */
+
+safeFormElem(document.krechner, 3).value=safeFormElem(document.krechner, 3).value.replace(".",",");
+safeFormElem(document.krechner, 5).value=safeFormElem(document.krechner, 5).value.replace(".",",");
+for (i=6;i<=10;i++)safeFormElem(document.krechner, i).value=safeFormElem(document.krechner, i).value.replace(".",",");
+
+
+}
+/******************************************************************/
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "krechner", calcId: "kreditrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

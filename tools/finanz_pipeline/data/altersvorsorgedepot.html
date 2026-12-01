@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>Altersvorsorgedepot-Rechner 2027 / Förderung, Kosten und Inflationsverlust berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Einfache Hochrechnung zum Altersvorsorgedepot. Was bringt die staatliche Förderung? Der Rechner ermittelt wie Sparrate, Kosten und Steuern die Altersvorsorge beeinflussen.">
+<meta name="keywords" content="Altersvorsorgedepot Rechner, AV-Depot Rechner, private Altersvorsorge Rechner, Reform Riester">
+<meta http-equiv="expires" content="0">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/altersvorsorgedepot.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+
+var K0=0;
+var p=0;
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=9;i<=19;i++)document.sp_rechner[i].value="";
+}
+/**********************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.getElementById("detail2").style.display="block";
+document.sp_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.getElementById("detail2").style.display="none";
+document.sp_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/**********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert;
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function berechne()
+{
+
+foerderung=0;
+p=Math.abs(auslesen(document.sp_rechner.zinssatz.value));document.sp_rechner.zinssatz.value=p.toFixed(2);
+inflation=Math.abs(auslesen(document.sp_rechner.inflationsrate.value));document.sp_rechner.inflationsrate.value=inflation.toFixed(1);
+rate=auslesen(document.sp_rechner.rate.value);document.sp_rechner.rate.value=rate.toFixed(0);
+
+
+
+
+n=Math.abs(auslesen(document.sp_rechner.alter.value));
+if (n<20)n=20;
+if (n>66)n=66;
+document.sp_rechner.alter.value=n;
+
+
+k1=document.sp_rechner.kind_1.value;
+if (k1<=0)kn1=0;else kn1=19-k1;
+if (k1>0)s1=kn1*300;else s1=0;
+if (k1>0)kz1=300;else kz1=0;
+
+k2=document.sp_rechner.kind_2.value;
+if (k2<=0)kn2=0;else kn2=19-k2;
+if (k2>0)s2=kn2*300;else s2=0;
+if (k2>0)kz2=300;else kz2=0;
+
+k3=document.sp_rechner.kind_3.value;
+if (k3<=0)kn3=0;else kn3=19-k3;
+if (k3>0)s3=kn3*300;else s3=0;
+if (k3>0)kz3=300;else kz3=0;
+
+k4=document.sp_rechner.kind_4.value;
+if (k4<=0)kn4=0;else kn4=19-k4;
+if (k4>0)s4=kn4*300;else s4=0;
+if (k4>0)kz4=300;else kz4=0;
+
+steu=0;t=12;
+
+n=n*t;q=1+p/100;K1=K0;zinssumme=0;
+zs=0;ii=0;
+
+eigenbetrag=rate*12;
+document.sp_rechner.eigenbetrag.value=eigenbetrag.toFixed()+" "+String.fromCharCode(8364)+" ";
+if (eigenbetrag<=360)foerderung=eigenbetrag*0.5;
+if (eigenbetrag>360)foerderung=180+(eigenbetrag-360)*0.25;
+if (eigenbetrag>=1800)foerderung=540;
+
+
+
+document.sp_rechner.foerderung.value=foerderung.toFixed()+" "+String.fromCharCode(8364)+" ";
+jahres_summe=foerderung+eigenbetrag;
+document.sp_rechner.summe.value=jahres_summe.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+sparzeitraum=(67-document.sp_rechner.alter.value);
+document.sp_rechner.sparzeitraum.value=sparzeitraum+" Jahre ";
+
+kinderzulage=kz1+kz2+kz3+kz4;
+document.sp_rechner.kinderzulage.value=kinderzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Jahressummen Kinder*/
+gesamte_einzahlung=s1+s2+s3+s4+jahres_summe*sparzeitraum;
+document.sp_rechner.einzahlung.value=(gesamte_einzahlung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/*mit Steuern*/
+
+s1=0;
+for (i=1;i<=kn1;i++)
+{s1=s1+300+300*0.06}
+
+s2=0;
+for (i=1;i<=kn2;i++)
+{s2=s2+300+300*0.06}
+
+s3=0;
+for (i=1;i<=kn3;i++)
+{s3=s3+300+300*0.06}
+
+s4=0;
+for (i=1;i<=kn4;i++)
+{s4=s4+300+300*0.06}
+
+kinderzulage=s1+s2+s3+s4;
+
+R=jahres_summe;R0=jahres_summe+jahres_summe*p/100;
+
+for (i=2;i<=sparzeitraum;i++)
+{
+R0=R0+R;
+R0=R0+R0*p/100;
+}
+
+R0=R0+kinderzulage;
+document.sp_rechner.gesamtrendite.value=R0.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+z=inflation/100;
+wertverlust=R0-R0/Math.pow(1+z,sparzeitraum);
+document.sp_rechner.wertverlust.value=wertverlust.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.sp_rechner.kaufkraft.value=(R0-wertverlust).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kk=parseFloat(document.sp_rechner.kaufkraft.value);
+document.sp_rechner.k_rente.value=(kk/216).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+br=R0/216;
+document.sp_rechner.b_rente.value=br.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=15;i++)document.sp_rechner[i].value=document.sp_rechner[i].value.replace(".",",");
+
+}
+/**********************************************************************************/
+
+</script>
+<script type="text/javascript" src="datenschutz.js"></script>
+</head>
+
+<body onLoad="berechne()">
+<form name="sp_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Altersvorsorgedepot-Rechner</h1>
+
+
+<p>
+<div id="kopftext">
+Altersvorsorgedepot (AV-Depot) ersetzt die Riester-Rente. Staatliche Förderung mit höheren Renditechancen?
+Die vom Anbieter positiv geschätzte Rente nach xx&nbsp;Jahren klingt gut, aber der Wert (Kaufkraft) der Rente ist dann erheblich reduziert.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Altersvorsorgedepot (AV-Depot)</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Ihr Alter<br>
+<table class="tt"><tr><td><input class="td1" name="alter" value="30" onClick="clear_ergebnis()"></td><td class="td2">Jahre</td></tr></table>
+
+
+Monatliche Sparrate&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" name="rate" value="150" onClick="clear_ergebnis()"></td><td class="td2">&nbsp;&euro;</td></tr></table>
+
+Erwartete Rendite<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Inflationsrate (Statista, Mittelwert 2,4%)<br>
+<table class="tt"><tr><td><input class="td1" name="inflationsrate" value="2,4" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+
+<table width="100%"><tr><td>Kinderzulage altersbedingt !</td></tr></table>
+<select class="eingabe2"  style="float:left;margin-right:3px;" name="kind_1" size="1" onChange="clear_ergebnis()">
+<option value="0">---&nbsp;</option>
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2"  name="kind_2" size="1" onChange="clear_ergebnis()">
+<option value="0">---&nbsp;</option>
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2"  style="float:left;margin-right:3px;" name="kind_3" size="1" onChange="clear_ergebnis()">
+<option value="0">---&nbsp;</option>
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+</select>
+
+<select class="eingabe2"  name="kind_4" size="1" onChange="clear_ergebnis()">
+<option value="0">---&nbsp;</option>
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+</select>
+
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<div id="detail1" style="display:none;">
+Sparzeitraum (67-Alter)
+<input class="ausgabe" name="sparzeitraum" value="" readonly><br>
+
+
+Eigenbetrag / Jahr<br>
+<input class="ausgabe" name="eigenbetrag" value="" readonly><br>
+
++ Förderung / Jahr<br>
+<input class="ausgabe" name="foerderung" value="" readonly><br>
+
+= Jahressumme<br>
+<input class="ausgabe" name="summe" value="" readonly><br>
+
+Jährliche Kinderzulage<br>
+<input class="ausgabe" name="kinderzulage" value="" readonly><br>
+
+Summe Einzahlungen<br>
+<input class="ausgabe" name="einzahlung" value="" readonly><br>
+
+</div>
+
+Sparguthaben mit 67 Jahren<br>
+<input class="ausgabe_b" name="gesamtrendite" value="" readonly><br>
+<p>
+
+
+
+<div id="detail2" style="display:none;">
+<br>
+
+- Wertverlust durch Inflation<br>
+<input class="ausgabe" name="wertverlust" value="" readonly><br>
+
+= Kaufkraft<br>
+<input class="ausgabe" name="kaufkraft" value="" readonly><br>
+<p>
+</div>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%" >Rente aus Guthaben</td>
+<td>Kaufkraft der Rente</td></tr></table>
+
+<input class="ausgabe2"  style="float:left;font-weight:bold;margin-right:3px;text-align:left" name="b_rente" value="" readonly>
+
+<input class="ausgabe2" style="font-weight:bold;text-align:left" name="k_rente" value="" readonly><br>
+<p>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+<h2>Grundsätzlich</h2>
+Das <b>Altersvorsorgedepot</b> (AV-Depot) startet am <b>1. Januar 2027</b> und ist die neue Form der staatlich geförderten privaten Altersvorsorge in Deutschland. Es wurde im Frühjahr 2026 durch das Altersvorsorgereformgesetz beschlossen und löst die bisherige Riester-Rente für Neuverträge ab. Das zentrale Versprechen der Reform ist der <b>Wegfall des starren Garantiezwangs</b>, wodurch Sparer erstmals zu 100 % in renditestärkere Aktien, Fonds und ETFs investieren können.
+
+
+
+<h2>Auszahlungsphase & Besteuerung</h2>
+<ul>
+<li>Die Auszahlung beginnt frühestens mit 65&nbsp;Jahren (bzw. spätestens mit 70&nbsp;Jahren).</li>
+<li>Man hat die Wahl zwischen einem flexiblen Auszahlungsplan (der mindestens bis zum 85.&nbsp;Lebensjahr laufen muss) oder einer klassischen lebenslangen Rente.</li> 
+<li>Zum Rentenstart kann man sich bis zu 30&nbsp;% des Kapitals auf einmal auszahlen lassen.</li> 
+<li>Es gilt das Prinzip der nachgelagerten Besteuerung: Während die Ansparphase steuerlich gefördert wird, müssen die Auszahlungen im Alter mit deinem dann gültigen persönlichen Einkommensteuersatz versteuert werden.</li> 
+</ul>
+
+
+<h2>Staatlichen Zulagen (Prozentuale Förderung)</h2>
+<ul>
+<li>Man erhält 50&nbsp;% Förderung auf die ersten 360&nbsp;&euro; Eigenbeitrag pro Jahr (das sind 180&nbsp;&euro; Zulage).</li>
+<li>Für jeden weiteren Euro bis zu einer Grenze von 1.800&nbsp;&euro; gibt es <b>25&nbsp;% Förderung</b>.</li>
+<li>Die maximale Grundzulage beträgt <b>540&nbsp;&euro; pro Jahr</b> bei einem eigenen Investment von 1.800&nbsp;&euro;.</li>
+</ul>
+
+
+<h2>Boni & Steuervorteile</h2>
+<ul>
+<li><b>Kinderzulage</b>: Bis zu 300&nbsp;&euro; pro Jahr für jedes kindergeldberechtigte Kind.</li>
+<li><b>Berufseinsteigerbonus</b>: Einmalig 200&nbsp;&euro; für alle, die das Depot vor ihrem 25.&nbsp;Geburtstag abschließen.</li>
+<li><b>Steuerliche Absetzbarkeit</b>: Beiträge können bis zu 6.840&nbsp;&euro; pro Jahr als Sonderausgaben geltend gemacht werden. Das Finanzamt prüft automatisch, ob die Steuerersparnis oder die Zulagen vorteilhafter sind. Während der Ansparphase wächst das Vermögen zudem <b>komplett steuerfrei</b>.</li>
+</ul>
+
+<h2>Wer ist berechtigt?</h2>
+<ul>
+<li>Nahezu alle Erwerbstätigen sowie erstmals auch Selbstständige und Freiberufler haben ab 2027 vollen Anspruch auf die Förderung.</li>
+</ul>
+
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

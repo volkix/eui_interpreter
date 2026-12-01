@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>GRUNDBUCH-NOTAR-RECHNER | Kosten berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Es entstehen Notarkosten bei einer Grundbucheintragung und Notarkosten für die Abwicklung des Kaufvertrags">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/grundbuch-notar-rechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gnrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gnrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+document.gnrechner[6].value="";
+for (i=8;i<=20;i++)document.gnrechner[i].value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechnen()
+{
+var k0=500;
+var gebuehr=15;
+var k;
+var kkosten=0;
+var gkosten=0;
+kaufpreis=Math.round(auslesen(document.gnrechner.kaufpreis.value));
+document.gnrechner.kaufpreis.value=kaufpreis;
+if (kaufpreis>5000000)kaufpreis=5000000;document.gnrechner.kaufpreis.value=kaufpreis;
+
+gwert=Math.round(kaufpreis);
+
+
+
+/* Geschäftswert */
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+50*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+
+grundschuld=Math.round(auslesen(document.gnrechner.grundschuld.value));
+document.gnrechner.grundschuld.value=grundschuld;
+
+
+if (gwert==0 && grundschuld==0)
+{
+alert("Keine Berechnung möglich!\n\nGeben Sie den Kaufpreis und / oder die Grundschuld ein!\n\n");
+return;
+}
+
+
+
+/* Grundbuchkosten */
+if (grundschuld<=500)gkosten=15;
+if (grundschuld>500 && grundschuld<=2000)gkosten=15+4*Math.round((grundschuld-500)/500.1+0.5);
+if (grundschuld>2000 && grundschuld<=10000)gkosten=27+6*Math.round((grundschuld-2000)/1000.1+0.5);
+if (grundschuld>10000 && grundschuld<=25000)gkosten=75+8*Math.round((grundschuld-10000)/3000.1+0.5);
+if (grundschuld>25000 && grundschuld<=50000)gkosten=115+10*Math.round((grundschuld-25000)/5000.1+0.5);
+if (grundschuld>50000 && grundschuld<=200000)gkosten=165+27*Math.round((grundschuld-50000)/15000.1+0.5);
+if (grundschuld>200000 && grundschuld<=500000)gkosten=435+50*Math.round((grundschuld-200000)/30000.1+0.5);
+if (grundschuld>500000)gkosten=935+80*Math.round((grundschuld-500000)/50000.1+0.5);
+if (grundschuld==0)gkosten=0;
+
+notaranderkonto=Math.round(kkosten);
+if (notaranderkonto<60)notaranderkonto=60;
+if (gwert<=0)notaranderkonto=0;
+
+if (document.gnrechner.check_anderkonto.checked==false)notaranderkonto=0;
+
+document.gnrechner.notaranderkonto.value=notaranderkonto+" "+String.fromCharCode(8364)+" ";
+
+
+auflassung=Math.round(kkosten/2);
+if (auflassung<30)auflassung=30;
+
+if (document.gnrechner.check_vormerkung.checked==false)auflassung=0;
+if (gwert<=0)auflassung=0;
+
+document.gnrechner.auflassung.value=auflassung+" "+String.fromCharCode(8364)+" ";
+
+document.gnrechner.grundschuld_eintrag.value=gkosten+" "+String.fromCharCode(8364)+" ";
+
+grundschuldbestellung=gkosten;
+document.gnrechner.grundschuldbestellung.value=grundschuldbestellung+" "+String.fromCharCode(8364)+" ";
+
+
+notarbestaetigung=Math.round(gkosten*0.3);
+if (gwert<=0)notarbestaetigung=0;
+if (document.gnrechner.check_notarbest.checked==false)notarbestaetigung=0;
+document.gnrechner.notarbestaetigung.value=notarbestaetigung+" "+String.fromCharCode(8364)+" ";
+
+
+umschreibung=kkosten;
+if (umschreibung<60)umschreibung=60;
+document.gnrechner.eigentuemer.value=umschreibung+" "+String.fromCharCode(8364)+" ";
+
+gesamt_grundbuch=Math.round(gkosten+umschreibung+auflassung);
+document.gnrechner.gesamt_grundbuch.value=gesamt_grundbuch+" "+String.fromCharCode(8364)+" ";
+
+beurkundung=Math.round(2*kkosten);
+if (beurkundung<120)beurkundung=120;
+if (gwert<=0)beurkundung=0;
+document.gnrechner.beurkundung.value=beurkundung+" "+String.fromCharCode(8364)+" ";
+
+vollzug=Math.round(kkosten/2);
+if (vollzug<30)vollzug=30;
+if (gwert<=0)vollzug=0;
+
+document.gnrechner.vollzug.value=vollzug+" "+String.fromCharCode(8364)+" ";
+
+gbetreuung=Math.round(gkosten/2);
+if (gbetreuung<30)gbetreuung=30;
+document.gnrechner.betreuung.value=gbetreuung+" "+String.fromCharCode(8364)+" ";
+
+kbetreuung=Math.round(kkosten/2);
+if (kbetreuung<30)kbetreuung=30;
+document.gnrechner.betreuung.value=kbetreuung+" "+String.fromCharCode(8364)+" ";
+
+if (kkosten==0)betreuung=gbetreuung;else betreuung=kbetreuung;document.gnrechner.betreuung.value=betreuung+" "+String.fromCharCode(8364)+" ";
+
+
+zwischensumme_notar=beurkundung+vollzug+betreuung+notaranderkonto+grundschuldbestellung+notarbestaetigung;
+document.gnrechner.zwischensumme_notar.value=zwischensumme_notar+" "+String.fromCharCode(8364)+" ";
+
+mwsteuer=Math.round(zwischensumme_notar*0.19);document.gnrechner.mwsteuer.value=mwsteuer+" "+String.fromCharCode(8364)+" ";
+
+gesamt_notar=zwischensumme_notar+mwsteuer;
+document.gnrechner.gesamt_notar.value=gesamt_notar+" "+String.fromCharCode(8364)+" ";
+
+document.gnrechner.gesamtkosten.value=(gesamt_grundbuch+gesamt_notar)+" "+String.fromCharCode(8364)+" ";
+
+}
+/******************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechnen()">
+<form action="" name="gnrechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Grundbuch, Notarkosten</h1>
+<div id="kopftext">
+Es entstehen Notarkosten bei einer Grundbucheintragung und Notarkosten für die Abwicklung des Kaufvertrags.
+
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Grundbuch Notarkostenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Kaufpreis der Immobilie&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kaufpreis" value="200000" onclick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+Eingetragene Grundschuld&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="grundschuld" value="100000" onclick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Abwicklung &uuml;ber Notaranderkonto</td>
+<td class="checkborder" align="right"><input name="check_anderkonto" style="align:right" class="checkbox" type="checkbox"  onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Auflassungsvormerkung</td>
+<td class="checkborder" align="right"><input name="check_vormerkung" style="align:right" class="checkbox" type="checkbox" checked="checked" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Notarbest&auml;tigung (Rang-Attest)</td>
+<td class="checkborder" align="right"><input name="check_notarbest" style="align:right" class="checkbox" type="checkbox" value="true" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechnen()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Gesamtkosten<br>
+<input class="ausgabe_b" name="gesamtkosten" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+Eintragung der Grundschuld&nbsp;<br>
+<input class="ausgabe" name="grundschuld_eintrag" value="" readonly><br>
+Eigent&uuml;merwechsel&nbsp;<br>
+<input class="ausgabe" name="eigentuemer" value="" readonly><br>
+Auflassungsvormerkung&nbsp;<br>
+<input class="ausgabe" name="auflassung" value="" readonly><br>
+Summe Grundbuch<br>
+<input class="ausgabe_b" name="gesamt_grundbuch" value="" readonly><br><br>
+Beurkundung des Kaufvertrags&nbsp;<br>
+<input class="ausgabe" name="beurkundung" value="" readonly><br>
+Beurkundung der Grundschuld&nbsp;<br>
+<input class="ausgabe" name="grundschuldbestellung" value="" readonly><br>
+Notarbest&auml;tigung&nbsp;<br>
+<input class="ausgabe" name="notarbestaetigung" value="" readonly><br>
+Vollzugsgeb&uuml;hr&nbsp;<br>
+<input class="ausgabe" name="vollzug" value="" readonly><br>
+Betreuungsgeb&uuml;hr&nbsp;<br>
+<input class="ausgabe" name="betreuung" value="" readonly><br>
+Notaranderkonto&nbsp;<br>
+<input class="ausgabe" name="notaranderkonto" value="" readonly><br>
+Zwischensumme&nbsp;<br>
+<input class="ausgabe" name="zwischensumme_notar" value="" readonly><br>
+Mehrwertsteuer auf Notargeb&uuml;hren&nbsp;<br>
+<input class="ausgabe" name="mwsteuer" value="" readonly><br>
+Summe Notargeb&uuml;hren<br>
+<input class="ausgabe_b" name="gesamt_notar" value="" readonly><br><br>
+</div><!-- Detail Ende -->
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+
+Beim Erwerb einer Immobilie entstehen Kosten f&uuml;r den Notar und Kosten f&uuml;r den Eintrag in das Grundbuch. Die Geb&uuml;hren sind im Gerichts- und Notarkostengesetz - GNotKG festgelegt.
+Tragen Sie den Wert des Objekts (Kaufsumme) und, falls die Immobilie mit einem Darlehen oder einem Darlehensanteil finanziert wird, auch den Betrag ein, der als Absicherung f&uuml;r den Finanzierer als Grundschuld im Grundbuch eingetragen werden soll. 
+<p>
+
+Der Gesch&auml;ftswert f&uuml;r die Beurkundung ist der Kaufpreis der Immobilie (oder des Grundst&uuml;cks) <b>und</b> die Maklercourtage. Die einzutragende Grundschuld ist die Finanzierungssumme des Bauprojekts.
+<br>
+Die Kostenbasis f&uuml;r die Geb&uuml;hren ist eine Tabelle mit gestaffelten Betr&auml;gen.
+Diese Tabelle ist in den Rechner integriert. 
+<p>
+Neben den Kosten f&uuml;r Beurkundung, Vollzug, Betreuung etc. werden noch Pauschalen abgerechnet.
+<ul>
+<li>Post-und Telekommunikationspauschale: 20% der Vollzugsgeb&uuml;hr, max. 20&nbsp;&euro;</li>
+<li>Dokumentenpauschale (Farbe): 0,30&nbsp;&euro; je Seite</li>
+<li>Dokumentenpauschale (s/w): 0,15&nbsp;&euro; je Seite</li>
+</ul>
+<p>
+Die Mehrwertsteuer wird nur f&uuml;r die Notarkosten f&auml;llig. Damit Sie nicht &uuml;berrascht werden, sollten Sie f&uuml;r Notar- und Gerichtskosten 3% des Immobilienpreises einplanen.
+
+<h2>&nbsp;Notaranderkonto</h2>
+Das  Notaranderkonto ist eine besondere Form eines Treuhandkontos. Das Anderkonto f&uuml;hrt der Notar auf seinen Namen und verwaltet das auf diesem Konto eingehende Geld treuh&auml;nderisch. Bei Immobiliengesch&auml;ften kann die Darlehensauszahlung auf das
+Anderkonto bereits erfolgen, obwohl das Darlehen noch nicht grundbuchlich abgesichert ist. Der Notar ist verantwortlich f&uuml;r die korrekte Abwicklung. Mit der Zahlung auf das Anderkonto ist der K&auml;ufer formal bereits der Eigent&uuml;mer der Immobilie und muss f&uuml;r die damit verbundenen Verbindlichkeiten (Grundsteuer, Stra&szlig;enreinigung ...) aufkommen. 
+
+<h2>&nbsp;Auflassungsvormerkung</h2>
+Eine Auflassungsvormerkung dient der Sicherung eines Immobiliengesch&auml;fts. Der K&auml;ufer ist erst Eigent&uuml;mer der Immobilie, wenn er als Besitzer im Grundbuch steht. Bis zu diesem Eintrag in das Grundbuch sind aber viele Formalit&auml;ten notwendig. Bis dahin steht aber der <b>Verk&auml;ufer</b> im Grundbuch. Damit es nicht zu &Uuml;berschneidungen kommt, wird der <b>K&auml;ufer</b> sofort mit einem Auflassungsvermerk eingetragen. Der Verk&auml;ufer ist an diesen Eintrag gebunden und kann die Immobilie nicht anderweitig ver&auml;u&szlig;ern!
+
+<h2>&nbsp;Notarbest&auml;tigung</h2>
+Mit der schriftlichen Notarbest&auml;tigung versichert der Notar der Bank die rangrichtige Eintragung der Grundschuld. 
+Diese Best&auml;tigung erm&ouml;glicht eine Darlehensauszahlung bevor die Eintragung im Grundbuch erfolgt ist.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

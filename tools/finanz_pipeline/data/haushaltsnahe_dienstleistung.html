@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>STEUERBONUS | Steuervorteil bei Handwerkerleistungen | Online-Rechner</TITLE>
+<META NAME="description" CONTENT="Haushaltsnahe Leistungen steuerlich absetzen">
+<META NAME="author" CONTENT="Euphorix">
+<META NAME="Content-Language" CONTENT="de">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/haushaltsnahe_dienstleistung.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/************************************************************************/
+function clear_ausgabe()
+{
+document.stb.mjb.value="";
+document.stb.dlb.value="";
+document.stb.hlb.value="";
+document.stb.sb.value="";
+
+}
+/************************************************************************/
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function rechner()
+{
+mj=auslesen(document.stb.mj.value);
+document.stb.mj.value=mj;
+if (mj>2550)mj=2550;mjb=Math.round(mj/5);document.stb.mjb.value=mjb+" "+String.fromCharCode(8364)+" ";
+
+dl=auslesen(document.stb.dl.value);
+document.stb.dl.value=dl;
+if (dl>20000)dl=20000;dlb=Math.round(dl/5);document.stb.dlb.value=dlb+" "+String.fromCharCode(8364)+" ";
+
+hl=auslesen(document.stb.hl.value);
+document.stb.hl.value=hl;
+if (hl>6000)hl=6000;hlb=Math.round(hl/5);document.stb.hlb.value=hlb+" "+String.fromCharCode(8364)+" ";
+
+document.stb.sb.value=(mjb+dlb+hlb)+" "+String.fromCharCode(8364)+" ";
+}
+/************************************************************************/
+
+// -->
+
+</script>
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="stb">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Steuerbonus, Haushaltsnahe Dienstleistung</h1>
+<div id="kopftext">
+Haushaltsnahe Leistungen steuerlich absetzen.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Haushaltsnahe Dienstleistung</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Minijob<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="mj" value="1000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Dienstleister<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="dl" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Handwerker<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hl" value="8000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen"><br>
+</div>
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Steuerbonus Minijob<br>
+<input class="ausgabe" type="text" name="mjb" value="" readonly><br>
+Steuerbonus Dienstleister<br>
+<input class="ausgabe" type="text" name="dlb" value="" readonly><br>
+Steuerbonus Handwerker<br>
+<input class="ausgabe" type="text" name="hlb" value="" readonly><br>
+<br>
+<b>Steuerersparnis</b><br>
+<input class="ausgabe_b" type="text" name="sb" value="" readonly><br>
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Hinweis</h2>
+Haushaltsnahe Dienstleistungen mindern Ihre Steuerlast. Sie haben eine Putzhilfe auf Minijobbasis? Sie besch&auml;ftigen einen selbst&auml;ndigen Dienstleister in Ihrem Haushalt? Sie lassen Renovierungsarbeiten oder Reparaturen von Handwerkern durchf&uuml;hren? Sie haben Kosten f&uuml;r die Wartung der Heizungsanlage? Ein F&uuml;nftel der Lohnkosten kann bis zu definierten H&ouml;chstbetr&auml;gen direkt von der Steuerlast abgezogen werden. Geben Sie in den Bonusrechner ihre Daten ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+
+Sie ben&ouml;tigen eine Rechnung und die Bezahlung darf nicht bar erfolgen. Die &Uuml;berweisung muss dem Finanzamt (mit Kontoauszug) nachgewiesen werden!
+
+
+
+<h2>Haushaltshilfe Minijob</h2>
+Wenn Sie jemanden mit einem Mini-Job besch&auml;ftigen, sind  die Kosten bis maximal 2.550&nbsp;&euro; anrechenbar. Davon sind 20% als Bonus von der Steuer abziehbar. Der maximale Steuerbonus ist folglich 510&nbsp;&euro;.
+
+
+<h2>Haushaltshilfe Dienstleister</h2>
+Haushaltsnahe Dienstleistungen bis  20.000&nbsp;&euro; werden mit 20% steuerlich subventioniert. Der maximale Steuerbonus ist folglich 4.000&nbsp;&euro;. Die Arbeiten m&uuml;ssen in Ihrem Haushalt durchgef&uuml;hrt werden. Sie k&ouml;nnen z.B. f&uuml;r die gro&szlig;e Party die Speisen durch einen Dienstleister in Ihrer K&uuml;che zubereiten lassen, die Beauftragung eines Catering-Service wird aber nicht steuerlich gef&ouml;rdert.
+
+
+<h2>Handwerkerleistungen</h2>
+Bei den Handwerkerleistungen m&uuml;ssen Sie zwischen Materialkosten und Lohnkosten unterscheiden. Die Lohnkosten sind bis maximal 6.000&nbsp;&euro; anrechenbar. Davon sind 20% als Bonus von der Steuer abziehbar. Der maximale Steuerbonus ist folglich 1.200&nbsp;&euro;. Auch die Anfahrtkosten des Klempners oder der Lieferzuschlag f&uuml;r die neue Waschmaschine kann verrechnet werden.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

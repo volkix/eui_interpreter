@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>PENDLERPAUSCHALE | Entfernungspauschale</TITLE>
+<META NAME="description" CONTENT="Pendlerpauschale für Ihre Steuererklärung aus Entfernung zur Arbeitsstätte und jährlichen Arbeitstagen errechnen. Wieviele Werktage hat Ihr Bundesland?">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/pendlerpauschale.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/******************************************************************/
+function clear_ausgabe()
+{
+document.rechner[3].value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+
+var pendlerpauschale=0.38;
+
+entfernung=auslesen(document.rechner.entfernung.value); document.rechner.entfernung.value=entfernung;
+tage=auslesen(document.rechner.tage.value); document.rechner.tage.value=tage;
+
+
+
+wkosten=tage*entfernung*pendlerpauschale;
+
+
+if (wkosten>4500)
+{
+alert("Der Grenzwert der Pendlerpauschale von 4500 Euro wird überschritten!");
+document.rechner.entfernung.focus();
+return;
+}
+
+document.rechner.wkosten.value=wkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.dat1.value=pendlerpauschale.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.dat3.value=an_pauschbetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=4;i<=6;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+}
+/******************************************************************/
+
+// -->
+</script>
+
+
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form action="" name="rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Pendlerpauschale, Kilometergeld </h1>
+<div id="kopftext">
+Pendlerpauschale für Ihre Steuererklärung aus Entfernung zur Arbeitsstätte und jährlichen Arbeitstagen errechnen. Wieviele Werktage hat Ihr Bundesland?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Pendlerpauschale <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Arbeitsweg&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="entfernung" value="30" onClick="clear_ausgabe()"></td><td class="td2">km</td></tr></table>
+Arbeitstage&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="tage" value="220" onClick="clear_ausgabe()"></td><td class="td2">Tage</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Pendlerpauschale<br>
+<input class="ausgabe_b" type="text" name="wkosten" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+<h2>Rahmendaten</h2>
+Pendlerpauschale : <input  type="text" name="dat1" class="ausgabe_nl" value="" size="4" readonly> pro Kilometer<br>
+Werbungskostenpauschale: <input  type="text" name="dat3" class="ausgabe_nl" value="" size="4" readonly>
+
+<h2>Grundsätzliches</h2>
+Der Fiskus f&ouml;rdert den Weg zur Arbeit mit einer Steuererstattung.
+Die Pendlerpauschale oder Entfernungspauschale betrug bisher 0,30&nbsp;&euro; bis 20km Arbeitsweg und 0,38&nbsp;&euro; ab dem 21km Entfernungskilometer zur Arbeitsst&auml;tte. 
+Ab 2026 ist die Pendlerpauschale 0,38&nbsp;&euro; für jeden Kilometer.
+Es werden nur die vollen Kilometer der einfachen Entfernung ber&uuml;cksichtigt. Es ist f&uuml;r die Berechnung unerheblich, ob Sie zu Fu&szlig; gehen oder einen PKW, &ouml;ffentliche Verkehrsmittel oder das Fahrrad nutzen.
+Tragen Sie Ihre Arbeitswegstrecke und die Arbeitstage ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+
+<h2>Arbeitstage</h2>
+Die Anzahl der <b>Werktage</b> eines Jahres ist in den Bundesl&auml;ndern unterschiedlich, es sind 248 bis 253 Tage. Der <b>Mittelwert von 250 Tagen</b> wird vom Finanzamt toleriert.
+Ziehen Sie Ihre Urlaub- Krankheit- und Fehltage davon ab!
+
+
+<h2>Welches Verkehrsmittel?</h2>
+Es ist unerheblich, welches Verkehrsmittel genutzt wird.
+Wenn Sie &ouml;ffentliche Verkehrsmittel nutzen und der Fahrpreis die Pendlerpauschale &uuml;bersteigt, k&ouml;nnen Sie die h&ouml;heren Kosten statt Pendlerpauschale geltend machen!
+Die Pendlerpauschale ist allerdings auf 4.500&nbsp;&euro; begrenzt.
+<p>
+Jeder Arbeitnehmer oder Selbst&auml;ndige kann die Pendlerpauschale in Anspruch nehmen.
+Bei Fahrgemeinschaften kann <b>jeder</b> f&uuml;r sich die Entfernungspauschale nutzen.
+<p>
+
+
+<h2>Welche Wegstrecke?</h2>
+F&uuml;r die Berechnung der Pauschale ist die einfache Fahrt vom Wohnsitz zur Arbeitsstelle ma&szlig;geblich. 
+Wenn der Antragsteller mehrere Wohnungen hat, muss es der Wohnsitz sein, der sein Lebensmittelpunkt ist.
+Die Strecke darf nur einmal am Tag ber&uuml;cksichtigt werden.
+<br>
+Das Finanzamt erkennt nur die k&uuml;rzeste Wegstrecke an. Wenn allerdings die l&auml;ngere Strecke zeitsparend ist, wird auch diese anerkannt.
+<p>
+
+
+
+<h2>Steuerliche Auswirkung der Pendlerpauschale</h2>
+Die Pendlerpauschale vermindert die Steuerlast. Da jeder Steuerzahler bereits eine Werbungskostenpauschale von 1230&nbsp;&euro; angerechnet bekommt, ist es nur sinnvoll die Entfernungspauschale in die Steuererkl&auml;rung einzutragen, wenn damit diese Werbungskostenpauschale &uuml;berschritten wird.
+<p>
+Falls Sie eine gro&szlig;e Wegstrecke zum Arbeitsplatz haben, ist es sinnvoll einen entsprechenden Steuerfreibetrag in die Lohnsteuerkarte eintragen zu lassen.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

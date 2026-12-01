@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zuzahlung bei Krankheit – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Zuzahlung bei Krankheit</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="zz_rechner" id="zz_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kinder">Anzahl der Kinder</label>
+              <div class="fx-control">
+                <select name="kinder" id="kinder" onchange="clear_ergebnis()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">Bruttoeinkünfte aller Haushaltsangehörigen</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="40000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="40000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€ / Jahr</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="ce" id="ce" value="" onclick="clear_ergebnis()">
+                <span>Chronische Erkrankung</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="partner" id="partner" value="" checked onclick="clear_ergebnis()">
+                <span>Haushalt mit Ehepartner</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto2">Familieneinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto2" id="brutto2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag_p">- Freibetrag Partner</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag_p" id="freibetrag_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag_k">- Freibetrag Kinder</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag_k" id="freibetrag_k" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mbrutto">Berechnungsbasis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mbrutto" id="mbrutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="belastungsgrenze">Belastungsgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="belastungsgrenze" id="belastungsgrenze" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zuzahlung_max">Zuzahlung max</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zuzahlung_max" id="zuzahlung_max" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="berechnungsjahr">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="berechnungsjahr" id="berechnungsjahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Partnerfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Kinderfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Regelsatz SGB XII</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+var detailflag="false";
+
+partnerfreibetrag=rv_bezugsgroesse*0.15;
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=10;i++)safeFormElem(document.zz_rechner, i).value="";
+}
+/******************************************************************/
+
+/******************************************************************/
+function berechne()
+{
+
+
+
+
+	brutto=Math.round(auslesen(document.zz_rechner.brutto.value));document.zz_rechner.brutto.value=brutto.toFixed(0);
+	document.zz_rechner.brutto2.value=brutto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	if (document.zz_rechner.partner.checked==true)pfrei=partnerfreibetrag; else pfrei=0;
+	kfrei=document.zz_rechner.kinder.selectedIndex*kinderfreibetrag;
+	freibetrag=pfrei+kfrei;
+	mbrutto=brutto-freibetrag;
+	if (mbrutto<0)mbrutto=0;
+	document.zz_rechner.freibetrag_p.value=pfrei.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.zz_rechner.freibetrag_k.value=kfrei.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	
+	document.zz_rechner.mbrutto.value=mbrutto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+	if (document.zz_rechner.ce.checked==true)
+	{belastung=mbrutto*0.01;document.zz_rechner.belastungsgrenze.value="1 % ";}
+	else 
+	{belastung=mbrutto*0.02;document.zz_rechner.belastungsgrenze.value="2 % ";};	
+	
+
+
+
+document.zz_rechner.zuzahlung_max.value=belastung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.berechnungsjahr.value=aktuelles_jahr;
+document.zz_rechner.dat0.value=partnerfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.dat1.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.dat2.value=regelsatz1*12+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=12;i++)safeFormElem(document.zz_rechner, i).value=safeFormElem(document.zz_rechner, i).value.replace(".",",");
+}
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.zz_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.zz_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "zz_rechner", calcId: "zuzahlungsrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

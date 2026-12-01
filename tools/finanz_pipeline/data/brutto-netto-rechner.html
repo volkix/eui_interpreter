@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>Brutto Netto Rechner, Gehaltsrechner</title>
+<META name="robots" content="index, follow">
+<META name="description" content="Berechnen Sie mit dem Gehaltsrechner / Brutto Netto Rechner schnell auf einer Seite den Nettolohn. Wie hoch sind Steuern und Sozialabgaben?">
+<meta name="keywords" content="Brutto Netto Rechner, Gehaltsrechner, Lohnrechner, Gehalt, 2025, 2026, 2027">
+<meta http-equiv="expires" content="0">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/brutto-netto-rechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript">
+
+var kalenderjahr=2025;
+
+var bl=true;
+var ZKF;
+var LZZ;
+var RV_FLAG=true;
+var ALV_FLAG=true;
+var KV_FLAG=true;
+var AGZ_FLAG=false;
+var agz=0;
+
+var KZTAB;
+var STKL=4;
+var LSTLZZ=0;
+var ST, SOLZLZZ;
+var HEY1=0;
+var HEY2=1;
+var ZTABFB=0;
+var KFB=0;
+var BK=0;
+
+var VS_JAHRESBRUTTO=0;
+var JAHRESBRUTTO=0;
+var ARBGRENZ;
+var KPGRENZ;
+
+var PVS=0.01; /*Sachsen Pflegeversicherung +1%*/
+var GLU; 
+
+var PFZ=true;
+var kindervorhanden;
+var Kinderfreibetrag=5808;
+var grundfrei;
+var entlastungsfreibetrag;
+var ALV;
+var steuerjahr=2020;
+var faktor=1;
+var tflag=false;
+var ANP=0;
+var BULAND=1;
+
+var brutto=0;
+
+var split=1;
+var PKVANTEIL=0;
+var PPVANTEIL=0;
+var jetzt=new Date();
+var aktuelles_jahr=jetzt.getFullYear();
+var jg=1960;
+
+var agzuschuss_kv=0;
+
+var glossarflag=false;
+var AKVZ=0; /* Zusatzbeitrag KV ab 2015 */
+var geburtsjahr=1980;
+var detailflag="false";
+var PV_FLAG=0; 
+
+
+/************************************************************************/
+function berechnen()
+{
+if (document.grechner.steuerjahr.selectedIndex==0)kalenderjahr=2027;
+if (document.grechner.steuerjahr.selectedIndex==1)kalenderjahr=2026;
+if (document.grechner.steuerjahr.selectedIndex==2)kalenderjahr=2025;
+
+if (document.grechner.steuerjahr.selectedIndex==0)steuer2027();
+if (document.grechner.steuerjahr.selectedIndex==1)steuer2026();
+if (document.grechner.steuerjahr.selectedIndex==2)steuer2025();
+}
+
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+function steuer2025()
+{
+jahresanzeige=2025;
+steuerjahr=2025;
+entlastungsfreibetrag=4260; /*Freibetrag für das erste Kind*/
+
+ARBGRENZ=8050;
+KPGRENZ=5512.50;
+KVPFLICHT=73800;
+Kinderfreibetrag=9600;
+ANP=1230;
+GLU=520;
+
+/* Kenndaten aus PAP2025 */
+KVSATZAN=0.073;
+KVSATZAG=0.073+0.0125;
+PVSATZAN=0.018;
+PVSATZAG=0.018;
+PVZSATZ=0.006;
+RVSATZAN=0.093;
+RVSATZAG=0.093;
+AVSATZAN=0.013;
+AVSATZAG=0.013;
+W1STKL5=13785
+W2STKL5=34240;
+W3STKL5=222260;
+
+pfz_status();
+
+berechne();
+}
+
+
+
+/********************************************************************************/
+function steuer2026()
+{
+jahresanzeige=2026;
+steuerjahr=2026;
+entlastungsfreibetrag=4260; /*Freibetrag für das erste Kind*/
+
+ARBGRENZ=8450;
+KPGRENZ=5812.50;
+KVPFLICHT=77400;
+Kinderfreibetrag=9756;
+ANP=1230;
+GLU=520;
+
+/* Kenndaten aus */
+KVSATZAN=0.073;
+KVSATZAG=0.073+0.0125;
+PVSATZAN=0.018;
+PVSATZAG=0.018;
+PVZSATZ=0.006;
+RVSATZAN=0.093;
+RVSATZAG=0.093;
+AVSATZAN=0.013;
+AVSATZAG=0.013;
+W1STKL5=14071
+W2STKL5=34939;
+W3STKL5=222260;
+
+pfz_status();
+
+
+berechne();
+}
+
+
+/********************************************************************************/
+function steuer2027()
+{
+jahresanzeige=2027;
+steuerjahr=2027;
+entlastungsfreibetrag=4260; /*Freibetrag für das erste Kind*/
+
+ARBGRENZ=8850;
+KPGRENZ=6375;
+KVPFLICHT=84150;
+Kinderfreibetrag=9756;
+ANP=1430;
+GLU=520;
+
+/* Kenndaten aus */
+KVSATZAN=0.073;
+KVSATZAG=0.073+0.0125;
+PVSATZAN=0.018;
+PVSATZAG=0.018;
+PVZSATZ=0.009;
+RVSATZAN=0.093;
+RVSATZAG=0.093;
+AVSATZAN=0.013;
+AVSATZAG=0.013;
+W1STKL5=14071
+W2STKL5=34939;
+W3STKL5=222260;
+
+pfz_status();
+
+
+berechne();
+}
+
+
+
+
+/********************************************************************************/
+function pfz_status()
+{
+
+/* Sonderfall für Sachsen Erhöhte Pflegeversicherung um 1%*/
+
+PVS=0;
+if (document.grechner.bundesland.selectedIndex==13)PVS=0.01;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function clear_ausgabe()
+{
+for (i=11;i<=14;i++)document.grechner[i].value="";
+for (i=16;i<=36;i++)document.grechner[i].value="";
+
+
+PV_FLAG=1;
+
+/*****************************************************************/
+
+/* Kinder */
+
+if (parseFloat(document.grechner.kifrei.value)>0 && document.grechner.selectstkl.value==5)
+{
+alert("In der Steuerklasse 5 gibt es keine Kinderfreibeträge!\nDer Wert wird auf 0 gesetzt");
+document.grechner.kifrei.selectedIndex=0;
+}
+
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+var LSTJAHR;
+var MONATSBRUTTO;
+
+AKVZ=auslesen(document.grechner.kvz.value);
+document.grechner.kvz.value=AKVZ.toFixed(2);
+
+AKVZ=AKVZ/2;
+
+/******************************************************/
+
+/********* Pflegeversicherung Anzahl Kinder ******************************/
+if (parseFloat(document.grechner.anzahl_kinder.value)>0)PVZSATZ=0;
+
+
+if (document.grechner.steuerjahr.selectedIndex>=0)
+{
+if (document.grechner.anzahl_kinder.value==1)PVSATZAN=0.018;
+if (document.grechner.anzahl_kinder.value==2)PVSATZAN=0.0155;
+if (document.grechner.anzahl_kinder.value==3)PVSATZAN=0.013;
+if (document.grechner.anzahl_kinder.value==4)PVSATZAN=0.0105;
+if (document.grechner.anzahl_kinder.value>=5)PVSATZAN=0.008;
+}
+
+/* Kinderlos und unter 23 Jahre kein PV-Zusatzbeitrag */
+
+//if (document.grechner.anzahl_kinder.selectedIndex==0)PVZSATZ=0;
+if (document.grechner.anzahl_kinder.selectedIndex==1)PVZSATZ=0;
+
+
+/****************************************************************/
+
+/******************************************************/
+
+
+BULAND=document.grechner.bundesland.selectedIndex + 1;
+switch(BULAND)
+	{
+	case 1:KISTEU=0.08;break; /* Baden-Württemberg */
+	case 2:KISTEU=0.08;break; /* Bayern */
+	case 3:KISTEU=0.09;break; /* Berlin-West */
+	case 4:KISTEU=0.09;break; /* Berlin-Ost */	
+	case 5:KISTEU=0.09;break; /* Brandenburg */
+	case 6:KISTEU=0.09;break; /* Bremen */
+	case 7:KISTEU=0.09;break; /* Hamburg */
+	case 8:KISTEU=0.09;break; /* Hessen */
+	case 9:KISTEU=0.09;break; /* Mecklemburg-Vorp. */
+	case 10:KISTEU=0.09;break; /* Niedersachsen */
+	case 11:KISTEU=0.09;break; /* Nordrhein-Westfalen */
+	case 12:KISTEU=0.09;break; /* Rheinland-Pfalz */
+	case 13:KISTEU=0.09;break; /* Saarland */
+	case 14:KISTEU=0.09;break; /* Sachsen */
+	case 15:KISTEU=0.09;break; /* Sachsen-Anhalt */
+	case 16:KISTEU=0.09;break; /* Schleswig-Holstein */
+	case 17:KISTEU=0.09;break; /* Thüringen */
+}
+
+HEY1=0;
+
+
+MONATSBRUTTO=auslesen(document.grechner.lohn.value);
+
+brutto=MONATSBRUTTO;
+
+if (MONATSBRUTTO<=0)
+{
+alert("Sie haben kein Bruttoeinkommen eingegeben.\nEs wird ein Mindestbetrag von 10 Euro eingestellt");
+MONATSBRUTTO=10;
+}
+document.grechner.lohn.value=MONATSBRUTTO.toFixed(2);
+
+
+MONATSBRUTTO=MONATSBRUTTO;
+document.grechner.steuerbrutto.value=MONATSBRUTTO.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+MONATSBRUTTO=MONATSBRUTTO*100;/* mit Cent weiterrechnen */
+
+ZKF=parseFloat(document.grechner.kifrei.value);
+
+if (ZKF<=0)ZKF=0;
+
+LZZ=2;
+STKL=document.grechner.selectstkl.selectedIndex + 1;
+
+if ((document.grechner.selectstkl.selectedIndex==1)&&(document.grechner.kifrei.selectedIndex<1))
+
+{
+alert("Steuerklasse II ist für Alleinerziehende. Sie müssen Kinderfreibetrag wählen!");
+document.grechner.kifrei.focus();
+return;
+}
+
+
+
+if (document.grechner.kistja.checked==false)KISTEU=0;
+
+JAHRESBRUTTO = Math.floor((MONATSBRUTTO) * 12)/100; /*Steuerrelevant*/
+VS_JAHRESBRUTTO = Math.floor(MONATSBRUTTO * 12)/100; /*Vorsorgerelevant*/
+
+
+MZTABFB();
+MLSTJAHR();
+LSTJAHR=Math.floor(ST);  
+LSTLZZ=Math.floor(LSTJAHR*100/12);
+
+if (ZKF > 0) 
+	{
+	ZTABFB = ZTABFB + KFB;
+	MLSTJAHR();
+	MSOLZ(ST);
+	}
+	else
+		MSOLZ(LSTJAHR);
+
+soli=Math.floor(SOLZLZZ)/100;document.grechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+lohnsteuer=Math.floor(LSTLZZ)/100;document.grechner.lohnst.value=lohnsteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kirchensteuer=Math.floor(100*BK*KISTEU/100)/100;
+document.grechner.kist.value=kirchensteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sozab();
+
+
+/* Punkt in Komma wandeln */
+
+for (i=0;i<=9;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+for (i=11;i<=36;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+document.grechner[19].value=document.grechner[19].value.replace(".",",");
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+/* Ermittlung der festen Tabellenfreibeträge (ohne Vorsorgepauschale) */
+function MZTABFB()
+{
+
+	var RB;
+	KZTAB = 1;SAP = 0;HFB = 0;
+
+	switch(STKL)
+	{
+	case 1:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 2:
+	HFB = entlastungsfreibetrag;SAP = 36;
+	KFB = ZKF * Kinderfreibetrag;
+	break;
+
+	case 3:
+	KZTAB = 2;SAP=36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 4:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag/ 2;	
+	
+	break;
+	case 5: 
+	KFB = 0;SAP=36;
+	break;
+	case 6:
+	ANP=0;KFB = 0;
+	break;
+}
+
+
+ZTABFB = HFB + ANP + SAP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function MLSTJAHR() /* Ermittlung der Jahreslohnsteuer */
+{
+var ZVE, VSP, x, rund;
+
+VSP=VS2010();
+ZVE = JAHRESBRUTTO - ZTABFB - VSP;
+	if (ZVE < 1)
+		{ZVE = 0;x = 0;}
+	else
+		{
+		rund = ZVE / KZTAB;
+		x=Math.floor(rund); 
+		HEY1=x;
+	}
+
+if (STKL < 5) ST=steuerberechnung(x);
+else 
+ST=mst5_6(x);
+ST=ST*KZTAB;
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function VS2010()
+{
+
+
+if (STKL==3)VSK=3000;else VSK=1900;
+VP1=VS_JAHRESBRUTTO;if (VP1>KPGRENZ*12)VP1=KPGRENZ*12;
+VP2=VS_JAHRESBRUTTO;if (VP2>ARBGRENZ*12)VP2=ARBGRENZ*12;
+
+
+x=VP1*((7.0+AKVZ+(PVSATZAN+PVZSATZ+PVS/2)*100)/100);
+y=VP1*0.12;if (y>VSK)y=VSK;
+
+/*krankenversichert*/
+VSP_1=Math.max(x,y)
+
+/*rentenversichert, Anteil 2010 20% Steigerung um 2% bis 2025 */
+if (RV_FLAG==true)VSP_2=VP2*(RVSATZAN+RVSATZAG)*(20+(steuerjahr-2010)*2)/100;else VSP_2=0;
+
+/* Beiträge zur Rentenversicherung sollen bereits ab 2023 vollständig steuerlich absetzbar sein */
+if (RV_FLAG==true)VSP_2=VP2*(RVSATZAN+RVSATZAG)*0.5;else VSP_2=0;
+
+
+/* aufrunden */
+VSP=Math.ceil(VSP_1+VSP_2);
+
+return VSP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function mst5_6(x) /* Lohnsteuer für die Steuerklassen V und VI */
+{
+
+	var zzx,zx,ST,VERGL,HOCH;
+	zzx = x;
+	if (zzx > W2STKL5) 
+		{
+		zx = W2STKL5;
+		ST=UP56(zx);
+		ST = Math.floor(ST + (Math.min(zzx,W3STKL5) - W2STKL5) * 0.42);
+		ST = Math.floor(ST + Math.max(zzx-W3STKL5,0) * 0.45);
+		}
+	else
+	{
+		zx = zzx;
+		ST=UP56(zx);
+		if (zzx > W1STKL5)
+		{
+			  VERGL = ST;
+			  zx = W1STKL5;
+			  ST=UP56(zx);
+			  HOCH = Math.floor(ST + (zzx -W1STKL5) * 0.42);
+			  if (HOCH < VERGL)
+			  	ST = HOCH;
+			  else 
+			  	ST = VERGL;
+		}
+	}
+	
+	return ST;	
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function UP56(zx)
+{
+var ST,ST1,ST2,x,mist,diff;
+
+
+	x = zx * 1.25;
+	ST=steuerberechnung(x); 
+	ST1 = ST;
+	x = zx * 0.75;
+	ST=steuerberechnung(x); 
+	ST2 = ST;
+	diff = (ST1 - ST2) * 2;
+
+	mist = Math.floor(zx * 0.14);
+
+if (mist > diff) 
+		ST = mist;
+	else
+		ST = diff;
+	return ST;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function MSOLZ(JBMG)
+{
+var JW, SOLZFREI;
+var SOLZJ, SOLZMIN;
+
+
+
+if (steuerjahr==2025)
+{
+s1=19950; 
+s2=0.119
+}
+
+if (steuerjahr>=2026)
+{
+s1=20350; 
+s2=0.119
+}
+
+	SOLZFREI = s1 * KZTAB;
+
+	if (JBMG > SOLZFREI)
+	{
+	SOLZJ =Math.floor(JBMG * 5.5)/100;
+	SOLZMIN = (JBMG - SOLZFREI) * s2;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	JW = SOLZJ * 100; 
+
+	JW=Math.round(JW); 
+
+	SOLZLZZ=Math.floor(JW/12);
+	}
+	else SOLZLZZ = 0;
+
+	if (HEY2 > 0) 
+	{
+	JW = JBMG * 100;
+	BK=Math.floor(JW/12);
+	}
+	else BK = 0;
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function steuerberechnung(x)
+{
+
+if (steuerjahr==2025)
+{
+grundfrei=12096;
+if (x < grundfrei+1)ST = 0;
+
+else if (x < 17444){y = (x - grundfrei) / 10000;
+ST = (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+ST=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+ST = x * 0.42 - 10911.92;
+
+else ST = x * 0.45 - 19246.67;
+return Math.floor(ST)}
+
+
+
+
+if (steuerjahr==2026)
+{
+grundfrei=12348;
+if (x < grundfrei+1)ST = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+ST = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+ST=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+ST = x * 0.42 - 11135.63;
+
+else ST = x * 0.45 - 19470.38;
+return Math.floor(ST)}
+/******************************************************/
+
+
+
+/*  2027 */
+if (steuerjahr==2027)
+{
+grundfrei=12564;
+
+if (x < grundfrei+1)ST = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+ST = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+ST=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+ST = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+ST = x * 0.45 - 18741.70;
+
+else ST = x * 0.47 - 24341.68;
+
+return Math.floor(ST)}
+/***************************************************************/
+
+}
+
+/********************************************************************************/
+
+/********************************************************************************/
+function sozab()
+{
+var sum_steuer=0;
+
+var RVBRUTTO=0;
+var KVBRUTTO=0;
+
+var monatsnetto=0;
+brutto=parseFloat(document.grechner.lohn.value);
+
+KVBRUTTO=brutto; if (brutto>KPGRENZ)KVBRUTTO=KPGRENZ;
+RVBRUTTO=brutto; if (brutto>ARBGRENZ)RVBRUTTO=ARBGRENZ;
+
+
+
+/* Arbeitnehmeranteil Rentenversicherung und Arbeitslosenversicherung */
+
+rent=RVBRUTTO*RVSATZAN
+rent=Math.round(rent*100)/100;
+document.grechner.rent.value=rent.toFixed(2)+" "+String.fromCharCode(8364)+" "
+
+
+arblo=RVBRUTTO*AVSATZAN;
+arblo=Math.round(arblo*100)/100;
+document.grechner.arblo.value=arblo.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Arbeitnehmeranteil Krankenversicherung. KV runden, Zusatzbeitrag runden und erst dann addieren */
+if (KV_FLAG==true)gkv_beitrag=KVBRUTTO*(KVSATZAN+AKVZ/100);
+else gkv_beitrag=0;
+
+gkv_beitrag=Math.round(gkv_beitrag*100)/100;
+document.grechner.krank.value=gkv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Arbeitnehmeranteil Pflegeversicherung */
+if (KV_FLAG==true)gpv_beitrag=KVBRUTTO*(PVSATZAN+PVZSATZ+PVS/2)+0.001; else gpv_beitrag=0;
+gpv_beitrag=Math.round(gpv_beitrag*100)/100;
+document.grechner.pfleg.value=gpv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+sum_steuer=lohnsteuer+soli+kirchensteuer;
+
+if (KV_FLAG==true)sum_soz=gkv_beitrag+gpv_beitrag+rent+arblo;
+else sum_soz=rent+arblo+PKVANTEIL-agzuschuss_kv;
+
+summezuschuss=agzuschuss_kv;
+
+/* brutto wieder herstellen*/
+brutto=parseFloat(document.grechner.lohn.value);
+
+monatsnetto=Math.round((brutto-sum_steuer-sum_soz)*100)/100;
+
+
+
+if (KV_FLAG==true)auszahlung=monatsnetto;
+
+
+
+document.grechner.berechnungsjahr.value=jahresanzeige;
+
+
+
+/**********************************************************************************************/
+
+
+if (KV_FLAG==true)document.grechner.netto.value=monatsnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+brutto=parseFloat(document.grechner.lohn.value);
+psteuab=Math.round(1000*sum_steuer/brutto)/10;
+document.grechner.sum_steuer.value=sum_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psteuab.value="("+psteuab+"%)"; 
+
+
+
+
+psozab=Math.round(1000*sum_soz/brutto)/10;
+
+
+document.grechner.sum_soz.value=sum_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psozab.value="("+psozab+"%)";
+
+
+/* Eckdaten ausgeben */
+
+document.grechner.dat1.value=KPGRENZ*12+" "+String.fromCharCode(8364)+" oder "+KPGRENZ.toFixed(2)+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat2.value=ARBGRENZ*12+" "+String.fromCharCode(8364)+" oder "+ARBGRENZ+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat11.value=KVPFLICHT+" "+String.fromCharCode(8364)+" ";
+
+
+document.grechner.dat7.value="("+(100*(KVSATZAN)).toFixed(2)+"% + "+ AKVZ.toFixed(2)+"%"+")";
+document.grechner.dat8.value="("+(100*(PVSATZAN+PVS/2+PVZSATZ)).toFixed(2)+"%)";
+
+
+document.grechner.dat9.value="("+(100*(RVSATZAN)).toFixed(2)+"%"+")";
+document.grechner.dat10.value="("+(100*(AVSATZAN)).toFixed(2)+"%"+")";
+
+
+document.grechner.grundfreibetrag.value=grundfrei+" "+String.fromCharCode(8364)+" ";
+document.grechner.kinderfreibetrag.value=Kinderfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.grechner.entlastung_alleinerziehend.value=entlastungsfreibetrag+" "+String.fromCharCode(8364)+" ";
+
+
+/* Der Entlastungsbetrag von 240 ¤ pro Kind ab dem 2. Kind */
+
+
+if (steuerjahr>=2020)efr2020=2100;else efr2020=0;
+x=Math.floor(document.grechner.kifrei.value);
+if (x>=2)efr=efr2020+(x-1)*240;else efr=0;
+
+}
+
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grechner.detailbutton.value="Abzüge ausblenden";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grechner.detailbutton.value="Abzüge anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+</script>
+
+
+<script type="text/javascript" src="datenschutz.js"></script>
+
+</head>
+
+<body onLoad="steuer2027()">
+<form name="grechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Einfacher Brutto Netto Rechner</h1>
+
+
+Berechnen Sie mit diesem Brutto Netto Rechner schnell auf nur einer Seite Ihren Nettolohn. Wie hoch sind Steuern und Sozialabgaben.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Brutto Netto Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Ihr Bruttolohn<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="lohn" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Kinderfreibeträge<br>
+<select class="eingabe" name="kifrei" size="1" onChange="clear_ausgabe()">
+<option value="0" selected="selected">---&nbsp;</option><option value="0.5">0,5&nbsp;</option><option value="1">1,0&nbsp;</option><option value="1.5">1,5&nbsp;</option><option value="2">2,0&nbsp;</option><option value="2.5">2,5&nbsp;</option><option value="3">3,0&nbsp;</option><option value="3.5">3,5&nbsp;</option><option value="4">4,0&nbsp;</option><option value="4.5">4,5&nbsp;</option><option value="5">5,0&nbsp;</option><option value="5.5">5,5&nbsp;</option><option value="6">6,0&nbsp;</option>
+</select>
+
+
+Ihre Steuerklasse<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onChange="clear_ausgabe()"><option value="1">I&nbsp;&nbsp;</option><option value="2">II&nbsp;&nbsp;</option><option value="3">III&nbsp;&nbsp;</option><option value="4">IV&nbsp;&nbsp;</option><option value="5">V&nbsp;&nbsp;</option><option value="6">VI&nbsp;&nbsp;</option>
+</select><br>
+
+Kinder
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ausgabe()"> 
+<option value="0">nein&nbsp;</option>
+<option value="1">ja&nbsp;</option>
+<optgroup label="Kinder unter 25 Jahre" id="kinder25">
+<option value="1">1&nbsp;</option> 
+<option value="2">2&nbsp;</option> 
+<option value="3">3&nbsp;</option> 
+<option value="4">4&nbsp;</option>  
+<option value="5">5 oder mehr&nbsp;</option>  
+</optgroup>
+</select>
+
+
+
+Arbeitsplatz in<br>
+
+<select  class="eingabe" name="bundesland" size="1" onChange="clear_ausgabe()"> 
+<option value="01">Baden-W&uuml;rttemberg&nbsp;</option> 
+<option value="02">Bayern&nbsp;</option> 
+<option value="03">Berlin-West&nbsp;</option> 
+<option value="04">Berlin-Ost&nbsp;</option> 
+<option value="05">Brandenburg&nbsp;</option> 
+<option value="06">Bremen&nbsp;</option> 
+<option value="07">Hamburg&nbsp;</option> 
+<option value="08">Hessen&nbsp;</option> 
+<option value="09">Mecklenburg-Vorpom.&nbsp;</option> 
+<option value="10">Niedersachsen&nbsp;</option> 
+<option value="11">Nordrhein-Westfalen&nbsp;</option> 
+<option value="12">Rheinland-Pfalz&nbsp;</option> 
+<option value="13">Saarland&nbsp;</option> 
+<option value="14">Sachsen&nbsp;</option> 
+<option value="15">Sachsen-Anhalt&nbsp;</option> 
+<option value="16">Schleswig-Holstein&nbsp;</option> 
+<option value="17">Th&uuml;ringen&nbsp;</option> 
+</select>
+
+<br>
+Zusatzbeitrag (GKV 14,6%)<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="kvz" value="2,9 % " onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Kirchensteuer</td>
+<td class="checkborder" align="right"><input name="kistja" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr><tr id="akb_e" style="display:none;">
+</tr></table>
+<p><br>
+
+
+<b>Abrechnungszeitraum</b><br>
+<select class="eingabe" name="steuerjahr" size="1" onChange="clear_ausgabe()">
+<option>2027&nbsp;</option>
+<option>2026&nbsp;</option>
+<option>2025&nbsp;</option>
+</select>
+
+
+<input class="button" type="button" value="berechnen" onclick="berechnen()">
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<!--Steuerbrutto<br-->
+<input type="hidden" name="steuerbrutto" value="" readonly><br>
+
+Steuerbelastung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="psteuab" value="" readonly><br>
+<input class="ausgabe" name="sum_steuer" value="" readonly><br>
+
+Sozialabgaben <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="psozab" value="" readonly><br>
+<input class="ausgabe" name="sum_soz" value="" readonly><br>
+
+<b>Nettolohn</b><br>
+<input class="ausgabe_b" name="netto" value="" readonly><br>
+
+
+<input type="button" class="button" style="width:99%" id="detailbutton" name="detail" value="Abz&uuml;ge anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+
+
+Lohnsteuer<br>
+<input class="ausgabe" name="lohnst" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" name="kist" value="" readonly><br>
+<p>
+
+
+Krankenversicherung <input style="text-align:left;border:none;background:transparent;width:140px" type="text" name="dat7" value="" readonly><br>
+<input class="ausgabe" name="krank" value="" readonly><br>
+
+
+Pflegeversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat8" value="" readonly><br>
+<input class="ausgabe" name="pfleg" value="" readonly>
+
+
+Rentenversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat9" value="" readonly><br>
+<input class="ausgabe" name="rent" value="" readonly>
+Arbeitslosenversicherung <input style="text-align:left;border:none;background:transparent;width:70px" type="text" name="dat10" value="" readonly><br>
+<input class="ausgabe" name="arblo" value="" readonly><br>
+
+</div> <!-- Ende Detail -->
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+
+
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div style="display:none">
+Netto_normal <input name="netto_normal"><br>
+Steuer_normal <input name="steuer_normal"><br>
+Bonus <input name="bonus12"><br>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="berechnungsjahr" value="" size="5" readonly></h2>
+Bemessungsgrenzen<br>
+Rentenversicherung: <input  type="text" name="dat2" class="ausgabe_nl" value="" size="24" readonly>
+<br>
+Krankenversicherung: <input type="text" name="dat1" class="ausgabe_nl" value="" size="24" readonly>
+<p>
+Versicherungspflichtgrenze: <input class="ausgabe_nl" type="text" name="dat11" value="" readonly>
+<br>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="grundfreibetrag" value="" size="10" readonly>
+<br>
+Kinderfreibetrag: <input class="ausgabe_nl" type="text" name="kinderfreibetrag" value="" size="10" readonly>
+<br>
+Entlastungsbetrag Alleinerziehende (StKl&nbsp;2): <input class="ausgabe_nl" type="text" name="entlastung_alleinerziehend" value="" size="10" readonly>
+
+</div>
+
+
+
+<h2>Grundsätzlich</h2>
+Berechnen Sie mit diesem einfachen Brutto Netto Rechner schnell auf nur einer Seite Ihren Nettolohn. Wie hoch sind Steuern (Lohnsteuer, Solidaritätszuschlag, Kirchensteuer), Sozialabgaben (Rentenversicherung, Krankenversicherung, Arbeitslosenversicherung, Pflegeversicherung)?
+<br>
+Für eine erweiterte Berechnung nutzen Sie meinen <a href="gehaltsrechner.html" style="font-weight:bold">Gehaltsrechner</a> mit geldwerten Vorteil, private Krankenversicherung, betriebliche Altersvorsorge, Steuerfreibetrag, Stundenlohn und Arbeitskammerbeitrag (Bremen, Saarland).
+
+
+
+<h2>Steuerklassen</h2> 
+Lohnsteuerklassen sind notwendig, weil der Arbeitgeber nur den Bruttoarbeitslohn aus einem Arbeitsverh&auml;ltnis kennt und nicht das gesamte Einkommen des Arbeitnehmers. Es gibt 6 Steuerklassen.
+<ul style="list-style:circle;">
+<li><b>I</b> - Ledige ohne Kinder.</li>
+<li><b>II</b> - Ledige Alleinerziehende mit Kindern.</li>
+<li><b>III</b> - Verheirateter wenn der andere Ehegatte Steuerklasse V hat. Nur sinnvoll bei Ehegatten mit sehr unterschiedlichen Einkommen.(Steuernachzahlung m&ouml;glich)</li>
+<li><b>IV</b> - Beide Ehegatten verdienen etwa gleichviel. (Steuererstattung)</li>
+<li><b>V</b> - Verheirateter wenn der andere Ehegatte Steuerklasse III hat.</li>
+<li><b>VI</b> - Nebenverdienst mit zusätzlicher Lohnsteuerkarte. </li>
+</ul>
+Mein <a href="steuerklassenrechner.html">Steuerklassenrechner</a> zeigt Ihnen, welche Steuerklassenkombination f&uuml;r Sie g&uuml;nstiger ist, 3/5 oder 4/4?
+
+
+<h2>Sozialversicherungen</h2> 
+Kinderlose Mitglieder der sozialen Pflegeversicherung m&uuml;ssen einen h&ouml;heren Beitragssatz zahlen, wenn sie &uuml;ber 23 Jahre alt sind.
+<br>
+Ab 2024 wurde der Beitragssatz nach der Kinderzahl differenziert. Ab dem zweiten bis zum fünften Kind unter 25 jahren gibt es einen Abschlag pro Kind. 
+<ul>
+<li>ohne Kinder&nbsp;=&nbsp;4,2% (Arbeitnehmer-Anteil: 2,4%)</li>
+<li>1 Kind&nbsp;=&nbsp;3,6% (lebenslang) (AN-Anteil: 1,8 %)</li>
+<li>2 Kinder&nbsp;=&nbsp;3,35% (Arbeitnehmer-Anteil: 1,55%)</li>
+<li>3 Kinder&nbsp;=&nbsp;3,1% (Arbeitnehmer_Anteil: 1,3%)</li>
+<li>4 Kinder&nbsp;=&nbsp;2,85% (Arbeitnehmer-Anteil: 1,05%)</li>
+<li>5 und mehr Kinder&nbsp;=&nbsp;2,6% (Arbeitnehmer-Anteil: 0,8 %)</li>
+</ul>
+
+<p>
+Sonderregelung in Sachsen. Der Beitrag zur Pflegeversicherung ist f&uuml;r den Arbeitnehmer 0,5% h&ouml;her. Daf&uuml;r haben die Sachsen einen Feiertag mehr ;-)
+
+<h2>Kinderfreibetrag</h2> 
+Der Kinderfreibetrag soll Eltern steuerlich entlasten. Er besteht faktisch aus einem Betreuungsfreibetrag und einem Kinderfreibetrag. Im Jahr 2026 ist der Betreuungsfreibetrag 2.928&nbsp;&euro; und der Kinderfreibetrag 6.828&nbsp;&euro;. In der Summe also 9.756&nbsp;&euro;. Der Kinderfreibetrag steht beiden Elternteilen jeweils zur H&auml;lfte zu.
+<br>
+Der Kinderfreibetrag senkt das zu versteuernde Einkommen. Wenn das <a href="kindergeldrechner.html">Kindergeld</a> h&ouml;her ist als der Steuervorteil bei der Anrechnung des Kinderfreibetrags hat der Kinderfreibetrag keine Auswirkung. Die Berechnung erfolgt erst mit der Einkommensteuererkl&auml;rung durch das Finanzamt. Mein <a href="steuer.html">Steuerrechner</a> macht automatisch diese sogenannte &quot;G&uuml;nstigerpr&uuml;fung&quot;. 
+<br>
+Bei der Kirchensteuer und dem Solidarit&auml;tszuschlags wird der Kinderfreibetrag immer angerechnet!
+
+<h2>Entlastungsbetrag Alleinerziehende, Steuerklasse&nbsp;II</h2> 
+Der Entlastungsbetrag für Alleinerziehende nach § 24b EStG mindert das zu versteuernde Einkommen und senkt somit direkt die Einkommensteuer.
+Der Steuerfreibetrag splittet sich je nach Kinderanzahl auf, 4.260&nbsp;&euro; pro Kalenderjahr für das erste Kind und 240&nbsp;&euro; zusätzlich pro Kalenderjahr für jedes weitere Kind.
+<p>
+
+Um den Freibetrag zu erhalten, müssen Sie folgende Kriterien gleichzeitig erfüllen. 
+<br>
+Kindergeld-Anspruch: Ihnen steht für das Kind Kindergeld oder der steuerliche Kinderfreibetrag zu.
+<br>
+Gemeinsamer Haushalt: Das Kind lebt in Ihrer Wohnung und ist dort mit Haupt- oder Nebenwohnsitz gemeldet.
+<br>
+Alleinstehend: Sie leben mit keiner anderen volljährigen Person in einer Haushaltsgemeinschaft.
+<br>
+Ausnahme: Eigene volljährige Kinder, für die Sie noch Kindergeld erhalten, sind unschädlich.
+<br>
+Wichtig: Sobald ein neuer Partner oder eine andere erwachsene Person (z. B. Großeltern, Freunde) dauerhaft in die Wohnung einzieht, entfällt der Anspruch.
+
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

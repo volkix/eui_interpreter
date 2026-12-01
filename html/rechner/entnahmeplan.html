@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entnahmeplan – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Entnahmeplan</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="e_rechner" id="e_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">Was wollen Sie berechnen?</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="berechnungsart()"><option value="0">Entnahmezeitraum</option><option value="1">Monatlicher Entnahmebetrag</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anlage">Anlagevermögen</label>
+              <div class="fx-control">
+                <input type="text" name="anlage" id="anlage" value="100000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Zinssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="4" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="4" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+<div id="betrag1" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="entnahmebetrag1">Monatlicher Entnahmebetrag</label>
+              <div class="fx-control">
+                <input type="text" name="entnahmebetrag1" id="entnahmebetrag1" value="500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="dauer1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="entnahmedauer1">Entnahmezeitraum</label>
+              <div class="fx-control">
+                <input type="text" name="entnahmedauer1" id="entnahmedauer1" value="10" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="10" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="ma" id="ma" value="" onclick="clear_ergebnis()">
+                <span>Abgeltungssteuer berücksichtigen</span>
+              </label>
+            </div>
+<div id="asteuer_anzeigen" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="steuersatz">Steuersatz</label>
+              <div class="fx-control">
+                <input type="text" name="steuersatz" id="steuersatz" value="26,375" class="vs-number" data-vs-num="1" data-nk="3" data-default-val="26,375" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="freibetrag">Steuerfreibetrag</label>
+              <div class="fx-control">
+                <input type="text" name="freibetrag" id="freibetrag" value="1000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="1000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+<div id="dauer2" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="entnahmedauer2">Entnahmezeitraum</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="entnahmedauer2" id="entnahmedauer2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="betrag2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="entnahmebetrag2">Monatlicher Entnahmebetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="entnahmebetrag2" id="entnahmebetrag2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsertrag">Zinsertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsertrag" id="zinsertrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abgeltungsteuer">Abgeltungsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abgeltungsteuer" id="abgeltungsteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="entnahmebetrag3">Ewige Rente Monatlicher Entnahmebetrag ohne Kapitalverlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="entnahmebetrag3" id="entnahmebetrag3" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+
+var bflag=1;
+var n=0;
+var ap=0;
+var K1=0;
+var K0=0;
+
+/*******************************************************************************/
+
+/*******************************************************************************/
+
+/*******************************************************************************/
+function berechnungsart()
+{
+
+if (document.e_rechner.art.value==0)
+{
+document.getElementById("betrag1").style.display="";
+document.getElementById("betrag2").style.display="none";
+document.getElementById("dauer1").style.display="none";
+document.getElementById("dauer2").style.display="";
+
+}
+if (document.e_rechner.art.value==1)
+{
+document.getElementById("betrag1").style.display="none";
+document.getElementById("betrag2").style.display="";
+document.getElementById("dauer1").style.display="";
+document.getElementById("dauer2").style.display="none";
+
+}
+
+
+clear_ergebnis();
+}
+/*******************************************************************************/
+
+/*******************************************************************************/
+function clear_ergebnis()
+{
+for (i=9;i<=13;i++)safeFormElem(document.e_rechner, i).value="";
+
+if (document.e_rechner.ma.checked==true) document.getElementById("asteuer_anzeigen").style.display=""; else document.getElementById("asteuer_anzeigen").style.display="none";
+}
+/*******************************************************************************/
+
+/*******************************************************************************/
+function berechne()
+{
+
+/*************************************************************************/
+/* Parameter auslesen                                                    */
+/*************************************************************************/
+
+p=auslesen(document.e_rechner.zinssatz.value);document.e_rechner.zinssatz.value=p.toFixed(2);
+if (p==0)p=0.000001;
+
+
+ap=auslesen(document.e_rechner.steuersatz.value);
+if (ap>42)ap=42;
+
+document.e_rechner.steuersatz.value=ap.toFixed(3);
+fb=auslesen(document.e_rechner.freibetrag.value);document.e_rechner.freibetrag.value=fb.toFixed(0);
+	
+if (document.e_rechner.ma.checked==false){ap=0;fb=0};
+
+n=0;
+
+K0=Math.round(auslesen(document.e_rechner.anlage.value));document.e_rechner.anlage.value=K0.toFixed(0);
+
+t=12;
+n=n*t;
+q=1+p/100;
+K1=K0;
+zinssumme=0;zs=0;ii=0;steuern=0;steu=0;
+
+/*************************************************************************/
+/* Kapital berechnen                                                     */
+/*************************************************************************/
+
+for (i=1;i<=n;++i)
+	{
+	saldo=K1*Math.pow(q,1/12);
+	zinsertrag=saldo-K1;
+	ii=ii+1;
+	zs=zs+zinsertrag;
+	steu=0;		
+		
+	if (ii==12&&i<n)
+	{
+	ii=0;st=0;
+	if (zs>fb)steu=ap*(zs-fb)/100;
+	steuern=steuern+steu;
+	zs=0;
+	}
+
+	if (i==n)
+	{
+	if (zs>fb)steu=ap*(zs-fb)/100;
+	steuern=steuern+steu;
+	zs=0;
+	}
+	
+	zinssumme=zinssumme+zinsertrag;
+	K1=K1+zinsertrag-steu;
+	}
+
+
+saldo1=K0+zinssumme-steuern;
+
+/*************************************************************************/
+/* Entnahmebetrag berechnen                                              */
+/*************************************************************************/
+
+if (document.e_rechner.art.value==1)
+{
+	n=Math.round(auslesen(document.e_rechner.entnahmedauer1.value));
+	if (n<1)n=1; 
+	if (n>100)n=1000;	
+	document.e_rechner.entnahmedauer1.value=n.toFixed(0)+" Jahre ";
+	n=n*12;
+
+	r=-saldo1/n;
+
+	do
+		{
+		r=r-1;
+		zinssumme=0;zs=0;ii=0;steuern=0;K1=saldo1;
+
+		for (i=1;i<=n;++i)
+			{
+			saldo=K1*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+			zinsertrag=saldo-r-K1;
+			ii=ii+1;zs=zs+zinsertrag;steu=0;
+			if (ii==12&&i<n)
+				{
+				ii=0;st=0;
+				if (zs>fb)steu=ap*(zs-fb)/100;
+				steuern=steuern+steu;
+				zs=0;
+				}
+
+			if (i==n)
+				{
+				if (zs>fb)steu=ap*(zs-fb)/100;
+				steuern=steuern+steu;
+				zs=0;
+				}
+			zinssumme=zinssumme+zinsertrag;
+			K1=K1+r+zinsertrag-steu;
+			}
+
+		}
+		while (saldo>0);
+
+	document.e_rechner.entnahmebetrag2.value=Math.abs(r).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.e_rechner.entnahmedauer2.value=Math.abs(n/12).toFixed(0);
+}
+
+
+
+/*************************************************************************/
+/* Entnahmedauer berechnen                                               */
+/*************************************************************************/
+
+if (document.e_rechner.art.value==0)
+{
+	r=Math.round(auslesen(document.e_rechner.entnahmebetrag1.value));document.e_rechner.entnahmebetrag1.value=r.toFixed(0);
+	r=r*-1;
+	n=1;
+
+	do
+		{
+		n=n+1;
+		zinssumme=0;zs=0;ii=0;steuern=0;K1=saldo1;
+
+		for (i=1;i<=n;++i)
+			{
+			saldo=K1*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+			zinsertrag=saldo-r-K1;
+			ii=ii+1;
+			zs=zs+zinsertrag;
+			steu=0;
+			
+			if (ii==12&&i<n)
+			{
+			ii=0;st=0;
+			if (zs>fb)steu=ap*(zs-fb)/100;
+			steuern=steuern+steu;
+			zs=0;
+			}
+
+			if (i==n)
+			{
+			if (zs>fb)steu=ap*(zs-fb)/100;
+			steuern=steuern+steu;
+			zs=0;
+			}
+		zinssumme=zinssumme+zinsertrag;
+		K1=K1+r+zinsertrag-steu;
+		}
+
+	if (n>1200)break;
+}
+while (saldo>0);
+
+n=n/12;
+if (n<100)document.e_rechner.entnahmedauer2.value=n.toFixed(1)+" Jahre ";else document.e_rechner.entnahmedauer2.value=">100Jahre"
+}
+
+
+document.e_rechner.abgeltungsteuer.value=steuern.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.e_rechner.zinsertrag.value=Math.abs(zinssumme).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/************************************************************************/
+
+
+/*************************************************************************/
+/* Ewige Rente berechnen */
+
+mz=K0*p/100;
+mr=(mz-(mz-fb)*ap/100)/12-1;
+
+document.e_rechner.entnahmebetrag3.value=mr.toFixed(0)+" "+String.fromCharCode(8364)+" "
+
+/************************************************************************/
+
+
+
+
+
+/*********************** Punkt in Komma wandeln *******************************************/
+
+for (i=0;i<=15;i++)safeFormElem(document.e_rechner, i).value=safeFormElem(document.e_rechner, i).value.replace(".",",");
+}
+
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "e_rechner", calcId: "entnahmeplan", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

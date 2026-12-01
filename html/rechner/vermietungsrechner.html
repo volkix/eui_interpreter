@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vermietungsrechner, Immobilie – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Vermietungsrechner, Immobilie</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="irechner" id="irechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="hauskosten">löschen Haus- oder Wohnungskosten</label>
+              <div class="fx-control">
+                <input type="text" name="hauskosten" id="hauskosten" value="246000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="246000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="grundkosten">Grundstückskosten</label>
+              <div class="fx-control">
+                <input type="text" name="grundkosten" id="grundkosten" value="168000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="168000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="herstellungskosten">Herstellungskosten</label>
+              <div class="fx-control">
+                <input type="text" name="herstellungskosten" id="herstellungskosten" value="49000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="49000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anschaffungskosten">Anschaffungskosten</label>
+              <div class="fx-control">
+                <input type="text" name="anschaffungskosten" id="anschaffungskosten" value="37000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="37000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="eigenkapital">Eigenkapital</label>
+              <div class="fx-control">
+                <input type="text" name="eigenkapital" id="eigenkapital" value="180000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="180000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Darlehen Zinssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="2,15" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2,15" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="tilgung">Darlehen Tilgungssatz</label>
+              <div class="fx-control">
+                <input type="text" name="tilgung" id="tilgung" value="1,75" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1,75" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kaltmiete">Kaltmiete</label>
+              <div class="fx-control">
+                <input type="text" name="kaltmiete" id="kaltmiete" value="1200" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1200" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="werbungskosten">€ / Monat Werbungskosten</label>
+              <div class="fx-control">
+                <input type="text" name="werbungskosten" id="werbungskosten" value="2000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€ / Jahr</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuersatz">Eigener Spitzensteuersatz</label>
+              <div class="fx-control">
+                <input type="text" name="steuersatz" id="steuersatz" value="32" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="32" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="a_satz">Gebäudefertigstellung, steuerliche Abschreibung</label>
+              <div class="fx-control">
+                <select name="a_satz" id="a_satz" onchange="clear_ausgabe()"><option value="0.030">ab 2023 - 3,0%</option><option value="0.020">ab 1925 - 2,0%</option><option value="0.025">Altbauten - 2,5%</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kosten_1">Ihr Ergebnis, grün positiv, rot negativ Bilanz 1.Jahr Bilanz 10.Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kosten_1" id="kosten_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kosten_10">Kosten 10</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kosten_10" id="kosten_10" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="objektkosten">Objektkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="objektkosten" id="objektkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="darlehen">Darlehen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="darlehen" id="darlehen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einnahmen">Einnahmen, Ausgaben Jahresmieteinnahmen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einnahmen" id="einnahmen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kreditkosten">Kreditkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kreditkosten" id="kreditkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgaben">Werbungskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgaben" id="ausgaben" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ea_text">Ea text</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ea_text" id="ea_text" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ea">Ea</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ea" id="ea" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einnahmen_st_1">Einnahmen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einnahmen_st_1" id="einnahmen_st_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="werbungskosten_st_1">Werbungskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="werbungskosten_st_1" id="werbungskosten_st_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschreibung_1">Abschreibung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschreibung_1" id="abschreibung_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsen_1">1.Jahr 10.Jahr Zinsen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsen_1" id="zinsen_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsen_10">Zinsen 10</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsen_10" id="zinsen_10" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zve_1">ZVE</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zve_1" id="zve_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zve_10">Zve 10</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zve_10" id="zve_10" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer_1">Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer_1" id="steuer_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer_10">Steuer 10</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer_10" id="steuer_10" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=0;i<=9;i++)safeFormElem(document.irechner, i).value="";
+clear_ausgabe();
+}
+/******************************************************************/
+
+
+/*****************************************************************/
+function clear_ausgabe()
+{
+
+for (i=12;i<=13;i++)safeFormElem(document.irechner, i).value="";
+for (i=15;i<=33;i++)safeFormElem(document.irechner, i).value="";
+
+
+}
+/*****************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.irechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.irechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************/
+
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+function rechner()
+{
+
+hauskosten=Math.round(auslesen(document.irechner.hauskosten.value));document.irechner.hauskosten.value=hauskosten;
+grundkosten=Math.round(auslesen(document.irechner.grundkosten.value));document.irechner.grundkosten.value=grundkosten;
+z=auslesen(document.irechner.zinssatz.value);document.irechner.zinssatz.value=z;
+t=auslesen(document.irechner.tilgung.value);document.irechner.tilgung.value=t;
+wk=Math.round(auslesen(document.irechner.werbungskosten.value));document.irechner.werbungskosten.value=wk;
+akosten=Math.round(auslesen(document.irechner.anschaffungskosten.value));document.irechner.anschaffungskosten.value=akosten;
+hkosten=Math.round(auslesen(document.irechner.herstellungskosten.value));document.irechner.herstellungskosten.value=hkosten;
+
+document.irechner.objektkosten.value=(hauskosten+grundkosten+akosten+hkosten)+" "+String.fromCharCode(8364)+" ";
+
+
+eigenkapital=Math.round(auslesen(document.irechner.eigenkapital.value));
+if (eigenkapital>(hauskosten+grundkosten+akosten+hkosten))
+{
+alert("Eigenkapital kann nicht höher als der Objektpreis sein!\nDer Wert wird begrenzt");
+eigenkapital=hauskosten+grundkosten;
+}
+document.irechner.eigenkapital.value=eigenkapital;
+
+
+kaltmiete=Math.round(auslesen(document.irechner.kaltmiete.value));document.irechner.kaltmiete.value=kaltmiete;
+
+steuersatz=Math.round(auslesen(document.irechner.steuersatz.value));
+if (steuersatz>42){alert("Steuersatz wird auf 42% begrenzt");steuersatz=42};
+document.irechner.steuersatz.value=steuersatz;
+
+darlehen=hauskosten+grundkosten+akosten+hkosten-eigenkapital;
+document.irechner.darlehen.value=darlehen+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Berechnung Einnahmen / Ausgaben */
+
+kreditkosten=Math.round(darlehen*(t+z)/100);
+document.irechner.kreditkosten.value=kreditkosten+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.irechner.ausgaben.value=wk+" "+String.fromCharCode(8364)+" ";
+
+ausgaben=kreditkosten+wk;
+einnahmen=12*kaltmiete;
+document.irechner.einnahmen.value=einnahmen+" "+String.fromCharCode(8364)+" ";
+document.irechner.einnahmen_st_1.value=einnahmen+" "+String.fromCharCode(8364)+" ";
+
+
+ea=einnahmen-ausgaben;
+if (ea<0)document.irechner.ea_text.value="Verlust";else  document.irechner.ea_text.value="Ertrag";
+document.irechner.ea.value=Math.abs(ea)+" "+String.fromCharCode(8364)+" ";
+
+a_satz=document.irechner.a_satz.value;
+document.irechner.werbungskosten_st_1.value=wk+" "+String.fromCharCode(8364)+" ";
+abschreibung=Math.round((hauskosten+akosten+hkosten)*a_satz);
+document.irechner.abschreibung_1.value=abschreibung+" "+String.fromCharCode(8364)+" ";
+
+
+/* Zinsen 1. Jahr */
+zinsen_1=Math.round(darlehen*z/100);
+document.irechner.zinsen_1.value=zinsen_1+" "+String.fromCharCode(8364)+" ";
+
+zve_1=einnahmen-wk-abschreibung-zinsen_1;
+document.irechner.zve_1.value=zve_1+" "+String.fromCharCode(8364)+" ";
+
+steuer_1=Math.round(zve_1*steuersatz/100);
+if (steuer_1>0)document.irechner.steuer_1.style.color='red';else document.irechner.steuer_1.style.color='green';
+document.irechner.steuer_1.value=Math.abs(steuer_1)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Zinsen 10. Jahr */
+var saldo=darlehen;
+rate=saldo*(z+t)/1200;
+zinssumme=0;
+
+for (i=1;i<=120;i++)
+{
+	zinssumme=zinssumme+saldo*z/1200;
+	tilgung=rate-saldo*z/1200;
+	saldo=saldo-tilgung;
+}
+
+/*
+if (eigenkapital<darlehen)
+if (saldo<=0 && zinsjahr==1){alert("Der Kredit ist bereits vor Ablauf von 10 Jahren getilgt!");return}
+*/
+
+zinsen_10=Math.round(saldo*z/100);
+document.irechner.zinsen_10.value=zinsen_10+" "+String.fromCharCode(8364)+" ";
+
+zve_10=einnahmen-wk-abschreibung-zinsen_10;
+document.irechner.zve_10.value=zve_10+" "+String.fromCharCode(8364)+" ";
+
+steuer_10=Math.round(zve_10*steuersatz/100);
+if (steuer_10>0)document.irechner.steuer_10.style.color='red';else document.irechner.steuer_10.style.color='green';
+document.irechner.steuer_10.value=Math.abs(steuer_10)+" "+String.fromCharCode(8364)+" ";
+
+aufwand_1=Math.round(ea-steuer_1);
+if (aufwand_1<0)
+{
+document.irechner.kosten_1.style.color='red';
+document.irechner.kosten_1.value=Math.abs(aufwand_1)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.irechner.kosten_1.style.color='green';
+document.irechner.kosten_1.value=aufwand_1+" "+String.fromCharCode(8364)+" ";
+}
+
+
+aufwand_10=Math.round(ea-steuer_10);
+if (aufwand_10<0)
+{
+document.irechner.kosten_10.style.color='red';
+document.irechner.kosten_10.value=Math.abs(aufwand_10)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.irechner.kosten_10.style.color='green';
+document.irechner.kosten_10.value=aufwand_10+" "+String.fromCharCode(8364)+" ";
+}
+
+
+
+
+/* Punkt in Komma wandeln */
+
+safeFormElem(document.irechner, 5).value=safeFormElem(document.irechner, 5).value.replace(".",",");
+safeFormElem(document.irechner, 6).value=safeFormElem(document.irechner, 6).value.replace(".",",");
+}
+/*****************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "irechner", calcId: "vermietungsrechner", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

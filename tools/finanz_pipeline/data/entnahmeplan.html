@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ENTNAHMEPLAN, Betrag und Entnahmedauer</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Entnahmeplan-Rechner mit Kapitalverzehr, Altersvorsorge mit Rentenaufstockung durch Anlagekapital. ">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/entnahmeplan.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+
+
+var bflag=1;
+var n=0;
+var ap=0;
+var K1=0;
+var K0=0;
+
+/*******************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/*******************************************************************************/
+
+/*******************************************************************************/
+function berechnungsart()
+{
+
+if (document.e_rechner.art.value==0)
+{
+document.getElementById("betrag1").style.display="";
+document.getElementById("betrag2").style.display="none";
+document.getElementById("dauer1").style.display="none";
+document.getElementById("dauer2").style.display="";
+
+}
+if (document.e_rechner.art.value==1)
+{
+document.getElementById("betrag1").style.display="none";
+document.getElementById("betrag2").style.display="";
+document.getElementById("dauer1").style.display="";
+document.getElementById("dauer2").style.display="none";
+
+}
+
+
+clear_ergebnis();
+}
+/*******************************************************************************/
+
+/*******************************************************************************/
+function clear_ergebnis()
+{
+for (i=9;i<=13;i++)document.e_rechner[i].value="";
+
+if (document.e_rechner.ma.checked==true) document.getElementById("asteuer_anzeigen").style.display=""; else document.getElementById("asteuer_anzeigen").style.display="none";
+}
+/*******************************************************************************/
+
+/*******************************************************************************/
+function berechne()
+{
+
+/*************************************************************************/
+/* Parameter auslesen                                                    */
+/*************************************************************************/
+
+p=auslesen(document.e_rechner.zinssatz.value);document.e_rechner.zinssatz.value=p.toFixed(2);
+if (p==0)p=0.000001;
+
+
+ap=auslesen(document.e_rechner.steuersatz.value);
+if (ap>42)ap=42;
+
+document.e_rechner.steuersatz.value=ap.toFixed(3);
+fb=auslesen(document.e_rechner.freibetrag.value);document.e_rechner.freibetrag.value=fb.toFixed(0);
+	
+if (document.e_rechner.ma.checked==false){ap=0;fb=0};
+
+n=0;
+
+K0=Math.round(auslesen(document.e_rechner.anlage.value));document.e_rechner.anlage.value=K0.toFixed(0);
+
+t=12;
+n=n*t;
+q=1+p/100;
+K1=K0;
+zinssumme=0;zs=0;ii=0;steuern=0;steu=0;
+
+/*************************************************************************/
+/* Kapital berechnen                                                     */
+/*************************************************************************/
+
+for (i=1;i<=n;++i)
+	{
+	saldo=K1*Math.pow(q,1/12);
+	zinsertrag=saldo-K1;
+	ii=ii+1;
+	zs=zs+zinsertrag;
+	steu=0;		
+		
+	if (ii==12&&i<n)
+	{
+	ii=0;st=0;
+	if (zs>fb)steu=ap*(zs-fb)/100;
+	steuern=steuern+steu;
+	zs=0;
+	}
+
+	if (i==n)
+	{
+	if (zs>fb)steu=ap*(zs-fb)/100;
+	steuern=steuern+steu;
+	zs=0;
+	}
+	
+	zinssumme=zinssumme+zinsertrag;
+	K1=K1+zinsertrag-steu;
+	}
+
+
+saldo1=K0+zinssumme-steuern;
+
+/*************************************************************************/
+/* Entnahmebetrag berechnen                                              */
+/*************************************************************************/
+
+if (document.e_rechner.art.value==1)
+{
+	n=Math.round(auslesen(document.e_rechner.entnahmedauer1.value));
+	if (n<1)n=1; 
+	if (n>100)n=1000;	
+	document.e_rechner.entnahmedauer1.value=n.toFixed(0)+" Jahre ";
+	n=n*12;
+
+	r=-saldo1/n;
+
+	do
+		{
+		r=r-1;
+		zinssumme=0;zs=0;ii=0;steuern=0;K1=saldo1;
+
+		for (i=1;i<=n;++i)
+			{
+			saldo=K1*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+			zinsertrag=saldo-r-K1;
+			ii=ii+1;zs=zs+zinsertrag;steu=0;
+			if (ii==12&&i<n)
+				{
+				ii=0;st=0;
+				if (zs>fb)steu=ap*(zs-fb)/100;
+				steuern=steuern+steu;
+				zs=0;
+				}
+
+			if (i==n)
+				{
+				if (zs>fb)steu=ap*(zs-fb)/100;
+				steuern=steuern+steu;
+				zs=0;
+				}
+			zinssumme=zinssumme+zinsertrag;
+			K1=K1+r+zinsertrag-steu;
+			}
+
+		}
+		while (saldo>0);
+
+	document.e_rechner.entnahmebetrag2.value=Math.abs(r).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.e_rechner.entnahmedauer2.value=Math.abs(n/12).toFixed(0);
+}
+
+
+
+/*************************************************************************/
+/* Entnahmedauer berechnen                                               */
+/*************************************************************************/
+
+if (document.e_rechner.art.value==0)
+{
+	r=Math.round(auslesen(document.e_rechner.entnahmebetrag1.value));document.e_rechner.entnahmebetrag1.value=r.toFixed(0);
+	r=r*-1;
+	n=1;
+
+	do
+		{
+		n=n+1;
+		zinssumme=0;zs=0;ii=0;steuern=0;K1=saldo1;
+
+		for (i=1;i<=n;++i)
+			{
+			saldo=K1*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+			zinsertrag=saldo-r-K1;
+			ii=ii+1;
+			zs=zs+zinsertrag;
+			steu=0;
+			
+			if (ii==12&&i<n)
+			{
+			ii=0;st=0;
+			if (zs>fb)steu=ap*(zs-fb)/100;
+			steuern=steuern+steu;
+			zs=0;
+			}
+
+			if (i==n)
+			{
+			if (zs>fb)steu=ap*(zs-fb)/100;
+			steuern=steuern+steu;
+			zs=0;
+			}
+		zinssumme=zinssumme+zinsertrag;
+		K1=K1+r+zinsertrag-steu;
+		}
+
+	if (n>1200)break;
+}
+while (saldo>0);
+
+n=n/12;
+if (n<100)document.e_rechner.entnahmedauer2.value=n.toFixed(1)+" Jahre ";else document.e_rechner.entnahmedauer2.value=">100Jahre"
+}
+
+
+document.e_rechner.abgeltungsteuer.value=steuern.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.e_rechner.zinsertrag.value=Math.abs(zinssumme).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/************************************************************************/
+
+
+/*************************************************************************/
+/* Ewige Rente berechnen */
+
+mz=K0*p/100;
+mr=(mz-(mz-fb)*ap/100)/12-1;
+
+document.e_rechner.entnahmebetrag3.value=mr.toFixed(0)+" "+String.fromCharCode(8364)+" "
+
+/************************************************************************/
+
+
+
+
+
+/*********************** Punkt in Komma wandeln *******************************************/
+
+for (i=0;i<=15;i++)document.e_rechner[i].value=document.e_rechner[i].value.replace(".",",");
+}
+
+
+
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="e_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Entnahmeplan</h1>
+<div id="kopftext">
+Entnahmeplan-Rechner mit Kapitalverzehr, Altersvorsorge mit Rentenaufstockung durch Anlagekapital.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Entnahmeplan</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Was wollen Sie berechnen?<br>
+<select class="eingabe" name="art" size="1"  onChange="berechnungsart()"><option value="0">Entnahmezeitraum&nbsp;</option><option value="1">Monatlicher Entnahmebetrag&nbsp;</option>
+</select><br>
+Anlageverm&ouml;gen <br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="anlage" value="100000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Zinssatz<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="4" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+
+<div id="betrag1">
+Monatlicher Entnahmebetrag&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="entnahmebetrag1" value="500"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="dauer1" style="display:none;">
+Entnahmezeitraum<br>
+<table class="tt"><tr><td><input class="td1" name="entnahmedauer1" value="10"  onClick="clear_ergebnis()"></td><td class="td2">Jahre</td></tr></table>
+</div>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Abgeltungssteuer ber&uuml;cksichtigen</td>
+<td class="checkborder" align="right"><input name="ma" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+
+<div id="asteuer_anzeigen" style="display:none">
+Steuersatz <br>
+<table class="tt"><tr><td><input class="td1" name="steuersatz" value="26,375"  onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Steuerfreibetrag <br>
+<table class="tt"><tr><td><input class="td1" name="freibetrag" value="1000"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+<div id="dauer2">
+Entnahmezeitraum<br>
+<input class="ausgabe_b"  name="entnahmedauer2" value="" readonly><br>
+</div>
+
+
+<div id="betrag2" style="display:none;">
+Monatlicher Entnahmebetrag<br>
+<input class="ausgabe_b"  name="entnahmebetrag2" value="" readonly><br>
+</div>
+
+<p>
+Zinsertrag<br>
+<input class="ausgabe"  name="zinsertrag" value="" readonly><br>
+Abgeltungsteuer<br>
+<input class="ausgabe"  name="abgeltungsteuer" value="" readonly><br>
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<h2>Grunds&auml;tzliches</h2>
+
+Die gesetzliche Rente betr&auml;gt etwa 40% des Bruttoeinkommens. Ohne Zusatzrenten wie z.B. Betriebsrente, Riester, R&uuml;rup u.a. wird es im Alter problematisch.
+<p>
+Sie wollen eine m&ouml;gliche Versorgungsl&uuml;cke schlie&szlig;en?
+Dieser Entnahmeplan ist f&uuml;r alle gedacht, die aus vorhandenem Kapital regelm&auml;&szlig;ige monatliche Zahlungen w&uuml;nschen.
+Sie k&ouml;nnen wahlweise die Dauer der Entnahme oder den monatlichen Entnahmebetrag berechnen. 
+<p>
+
+Eine private Altersvorsorge kann sinnvoll sein. Den Wert des Geldes (Inflation) sollten Sie aber auch beachten. 
+Kapitalanlage als Altersvorsorge &uuml;ber einen langen Zeitraum mit monatliche Sparbeitr&auml;gen anzulegen wird nicht funktionieren. Die Inflationsrate (2,45% Mittelwert 10&nbsp;Jahre) reduziert den Gewinn erheblich. Gewinner sind nur die Versicherungsunternehmen! Eine eigene, bezahlte Immobilie ist die L&ouml;sung f&uuml;r ihr Problem im Alter. 
+
+<h2>Ewige Rente</h2>
+Monatlicher Entnahmebetrag <b>ohne</b> Kapitalverlust<input name="entnahmebetrag3" style="border:none;font-weight:bold;width:1">
+
+
+<h2>Abgeltungsteuer</h2>
+Einnahmen aus Kapitalverm&ouml;gen m&uuml;ssen versteuert werden. Die <b>Kapitalertragssteuer</b> wurde 2009 durch die <b>Abgeltungssteuer</b> ersetzt. Der Steuersatz betr&auml;gt 25% zzgl. Solidarit&auml;tszuschlag. In der Summe ergeben sich 26,375% (ohne Kirchensteuer) f&uuml;r die den Freibetrag &uuml;bersteigenden Zinsgewinne. Es gilt <b>nicht</b> der individuelle Steuersatz!
+<p>
+Der Steuerfreibetrag f&uuml;r Einzelpersonen betr&auml;gt 1.000&nbsp;&euro;, bei gemeinsam Veranlagten verdoppelt sich dieser Betrag. 
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

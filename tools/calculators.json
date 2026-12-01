@@ -1,0 +1,751 @@
+[
+  {
+    "id": "abfindungsrechner",
+    "filename": "abfindungsrechner.html",
+    "title": "Abfindungsrechner, Steuerbelastung",
+    "category": "Steuern & Abgaben",
+    "description": "Welche Nettoabfindung erhalten Sie und wieviel Steuern belasten die Abfindung?"
+  },
+  {
+    "id": "abgabenbelastung-benzin-diesel",
+    "filename": "abgabenbelastung-benzin-diesel.html",
+    "title": "Steuern auf Benzin und Diesel",
+    "category": "Steuern & Abgaben",
+    "description": "Mineralölsteuer, Mehrwertsteuer und CO2 Abgabe sind an Kraftstoffpreisen beteiligt. Berechnen Sie hier die jeweiligen Anteile."
+  },
+  {
+    "id": "abgeltungsteuer",
+    "filename": "abgeltungsteuer.html",
+    "title": "Abgeltungsteuer, Kapitalertragsteuer",
+    "category": "Zinsen & Geldanlage",
+    "description": "Online Berechnung der Abgeltungssteuer (Kapitalertragsteuer) auf Zinsgewinne, Fonds und Aktien"
+  },
+  {
+    "id": "abzinsungsrechner",
+    "filename": "abzinsungsrechner.html",
+    "title": "Abzinsungsrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Geldanlage ohne Risiko. Teilen Sie das Anlagekapital auf!"
+  },
+  {
+    "id": "afa-rechner",
+    "filename": "afa-rechner.html",
+    "title": "Abschreibungsrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Absetzung für Abnutzung (AfA) ist die steuerliche Abschreibung von Wirtschaftsgütern im Nutzungszeitraum."
+  },
+  {
+    "id": "aktivrente",
+    "filename": "aktivrente.html",
+    "title": "Aktivrente-Rechner",
+    "category": "Rente & Vorsorge",
+    "description": "Berechnen Sie die Aktivrente (netto) mit dem einfachen Brutto Netto Rechner schnell auf einer Seite. Wie hoch sind Steuern und Sozialabgaben?"
+  },
+  {
+    "id": "altersteilzeit_beamte",
+    "filename": "altersteilzeit_beamte.html",
+    "title": "Altersteilzeit für Bundesbeamte. Nettogehalt berechnen",
+    "category": "Gehalt & Arbeit",
+    "description": "Altersteilzeitrechner für Bundesbeamte der Besoldungsgruppe A3-A16. Mit Teilzeit gleitend, oder mit Blockmodell früher aus dem aktiven Berufsleben ausscheiden!"
+  },
+  {
+    "id": "altersteilzeitrechner",
+    "filename": "altersteilzeitrechner.html",
+    "title": "Altersteilzeit, Nettogehalt berechnen",
+    "category": "Gehalt & Arbeit",
+    "description": "Altersteilzeit - Mit reduziertem Nettogehalt vorzeitig aus dem Berufsleben ausscheiden."
+  },
+  {
+    "id": "altersvorsorgedepot",
+    "filename": "altersvorsorgedepot.html",
+    "title": "Altersvorsorgedepot-Rechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Einfache Hochrechnung zum Altersvorsorgedepot. Was bringt die staatliche Förderung? Der Rechner ermittelt wie Sparrate, Kosten und Steuern die Altersvorsorge beeinflussen."
+  },
+  {
+    "id": "arbeitslosengeld1",
+    "filename": "arbeitslosengeld1.html",
+    "title": "Arbeitslosengeld 1, ALG-Rechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Wieviel Arbeitslosengeld werden Sie bekommen? 6, 12 oder 24 Monate? Rechnen Sie hier Ihren ALG-Anspruch online aus."
+  },
+  {
+    "id": "arbeitszeitrechner",
+    "filename": "arbeitszeitrechner.html",
+    "title": "Arbeitszeitrechner, Nettoarbeitszeit",
+    "category": "Gehalt & Arbeit",
+    "description": "Wie lange arbeiten Sie täglich. Der Rechner berechnet Ihre reale Arbeitszeit mit Berücksichtigung von Pausen."
+  },
+  {
+    "id": "asylrechner",
+    "filename": "asylrechner.html",
+    "title": "Grundleistung Asyl",
+    "category": "Recht & Sonstiges",
+    "description": "Asylbewerberleistungsgesetz, Geldleistungen für Flüchtlinge und Asylbewerber."
+  },
+  {
+    "id": "autofinanzierung",
+    "filename": "autofinanzierung.html",
+    "title": "Autofinanzierung, Kredit oder Barzahlung",
+    "category": "Kredite & Finanzierung",
+    "description": "Berechnung einer Autofinanzierung mit Anzahlung und Schlussrate. Ermittlung des Restwerts. Lohnt sich Privatleasing?"
+  },
+  {
+    "id": "autokostenvergleich",
+    "filename": "autokostenvergleich.html",
+    "title": "Betriebskosten, lohnt sich ein Elektroauto?",
+    "category": "Gehalt & Arbeit",
+    "description": "Lohnt sich der Kauf eines Neuwagens? Was kostet ein Auto im Monat? Diesel, Benzin und Elektro vergleichen"
+  },
+  {
+    "id": "barwertrechner",
+    "filename": "barwertrechner.html",
+    "title": "Barwertrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Kapitalwertberechnungen mit unterschiedlichen Rahmenbedingungen"
+  },
+  {
+    "id": "bav-rechner",
+    "filename": "bav-rechner.html",
+    "title": "Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen",
+    "category": "Rente & Vorsorge",
+    "description": "Dauerhafter Rentenverlust bei einer Altersvorsorge mit Entgeltumwandlung. Darauf werden Versicherer kaum hinweisen!"
+  },
+  {
+    "id": "brutto-netto-rechner",
+    "filename": "brutto-netto-rechner.html",
+    "title": "Einfacher Brutto Netto Rechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Berechnen Sie mit dem Gehaltsrechner / Brutto Netto Rechner schnell auf einer Seite den Nettolohn. Wie hoch sind Steuern und Sozialabgaben?"
+  },
+  {
+    "id": "buergergeld",
+    "filename": "buergergeld.html",
+    "title": "Bürgergeld, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Berechnen Sie schnell Ihren Anspruch auf Bürgergeld mit dem Rechner. Freibeträge und Schonvermögen! Lohnt sich Arbeit noch?"
+  },
+  {
+    "id": "dispokredit",
+    "filename": "dispokredit.html",
+    "title": "Dispokredit, Dispozinsen",
+    "category": "Kredite & Finanzierung",
+    "description": "Der Dispo-Rechner errechnet die Dispozinsen aus Zinssatz und Überziehungszeitraum. Beachten Sie, das die Zinsen sehr hoch sind."
+  },
+  {
+    "id": "ehegattenunterhalt",
+    "filename": "ehegattenunterhalt.html",
+    "title": "Ehegattenunterhalt",
+    "category": "Familie & Soziales",
+    "description": "Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!"
+  },
+  {
+    "id": "einkommensteuer",
+    "filename": "einkommensteuer.html",
+    "title": "Einkommensteuer, Steuerrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Einkommensteuer nach aktuellen Vorgaben des BMF berechnen. Wie hoch ist der Grenzsteuersatz? Steuerformulare!"
+  },
+  {
+    "id": "elterngeldrechner",
+    "filename": "elterngeldrechner.html",
+    "title": "Elterngeldrechner, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Mit welchem Einkommen können Sie in der Elternzeit rechnen? Elterngeld und Elterngeld Plus aus dem Nettoeinkommen überschlägig berechnen."
+  },
+  {
+    "id": "elternunterhalt",
+    "filename": "elternunterhalt.html",
+    "title": "Elternunterhalt, Leistungspflicht",
+    "category": "Familie & Soziales",
+    "description": "Das Sozialamt beteiligt Kinder an den Kosten wenn das Jahreseinkommen über 100.000 Euro liegt! Berechnen Sie hier, ob Sie an den Unterhaltskosten beteiligt werden."
+  },
+  {
+    "id": "entnahmeplan",
+    "filename": "entnahmeplan.html",
+    "title": "Entnahmeplan",
+    "category": "Zinsen & Geldanlage",
+    "description": "Entnahmeplan-Rechner mit Kapitalverzehr, Altersvorsorge mit Rentenaufstockung durch Anlagekapital."
+  },
+  {
+    "id": "erbschaftsteuer",
+    "filename": "erbschaftsteuer.html",
+    "title": "Erbschaftsteuer, Freibeträge",
+    "category": "Steuern & Abgaben",
+    "description": "Schneller Rechner für Erbschaftsteuer &#10004; Wie hoch sind die Freibeträge? Was bleibt Ihnen netto?"
+  },
+  {
+    "id": "erbscheinrechner",
+    "filename": "erbscheinrechner.html",
+    "title": "Erbscheinrechner, Notar- und Gerichtskosten berechnen",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Wann brauchen Sie einen Erbschein und welche Kosten fallen an."
+  },
+  {
+    "id": "erwerbsminderungsrente",
+    "filename": "erwerbsminderungsrente.html",
+    "title": "Erwerbsminderung, Rente bei Erwerbsminderung",
+    "category": "Rente & Vorsorge",
+    "description": "Wer aus gesundheitlichen Gründen in seiner Arbeitsfähigkeit eingeschränkt ist erhält Erwerbsminderungsrente. Zusatzverdienst möglich!"
+  },
+  {
+    "id": "fahrradleasing",
+    "filename": "fahrradleasing.html",
+    "title": "Fahrradleasing, Lohnumwandlung",
+    "category": "Kredite & Finanzierung",
+    "description": "Ein E-Bike ist eine schöne Sache, aber teuer. Fahrrad leasen, Entgeldumwandlung hilft!"
+  },
+  {
+    "id": "firmenwagenrechner",
+    "filename": "firmenwagenrechner.html",
+    "title": "Firmenwagen, geldwerter Vorteil",
+    "category": "Gehalt & Arbeit",
+    "description": "Berechnen Sie den geldwerten Vorteil mit diesem Firmenwagenrechner. Wieviel Geld sparen Sie im Vergleich zum Privatfahrzeug. Verbrenner, Plug-In Hybrid, Elektro."
+  },
+  {
+    "id": "frugalisten-rechner",
+    "filename": "frugalisten-rechner.html",
+    "title": "Frugalismus, Auszeit vor Renteneintritt",
+    "category": "Zinsen & Geldanlage",
+    "description": "Entnahmeplan-Rechner mit Kapitalverzehr, Altersvorsorge mit Rentenaufstockung durch Anlagekapital."
+  },
+  {
+    "id": "gehaltsrechner",
+    "filename": "gehaltsrechner.html",
+    "title": "Gehaltsrechner 2027, 2026, 2025",
+    "category": "Gehalt & Arbeit",
+    "description": "Berechnen Sie mit dem Gehaltsrechner / Brutto Netto Rechner schnell auf einer Seite den Nettolohn. Wie hoch sind Steuern und Sozialabgaben?"
+  },
+  {
+    "id": "gehaltsrechner_beamte",
+    "filename": "gehaltsrechner_beamte.html",
+    "title": "Besoldung Bundesbeamte, Gehaltsrechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Gehaltsrechner öffentlicher Dienst. Berechnung des Nettogehalts nach der Besoldungstabelle A. Familienzuschlag und Stellenzulage. Vollzeit oder Teilzeit."
+  },
+  {
+    "id": "gewerbesteuerrechner",
+    "filename": "gewerbesteuerrechner.html",
+    "title": "Gewerbesteuer, Steuer für Unternehmen",
+    "category": "Steuern & Abgaben",
+    "description": "Berechnung der Gewerbeertragssteuer bei Kapitalgesellschaften oder Personengesellschaften"
+  },
+  {
+    "id": "gleitzonenrechner",
+    "filename": "gleitzonenrechner.html",
+    "title": "Midijob, geringere Sozialabgaben in der Gleitzone",
+    "category": "Gehalt & Arbeit",
+    "description": "Sozialversicherungsbeiträge für Entgelte innerhalb der Gleitzone (Übergangsbereich). Ersparnis vergleichen."
+  },
+  {
+    "id": "grundbuch-notar-rechner",
+    "filename": "grundbuch-notar-rechner.html",
+    "title": "Grundbuch, Notarkosten",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Es entstehen Notarkosten bei einer Grundbucheintragung und Notarkosten für die Abwicklung des Kaufvertrags"
+  },
+  {
+    "id": "grunderwerbsteuer",
+    "filename": "grunderwerbsteuer.html",
+    "title": "Grunderwerbsteuer nach Bundesländern",
+    "category": "Steuern & Abgaben",
+    "description": "Der Grunderwerbsteuerrechner berechnet abhängig vom Bundesland die Steuer beim Erwerb von Eigenheimen."
+  },
+  {
+    "id": "grundrente",
+    "filename": "grundrente.html",
+    "title": "Grundrente, Bruttojahreseinkommen",
+    "category": "Gehalt & Arbeit",
+    "description": "Profitieren Sie von der geplanten Grundrente? Wer bekommt die Grundrente? Berechnung mit meinem Grundrenten-Rechner."
+  },
+  {
+    "id": "grundrente_entgeltpunkte",
+    "filename": "grundrente_entgeltpunkte.html",
+    "title": "Grundrente, Berechnungsbasis: Entgeltpunkte",
+    "category": "Rente & Vorsorge",
+    "description": "Ein Rentenbescheid der deutschen Rentenversicherung liegt vor! Genaue Berechnung der Grundrente."
+  },
+  {
+    "id": "grundsicherung",
+    "filename": "grundsicherung.html",
+    "title": "Grundsicherung, Leistung",
+    "category": "Familie & Soziales",
+    "description": "Der Grundsicherungsrechner berechnet die Sozialleistung, die nicht erwerbsfähigen Menschen zusteht. Was wird angerechnet?"
+  },
+  {
+    "id": "grundsicherungsgeld",
+    "filename": "grundsicherungsgeld.html",
+    "title": "Grundsicherungsgeld, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Grundsicherungsgeld ersetzt das Bürgergeld. Freibeträge und Schonvermögen werden erhöht. Nachrechnen, lohnt sich Arbeit noch?"
+  },
+  {
+    "id": "haushaltsnahe_dienstleistung",
+    "filename": "haushaltsnahe_dienstleistung.html",
+    "title": "Steuerbonus, Haushaltsnahe Dienstleistung",
+    "category": "Steuern & Abgaben",
+    "description": "Haushaltsnahe Leistungen steuerlich absetzen"
+  },
+  {
+    "id": "haushaltsrechner",
+    "filename": "haushaltsrechner.html",
+    "title": "Haushaltsrechner",
+    "category": "Familie & Soziales",
+    "description": "Dieser Haushaltsrechner vergleicht mit einem Haushaltsplan ihre monatlichen Einkünfte und Ausgaben. Welcher Betrag bleibt am Monatsende über?"
+  },
+  {
+    "id": "hypothek",
+    "filename": "hypothek.html",
+    "title": "Hypothekenrechner, Tilgungsplan",
+    "category": "Kredite & Finanzierung",
+    "description": "Der Hypothekenrechner ermöglicht Berechnungen zu Hypothekendarlehen unter Berücksichtigung jährlicher Sondertilgung und Zinsanpassungen und liefert einen detaillierten Tilgungsplan."
+  },
+  {
+    "id": "hypothekenvergleich",
+    "filename": "hypothekenvergleich.html",
+    "title": "Hypotheken vergleichen",
+    "category": "Kredite & Finanzierung",
+    "description": "Verschiedene Angebote vergleichen: Variieren Sie Zinssatz, Tilgung und Sondertilgung und finden Sie mit der Gesamtkostenausgabe das beste Angebot"
+  },
+  {
+    "id": "immobilienrechner",
+    "filename": "immobilienrechner.html",
+    "title": "Immobilien, Kostenberechnung",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Hilfe zur Finanzplanung beim Immobilienerwerb (Haus oder Wohnung). Der Immobilienrechner ermittelt den max. Kaufpreis aus ihren finanziellen Möglichkeiten"
+  },
+  {
+    "id": "inflationsrechner",
+    "filename": "inflationsrechner.html",
+    "title": "Inflationsrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Kaufkraftverlust durch Inflation! Wie hoch ist der Gegenwartswert (Kaufkraft) einer Rente, die Sie in 15 Jahren erwarten?"
+  },
+  {
+    "id": "kalte-progression",
+    "filename": "kalte-progression.html",
+    "title": "Kalte Progression, Reallohnverlust",
+    "category": "Steuern & Abgaben",
+    "description": "Reallohnverlust trotz Gehaltserhöhungen. Heimliche Steuererhöhung!"
+  },
+  {
+    "id": "kapitalanlage-immobilie",
+    "filename": "kapitalanlage-immobilie.html",
+    "title": "Immobilie als Kapitalanlage",
+    "category": "Zinsen & Geldanlage",
+    "description": "Immobilien als Kapitalanlage sind eine Alternative zur konventionellen Geldanlage. Welche Risiken müssen Investoren beachten?"
+  },
+  {
+    "id": "kindergeldrechner",
+    "filename": "kindergeldrechner.html",
+    "title": "Kindergeldrechner, Familienbeihilfe",
+    "category": "Familie & Soziales",
+    "description": "Berechnen Sie die Höhe des Kindergeldes. Antragsformulare und Steuerhinweise"
+  },
+  {
+    "id": "kinderzuschlagrechner",
+    "filename": "kinderzuschlagrechner.html",
+    "title": "Kinderzuschlag, Rechner",
+    "category": "Familie & Soziales",
+    "description": "Kinderzuschlagrechner: Berechnen Sie schnell und einfach Ihren Anspruch auf nur einer Seite! Alternative zu Bürgergeld?"
+  },
+  {
+    "id": "kindesunterhalt",
+    "filename": "kindesunterhalt.html",
+    "title": "Kindesunterhalt",
+    "category": "Familie & Soziales",
+    "description": "Dieser Unterhaltsrechner zeigt Ihnen welche Kosten im Falle einer Scheidung auf Sie zu kommen. Düsseldorfer Tabelle!"
+  },
+  {
+    "id": "klimahysterie",
+    "filename": "klimahysterie.html",
+    "title": "... Notstand oder Hysterie?",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Umweltschutz ist eine gute Sache ... Klimahysterie ist nicht zielführend!"
+  },
+  {
+    "id": "klimapaket_kosten",
+    "filename": "klimapaket_kosten.html",
+    "title": "Klimapaket, Kosten für Verbraucher",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Das Klimapaket wird für den Verbraucher sehr teuer. Die Preise für Benzin, Diesel, Heizöl und Gas steigen jedes Jahr."
+  },
+  {
+    "id": "krankengeldrechner",
+    "filename": "krankengeldrechner.html",
+    "title": "Krankengeld, Regelleistung",
+    "category": "Gehalt & Arbeit",
+    "description": "Sie wollen wissen wieviel Krankengeld Sie erhalten. Berechnen Sie hier ihr Krankengeld schnell und einfach."
+  },
+  {
+    "id": "krankenversicherungsbeitrag",
+    "filename": "krankenversicherungsbeitrag.html",
+    "title": "Selbstständige, Beitrag freiwillig krankenversichert",
+    "category": "Gehalt & Arbeit",
+    "description": "Selbstständig und freiwillig krankenversichert. Welche Kosten entstehen?"
+  },
+  {
+    "id": "kreditrechner",
+    "filename": "kreditrechner.html",
+    "title": "Kreditrechner für Ratenkredite",
+    "category": "Kredite & Finanzierung",
+    "description": "Berechnung von Krediten und Raten, ein einfacher Kreditrechner für Ratenkredite."
+  },
+  {
+    "id": "kurzarbeitergeld",
+    "filename": "kurzarbeitergeld.html",
+    "title": "Kurzarbeitergeld berechnen. Nettoeinkommen?",
+    "category": "Gehalt & Arbeit",
+    "description": "Kurzarbeitergeld wird zum reduzierten Netto als Ausgleich gezahlt. Berechnen Sie mit dem Kurzarbeitergeldrechner Ihren Anspruch."
+  },
+  {
+    "id": "leasingrechner",
+    "filename": "leasingrechner.html",
+    "title": "Leasingrechner, Leasingrate",
+    "category": "Kredite & Finanzierung",
+    "description": "Berechnung von Leasingraten, ein einfacher Leasingrechner"
+  },
+  {
+    "id": "leibrente",
+    "filename": "leibrente.html",
+    "title": "Immobilie verrenten, Leibrente",
+    "category": "Rente & Vorsorge",
+    "description": "Ihre Immobilie an einen Anbieter verkaufen. Wohnrecht und monatliche Zahlungen abhängig von ihrem Alter und dem Wert der Immobilie."
+  },
+  {
+    "id": "lohnkostenrechner",
+    "filename": "lohnkostenrechner.html",
+    "title": "Lohnkosten Arbeitgeber",
+    "category": "Gehalt & Arbeit",
+    "description": "Welche Belastung hat der Arbeitgeber? Umlagen U1, U2, U3 und Unfallversicherung erhöhen die Kosten."
+  },
+  {
+    "id": "mehrere-einkommen",
+    "filename": "mehrere-einkommen.html",
+    "title": "Mehrere Einkommen",
+    "category": "Recht & Sonstiges",
+    "description": "Mehrfacheinnahmen. Grenzwert und Durchschnittsbelastung"
+  },
+  {
+    "id": "mehrwertsteuerrechner",
+    "filename": "mehrwertsteuerrechner.html",
+    "title": "Mehrwertsteuer einfach berechnen",
+    "category": "Steuern & Abgaben",
+    "description": "Mehrwertsteuer, Umsatzsteuer, Brutto und Netto einfach berechnen"
+  },
+  {
+    "id": "mieten-oder-kaufen",
+    "filename": "mieten-oder-kaufen.html",
+    "title": "Mieten oder kaufen, Rechner",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Vergleich von Mietkosten und Erwerbskosten. Lohnt sich der Kauf? Berechnung mit allen Kosten."
+  },
+  {
+    "id": "mietrechner",
+    "filename": "mietrechner.html",
+    "title": "Mietrechner, Langzeitbilanz",
+    "category": "Recht & Sonstiges",
+    "description": "Der Mietrechner berechnet wieviel Miete langfristig an den Vermieter gezahlt wird? Jährliche Mieterhöhungen können eingestellt werden"
+  },
+  {
+    "id": "mindestlohnrechner",
+    "filename": "mindestlohnrechner.html",
+    "title": "Gesetzlicher Mindestlohn",
+    "category": "Gehalt & Arbeit",
+    "description": "Mindestlohn und Rentenerwartung aus Stundenlohn und Wochenarbeitszeit berechnen"
+  },
+  {
+    "id": "minijob",
+    "filename": "minijob.html",
+    "title": "Minijob, Nebenjob",
+    "category": "Recht & Sonstiges",
+    "description": "Rechner für geringfügige Beschäftigung. Arbeitgeberbelastung betrieblich oder privat."
+  },
+  {
+    "id": "muetterrente",
+    "filename": "muetterrente.html",
+    "title": "Mütterrente, Zusatzrente",
+    "category": "Rente & Vorsorge",
+    "description": "Mütter haben einen Rentenanspruch auch wenn Sie nichts eingezahlt haben."
+  },
+  {
+    "id": "mutterschaftsgeld",
+    "filename": "mutterschaftsgeld.html",
+    "title": "Mutterschaftsgeld, steuerfrei",
+    "category": "Steuern & Abgaben",
+    "description": "Einfache Berechnung des Mutterschaftsgeldes und Informationen"
+  },
+  {
+    "id": "nebenkosten",
+    "filename": "nebenkosten.html",
+    "title": "Nebenkosten Immobilienkauf",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Kaufnebenkosten fallen beim beim Erwerb einer Immobilie an. Berechnen Sie den Gesamtkaufpreis mit Grundsteuer, Maklercourtage und Notarkosten."
+  },
+  {
+    "id": "niessbrauchrechner",
+    "filename": "niessbrauchrechner.html",
+    "title": "Immobilie, Nießbrauch, Schenkungssteuer",
+    "category": "Steuern & Abgaben",
+    "description": "Im Alter Immobilie verschenken mit Nießbrauch. Keine Nachteile für den Schenkenden."
+  },
+  {
+    "id": "pendlerpauschale",
+    "filename": "pendlerpauschale.html",
+    "title": "Pendlerpauschale, Kilometergeld",
+    "category": "Steuern & Abgaben",
+    "description": "Pendlerpauschale für Ihre Steuererklärung aus Entfernung zur Arbeitsstätte und jährlichen Arbeitstagen errechnen. Wieviele Werktage hat Ihr Bundesland?"
+  },
+  {
+    "id": "pensionsrechner",
+    "filename": "pensionsrechner.html",
+    "title": "Pensionsrechner, Besoldungsgruppen A und B",
+    "category": "Rente & Vorsorge",
+    "description": "Ruhegehalt im öffentlichen Dienst, Berechnung der Versorgung nach der aktuellen Besoldungstabelle A und B"
+  },
+  {
+    "id": "pfaendungsrechner",
+    "filename": "pfaendungsrechner.html",
+    "title": "Pfändungsrechner",
+    "category": "Familie & Soziales",
+    "description": "Lohnpfändung, pfändungsfreies Einkommen berechnen nach der offiziellen Pfändungstabelle. Was ist ein P-Konto?"
+  },
+  {
+    "id": "pflegegeld",
+    "filename": "pflegegeld.html",
+    "title": "Pflegegeldrechner",
+    "category": "Familie & Soziales",
+    "description": "Monatlichen Pflegegeldanspruch bei häuslicher Pflege berechnen! Was kostet eine Tagespflege?"
+  },
+  {
+    "id": "progressionsrechner",
+    "filename": "progressionsrechner.html",
+    "title": "Progressionsrechner, Steuermehrbelastung berechnen",
+    "category": "Steuern & Abgaben",
+    "description": "Progressionsvorbehalt bei Lohnersatzleistungen ergibt Nachzahlungen."
+  },
+  {
+    "id": "renditerechner",
+    "filename": "renditerechner.html",
+    "title": "Renditerechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Garantiertes Kapital bei Rentenversicherern. Auszahlung bei Renteneintritt oder lieber lebenslange Rente?"
+  },
+  {
+    "id": "rente-steuer",
+    "filename": "rente-steuer.html",
+    "title": "Rente, Einkommensteuer?",
+    "category": "Steuern & Abgaben",
+    "description": "Rente, Nebeneinnahmen, Mieteinnahmen. Steuern? Ist eine Einkommensteuererklärung erforderlich?"
+  },
+  {
+    "id": "rente_mit_63",
+    "filename": "rente_mit_63.html",
+    "title": "Rente mit 63, Abschlag",
+    "category": "Rente & Vorsorge",
+    "description": "Abschlagfrei nach 45 Arbeitsjahren in Rente. Mit welchem Alter?"
+  },
+  {
+    "id": "rentenausgleich",
+    "filename": "rentenausgleich.html",
+    "title": "Ausgleichszahlung Rente",
+    "category": "Rente & Vorsorge",
+    "description": "Vorzeitig in Rente ohne Abschlag. Sonderzahlungen mit Steuervorteil"
+  },
+  {
+    "id": "rentenbesteuerung",
+    "filename": "rentenbesteuerung.html",
+    "title": "Rentenrechner, Rentenbesteuerung",
+    "category": "Steuern & Abgaben",
+    "description": "Der Rentenrechner ermittelt schnell Ihre Nettorente. Der Freibetrag für die Rentenbesteuerung wird aus der Rente bei Renteneintritt ermitteln."
+  },
+  {
+    "id": "rentenrechner",
+    "filename": "rentenrechner.html",
+    "title": "Rentenrechner, Rentenerwartung, Rentenlücke",
+    "category": "Rente & Vorsorge",
+    "description": "Dieser Rentenrechner berechnet die Rentenerwartung inflationsbereinigt. Sie können jetzt sehen, ob die Rente später wirklich reicht. Rentenlücke?"
+  },
+  {
+    "id": "rentenverlust",
+    "filename": "rentenverlust.html",
+    "title": "Vorzeitige Rente, Verluste",
+    "category": "Rente & Vorsorge",
+    "description": "Die Rentenregelung mit 67 hat bei Renteneintritt mit 63 erhebliche Verluste durch Rentenabschlag und fehlende Einzahlungen. Teilrente ist eine Alternative."
+  },
+  {
+    "id": "riesterrechner",
+    "filename": "riesterrechner.html",
+    "title": "Riesterrechner",
+    "category": "Rente & Vorsorge",
+    "description": "Riesterrente, Riesterförderung und Steuerersparnis online berechnen."
+  },
+  {
+    "id": "rueruprechner",
+    "filename": "rueruprechner.html",
+    "title": "Rüruprechner, Sonderausgabenabzug",
+    "category": "Rente & Vorsorge",
+    "description": "Steuern sparen mit einer Basisrente. Alternative für Selbständige!"
+  },
+  {
+    "id": "scheidungskosten",
+    "filename": "scheidungskosten.html",
+    "title": "Scheidungskosten-Rechner",
+    "category": "Familie & Soziales",
+    "description": "Scheidungskosten (Rechtsanwaltskosten, Gerichtskosten) bei einer Ehescheidung schnell erkennen."
+  },
+  {
+    "id": "solarrechner",
+    "filename": "solarrechner.html",
+    "title": "Solarrechner, Photovoltaikanlage, Amortisation",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Lohnt sich eine Solaranlage? Berechnung von Ertrag und Kosten der Photovoltaik-Anlage. Amortisation?"
+  },
+  {
+    "id": "solirechner",
+    "filename": "solirechner.html",
+    "title": "Soli-Rechner",
+    "category": "Steuern & Abgaben",
+    "description": "Aus dem zu versteuernden Einkommens wird der Soli berechnet (ab 2021 Rückführung des Solidaritätszuschlags).!"
+  },
+  {
+    "id": "sparratenrechner",
+    "filename": "sparratenrechner.html",
+    "title": "Zielsparen, Sparraten",
+    "category": "Zinsen & Geldanlage",
+    "description": "Welcher monatliche Sparbetrag ist erforderlich? Wie hoch ist der Sparanteil bei Kapital-Lebensversicherungen?"
+  },
+  {
+    "id": "sparrechner",
+    "filename": "sparrechner.html",
+    "title": "Sparrechner, ETF-Sparplan",
+    "category": "Zinsen & Geldanlage",
+    "description": "Dieser Sparrechner ermittelt das Endkapital aus einem Anfangskapital und monatlichen Sparraten."
+  },
+  {
+    "id": "steuer",
+    "filename": "steuer.html",
+    "title": "Steuerrechner, Einkommensteuer",
+    "category": "Steuern & Abgaben",
+    "description": "STEUERRECHNER - einfache Berechnung der Lohn- und Einkommensteuer (EkSt) nach aktuellen Vorgaben. Sie brauchen keine Steuertabelle!"
+  },
+  {
+    "id": "steuerklassenrechner",
+    "filename": "steuerklassenrechner.html",
+    "title": "Steuerklassenrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Der Steuerklassenrechner zeigt Ihnen die optimale Steuerklassenwahl bei einer gemeinsamen Veranlagung mit dem Ehepartner. 4/4, 3/5 oder 5/3."
+  },
+  {
+    "id": "stromkostenrechner",
+    "filename": "stromkostenrechner.html",
+    "title": "Stromkostenrechner, Vergleich, Sparpotenzial?",
+    "category": "Zinsen & Geldanlage",
+    "description": "Der Stromkostenrechner errechnet den Stromverbrauch pro Tag, Monat und Jahr."
+  },
+  {
+    "id": "stundenlohnrechner",
+    "filename": "stundenlohnrechner.html",
+    "title": "Stundenlohnrechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Stundenlohn berechnen aus Gehalt und Wochenarbeitsstunden."
+  },
+  {
+    "id": "tagesgeldrechner",
+    "filename": "tagesgeldrechner.html",
+    "title": "Tagesgeldrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Dieser einfache und kostenlose Tagesgeldrechner ermittelt den Zinsertrag für tageweise angelegtes Kapital."
+  },
+  {
+    "id": "teilrente",
+    "filename": "teilrente.html",
+    "title": "Teilrente, Abschlag",
+    "category": "Rente & Vorsorge",
+    "description": "Die Regelaltersgrenze für den Renteneintritt wird bis 2029 schrittweise auf 67 Jahre angehoben."
+  },
+  {
+    "id": "teilzeitrechner",
+    "filename": "teilzeitrechner.html",
+    "title": "Teilzeitrechner, Brutto, Netto",
+    "category": "Gehalt & Arbeit",
+    "description": "Aktueller Gehaltsrechner. Wieviel bleibt Netto vom Brutto und was bleibt netto bei Teilzeit?"
+  },
+  {
+    "id": "testament-notar-rechner",
+    "filename": "testament-notar-rechner.html",
+    "title": "Testamentkosten, Notar- und Gerichtskosten berechnen",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Was kostet ein Testament? Ist ein Testament günstiger als der spätere Erbschein?"
+  },
+  {
+    "id": "uebergangsgeldrechner",
+    "filename": "uebergangsgeldrechner.html",
+    "title": "Übergangsgeld",
+    "category": "Gehalt & Arbeit",
+    "description": "Sie wollen wissen wieviel Übergangsgeld Sie erhalten. Berechnen Sie hier Entgeltersatzleistung des Rentenversicherungsträgers."
+  },
+  {
+    "id": "umschuldungsrechner",
+    "filename": "umschuldungsrechner.html",
+    "title": "Umschuldung von Ratenkrediten",
+    "category": "Kredite & Finanzierung",
+    "description": "Bei den niedrigen Zinsen kann eine Umschuldung sinnvoll sein."
+  },
+  {
+    "id": "verletztengeldrechner",
+    "filename": "verletztengeldrechner.html",
+    "title": "Verletztengeld, Leistung bei Arbeitsunfähigkeit",
+    "category": "Gehalt & Arbeit",
+    "description": "Sie wollen wissen wieviel Verletztengeld Sie erhalten. Berechnen Sie hier ihr Verletztengeld."
+  },
+  {
+    "id": "vermietungsrechner",
+    "filename": "vermietungsrechner.html",
+    "title": "Vermietungsrechner, Immobilie",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Immobilie als Geldanlage oder Steuersparmodell? Entscheidend sind die Lage, die Wertsteigerung, sichere Mieter und günstiger Preis des Objektes!"
+  },
+  {
+    "id": "waermepumpe",
+    "filename": "waermepumpe.html",
+    "title": "Wärmepumpe, lohnt sich der Umstieg?",
+    "category": "Gehalt & Arbeit",
+    "description": "Mit dem Rechner können Sie Kosten abschätzen. Wann amortisiert sich der Umstieg?"
+  },
+  {
+    "id": "witwenrente",
+    "filename": "witwenrente.html",
+    "title": "Witwenrente - Deutsche Rentenversicherung",
+    "category": "Rente & Vorsorge",
+    "description": "Wenn ein Ehepartner stirbt, hat der andere einen Anspruch auf Witwer- oder Witwenrente. Welchen Anspruch haben Sie, große oder kleine Witwenrente?"
+  },
+  {
+    "id": "zeitwertkonto",
+    "filename": "zeitwertkonto.html",
+    "title": "Zeitwertkonto",
+    "category": "Gehalt & Arbeit",
+    "description": "Sie wollen ohne Verluste früher aus dem Berufsleben ausscheiden? Ein Zeitwertkonto ist ein flexibles Werkzeug für die Umsetzung."
+  },
+  {
+    "id": "zinsrechner",
+    "filename": "zinsrechner.html",
+    "title": "Zinsrechner, Zinsertrag, Abgeltungssteuer",
+    "category": "Zinsen & Geldanlage",
+    "description": "Zinsrechner wahlweise mit Abgeltungssteuer für Kapitalanlagen. Anfangskapital, Laufzeit und Zinssatz varieren - Ergebnis sofort! Auch mit Negativzinsen!"
+  },
+  {
+    "id": "zumutbare_belastung",
+    "filename": "zumutbare_belastung.html",
+    "title": "Zumutbare Belastung",
+    "category": "Steuern & Abgaben",
+    "description": "Haben Sie Ihre individuelle zumutbare Belastung überschritten? Rechnen Sie nach!"
+  },
+  {
+    "id": "zuzahlungsrechner",
+    "filename": "zuzahlungsrechner.html",
+    "title": "Zuzahlung bei Krankheit",
+    "category": "Familie & Soziales",
+    "description": "Berechnen Sie schnell und einfach die jährliche Belastungsgrenze für Zuzahlungen in der gesetzlichen Krankenversicherung GKV."
+  }
+]

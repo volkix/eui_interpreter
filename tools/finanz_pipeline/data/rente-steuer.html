@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>RENTENBESTEUERUNG | Rentensteuerrechner 2024</title>
+
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Rente, Nebeneinnahmen, Mieteinnahmen. Steuern? Ist eine Einkommensteuererklärung erforderlich?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/rente-steuer.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/*
+var grundfreibetrag=0;
+*/
+
+
+
+/* Altersentlastungsbeitrag ab 65 Jahre abhängig vom Renteneintritt, Prozentual */
+altersentlast=new Array(
+40,38.4,36.8,35.2,33.6,32,30.4,28.8,27.2,25.6,24.0,22.4,20.8,19.2,17.6,16.0,15.2,14.4,13.6,12.8,12.0,11.2,10.4,9.6,8.8,8.0,7.2,6.4,5.6,4.8,4.0,3.2,2.4,1.6,0.8,0.0);
+
+/* Altersentlastungsbeitrag ab 65 Jahre abhängig vom Renteneintritt, Maximalwert */
+altersentlast_m=new Array(
+1900,1824,1748,1672,1596,1520,1444,1368,1292,1216,1140,1064,988,912,836,760,722,684,646,608,570,532,494,456,418,380,342,304,266,228,190,152,114,76,38,0);
+
+/*
+zvanteil=new Array(
+50,52,54,56,58,60,62,64,66,68,
+70,72,74,76,78,80,81,82,83,84,
+85,86,87,88,89,90,91,92,93,94,
+95,96,97,98,99,100);
+*/
+
+zvanteil=new Array(
+50,52,54,56,58,60,62,64,66,68,
+70,72,74,76,78,80,81,82,82.5,83,
+83.5,84,84.5,85,85.5,86,86.5,87,87.5,88,
+88.5,89,89.5,90,90.5,91);
+
+
+var rentenanpassung=new Array(
+/*2005-2010*/
+0,0,0.54,1.1,2.41,0,
+/*2011-2020*/
+0.99,2.18,0.25,1.67,2.1,4.25,1.9,3.22,3.18,3.45,
+/*2021-2030*/
+0,5.35,4.39,4.57,0,0,0,0,0,0,
+/*2031-2040*/
+0,0,0,0,0,0,0,0,0,0);
+
+var detailflag="false";
+var aktuelles_jahr=jetzt.getFullYear();
+var steuerjahr=aktuelles_jahr;
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function clear_ergebnis()
+{
+document.rs_rechner.elements[11].value="";
+for(i=13;i<=24;++i)document.rs_rechner.elements[i].value="";
+
+
+if (document.rs_rechner.splitting.selectedIndex===0)
+document.getElementById("partner").style.display="none";
+else
+document.getElementById("partner").style.display="";
+
+if (document.rs_rechner.neben.checked==true)
+document.getElementById("neben").style.display="";
+else
+document.getElementById("neben").style.display="none";
+
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+document.rs_rechner.grundfrei.value="("+GRUNDFREIBETRAG+" "+String.fromCharCode(8364)+").";
+
+rente1=auslesen(document.rs_rechner.rente1.value);
+if (rente1>3500)
+{alert("Der maximale Eingabewert ist 3500 Euro. Die Eingabe wird auf diesen Wert begrenzt!");rente1=3500;}
+document.rs_rechner.rente1.value=rente1;
+
+rente2=auslesen(document.rs_rechner.rente2.value);
+if (document.rs_rechner.splitting.selectedIndex==0)rente2=0;
+
+if (rente2>3500)
+{alert("Der maximale Eingabewert ist 3500 Euro. Die Eingabe wird auf diesen Wert begrenzt!");rente2=3500;}
+document.rs_rechner.rente2.value=rente2;
+
+miete=auslesen(document.rs_rechner.miete.value);document.rs_rechner.miete.value=miete;
+einkommen=auslesen(document.rs_rechner.einkommen.value);document.rs_rechner.einkommen.value=einkommen;
+if (einkommen<=minigrenze)einkommen=0;
+if (document.rs_rechner.neben.checked==false){einkommen=0;miete=0;}
+
+
+/*********************** Rente 1 ***************************************/
+j1=(document.rs_rechner.jahr1.selectedIndex);
+jetzt=aktuelles_jahr-2005;
+vorher=parseFloat(document.rs_rechner.jahr1.value)-2005; /*ta ok*/ 
+startrente=rente1;
+
+if (vorher<jetzt)
+{
+do
+{
+startrente=startrente/(1+rentenanpassung[jetzt]/100);
+jetzt=jetzt-1;
+}
+while (jetzt>vorher)
+}
+fp1=zvanteil[j1];
+
+document.rs_rechner.rente12.value=Math.round(startrente)+" "+String.fromCharCode(8364)+" ";
+document.rs_rechner.st_anteil1.value=fp1+" % ";
+fb1=(100-fp1)*startrente/100;
+
+/*********************** Rente 2 ***************************************/
+j2=(document.rs_rechner.jahr2.selectedIndex);
+fp2=zvanteil[j2];
+jetzt=aktuelles_jahr-2005;
+vorher=parseFloat(document.rs_rechner.jahr2.value)-2005; /*ta ok*/ 
+startrente=rente2;
+
+if (vorher<jetzt)
+{
+do
+{
+startrente=startrente/(1+rentenanpassung[jetzt]/100);
+jetzt=jetzt-1;
+}
+while (jetzt>vorher)
+}
+
+
+if (document.rs_rechner.splitting.selectedIndex==0)
+{
+document.rs_rechner.st_anteil2.value="--";
+document.rs_rechner.rente22.value="--"
+}
+else 
+{
+document.rs_rechner.st_anteil2.value=fp2+" % ";
+document.rs_rechner.rente22.value=Math.round(startrente)+" "+String.fromCharCode(8364)+" ";
+}
+
+fb2=(100-fp2)*startrente/100;
+
+/*********************** Summe Freibetrag ***************************************/
+
+freibetrag1=Math.round(fb1*12);
+freibetrag2=Math.round(fb2*12);
+freibetrag=freibetrag1+freibetrag2;
+document.rs_rechner.freibetrag.value=freibetrag+" "+String.fromCharCode(8364)+" ";
+
+bruttorente1=12*rente1;
+bruttorente2=12*rente2;
+bruttorente=bruttorente1+bruttorente2;
+document.rs_rechner.bruttorente.value=bruttorente+" "+String.fromCharCode(8364)+" ";
+
+
+/*********************** Summe Freibetrag ***************************************/
+bruttoeinkommen=12*(miete+einkommen);
+document.rs_rechner.bruttoeinkommen.value=bruttoeinkommen+" "+String.fromCharCode(8364)+" ";
+
+/*********************** Altersentlastung ***************************************/
+
+/* ab dem 65. Lebensjahr ist ein Altersentlastungsbeitrag abziehbar */
+
+var z=document.rs_rechner.jahrgang.selectedIndex;
+
+
+altersentlastung=0;
+entlastung_max=0;
+entlastung_proz=0;
+
+if (z<36)
+	{
+	entlastung_max=altersentlast_m[z];
+	entlastung_proz=altersentlast[z];
+	}
+
+if (einkommen>520)
+{
+document.rs_rechner.alp_anteil1.value=entlastung_proz+" % ";
+document.rs_rechner.alm_anteil1.value=entlastung_max+" "+String.fromCharCode(8364);
+}
+else
+{
+document.rs_rechner.alp_anteil1.value="-";
+document.rs_rechner.alm_anteil1.value="-";
+}
+
+altersentlastung=Math.round(bruttoeinkommen*entlastung_proz/100);
+
+aktuelles_alter=aktuelles_jahr-z-1940;
+
+if(aktuelles_alter<65)
+{
+altersentlastung=0;
+document.rs_rechner.alp_anteil1.value="-";
+document.rs_rechner.alm_anteil1.value="-";
+}
+
+
+if (altersentlastung>=entlastung_max)altersentlastung=entlastung_max;
+document.rs_rechner.altersentlastung.value=altersentlastung+" "+String.fromCharCode(8364);
+
+
+/*********************** Werbungskosten ***************************************/
+
+if (rente1>0)wk1=102;else wk1=0;
+if (rente2>0)wk2=102;else wk2=0;
+if (einkommen>0)wk11=1200;else wk11=0;
+
+werbungskosten=wk1+wk2+wk11;
+document.rs_rechner.werbungskosten.value=werbungskosten+" "+String.fromCharCode(8364)+" ";
+
+/*********************** Sonderausgabenpauschbetrag ***************************************/
+
+sonderausgaben=72;
+if (rente2==0)sonderausgaben=36;
+if ((rente1==0)&&(rente2==0))sonderausgaben=0;
+document.rs_rechner.sonderausgaben.value=sonderausgaben+" "+String.fromCharCode(8364)+" ";
+
+
+/*********************** Vorsorge ***************************************/
+
+if (document.rs_rechner.kinder.checked==true)pvz=0;else pvz=pvz_satz;
+
+jrente1=12*rente1;jmiete=12*miete;jeinkommen=12*einkommen;
+vorsorge_rente1=jrente1*(pv_satz+pvz+kv_satz/2 +kvz_satz/2)/100;
+
+vorsorge_miete=0;
+
+vorsorge_einkommen=jeinkommen*(pv_satz+pvz+kv_satz +kvz_satz)/200;
+vorsorge1=Math.round(vorsorge_rente1+vorsorge_miete+vorsorge_einkommen);
+
+jrente2=12*rente2;
+vorsorge_rente2=jrente2*(pv_satz+pvz+kv_satz/2 +kvz_satz/2)/100;
+vorsorge2=Math.round(vorsorge_rente2);
+vorsorge=vorsorge1+vorsorge2;
+document.rs_rechner.vorsorge.value=vorsorge+" "+String.fromCharCode(8364)+" ";
+
+zve=bruttorente+bruttoeinkommen-freibetrag-vorsorge-werbungskosten-altersentlastung-sonderausgaben;
+if (zve<0)zve=0;
+
+document.rs_rechner.zv_einkommen.value=zve+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.rs_rechner.splitting.selectedIndex==0)split=1;else split=2;
+
+/************* jahresteuer.js ********************/
+zve=zve/split;
+steuer=split*STEUERBERECHNUNG(zve)
+/************************************************/
+
+document.rs_rechner.steuer.value=steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.rs_rechner.dat1.value=minigrenze+" "+String.fromCharCode(8364);
+
+
+document.rs_rechner.dat2.value=kv_satz/2+" %";
+document.rs_rechner.dat3.value=kvz_satz/2+" %";
+document.rs_rechner.dat4.value=(pv_satz+pvz)+" %";
+document.rs_rechner.dat5.value=(kv_satz/2+kvz_satz/2+pv_satz+pvz).toFixed(2)+" %";
+
+/* Punkt in Komma wandeln */
+
+for (i=24;i<=32;i++)document.rs_rechner[i].value=document.rs_rechner[i].value.replace(".",",");
+
+}
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rs_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rs_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/***********************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rs_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Rente, Einkommensteuer?</h1>
+<div id="kopftext">
+Rente, Nebeneinnahmen, Mieteinnahmen. Steuern? Ist eine Einkommensteuererklärung erforderlich?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rente und Einkommensteuer?</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Familienstand<br>
+<select class="eingabe" name="splitting" size="1" onChange="clear_ergebnis()">
+<option>ledig&nbsp;</option>
+<option>verheiratet&nbsp;</option>
+</select>
+
+<table width="100%"><tr>
+<td class="checkborder">Sie haben Kinder?</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Sie haben Nebeneinkünfte?</td>
+<td class="checkborder" align="right"><input name="neben" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+
+
+Verrentung im Jahr<br>
+<select class="eingabe" name="jahr1" size="1" onChange="clear_ergebnis()">
+<option value="2005">bis 2005&nbsp;</option><option value="2006">2006&nbsp;</option><option value="2007">2007&nbsp;</option><option value="2008">2008&nbsp;</option><option value="2009">2009&nbsp;</option><option value="2010">2010&nbsp;</option><option value="2011">2011&nbsp;</option><option value="2012">2012&nbsp;</option><option value="2013">2013&nbsp;</option><option value="2014">2014&nbsp;</option><option value="2015">2015&nbsp;</option><option value="2016">2016&nbsp;</option><option value="2017">2017&nbsp;</option><option value="2018">2018&nbsp;</option><option value="2019">2019&nbsp;</option><option value="2020">2020&nbsp;</option><option value="2021">2021&nbsp;</option><option value="2022">2022&nbsp;</option><option value="2023">2023&nbsp;</option><option value="2024">2024&nbsp;</option><option value="2025" selected="selected">2025&nbsp;</option><option value="2026">2026&nbsp;</option><option value="2027">2027&nbsp;</option><option value="2028">2028&nbsp;</option><option value="2029">2029&nbsp;</option><option value="2030">2030&nbsp;</option><option value="2031">2031&nbsp;</option><option value="2032">2032&nbsp;</option><option value="2033">2033&nbsp;</option><option value="2034">2034&nbsp;</option><option value="2035">2035&nbsp;</option><option value="2036">2036&nbsp;</option><option value="2037">2037&nbsp;</option><option value="2038">2038&nbsp;</option><option value="2039">2039&nbsp;</option><option value="2040">2040&nbsp;</option>
+</select>
+
+Aktuelle Bruttorente<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="rente1" value="1500" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+
+
+
+<div id="partner" style="display:none">
+Partner: Verrentung im Jahr<br>
+<select class="eingabe" name="jahr2" size="1" onChange="clear_ergebnis()">
+<option value="2005">bis 2005&nbsp;</option><option value="2006">2006&nbsp;</option><option value="2007">2007&nbsp;</option><option value="2008">2008&nbsp;</option><option value="2009">2009&nbsp;</option><option value="2010">2010&nbsp;</option><option value="2011">2011&nbsp;</option><option value="2012">2012&nbsp;</option><option value="2013">2013&nbsp;</option><option value="2014">2014&nbsp;</option><option value="2015">2015&nbsp;</option><option value="2016">2016&nbsp;</option><option value="2017">2017&nbsp;</option><option value="2018">2018&nbsp;</option><option value="2019">2019&nbsp;</option><option value="2020" selected="selected">2020&nbsp;</option><option value="2021">2021&nbsp;</option><option value="2022">2022&nbsp;</option><option value="2023">2023&nbsp;</option><option value="2024">2024&nbsp;</option><option value="2025">2025&nbsp;</option><option value="2026">2026&nbsp;</option><option value="2027">2027&nbsp;</option><option value="2028">2028&nbsp;</option><option value="2029">2029&nbsp;</option><option value="2030">2030&nbsp;</option><option value="2031">2031&nbsp;</option><option value="2032">2032&nbsp;</option><option value="2033">2033&nbsp;</option><option value="2034">2034&nbsp;</option><option value="2035">2035&nbsp;</option><option value="2036">2036&nbsp;</option><option value="2037">2037&nbsp;</option><option value="2038">2038&nbsp;</option><option value="2039">2039&nbsp;</option><option value="2040">2040</option>
+</select>
+
+Partner: Aktuelle Bruttorente<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="rente2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+
+<div id="neben" style ="display:none">
+Einkünfte aus Vermietung<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="miete" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+Einkünfte aus Nebentätigkeit<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="einkommen" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+Ihr Geburtsjahr<br>
+<select class="eingabe" name="jahrgang" size="1" onChange="clear_ergebnis()">
+<option>1940&nbsp;&nbsp;</option>
+<option>1941&nbsp;&nbsp;</option>
+<option>1942&nbsp;&nbsp;</option>
+<option>1943&nbsp;&nbsp;</option>
+<option>1944&nbsp;&nbsp;</option>
+<option>1945&nbsp;&nbsp;</option>
+<option>1946&nbsp;&nbsp;</option>
+<option>1947&nbsp;&nbsp;</option>
+<option>1948&nbsp;&nbsp;</option>
+<option>1949&nbsp;&nbsp;</option>
+<option selected="selected">1950&nbsp;&nbsp;</option>
+<option>1951&nbsp;&nbsp;</option>
+<option>1952&nbsp;&nbsp;</option>
+<option>1953&nbsp;&nbsp;</option>
+<option>1954&nbsp;&nbsp;</option>
+<option>1955&nbsp;&nbsp;</option>
+<option>1956&nbsp;&nbsp;</option>
+<option>1957&nbsp;&nbsp;</option>
+<option>1958&nbsp;&nbsp;</option>
+<option>1959&nbsp;&nbsp;</option>
+<option>1960&nbsp;&nbsp;</option>
+<option>1961&nbsp;&nbsp;</option>
+<option>1962&nbsp;&nbsp;</option>
+<option>1963&nbsp;&nbsp;</option>
+<option>1964&nbsp;&nbsp;</option>
+<option>1965&nbsp;&nbsp;</option>
+<option>1966&nbsp;&nbsp;</option>
+<option>1967&nbsp;&nbsp;</option>
+<option>1968&nbsp;&nbsp;</option>
+<option>1969&nbsp;&nbsp;</option>
+<option>1970&nbsp;&nbsp;</option>
+<option>1971&nbsp;&nbsp;</option>
+<option>1972&nbsp;&nbsp;</option>
+<option>1973&nbsp;&nbsp;</option>
+<option>1974&nbsp;&nbsp;</option>
+<option>1975 und später&nbsp;&nbsp;</option>
+</select>
+</div>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+<div style="font-size:15px;text-align:center">
+Die Berechnung basiert auf den Steuerdaten<br>des <b style="font-size:15px;">aktuellen</b> Jahres</script>!
+</div>
+<p>
+
+
+</div> <!-- Ende Eingabefeld -->
+
+
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis <span style="font-weight:normal">(Jahreswerte)</span></div>
+
+Zu zahlende Einkommensteuer<br>
+<input type="tel" class="ausgabe_b"  name="steuer" value="" readonly><br>
+
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+Bruttorente(n)<br>
+<input type="tel" class="ausgabe" name="bruttorente" value="" readonly>
++ Weitere Einnahmen<br>
+<input type="tel" class="ausgabe" name="bruttoeinkommen" value="" readonly>
+- Rentenfreibetrag<br>
+<input type="tel" class="ausgabe" name="freibetrag" value="" readonly>
+- Altersentlastungsbetrag<br>
+<input type="tel" class="ausgabe" name="altersentlastung" value="" readonly>
+
+- Vorsorgeaufwendungen<br>
+<input type="tel" class="ausgabe" name="vorsorge" value="" readonly>
+- Werbungskostenpauschale<br>
+<input type="tel" class="ausgabe" name="werbungskosten" value="" readonly>
+- Sonderausgabenpauschbetrag<br>
+<input type="tel" class="ausgabe" name="sonderausgaben" value="" readonly>
+<br>
+Steuerrelevantes Gesamteinkommen<br>
+<input type="tel" class="ausgabe" name="zv_einkommen" value="" readonly>
+<p>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Rahmendaten</h2>
+Selbst | Partner<br>
+Altersrente bei Renteneintritt<br> 
+<input class="ausgabe_nl" type="text" name="rente12" value="" size="5" readonly> | <input class="ausgabe_nl" type="text" name="rente22" value="" size="5" readonly><br>
+Steuerbarer Anteil<br>
+<input class="ausgabe_nl"  type="text" name="st_anteil1" value="" size="5" readonly> | <input class="ausgabe_nl"  type="text" name="st_anteil2" value="" size="5" readonly><br>
+<br>
+<div>
+Altersentlastungsbetrag<br>
+<input class="ausgabe_nl"  type="text" name="alp_anteil1" value="" size="5" readonly>&nbsp;
+<input class="ausgabe_nl"  type="text" name="alm_anteil1" value="" size="5" readonly>
+</div>
+
+<h2>Grundsätzliches</h2>
+Sie sind Rentner, Ihr Ehegatte ist Rentner. Müssen Sie Einkommensteuer zahlen? 
+<br>
+Wenn Sie die Regelarbeitsgrenze erreicht haben können Sie ohne Rentenkürzung uneingeschränkt hinzuverdienen. Sozialabgaben werden von der deutschen Rentenversicherung bereits von der Bruttorente abgezogen. Bei Erwerbstätigkeit (Nebenjob) zieht der Arbeitgeber Ihre Steuern und Sozialabgaben vom Bruttoeinkommen ab.
+<br>
+Ausnahme Minijob: Einkommen bis<input name="dat1" style="border:none;" size="4px">sind sozialabgaben- und steuerfrei. Diese Einkünfte müssen bei der Einkommensteuererklärung nicht angegeben werden und sind auch im Rechner nicht als Einnahmen berücksichtigt.
+<br>
+L&ouml;schen Sie die Defaultwerte und tragen Sie Ihre Daten in den Rechner ein.
+<p>
+Die Berechnung erfolgt unter der Annahme, dass Sie in der Krankenversicherung der Rentner (KVdR) versichert sind.
+<p>
+
+Für die Berechnung der Einkommensteuer sind alle Einkünfte (inklusive Mieteinnahmen) in der Summe entscheidend. Steuern fallen erst an, wenn das zu versteuernde Einkommen (zvE) über dem Grundfreibetrag liegt<input class="ausgabe_nl"  type="text" name="grundfrei" value="" size="8" readonly>
+<br> 
+Ehepartner werden nach Splitting veranlagt. D.h. das zu versteuernde Einkommen wird halbiert und die errechnete Steuer verdoppelt. Faktisch ist also dann der Steuerfreibetrag verdoppelt.
+
+
+
+<h2>Bruttorente</h2> 
+Die Bruttorente im Ergebnisfeld des Rentenrechners ist die Summe der aktuellen Renten beider Ehepartner im aktuellen Jahr.
+Für weitere Berechnungen ist die Höhe der ersten Rente notwendig.
+<br>
+Vermutlich kennen Sie den Betrag nicht mehr. Der Rechner errechnet diesen aus der aktuellen Rente und dem Verrentungsjahr. 
+<br>
+Unterhalb des Rechners wird Ihre erste Rente und die des Partners angezeigt.
+
+<h2>Rentenfreibetrag</h2> 
+Abhängig vom Renteneintrittsjahr und der ersten Rente wird ein Rentenfreibetrag errechnet. Wenn Sie im Jahr 2005 oder vorher verrentet wurden müssen 50% der Rente versteuert werden und 50% werden als jährlicher Freibetrag für die Zukunft festgeschrieben.
+<br> 
+Der steuerbare Anteil von 50% steigt bis zum Jahr 2040 auf 100%. Ab 2058 müssen Neurentner ihre Rente voll versteuern. 
+<br>
+Bei Renteneintritt im Jahr 2020 ist der steuerpflichtige Rentenanteil 80%. Bei 1000&nbsp;&euro; Monatsrente entsteht ein jährlicher dauerhafte Freibetrag von 2400&nbsp;&euro;.
+
+
+<h2>Vorsorgeaufwendungen</h2>
+
+Die Vorsorgeaufwendungen sind steuerlich voll abzugsfähig.
+<p>
+
+Vorsorgeaufwendungen bei <b>Renten</b>
+<ul>
+<li>Krankenversicherung: <input class="ausgabe_nl" name="dat2"></li>
+<li>Zusatzbeitrag: <input class="ausgabe_nl" name="dat3"></li>
+<li>Pflegeversicherung: <input class="ausgabe_nl" name="dat4"></li>
+<li>Summe: <input class="ausgabe_nl" name="dat5"></li>
+</ul>
+
+
+
+Vorsorgeaufwendungen bei <b>Mieteinnahmen</b>  (gesetzlich versichert, KVdR)
+<ul>
+<li>keine Sozialversicherungsbeiträge</li>
+</ul>
+
+
+
+<h2>Einnahmen aus Nebentätigkeit</h2>
+Wer die Regelaltersgrenze erreicht hat, kann beliebig hinzuverdienen. Ein Minijob ist kein steuerbares Einkommen und auch nicht sozialabgabenpflichtig. Der Rechner ignoriert diese Einnahmen. Bei Einnahmen über der Minijobgrenze werden Sozialabgaben und eventuell Steuern abgezogen. Bei einem Nebeneinkommen von z.B. monatlich 800&nbsp;&euro; wird keine Steuer vom Arbeitgeber abgezogen. Bei der Einkommensteuererklärung wird dieser Betrag aber Ihrer bisher steuerfreien Rente zugeschlagen und Sie werden vermutlich steuerpflichtig.
+<br>
+Mit dem Rechner können Sie Beispiele &quot;durchspielen&quot;  und die Auswirkung auf Ihre Steuerlast sehen.
+
+
+<h2>Einnahmen aus Vermietung</h2>
+Einnahmen aus Vermietung und Verpachtung  müssen versteuert werden, was kaum bekannt ist! Diese Einnahmen werden oft, aus Unkenntnis oder bewußt, nicht steuerlich angegeben. 
+<br>
+&quot;<i>Mit der Miete bezahle ich das Haus und baue damit Kapital auf</i>&quot;
+<br>
+Aber Vorsicht! Wenn der Mieter dieses Hauses Gewerbe anmeldet, wird er die Mietkosten oder einen Teil davon als Betriebsausgaben steuerlich absetzen. Falls der Finanzbeamte viel Zeit hat, wird er prüfen, wer Eigentümer ist und schnell erkennen dass keine Mieteinahmen versteuert wurden. Das wird teuer ... Nachzahlungen mit Verzinsung!
+
+<h2>Alterentlastungsbetrag  </h2>
+Ein Altersentlastungsbetrag erhält ein Steuerpflichtiger , der ab dem 65.Lebensjahr Einkommen bezogen hat. Der Altersentlastungsbetrag wird prozentual vom Einkommen (ohne Minijob) berechnet und durch einen Höchstbetrag begrenzt.
+Eine tabellarische Auflistung finden Sie in <a href="https://www.gesetze-im-internet.de/estg/__24a.html" target="_blank">&sect;24a&nbsp;EStG</a>.
+
+<h2>Werbungskosten</h2>
+Bei den Werbungskosten wird nur mit den Werbungskostenpauschbetrag von 102&nbsp;&euro; pro Steuerpflichtigem bei Renten und 1230&nbsp;&euro; für den Nebenjob gerechnet.
+In der Praxis können die Werbungskosten höher sein.
+
+<h2>Sonderausgaben</h2>
+Bei den Sonderausgaben wird mit dem Pauschbetrag von 36&nbsp;&euro; bei Ledigen oder 72&nbsp;&euro; bei Verpartnerten gerechnet.
+
+<h2>Steuerrelevantes Einkommen</h2>
+Das zu versteuernde Einkommen ist das Gesamteinkommen reduziert um Freibeträge, Werbungskosten, Sonderausgaben und Vorsorgeaufwendungen. Wenn dieser Wert unterhalb des Steuerfreibetrags liegt, ist keine Einkommensteuererklärung notwendig. Der Steuerfreibetrag 2025 ist 12096&nbsp;&euro;.
+<p>
+Mit haushaltsnahen Leistungen oder Spenden können Sie die Steuerschuld reduzieren. Bei haushaltsnahen Leistung (Arbeitslohn) bis 6000&nbsp;&euro; sind 20% von der Steuerschuld direkt abziehbar. Parteispenden sind zur Hälfte abziehbar.
+<p>
+
+<h2>Diese Berechnungen könnten Sie interessieren</h2>
+<a href="witwenrente.html">Witwenrente</a> ... wie hoch wird eine eventuelle Witwenrente sein?<br>
+<a href="rentenbesteuerung.html">Rentenbesteuerung</a> ... was bleibt netto bei Altersrente, Betriebsrente, Witwenrente, Riesterrente, Privatrente?<br>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

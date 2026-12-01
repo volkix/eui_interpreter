@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ZUZAHLUNGSRECHNER | Belastungsgrenze berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnen Sie schnell und einfach die jährliche Belastungsgrenze für Zuzahlungen in der gesetzlichen Krankenversicherung GKV.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/zuzahlungsrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+
+partnerfreibetrag=rv_bezugsgroesse*0.15;
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=10;i++)document.zz_rechner[i].value="";
+}
+/******************************************************************/
+
+/******************************************************************/
+function berechne()
+{
+
+
+
+
+	brutto=Math.round(auslesen(document.zz_rechner.brutto.value));document.zz_rechner.brutto.value=brutto.toFixed(0);
+	document.zz_rechner.brutto2.value=brutto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	if (document.zz_rechner.partner.checked==true)pfrei=partnerfreibetrag; else pfrei=0;
+	kfrei=document.zz_rechner.kinder.selectedIndex*kinderfreibetrag;
+	freibetrag=pfrei+kfrei;
+	mbrutto=brutto-freibetrag;
+	if (mbrutto<0)mbrutto=0;
+	document.zz_rechner.freibetrag_p.value=pfrei.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.zz_rechner.freibetrag_k.value=kfrei.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	
+	document.zz_rechner.mbrutto.value=mbrutto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+	if (document.zz_rechner.ce.checked==true)
+	{belastung=mbrutto*0.01;document.zz_rechner.belastungsgrenze.value="1 % ";}
+	else 
+	{belastung=mbrutto*0.02;document.zz_rechner.belastungsgrenze.value="2 % ";};	
+	
+
+
+
+document.zz_rechner.zuzahlung_max.value=belastung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.berechnungsjahr.value=aktuelles_jahr;
+document.zz_rechner.dat0.value=partnerfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.dat1.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.zz_rechner.dat2.value=regelsatz1*12+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=12;i++)document.zz_rechner[i].value=document.zz_rechner[i].value.replace(".",",");
+}
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.zz_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.zz_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form action="" name="zz_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Zuzahlung bei Krankheit</h1>
+<div id="kopftext">
+Berechnen Sie schnell und einfach die jährliche Belastungsgrenze für Zuzahlungen in der gesetzlichen Krankenversicherung GKV.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Zuzahlungsrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+
+Anzahl der Kinder<br>
+<select  class="eingabe" name="kinder" size="1" onChange="clear_ergebnis()"> 
+<option>0&nbsp;</option> 
+<option>1&nbsp;</option> 
+<option>2&nbsp;</option> 
+<option>3&nbsp;</option> 
+<option>4&nbsp;</option> 
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>  
+</select><br>
+
+Bruttoeink&uuml;nfte aller Haushaltsangeh&ouml;rigen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="brutto" value="40000" onclick="clear_ergebnis();"></td><td class="td2">&euro;&nbsp;/&nbsp;Jahr</td></tr></table>
+
+<br>
+
+
+
+<table width="100%"><tr>
+<td class="checkborder">Chronische Erkrankung</td>
+<td class="checkborder" align="right"><input name="ce" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Haushalt mit Ehepartner</td>
+<td class="checkborder" align="right"><input name="partner" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+
+
+<br>
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Familieneinkommen<br>
+<input class="ausgabe" name="brutto2" value="" readonly><br>
+- Freibetrag Partner<br>
+<input class="ausgabe" name="freibetrag_p" value="" readonly><br>
+- Freibetrag Kinder<br>
+<input class="ausgabe" name="freibetrag_k" value="" readonly><br>
+Berechnungsbasis<br>
+<input class="ausgabe" name="mbrutto" value="" readonly><br>
+
+
+<p>
+Belastungsgrenze<br>
+<input class="ausgabe2_b" name="belastungsgrenze" value="" readonly>
+<input class="ausgabe2_b" name="zuzahlung_max" value="" readonly><br>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="berechnungsjahr" value="" size="5" readonly></h2>
+Partnerfreibetrag: <input class="ausgabe_nl" type="text" name="dat0" value="" size="14" readonly><br>
+Kinderfreibetrag: <input class="ausgabe_nl" type="text" name="dat1" value="" size="14" readonly><br>
+Regelsatz SGB XII: <input class="ausgabe_nl" type="text" name="dat2" value="" size="8" readonly>
+
+</div>
+
+<h2>Grundsätzliches</h2>
+Die Versicherten in der gesetzlichen Krankenkasse werden an den Kosten der Leistungen beteiligt damit sie kostenbewusst handeln. Zuzahlungen im Krankheitsfall brauchen pro Kalenderjahr aber nur bis zu einer bestimmten Grenze geleistet werden.
+<br>
+Grunds&auml;tzlich ist die Zuzahlung pro Leistung 10%, jedoch mindestens 5&nbsp;&euro; und maximal 10&nbsp;&euro;. 
+
+
+
+<h2>Sonderregelung bei  Bürgergeld und Grundsicherung </h2>
+Belastungsgrenze ist 2% vom Regelsatz, also 135,12&nbsp;&euro;. 
+<br>
+Bei chronischer Erkrankung 1% vom Regelsatz, also 67,56&nbsp;&euro;.
+
+
+
+<h2>Antrag auf Zuzahlungsbefreiung</h2>
+Wenn Sie mit ihren Zuzahlungen die Belastungsgrenze erreicht haben, sollten Sie eine Befreiungsbescheinigung bei der Krankenkasse beantragen. 
+Dem Antrag m&uuml;ssen die Quittungen im Original und die Einkommensnachweise  beigelegt werden.
+Sie erhalten bei einer Bewilligung des Antrags einen Befreiungsbescheid und sind von weiteren Zahlungen in dem Jahr befreit. Eventuell zuviel geleistete Zahlungen werden erstattet.
+
+
+<h2>Familieneinkommen</h2>
+Familieneinkommen sind alle Bruttoeinnahmen des Kalenderjahres.
+Hierzu z&auml;hlen alle Einnahmen, also Einnahmen aus nichtselbstst&auml;ndiger Arbeit, Gewinne aus selbstst&auml;ndiger Arbeit, Einnahmen aus Vermietung und Verpachtung, aus Kapitalverm&ouml;gen und sonstige Eink&uuml;nfte, wie Renten und Pensionen, Lohnersatzleistungen, ALG1, Abfindungen etc.
+<p>
+F&uuml;r die Ermittlung des ma&szlig;geblichen Bruttoeinkommens werden Freibetr&auml;ge abgezogen. F&uuml;r den ersten im gemeinsamen Haushalt lebenden Angeh&ouml;rigen 15% des Durchschnittentgelts der gesetzlichen Rentenversicherung und der Freibetrag f&uuml;r Kinder. Siehe Rahmendaten.
+
+<h2>Freibeträge</h2>
+Zum Verständnis: Freibeträge erhalten nur Personen, die mit dem Antragsteller in einem Haushalt leben, Ehefrau oder Kinder.
+Ein Ehepaar erhält also nicht zwei Freibeträge. Der Antragsteller ist mit 2% seines Bruttoeinkommens (Berechnungsbasis) für Zuzahlungen belastbar. Ehefrau und Kinder reduzieren mit ihren Freibeträgen diese Berechnungsbasis.
+
+
+
+<h2>Chronische Erkrankung</h2>
+Die chronische Erkrankung mu&szlig; schwerwiegend sein und der Angeh&ouml;rige muss gesetzlich krankenversichert sein!
+Schwerwiegend chronisch krank ist jemand der wegen derselben Erkrankung innerhalb des letzten Jahres mindestens einmal pro Quartal in &auml;rztlicher Behandlung war.
+Weiterhin muss mindestens eine der folgende Bedingungen erf&uuml;llt sein:
+<ul>
+<li>Pflegebed&uuml;rftigkeit der Pflegestufe II oder III.</li>
+
+<li>Behinderung oder eine Minderung der Erwerbsfähigkeit von mindestens 60 Prozent</li>
+
+<li>Es ist eine kontinuierliche medizinische Versorgung (&auml;rztliche oder psychotherapeutische Behandlung, Arzneimitteltherapie, Behandlungspflege, Versorgung mit Heil- und Hilfsmitteln) erforderlich, ohne die nach &auml;rztlicher Einsch&auml;tzung eine lebensbedrohliche Verschlimmerung der Erkrankung, eine Verminderung der Lebenserwartung oder eine dauerhafte Beeintr&auml;chtigung der Lebensqualit&auml;t durch die Erkrankung zu erwarten ist.</li>
+</ul>
+
+<p>
+
+<!--div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div-->
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+<p><br>
+</body>
+</html>

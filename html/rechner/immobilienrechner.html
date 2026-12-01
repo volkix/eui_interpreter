@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immobilien, Kostenberechnung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Immobilien, Kostenberechnung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="immorechner" id="immorechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kmiete">Monatliche Miete</label>
+              <div class="fx-control">
+                <input type="text" name="kmiete" id="kmiete" value="600" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="600" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen">Monatlich frei verfügbar</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen" id="einkommen" value="400" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="400" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="eigenkapital">Eigenkapital</label>
+              <div class="fx-control">
+                <input type="text" name="eigenkapital" id="eigenkapital" value="10000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="10000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zins">Darlehenszinssatz Tilgungssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zins" id="zins" value="3,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="tilgung">Tilgung</label>
+              <div class="fx-control">
+                <input type="text" name="tilgung" id="tilgung" value="2,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="notar">Notargebühren Maklerprovision</label>
+              <div class="fx-control">
+                <input type="text" name="notar" id="notar" value="1,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="makler">Makler</label>
+              <div class="fx-control">
+                <input type="text" name="makler" id="makler" value="3,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuer">Grunderwerbssteuer</label>
+              <div class="fx-control">
+                <input type="text" name="steuer" id="steuer" value="5,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kaufpreis">Max. Immobilienpreis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kaufpreis" id="kaufpreis" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notar_kosten">Notargebühren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notar_kosten" id="notar_kosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="makler_kosten">Maklerprovision</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="makler_kosten" id="makler_kosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer_kosten">Grunderwerbssteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer_kosten" id="steuer_kosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamt">Gesamtkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamt" id="gesamt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="eigenkapital2">- Eigenkapital</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="eigenkapital2" id="eigenkapital2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="darlehen">= Darlehensbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="darlehen" id="darlehen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rate">Monatliche Rate</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rate" id="rate" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="laufzeit">Laufzeit des Darlehens</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="laufzeit" id="laufzeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="za">Zinsaufwand</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="za" id="za" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufwand">Gesamtaufwand des Immobilienerwerbs</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufwand" id="aufwand" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+safeFormElem(document.immorechner, 9).value="";
+for (i=11;i<=20;i++)safeFormElem(document.immorechner, i).value="";
+}
+/**********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.immorechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.immorechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/**********************************************************************/
+
+/**********************************************************************/
+
+
+/**********************************************************************/
+function berechne()
+{
+
+z=auslesen(document.immorechner.zins.value);
+if(z==0)
+{
+alert("Eingabefehler! Der Zinssatz muß größer 0 sein.");
+document.immorechner.zins.focus();
+return;
+}
+document.immorechner.zins.value=z.toFixed(2);
+
+
+t=auslesen(document.immorechner.tilgung.value);document.immorechner.tilgung.value=t.toFixed(2);
+if (t<1)
+{
+alert("Ein Tilgungssatz unter 1% ist unrealistisch, korrigieren Sie den Wert!")
+document.immorechner.tilgung.focus();
+return;
+}
+
+
+
+kmiete=Math.round(auslesen(document.immorechner.kmiete.value));document.immorechner.kmiete.value=kmiete.toFixed(0);
+einkommen=Math.round(auslesen(document.immorechner.einkommen.value));document.immorechner.einkommen.value=einkommen.toFixed(0);
+
+rate=kmiete+einkommen;
+
+darlehen=rate*1200/(z+t);document.immorechner.darlehen.value=darlehen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+eigenkapital=Math.round(auslesen(document.immorechner.eigenkapital.value));document.immorechner.eigenkapital.value=eigenkapital.toFixed(0);
+document.immorechner.eigenkapital2.value=eigenkapital.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+mg=darlehen+eigenkapital;
+notar=auslesen(document.immorechner.notar.value);document.immorechner.notar.value=notar.toFixed(2);
+makler=auslesen(document.immorechner.makler.value);document.immorechner.makler.value=makler.toFixed(2);
+steuer=auslesen(document.immorechner.steuer.value);document.immorechner.steuer.value=steuer.toFixed(2);
+
+document.immorechner.gesamt.value=mg.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+rk=mg/(1+(notar/100+makler/100+steuer/100))
+
+document.immorechner.kaufpreis.value=rk.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.immorechner.notar_kosten.value=(rk*notar/100).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.immorechner.makler_kosten.value=(rk*makler/100).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.immorechner.steuer_kosten.value=(rk*steuer/100).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.immorechner.rate.value=rate+" "+String.fromCharCode(8364)+" ";
+
+
+saldo0=darlehen;
+saldo=darlehen;
+zinssatz=z/100;
+tilgung=t/100;
+mz=1;
+aufwand=0;
+
+monatslast=rate;
+
+for (i=1;i<=1200;i++)
+{
+	if(i== 1200){alert("Die Daten sind unrealistisch! Überprüfen Sie die Eingaben.");document.rechner.zinssatz[i].focus();return;}
+	if (saldo<=0){break;}
+	
+	mz=mz+1;
+	if(mz==13)
+	{mz=1};
+	tilgung=monatslast-saldo*zinssatz/12;
+	saldo=saldo-tilgung;
+	aufwand=aufwand+monatslast;
+	if (saldo<=0){aufwand=aufwand+saldo;saldo=0;}
+	laufzeit_ende=i/12;
+	if (i==t)restschuld=saldo;
+}
+
+laufzeit_ende=laufzeit_ende.toFixed(1);
+document.immorechner.laufzeit.value=laufzeit_ende+" Jahre ";
+
+document.immorechner.aufwand.value=aufwand.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.immorechner.za.value=(aufwand-darlehen).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=11;i++)safeFormElem(document.immorechner, i).value=safeFormElem(document.immorechner, i).value.replace(".",",");
+safeFormElem(document.immorechner, 18).value=safeFormElem(document.immorechner, 18).value.replace(".",",");
+
+}
+/**********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "immorechner", calcId: "immobilienrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

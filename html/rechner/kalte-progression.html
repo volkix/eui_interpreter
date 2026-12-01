@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalte Progression, Reallohnverlust – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Kalte Progression, Reallohnverlust</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="p_rechner" id="p_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen1">Zu versteuerndes Jahreseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen1" id="einkommen1" value="30000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen2">Künftiges Jahreseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen2" id="einkommen2" value="30600" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30600" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="status">Status</label>
+              <div class="fx-control">
+                <select name="status" id="status" onclick="clear_ausgabe()"><option value="1">Grundtarif (ledig)</option><option value="2">Splitting (verheiratet)</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a_netto">Jahresnetto bisher</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a_netto" id="a_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="z_netto">Jahresnetto nachher</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="z_netto" id="z_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="st_brutto">Steigerung Bruttoeinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="st_brutto" id="st_brutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="st_netto">Steigerung Nettoeinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="st_netto" id="st_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="differenz">Differenz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="differenz" id="differenz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="realverlust">Jährlicher Realverlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="realverlust" id="realverlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="berechnungsjahr">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="berechnungsjahr" id="berechnungsjahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Grundfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/***********************************************************************/
+function clear_ausgabe()
+{
+for (i=4;i<=9;i++)safeFormElem(document.p_rechner, i).value="";
+}
+
+/***********************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.getElementById("detail_ein").style.display="none";
+document.getElementById("detail_aus").style.display="block";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.getElementById("detail_ein").style.display="block";
+document.getElementById("detail_aus").style.display="none";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***********************************************************************/
+
+/***********************************************************************/
+
+
+/***********************************************************************/
+function berechne()
+{
+
+brutto1=auslesen(document.p_rechner.einkommen1.value);
+document.p_rechner.einkommen1.value=brutto1.toFixed(0);
+
+brutto2=auslesen(document.p_rechner.einkommen2.value);
+if (brutto2<brutto1){alert("Das zukünfige Einkommen muss höher sein als das aktuelle Einkommen!");document.p_rechner.einkommen2.focus();return};
+
+document.p_rechner.einkommen2.value=brutto2.toFixed(0);
+
+split=auslesen(document.p_rechner.status.value);
+KZTAB=split;
+
+zve=brutto1/split;
+steuer1=STEUERBERECHNUNG(zve);
+steuer1=steuer1*split;
+soli1=SOLIBERECHNUNG(steuer1);
+summe1=steuer1+soli1;
+
+zve=brutto2/split;
+steuer2=STEUERBERECHNUNG(zve);
+steuer2=steuer2*split;
+soli2=SOLIBERECHNUNG(steuer2);
+summe2=steuer2+soli2;
+
+
+st_brutto=100*(brutto2-brutto1)/brutto1;
+document.p_rechner.st_brutto.value=st_brutto.toFixed(2)+" % ";
+
+/*
+st_steuer=100*(summe2-summe1)/summe1;
+document.p_rechner.st_steuer.value=st_steuer.toFixed(2)+" % ";
+*/
+
+st_netto=100*((brutto2-summe2)-(brutto1-summe1))/(brutto1-summe1);
+document.p_rechner.st_netto.value=st_netto.toFixed(2)+" % ";
+
+a_netto=brutto1-summe1;
+document.p_rechner.a_netto.value=a_netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+differenz=st_brutto-st_netto;
+document.p_rechner.differenz.value=differenz.toFixed(2)+" % ";
+
+z_netto=brutto2-summe2;
+document.p_rechner.z_netto.value=z_netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+realverlust=((a_netto+a_netto*st_brutto/100)-z_netto).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.p_rechner.realverlust.value=realverlust;
+
+
+
+
+document.p_rechner.berechnungsjahr.value=STEUERJAHR;
+document.p_rechner.dat1.value=GRUNDFREIBETRAG+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=11;i++)safeFormElem(document.p_rechner, i).value=safeFormElem(document.p_rechner, i).value.replace(".",",");
+
+/***********************************************************************/
+}
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "p_rechner", calcId: "kalte-progression", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>GLEITZONENRECHNER | Sozialabgaben Übergangsbereich</TITLE>
+<META NAME="description" CONTENT="Sozialversicherungsbeiträge für Entgelte innerhalb der Gleitzone (Übergangsbereich). Ersparnis vergleichen.">
+
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<link rel="canonical" href="https://euphorix.org/finanz/gleitzonenrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var av_an=0;
+var pv_an=0;
+var kv_an=0;
+var rv_an=0;
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=17;i++)document.midi_rechner[i].value="";
+}
+/***************************************************************************/
+
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.midi_rechner.detailbutton.value="Sozialabgaben AG ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.midi_rechner.detailbutton.value="Sozialabgaben AG anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+
+mg2=midigrenze;
+mg1=minigrenze;
+F=gl_faktor;
+av_satz=2.6;
+
+
+
+
+kvz_satz=auslesen(document.midi_rechner.kvz.value);document.midi_rechner.kvz.value=kvz_satz.toFixed(2);
+BRUTTO=auslesen(document.midi_rechner.lohn.value);document.midi_rechner.lohn.value=BRUTTO.toFixed(2);
+
+if (BRUTTO>mg2)
+{
+alert("Das eingegebene Bruttoeinkommen von "+BRUTTO+String.fromCharCode(8364)+" liegt oberhalb des Gleitzonenbereichs von "+mg1+".01"+String.fromCharCode(8364)+" bis "+mg2+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe!");
+document.midi_rechner.lohn.focus();
+return;
+}
+
+if (BRUTTO<(mg1+0.01))
+{
+alert("Das eingegebene Bruttoeinkommen von "+BRUTTO+String.fromCharCode(8364)+" liegt unterhalb des Gleitzonenbereichs von "+mg1+".01"+String.fromCharCode(8364)+" bis "+mg2+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe oder nutzen Sie meinen Minijobrechner!");
+document.midi_rechner.lohn.focus();
+return;
+}
+
+
+
+/*Bemessungsgrundlage für die zu beurteilende Beschäftigung*/
+brutto_soz= mg2/(mg2-mg1)*(BRUTTO-mg1);
+
+/*Bemessungsgrundlage für den Arbeitnehmer-Beitragsanteil*/
+brutto_fix=F * mg1 + ((mg2/(mg2-mg1)) - (mg1/(mg2-mg1)) * F) * (BRUTTO - mg1)
+
+
+document.midi_rechner.sozpfl.value=brutto_fix.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.midi_rechner.sozpfl_an.value=brutto_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.midi_rechner.kinder.checked==true)pvz=pvz_satz;else pvz=0;
+if(document.midi_rechner.sachsen.checked==true)pvs=1;else pvs=0;
+
+
+/* Krankenversicherung*/
+
+kv_an1=brutto_soz*(kv_satz)/200;
+document.midi_rechner.kv_an1.value=kv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kv_an2=BRUTTO*(kv_satz)/200;
+document.midi_rechner.kv_an2.value=kv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Zusatz Krankenversicherung*/
+
+kvz_an1=brutto_soz*(kvz_satz)/200;
+document.midi_rechner.kvz_an1.value=kvz_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kvz_an2=BRUTTO*(kvz_satz)/200;
+document.midi_rechner.kvz_an2.value=kvz_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Pflegeversicherung*/
+
+pv_an1=brutto_soz*(pv_satz+pvs)/200+brutto_fix*(pvz)/100;
+document.midi_rechner.pv_an1.value=pv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+pv_an2=BRUTTO*(pv_satz)/200;
+document.midi_rechner.pv_an2.value=pv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Rentenversicherung*/
+
+rv_an1=brutto_soz*(rv_satz)/200;
+document.midi_rechner.rv_an1.value=rv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+rv_an2=BRUTTO*(rv_satz)/200;
+document.midi_rechner.rv_an2.value=rv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Arbeitslosenversicherung*/
+
+av_an1=brutto_soz*(av_satz)/200;
+document.midi_rechner.av_an1.value=av_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+av_an2=BRUTTO*(av_satz)/200;
+document.midi_rechner.av_an2.value=av_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe_an1=kv_an1+kvz_an1+pv_an1+rv_an1+av_an1;
+document.midi_rechner.summe_an1.value=summe_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_an2=kv_an2+kvz_an2+pv_an2+rv_an2+av_an2;
+document.midi_rechner.summe_an2.value=summe_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=summe_an2-summe_an1;
+if (summe<=0)summe=0;
+
+document.midi_rechner.ersparnis.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.midi_rechner.dat1.value=rv_satz+"%";
+document.midi_rechner.dat6.value=av_satz+"%";
+document.midi_rechner.dat2.value=kv_satz+"%";
+document.midi_rechner.dat3.value=(pv_satz+pvs).toFixed(2)+"%";
+document.midi_rechner.dat4.value=pvz+"%";
+document.midi_rechner.dat5.value=mg2+" "+String.fromCharCode(8364)+" ";
+document.midi_rechner.dat7.value=mg1+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+
+document.midi_rechner[0].value=document.midi_rechner[0].value.replace(".",",");
+document.midi_rechner[1].value=document.midi_rechner[1].value.replace(".",",");
+
+for (i=5;i<=26;i++)document.midi_rechner[i].value=document.midi_rechner[i].value.replace(".",",");
+}
+/********************************************************************************/
+
+// -->
+</script>
+
+</head>
+<body onLoad="berechne()">
+<form action="" name="midi_rechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Midijob, geringere Sozialabgaben in der Gleitzone</h1>
+<div id="kopftext">
+Sozialversicherungsbeiträge für Entgelte innerhalb der Gleitzone (Übergangsbereich). Ersparnis vergleichen.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Gleitzonenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+
+Bruttomonatslohn<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="lohn" value="1000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+KV Zusatzbeitrag<br>
+<table class="tt"><tr><td><input type="text" class="td1" name="kvz" value="2,5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<br>
+
+<table width="100%"><tr>
+<td class="checkborder">Arbeitsplatz in Sachsen</td>
+<td class="checkborder" align="right"><input name="sachsen" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Kinderlos und &uuml;ber 23 Jahre</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">mit Midijob</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">ohne Midijob</td></tr></table>
+<br>
+Krankenversicherung<br>
+<input class="ausgabe2" name="kv_an1" value="" readonly>
+<input class="ausgabe2" name="kv_an2" value="" readonly><br>
+
+KV-Zusatzbeitrag<br>
+<input class="ausgabe2" name="kvz_an1" value="" readonly>
+<input class="ausgabe2" name="kvz_an2" value="" readonly><br>
+
+
+Pflegeversicherung<br>
+<input class="ausgabe2" name="pv_an1" value="" readonly>
+<input class="ausgabe2" name="pv_an2" value="" readonly><br>
+
+Rentenversicherung<br>
+<input class="ausgabe2" name="rv_an1" value="" readonly>
+<input class="ausgabe2" name="rv_an2" value="" readonly><br>
+Arbeitslosenversicherung<br>
+<input class="ausgabe2" name="av_an1" value="" readonly>
+<input class="ausgabe2" name="av_an2" value="" readonly><br>
+Summen<br>
+<input class="ausgabe2_b" name="summe_an1" value="" readonly>
+<input class="ausgabe2_b" name="summe_an2" value="" readonly><br>
+<p>
+Ersparnis<br>
+<input class="ausgabe" name="ersparnis" value="" readonly>
+
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+<div class="rahmendaten">
+
+<h2>Rahmendaten</h2>
+Beitragssatz Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="5" readonly><br>
+Beitragssatz Arbeitslosenversicherung: <input class="ausgabe_nl" type="text" name="dat6" value="" size="5" readonly><br>
+Beitragssatz Krankenversicherung: <input class="ausgabe_nl" type="text" name="dat2" value="" size="5" readonly><br>
+Beitragssatz Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat3" value="" size="5" readonly><br>
+Zuschlag Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat4" value="" size="5" readonly>
+
+
+<p>
+Obergrenze der Gleitzone: <input class="ausgabe_nl" type="text" name="dat5" value="" size="5" readonly><br>
+Geringfügigkeitsgrenze: <input class="ausgabe_nl" type="text" name="dat7" value="" size="5" readonly><br>
+Fiktives Bruttoeinkommen: <input class="ausgabe_nl"  name="sozpfl" value="" size="7" readonly><br>
+Sozialversichungspflichtiger Arbeitnehmeranteil: <input class="ausgabe_nl"  name="sozpfl_an" value="" size="7" readonly><br>
+
+</div>
+
+<h2>Grundlagen Gleitzonenrechner</h2>
+Ein Einkommen über der Minijobgrenze ist nicht mehr sozialversicherungsfrei. Die Sozialabgaben w&uuml;rden abrupt ansteigen. Um diese Belastung zu mildern wurde die sogenannte Gleitzone (&Uuml;bergangsbereich) eingef&uuml;hrt. Im unteren Bereich der Gleitzone sind die Sozialabgaben stärker reduziert als im obenen Bereich der Gleitzone, die einen flie&szlig;enden &Uuml;bergang zu den normalen Beitrags&auml;tzen hat.
+<p>
+Bis zum Inkrafttreten der Regelung stieg bei einem Wechsel vom <a href="minijob.html">Minijob</a> in besser bezahlte Arbeit durch die Sozialversicherungspflicht die Abgabenbelastung von 0 % auf rund 21 % des Bruttoverdienstes an. 
+Deshalb ist f&uuml;r Arbeitsentgelte oberhalb der monatlichen Geringf&uuml;gigkeitsgrenze ein &Uuml;bergangsbereich eingerichtet worden.
+<br>
+F&uuml;r diesen Bereich gelten Sonderregelungen der Sozialversicherung. Die Beitragsbelastung f&uuml;r den Arbeitnehmer ist geringer, da sich die Berechnung der Sozialabgaben nicht auf das Normalbrutto, sondern auf ein fiktives Arbeitsentgelt (Gleitzonenentgelt f&uuml;r Sozialabgaben) bezieht. Diese Grenze wird jedes Jahr angepasst.
+
+
+<h2>Anwendung der Gleitzonenregelung</h2>
+
+Meine Rechnerseite konzentriert sich auf die <b>Berechnung</b> der Sozialabgaben im Gleitzonenbereich (Midijob). Auf <a href="https://de.wikipedia.org/wiki/Midijob" target="_blank">Wikipedia</a> finden Sie aktuelle Informationen zu diesem Thema. 
+
+<p>
+
+
+<b>Ausschnitt Wikipedia</b><p>
+Ein Midijob liegt vor, wenn
+<ul>
+<li>ein versicherungspflichtiges Beschäftigungsverhältnis aufgenommen wird,</li>
+<li>die Beschäftigung nicht als Kurzarbeit, stufenweise Wiedereingliederung oder in Altersteilzeit liegt oder der Berufsausbildung (sowie einiger Praktika) dient, und</li>
+<li> das regelmäßige monatliche Arbeitsentgelt zwischen Geringfügigkeitsgrenze und Obergrenze liegt.
+</ul>
+
+
+Zum regelmäßigen Arbeitsentgelt gehören auch Einmalzahlungen, auf die ein Rechtsanspruch besteht. Wird Arbeitsentgelt nicht durchgehend in gleicher Höhe bezahlt, wird der Durchschnitt berechnet.
+<p>
+Bei mehreren sozialversicherungspflichtigen Beschäftigungen muss die Bruttolohn-Summe im Übergangsbereich liegen, andernfalls wird die normale Beitragsberechnung angewandt. Minijobs und Beamtenbezüge werden nicht mitgerechnet.
+<p>
+Die Beiträge werden jeweils für Krankenversicherung, Pflegeversicherung, Rentenversicherung und Arbeitslosenversicherung getrennt berechnet. 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

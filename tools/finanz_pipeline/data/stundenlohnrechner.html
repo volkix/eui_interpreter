@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>STUNDENLOHN-RECHNER | Stundenlohn einfach berechnen</TITLE>
+<META NAME="description" CONTENT="Stundenlohn berechnen aus Gehalt und Wochenarbeitsstunden.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/stundenlohnrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/**********************************************************************/
+
+function monatjahr()
+{
+if (document.stl_rechner.wmj.selectedIndex==0)document.stl_rechner.gehalt.value=3000;
+if (document.stl_rechner.wmj.selectedIndex==1)document.stl_rechner.gehalt.value=36000;
+clear_ausgabe()
+}
+
+
+function clear_ausgabe()
+{
+
+for (i=6;i<=11;i++)document.stl_rechner[i].value="";
+
+if (document.stl_rechner.art.selectedIndex==0)
+{
+document.getElementById("1").style.display="";
+document.getElementById("11").style.display="";
+document.getElementById("2").style.display="none";
+document.getElementById("22").style.display="none";
+document.getElementById("33").style.display="none";
+
+}
+
+if (document.stl_rechner.art.selectedIndex==1)
+{
+document.getElementById("1").style.display="none";
+document.getElementById("11").style.display="none";
+document.getElementById("2").style.display="";
+document.getElementById("22").style.display="";
+document.getElementById("33").style.display="none";
+}
+
+if (document.stl_rechner.art.selectedIndex==2)
+{
+document.getElementById("1").style.display="none";
+document.getElementById("11").style.display="none";
+document.getElementById("2").style.display="";
+document.getElementById("22").style.display="none";
+document.getElementById("33").style.display="";
+}
+
+
+
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function rechner()
+{
+var g=Math.round(auslesen(document.stl_rechner.gehalt.value));
+
+if ((g>10000) && (document.stl_rechner.wmj.selectedIndex==0))
+{
+alert("Jetzt übertreiben Sie etwas.\nGeben Sie einen Wert bis maximal 10.000 Euro ein.");
+document.stl_rechner.gehalt.focus();
+return
+}
+
+if ((g>100000) && (document.stl_rechner.wmj.selectedIndex==1))
+{
+alert("Jetzt übertreiben Sie etwas.\nGeben Sie einen Wert bis maximal 100.000 Euro ein.");
+document.stl_rechner.gehalt.focus();
+return
+}
+
+document.stl_rechner.gehalt.value=g;
+
+var std=auslesen(document.stl_rechner.wochenstunden.value);
+if (std>50)
+{
+alert("Geben Sie einen Wert bis 50 Stunden ein!");
+document.stl_rechner.wochenstunden.focus();
+return
+}
+if (std<=0){alert("Die Wochenarbeitzeit muss größer Null sein!");return}
+document.stl_rechner.wochenstunden.value=std.toFixed(2);
+
+var stundenlohn_e=auslesen(document.stl_rechner.stundenlohn_e.value);document.stl_rechner.stundenlohn_e.value=stundenlohn_e.toFixed(2);
+
+if (document.stl_rechner.art.selectedIndex==0)
+{
+if (document.stl_rechner.wmj.selectedIndex==0)stundenlohn=(g)/(std*13/3);
+if (document.stl_rechner.wmj.selectedIndex==1)stundenlohn=(g)/52/std;
+document.stl_rechner.stundenlohn.value=stundenlohn.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+std_diff=stundenlohn-mindestlohn;
+if (std_diff>0) document.stl_rechner.dat1.value=std_diff.toFixed(2)+" "+String.fromCharCode(8364)+" über dem Mindestlohn";
+if (std_diff==0) document.stl_rechner.dat1.value=" Mindestlohn!";
+if (std_diff<0) document.stl_rechner.dat1.value=Math.abs(std_diff).toFixed(2)+" "+String.fromCharCode(8364)+" unter dem Mindestlohn";
+}
+
+if (document.stl_rechner.art.selectedIndex==1)
+{
+mindestmonatsgehalt=mindestlohn*13/3*std;
+monatsgehalt=stundenlohn_e*13/3*std;
+document.stl_rechner.gehalt_m.value=monatsgehalt.toFixed(0)+" "+String.fromCharCode(8364)+" ";;
+
+monat_diff=monatsgehalt-mindestmonatsgehalt;
+if (monat_diff>0) document.stl_rechner.dat2.value=monat_diff.toFixed(2)+" "+String.fromCharCode(8364)+" über dem Mindestlohn";
+if (monat_diff==0) document.stl_rechner.dat2.value=" Mindestlohn!";
+if (monat_diff<0) document.stl_rechner.dat2.value=Math.abs(monat_diff).toFixed(2)+" "+String.fromCharCode(8364)+" unter dem Mindestlohn";
+}
+
+
+if (document.stl_rechner.art.selectedIndex==2)
+{
+mindestmonatsgehalt=mindestlohn*13/3*std;
+jahresgehalt=stundenlohn_e*12*13/3*std;
+document.stl_rechner.gehalt_j.value=jahresgehalt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+jahr_diff=jahresgehalt-12*mindestmonatsgehalt;
+if (jahr_diff>0) document.stl_rechner.dat3.value=jahr_diff.toFixed(2)+" "+String.fromCharCode(8364)+" über dem Mindestlohn";
+if (jahr_diff==0) document.stl_rechner.dat3.value=" Mindestlohn!";
+if (jahr_diff<0) document.stl_rechner.dat3.value=Math.abs(jahr_diff).toFixed(2)+" "+String.fromCharCode(8364)+" unter dem Mindestlohn";
+}
+
+
+/* Punkt in Komma wandeln */
+for (i=3;i<=11;i++)document.stl_rechner[i].value=document.stl_rechner[i].value.replace(".",",");
+
+}
+/**********************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="rechner()">
+<form action="" name="stl_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Stundenlohnrechner</h1>
+<div id="kopftext">
+Stundenlohn berechnen aus Gehalt und Wochenarbeitsstunden.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Stundenlohnrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Was wollen Sie berechnen?<br>
+<select class="eingabe" style="font-weight:bold" name="art" size="1" onchange="clear_ausgabe()"> 
+<option>Stundenlohn&nbsp;</option> 
+<option>Monatsgehalt&nbsp;</option> 
+<option>Jahresgehalt&nbsp;</option> 
+
+</select>
+<div id="1">
+<p>
+Ihr Bruttogehalt<br>
+<table class="tt2"  style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="gehalt" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+<select class="eingabe2" style="margin-top:4px;font-weight:bold" name="wmj" size="1" onchange="monatjahr()"> 
+<option selected="selected">pro Monat&nbsp;</option> 
+<option>pro Jahr&nbsp;</option> 
+</select>
+</div>
+
+
+<div id="2" style="display:none" >
+Ihr Stundenlohn<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="stundenlohn_e" value="13" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+<br>
+
+
+Arbeitszeit<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="wochenstunden" value="38" onClick="clear_ausgabe()"></td><td class="td2">Stunden&nbsp;/&nbsp;Woche</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen" name="berechnen">
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+<div id="11">
+Stundenlohn<br>
+<input class="ausgabe_b" type="text" name="stundenlohn" value="" readonly ><br>
+<br>
+<input type="text" style="width:100%;border:none;background:transparent;text-align:center;" name="dat1" value="" readonly >
+
+</div>
+
+
+<div id="22" style="display:none">
+Monatsgehalt<br>
+<input class="ausgabe_b" type="text" name="gehalt_m" value="" readonly ><br>
+<br>
+<input type="text" style="width:100%;border:none;background:transparent;text-align:center;" name="dat2" value="" readonly >
+</div>
+
+<div id="33" style="display:none">
+Jahresgehalt<br>
+<input class="ausgabe_b" type="text" name="gehalt_j" value="" readonly ><br>
+<br>
+<input type="text" style="width:100%;border:none;background:transparent;text-align:center;" name="dat3" value="" readonly >
+</div>
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grundsätzliches</h2>
+Nur im Niedriglohnbereich werden Arbeitsvertr&auml;ge auf Stundenlohnbasis abgeschlossen. Als Angestellter erhalten Sie ein Monatsgehalt und wissen h&auml;ufig nicht, wie hoch Ihr Stundenlohn ist. Das Bruttogehalt kann f&uuml;r den Monat oder das Jahr angegeben werden.
+<br>
+Aus Bruttogehalt und Arbeitzeit pro Woche k&ouml;nnen Sie einfach mit dem Stundenlohnrechner die H&ouml;he Ihres Stundenlohns berechnen. 
+<br>
+Sie haben die Wahl, den Stundenlohn aus dem Gehalt oder das Gehalt aus dem Stundenlohn zu berechnen.
+
+
+
+
+
+
+
+<h2>Wie wird gerechnet?</h2>
+Da ein Monat 28, 30 oder 31 Tage haben kann, sind die monatlichen Arbeitstage (Arbeitszeiten) nicht konstant. Deshalb werden die Arbeitsstunden auf der Basis eines Quartals ermittelt. Ein Quartal hat 13 Kalenderwochen (52&nbsp;/&nbsp;4&nbsp;=&nbsp;13). Daraus wird die gemittelte Monatsarbeitszeit gebildet.
+<br>
+Wenn Sie 38 Stunden pro Woche arbeiten  ergibt sich folglich eine mittlere monatliche Arbeitszeit von 38&nbsp;x&nbsp;13&nbsp;/&nbsp;3&nbsp;=&nbsp;164,7&nbsp;Stunden 
+<p>
+Der Stundenlohn errechnet sich wie folgt:
+<br>
+Stundenlohn = Monatslohn x 3 / 13 / Wochenarbeitszeit
+<p>
+Der durchschnittliche  Monatslohn errechnet sich wie folgt:
+<br>
+Monatslohn = Stundenlohn x Wochenarbeitszeit x 13 / 3
+<br>
+
+
+<h2>Warum sollte man den Stundenlohn kennen?</h2>
+<ul>
+<li>Wenn Sie sich &Uuml;berstunden, Resturlaub oder Mehrarbeit auszahlen lassen wollen sollte der Stundenlohn bekannt sein</li>
+<li>F&uuml;r einen Vergleich von zwei Jobs, weil auch Sonderzahlungen, wie Urlaubsgeld, Weihnachtsgeld oder 13.Gehalt in den Stundenlohn einflie&szlig;en </li>
+</ul>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

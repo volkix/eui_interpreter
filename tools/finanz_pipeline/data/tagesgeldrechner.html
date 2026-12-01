@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>TAGESGELDRECHNER | Tagesgeld berechnen | Online-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Dieser einfache und kostenlose Tagesgeldrechner ermittelt den Zinsertrag für tageweise angelegtes Kapital.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/tagesgeldrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+document.tgrechner.zinsertrag.value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+for(i=0;i<document.tgrechner.methode.length;++i)if(document.tgrechner.methode.options[i].selected == true)zinsmethode=(document.tgrechner.methode.options[i].value)
+
+if(document.tgrechner.zinssatz.value == "0")
+{
+alert("Eingabefehler! Der Zinssatz muß grösser 0 sein.");
+document.tgrechner.zinsertrag.value=0;
+document.tgrechner.zinssatz.focus;
+return;
+}
+
+zinstage=auslesen(document.tgrechner.zeitraum.value);document.tgrechner.zeitraum.value=zinstage.toFixed(0);
+
+
+zinssatz=auslesen(document.tgrechner.zinssatz.value);document.tgrechner.zinssatz.value=zinssatz.toFixed(2);
+zinssatz=zinssatz/100;
+
+Anlage=auslesen(document.tgrechner.anlage.value);document.tgrechner.anlage.value=Anlage.toFixed(0);
+
+zinsertrag=Anlage*zinstage*zinssatz/zinsmethode;
+
+document.tgrechner.zinsertrag.value=zinsertrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=5;i++)document.tgrechner[i].value=document.tgrechner[i].value.replace(".",",");
+}
+/******************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="tgrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Tagesgeldrechner</h1>
+<div id="kopftext">
+Dieser einfache und kostenlose Tagesgeldrechner ermittelt den Zinsertrag für tageweise angelegtes Kapital.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Tagesgeld-Rechner (ohne Zinseszins)</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Anlagekapital&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="anlage" value="20000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Zinssatz&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="1,00" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+Anlagedauer<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="zeitraum" value="90" onClick="clear_ergebnis()"></td><td class="td2">Tage</td></tr></table>
+
+Zinsberechnungsmethode<br>
+<select type="tel" class="eingabe" name="methode" size="1" onChange="clear_ergebnis()"><option value="360">360 Tage&nbsp;</option><option value="365">365 Tage&nbsp;</option></select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Zinsertrag<br>
+<input class="ausgabe_b" name="zinsertrag" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+
+
+Der Tagesgeldrechner berechnet den Ertrag einer flexiblen Geldanlage (Tagesgeldkonto) aus Anlagekapital, Zinssatz und Anlagedauer (Zinstage). Die Zinss&auml;tze bei Tagesgeldkonten liegen &uuml;ber dem normalen Sparzinssatz (Sparbuch). &Uuml;ber das Geld k&ouml;nnen Sie immer kurzfristig verf&uuml;gen! Tragen Sie Anlagekapital, Zinssatz und Anlagedauer in den Tagesgeldrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+<p>
+
+
+Der Tagesgeldrechner bietet verschiedene Zinsberechnungsmethoden. Alle Methoden basieren hierbei auf den klassischen Zinsformeln, sie unterscheiden sich lediglich in der Berechnung der Anzahl der Tage. Die deutsche kaufm&auml;nnische Zinsmethode rechnet mit 360 Tagen.
+<p>
+Da die verschiedenen Methoden der Zinsberechnung zu nicht unerheblichen Zinsdifferenzen führen können, sollte bei einer Kapitalanlage hinterfragt werden, nach welcher Methode verzinst wird.
+
+<p>
+Der Zinssatz beim Tagesgeldkonto bezieht sich auf ein Jahr (p.a.) und orientiert sich am Leitzins der EZB, kann aber wegen der Zinsgleitklausel t&auml;glich ge&auml;ndert werden. Einige Banken bieten den Kunden bei einer Neuer&ouml;ffnung eines Tagesgeldkontos auch feste Zinss&auml;tze f&uuml;r einen definierten Zeitraum an.
+
+<p><br>
+Es ist f&uuml;r Sie ein Vorteil, da&szlig; die Banken im Wettbewerb stehen. Rechnen Sie die Angebote nach, vergleichen Sie und trennen Sie die Spreu vom Weizen. 
+Meine unabh&auml;ngigen Finanzrechner unterst&uuml;tzen Sie bei einer Anlageentscheidung oder Kreditaufnahme.
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

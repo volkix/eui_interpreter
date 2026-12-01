@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ÜBERGANGSGELDRECHNER | Übergangsgeld berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Sie wollen wissen wieviel Übergangsgeld Sie erhalten. Berechnen Sie hier Entgeltersatzleistung des Rentenversicherungstr&auml;gers.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/uebergangsgeldrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var pvz=0;
+var pb=0.7;
+var pn=0.9;
+var pa=1;
+var detailflag="false";
+
+/******************************************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=6;i++)document.rechner[i].value="";
+for (i=8;i<=15;i++)document.rechner[i].value="";
+
+}
+/******************************************************************************************/
+
+
+
+/******************************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/******************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/******************************************************************************************/
+function berechne()
+{
+brutto=auslesen(document.rechner.brutto.value);document.rechner.brutto.value=brutto;
+netto=auslesen(document.rechner.netto.value);document.rechner.netto.value=netto;
+if (netto>brutto)
+{
+alert("Netto kannn nicht größer als Brutto sein! Korrigieren Sie die Eingaben!");
+return;
+}
+
+hinzu=auslesen(document.rechner.hinzu.value);document.rechner.hinzu.value=hinzu;
+
+/*kumuliertes Brutto*/
+kbrutto=((brutto+hinzu/12)).toFixed(2);
+/* Deckelung auf 2xrv_bezugsgroesse_abl */
+
+
+if (kbrutto>rv_grenzwert/12)kbrutto=rv_grenzwert/12;
+
+f=(brutto+hinzu/12)/brutto;
+/*kumuliertes Netto*/
+knetto=(netto*f).toFixed(2);
+
+
+tbrutto=(brutto/30+hinzu/360).toFixed(2);
+document.rechner.m_kumb.value=kbrutto+" "+String.fromCharCode(8364)
+document.rechner.t_kumb.value=tbrutto+" "+String.fromCharCode(8364)
+
+
+document.rechner.m_kumn.value=knetto+" "+String.fromCharCode(8364)+" ";
+tnetto=(knetto/30).toFixed(2)
+document.rechner.t_kumn.value=tnetto+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.rechner.kinder.checked)p=0.75;else p=0.68;
+
+t_regelentgelt=Math.min(p*0.8*kbrutto/30,p*knetto/30);
+t_regelentgelt=Math.floor(100*t_regelentgelt)/100;
+
+
+document.rechner.tb_ue.value=t_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+m_regelentgelt=t_regelentgelt*30;
+document.rechner.mb_ue.value=m_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+soz=0;
+document.rechner.m_soz.value=soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.t_soz.value=soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.rechner.tn_ue.value=t_regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.mn_ue.value=(30*parseFloat(document.rechner.tn_ue.value)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=16;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+
+/******************************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onload="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Übergangsgeld</h1>
+<div id="kopftext">
+Sie wollen wissen wieviel Übergangsgeld Sie erhalten. Berechnen Sie hier Entgeltersatzleistung des Rentenversicherungsträgers.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Übergangsgeld-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Regelm&auml;&szlig;iges Bruttoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto" value="2700" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto" value="1800" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Beitragspflichtige Einmalzahlung&nbsp;<br>
+(Weihnachtsgeld, Urlaubsgeld)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hinzu" value="600" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+<table width="100%"><tr>
+<td class="checkborder">Kinder im Haushalt und / oder Lebenspartner nicht erwerbst&auml;tig</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ausgabe()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Übergangsgeld pro Tag (netto)<br>
+<input class="ausgabe" type="text" name="tn_ue" value="" readonly><br>
+Übergangsgeld  pro Monat (netto)<br>
+<input class="ausgabe_b" type="text" name="mn_ue" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none">
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">pro Monat</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">pro Tag</td></tr></table>
+
+<br>
+Kumuliertes Bruttoeinkommen<br>
+<input class="ausgabe2" type="text" name="m_kumb" value="" readonly>
+<input class="ausgabe2" type="text" name="t_kumb" value="" readonly><br>
+Kumuliertes Nettoeinkommen<br>
+<input class="ausgabe2" type="text" name="m_kumn" value="" readonly>
+<input class="ausgabe2" type="text" name="t_kumn" value="" readonly><br>
+
+Übergangsgeld (brutto)<br>
+<input class="ausgabe2" type="text" name="mb_ue" value="" readonly>
+<input class="ausgabe2" type="text" name="tb_ue" value="" readonly><br>
+
+- Sozialabgaben<br>
+<input class="ausgabe2" type="text" name="m_soz" value="" readonly>
+<input class="ausgabe2" type="text" name="t_soz" value="" readonly><br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!--_2 Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Übergangsgeld ist eine finanzielle Entgeltersatzleistung in Deutschland, die den Lebensunterhalt sichert, wenn Sie während einer medizinischen oder beruflichen Rehabilitation nicht arbeiten können. 
+<p>
+
+<h2>Wann haben Sie Anspruch</h2>
+
+<b>Medizinische Rehabilitation</b><br>
+Wenn die Entgeltfortzahlung Ihres Arbeitgebers nach 6 Wochen Krankheit endet oder Sie direkt aus der Arbeitslosigkeit/Krankengeld in eine Reha gehen.
+<p>
+<b>Berufliche Rehabilitation</b><br>
+Während Weiterbildungen oder Umschulungen zur Teilhabe am Arbeitsleben.
+<p>
+<b>Stufenweise Wiedereingliederung</b><br>
+Unter bestimmten Voraussetzungen direkt im Anschluss an eine Reha.
+<p>
+<b>Voraussetzung</b><br>
+Sie müssen zuvor in die gesetzliche Rentenversicherung (oder bei Arbeitsunfällen in die Unfallversicherung) eingezahlt haben. 
+<p>
+
+<h2>Höhe des Übergangsgeldes?</h2>
+
+Das Übergangsgeld wird aus Ihrem früheren Nettoeinkommen bzw. Bruttoarbeitsentgelt berechnet. 
+<br>
+- 68 % der Berechnungsgrundlage für die meisten Personen.
+<br>
+- 75 % der Berechnungsgrundlage, wenn Sie mindestens ein Kind haben oder ein Partner wegen Pflege nicht arbeiten kann. 
+
+<h2>Wer zahlt?</h2>
+
+- In der Regel die Deutsche Rentenversicherung.<br>
+- Bei Arbeitsunfällen oder Berufskrankheiten die gesetzliche Unfallversicherung.
+<br>
+-Bei Maßnahmen zur beruflichen Integration von Menschen mit Behinderungen die Agentur für Arbeit. 
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div>
+</form>
+
+<p><br>
+</body>
+</html>

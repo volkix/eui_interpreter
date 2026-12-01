@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>MEHRWERTSTEUER-RECHNER | Umsatzsteuer berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Mehrwertsteuer, Umsatzsteuer, Brutto und Netto einfach berechnen">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/mehrwertsteuerrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var r=1;
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert)
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+
+if (document.mw_rechner.satz.selectedIndex==2)
+{
+document.getElementById("frei").style.display="block";
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+}
+
+else 
+document.getElementById("frei").style.display="none";
+
+
+}
+/*****************************************************************************/
+
+/*****************************************************************************/
+function berechne_mw_brutto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=parseFloat(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.brutto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+netto=auslesen(document.mw_rechner.netto.value);
+mwert=netto*msatz;
+
+if (mwert>0)
+{
+document.mw_rechner.mehrwertsteuer.value=mwert.toFixed(2);
+document.mw_rechner.brutto.value=(mwert+netto).toFixed(2);
+}
+else 
+{
+document.mw_rechner.mehrwertsteuer.value="";
+document.mw_rechner.brutto.value="";
+}
+
+document.mw_rechner.mehrwertsteuer.value=document.mw_rechner.mehrwertsteuer.value.replace(".",",");
+document.mw_rechner.brutto.value=document.mw_rechner.brutto.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+
+}
+
+
+/*****************************************************************************/
+function berechne_netto_brutto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=parseFloat(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.brutto.value="";
+document.mw_rechner.netto.value="";
+
+mwert=auslesen(document.mw_rechner.mehrwertsteuer.value);
+netto=mwert/msatz
+
+if (netto>0)
+{
+document.mw_rechner.netto.value=netto.toFixed(2);
+document.mw_rechner.brutto.value=(netto+mwert).toFixed(2);
+}
+else 
+{
+document.mw_rechner.netto.value="";
+document.mw_rechner.brutto.value="";
+}
+
+document.mw_rechner.netto.value=document.mw_rechner.netto.value.replace(".",",");
+document.mw_rechner.brutto.value=document.mw_rechner.brutto.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+}
+
+/*****************************************************************************/
+function berechne_mw_netto()
+{
+
+if (document.mw_rechner.satz.selectedIndex<2)msatz=parseFloat(document.mw_rechner.satz.value);else 
+{
+msatz=auslesen(document.mw_rechner.fsatz.value)
+document.mw_rechner.fsatz.value=msatz;
+msatz=msatz/100;
+}
+
+
+
+document.mw_rechner.netto.value="";
+document.mw_rechner.mehrwertsteuer.value="";
+
+brutto=auslesen(document.mw_rechner.brutto.value);
+mwert=brutto/(1+1/msatz);
+netto=brutto-mwert;
+
+if (brutto>0)
+{
+document.mw_rechner.mehrwertsteuer.value=mwert.toFixed(2);
+document.mw_rechner.netto.value=netto.toFixed(2);
+}
+else
+{
+document.mw_rechner.mehrwertsteuer.value="";
+document.mw_rechner.netto.value="";
+}
+
+document.mw_rechner.mehrwertsteuer.value=document.mw_rechner.mehrwertsteuer.value.replace(".",",");
+document.mw_rechner.netto.value=document.mw_rechner.netto.value.replace(".",",");
+}
+
+function berechne()
+{
+brutto=auslesen(document.mw_rechner.vk19.value);
+mwert=brutto/(1+1/0.19);netto=brutto-mwert;
+vk16=netto+netto*0.16;
+vk16=Math.floor(vk16*100)/100;
+
+if (brutto>0)
+{
+document.mw_rechner.vk16.value=vk16.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mw_rechner.esp.value=(brutto-vk16).toFixed(2)+" "+String.fromCharCode(8364)+" "
+}
+else
+{
+document.mw_rechner.vk16.value=""
+document.mw_rechner.esp.value=""
+}
+
+document.mw_rechner.vk16.value=document.mw_rechner.vk16.value.replace(".",",");
+document.mw_rechner.esp.value=document.mw_rechner.esp.value.replace(".",",");
+document.mw_rechner.fsatz.value=document.mw_rechner.fsatz.value.replace(".",",");
+
+
+}
+
+/*****************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="mw_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Mehrwertsteuer einfach berechnen</h1>
+<div id="kopftext">
+Mehrwertsteuer, Umsatzsteuer, Brutto und Netto einfach berechnen.
+</div>
+
+<div class="rechner_container" style="max-width:600px;margin-left:0px"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Mehrwertsteuer-Rechner</div>
+<div class="rechner">
+
+<b>MwSt-Satz</b><br>
+<select class="eingabe" style="font-weight:bold" name="satz" size="1" onChange="clear_ergebnis()">
+<option selected="selected" value="0.19">19%&nbsp;</option>
+<option value="0.07">7%&nbsp;</option>
+<option>frei wählbar&nbsp;</option>
+</select>
+
+<div id="frei" style="display:none">
+<table  class="tt"><tr><td><input class="td1" type="text" name="fsatz" value="16" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+</div>
+
+<br>
+<br>
+Nettobetrag<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="netto" onKeyup="berechne_mw_brutto()"></td><td class="td2">&euro;</td></tr></table>
++ Mehrwertsteuer<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="mehrwertsteuer" onKeyup="berechne_netto_brutto()"></td><td class="td2">&euro;</td></tr></table>
+= Bruttobetrag<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="brutto" onKeyup="berechne_mw_netto()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+</div> <!-- Ende Rechner -->
+</div>
+<!--div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div-->
+
+<h2>Grundsätzlich</h2>
+Der Begriff Mehrwertsteuer (MwSt) ist die umgangssprachliche Bezeichnung f&uuml;r die Umsatzsteuer mit welcher der Staat den Austausch von Leistungen besteuert.  
+Bei einer rein wirtschaftlichen Betrachtung ist die Umsatzsteuer aber eine Verbrauchssteuer, weil sie den Endabnehmer belastet!
+Bemessungsgrundlage ist der Erl&ouml;s, den ein Unternehmer für seine Leistungen im Inland erzielt. Damit ist die Umsatzsteuer formal und gesetzestechnisch eine Verkehrsteuer. (Besteuerung des Wirtschaftsverkehrs) 
+<p>
+In der oberen Zeile des Rechners können Sie den Steuersatz auswählen, mit dem Sie rechnen wollen. 
+<br>
+Geben Sie einen Wert in das entsprechende Feld (Nettobetrag, Mehrwertsteuer oder Bruttobetrag) ein. 
+<p>
+Bei jeder Eingabe wird <b>automatisch</b> neu gerechnet!
+
+
+
+
+
+<h2>Rückblick Mehrwertsteuer</h2>
+<b>Im Wahlkampf 2005</b> standen sich die CDU mit Angela Merkel und die  SPD mit Franz Müntefering gegenüber. Frau&nbsp;Merkel forderte eine Erhöhung der Mehrwertsteuer von <b>16%</b> auf <b>18%</b>. Die SPD lehnte diesen Vorschlag <i>(Merkelsteuer)</i> kategorisch ab ... mit uns gibt es keine Erhöhung!
+<br>
+<b>Nach der Wahl</b> bilden  CDU und SPD eine Koalition und die Mehrwertsteuer wurde auf <b>19%</b>&nbsp; erhöht !! 
+<br>
+Wie sagte schon Konrad Adenauer: <b>Was kümmert mich mein Geschwätz von gestern.</b>
+
+<h2>Entwicklung der Mehrwertsteuersätze</h2>
+<table class="tabelle"><tr>
+<th>Jahr</th><th>&nbsp;Regelsatz&nbsp;</th><th>&nbsp;ermäßigter Satz&nbsp;</th>
+</tr><tr>
+<td>01.01.1968</td><td>10%</td><td>5%</td>
+</tr><tr>
+<td>01.07.1968</td><td>11%</td><td>5,5%</td>
+</tr><tr>
+<td>01.01.1978</td><td>12%</td><td>6%</td>
+</tr><tr>
+<td>01.07.1979</td><td>13%</td><td>6,5%</td>
+</tr><tr>
+<td>01.07.1983</td><td>14%</td><td>7%</td>
+</tr><tr>
+<td>01.01.1993</td><td>15%</td><td>7%</td>
+</tr><tr>
+<td>01.04.1998</td><td>16%</td><td>7%</td>
+</tr><tr>
+<td>01.01.2007</td><td>19%</td><td>7%</td>
+</tr><tr>
+<td>01.07.2020</td><td>16%</td><td>5%</td>
+</tr><tr>
+<td>01.01.2021</td><td>19%</td><td>7%</td>
+
+</tr></table>
+
+<p>
+Statista 2025: <a href="https://de.statista.com/statistik/daten/studie/37101/umfrage/mehrwertsteuersaetze-in-der-eu" target="_blank">Mehrwertsteuer in Europa</a> Ungarn (max) 27%, Luxemburg (min) 17%
+
+
+
+
+
+<div id="text">
+
+
+
+
+<h2>Mehrwertsteuer / Umsatzsteuer <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+Die Mehrwertsteuer ist der Umsatzsteuer ähnlich. Die in Deutschland und Österreich als &quot;Umsatzsteuer&quot; bezeichnete Steuer ist dem fiskalischen Gehalt nach eine Mehrwertsteuer. Die Verwendung des Begriffes &quot;Umsatzsteuer&quot; synonym für Mehrwertsteuer ohne den erklärenden Zusatz &quot;mit Vorsteuerabzug&quot; ist irreführend
+<p>
+Die steuertechnische und fiskalische Umsatzsteuer wird auf jeder Handelsstufe auf den gesamten Umsatz erhoben, wodurch sie sich bei einem Verkauf über mehrere Handelsstufen kumuliert. Bei einer steuertechnischen und fiskalischen Mehrwertsteuer findet keine Kumulation der Steuerbelastung statt.
+<p>
+Dagegen wird die Mehrwertsteuer, wie sie in der Europäischen Union ausgestaltet ist, zwar auch bei jedem Verkauf auf den gesamten Umsatz erhoben, jedem Verkäufer wird die von ihm selbst an den Lieferanten bezahlte Umsatzsteuer aber als Vorsteuer erstattet oder auf die eigene Umsatzsteuerschuld angerechnet, so dass er selbst nur mit der Steuer auf die Differenz zwischen seinen mit Umsatzsteuer belasteten Kosten und dem Verkaufspreis belastet ist, also dem von ihm geschaffenen Mehrwert. 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

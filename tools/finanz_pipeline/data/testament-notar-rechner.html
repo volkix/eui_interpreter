@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>TESTAMENT NOTARKOSTEN | Gerichtskosten berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Was kostet ein Testament? Ist ein Testament günstiger als der spätere Erbschein?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/testament-notar-rechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var geb=95;
+var detailflag="false";
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.t_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.t_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+document.t_rechner[4].value="";
+for (i=6;i<=9;i++)document.t_rechner[i].value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechnen()
+{
+var kosten=0;
+var kkosten=0;
+
+vermoegen=Math.round(auslesen(document.t_rechner.vermoegen.value));document.t_rechner.vermoegen.value=vermoegen;
+schulden=Math.round(auslesen(document.t_rechner.schulden.value));document.t_rechner.schulden.value=schulden;
+gwert=vermoegen-schulden;
+if (gwert<vermoegen/2)gwert=vermoegen/2;
+document.t_rechner.gwert.value=gwert.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Geschäftswert */
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+80*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+
+
+if (document.t_rechner.art.selectedIndex==0)kosten=kkosten;else kosten=2*kkosten;
+
+
+document.t_rechner.kosten.value=kosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.t_rechner.geb.value=geb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+mwst=(kosten+geb)*.19;
+document.t_rechner.mwert.value=mwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.t_rechner.gkosten.value=(kosten+geb+mwst).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+for (i=4;i<=9;i++)document.t_rechner[i].value=document.t_rechner[i].value.replace(".",",");
+}
+/******************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechnen()">
+<form action="" name="t_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Testamentkosten,  Notar- und Gerichtskosten berechnen</h1>
+<div id="kopftext">
+Was kostet ein Testament? Ist ein Testament günstiger als der spätere Erbschein?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Testament Kostenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Verm&ouml;genswert<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="vermoegen" value="300000" onclick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+Schulden&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="schulden" value="0" onclick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+Beurkundung&nbsp;<br>
+<select class="eingabe" name="art" onChange="clear_ergebnis();"><option>Einzeltestament&nbsp;</option><option>Ehegattentestament&nbsp;</option><option>Erbvertrag&nbsp;</option></select><br>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechnen()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Gesamtkosten<br>
+<input class="ausgabe_b" name="gkosten" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+Gesch&auml;ftswert&nbsp;<br>
+<input class="ausgabe" name="gwert" value="" readonly><br>
+Geb&uuml;hren&nbsp;<br>
+<input class="ausgabe" name="kosten" value="" readonly><br>
+Auslagen und Sicherung&nbsp;<br>
+<input class="ausgabe" name="geb" value="" readonly><br>
+Mehrwertsteuer&nbsp;<br>
+<input class="ausgabe" name="mwert" value="" readonly><br><br>
+</div><!-- Detail Ende -->
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<h2>Grundsätzliches</h2>
+Die Basis f&uuml;r die Geb&uuml;hrenrechnung ist das Gerichts- und Notarkostengesetz - GNotKG, Tabelle&nbsp;B. Die Geb&uuml;hr errechnet sich aus dem gestaffelten Gesch&auml;ftswert.
+<br>
+Bei der Einzelbeurkundung des Testaments f&auml;llt die 1,0-fache Geb&uuml;hr an und bei einem gemeinschaftlichen Testament von Eheleuten oder einem Erbvertrag die 2,0-fache Geb&uuml;hr. 
+Tragen Sie Ihre Daten in den Testamentsrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+
+<h2>Notarielles Testament</h2>
+Ein notarielles Testament hat mehrere Vorteile. Es ist rechtssicher, da es amtlich im zentralen Testamentsregister f&uuml;r Deutschland
+hinterlegt wird und somit nicht &quot;verloren&quot; geht.
+Die Erben m&uuml;ssen auch nicht auf einen Erbschein warten. Die Ausstellung des Erbscheins kann Monate dauern und auch die Kosten f&uuml;r den Erbschein &uuml;bersteigen h&auml;ufig die Kosten f&uuml;r das Testament. 
+<p>
+Die Kostenbasis f&uuml;r das notarielle Testament ist der Gesch&auml;ftswert. Der Gesch&auml;ftswert ist der um die Schulden reduzierte 
+Verm&ouml;genswert, aber nur bis zur H&auml;lfte des Verm&ouml;gens!
+<br>
+Die Kosten f&uuml;r Auslagen und Sicherung errechnen sich aus einer <b>Schreibpauschale</b> von 20&nbsp;&euro; und der Geb&uuml;hr von 75&nbsp;&euro; f&uuml;r die <b>amtliche  Verwahrung</b> des Testaments beim Nachla&szlig;gericht .
+
+
+<h2>Privates Testament</h2>
+Ein privates Testament kann handschriftlich, auch ohne Zeugen , verfasst und jederzeit ge&auml;ndert werden. Bei der Formulierung
+sind Vorschriften zu beachten, damit es sp&auml;ter nicht angefochten werden kann. 
+
+<p>
+Damit das Testament im Falle des Ablebens des Verfassers schnell gefunden werden kann, sollte es beim Amtsgericht (Nachlassgericht) hinterlegt werden.
+F&uuml;r die Verwahrung des Testaments muss eine Geb&uuml;hr entrichtet werden, die aus dem im Testament angegebenen Verm&ouml;gen errechnet wird. 
+Der Testamentverfasser bekommt einen Hinterlegungsschein und kann damit jederzeit die Herausgabe verlangen.
+
+
+<h2>Erbvertrag oder Testament</h2>
+Ein Testament kann vom Erblasser erstellt werden. Für einen Erbvertrag sind immer zwei Parteien erforderlich. Zu unterscheiden ist hier ein einseitiger 
+oder ein gegenseitiger Erbvertrag.
+Der Erbvertrag hat eine höhere Priorität als ein Testament und muss immer vor einem Notar abgeschlossen werden.
+<br>
+Ein Testament kann jederzeit widerrufen werden, ein Erbvertrag ist bindend. Alle Testamente die vorher oder nachher verfasst wurden verlieren ihre Gültigkeit. Ein Erbvertrag kann nur mit der Zustimmung beider Beteiligten aufgehoben werden.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

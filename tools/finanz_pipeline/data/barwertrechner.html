@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>BARWERTRECHNER </title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Kapitalwertberechnungen mit unterschiedlichen Rahmenbedingungen">
+
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/barwertrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var r=0;
+
+
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/*****************************************************************************/
+
+file:///home/norbert/homepage/barwertrechner.html
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+document.bw_rechner.barwert.value="";
+}
+/*****************************************************************************/
+
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+berechne1();
+berechne2();
+}
+/*****************************************************************************/
+
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+r2=auslesen(document.bw_rechner.zahlung.value);document.bw_rechner.zahlung.value=r2.toFixed(0);
+p2=auslesen(document.bw_rechner.zinssatz2.value);document.bw_rechner.zinssatz2.value=p2.toFixed(2);
+if (p2==0)p2=0.0000001;
+
+n2=auslesen(document.bw_rechner.laufzeit.value);document.bw_rechner.laufzeit.value=n2.toFixed(0);
+i2=p2/100;
+Kn=r2*1/Math.pow(1+i2,n2);
+document.bw_rechner.barwert.value=Kn.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+document.bw_rechner[2].value=document.bw_rechner[2].value.replace(".",",");
+}
+/*****************************************************************************/
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="bw_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Barwertrechner</h1>
+Der Barwertrechner ermitteln die Höhe der Kaufkraft zukünftiger Leistungen (Zahlungen) zum heutigen Zeitpunkt.
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Barwertrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Zuk&uuml;nftige Zahlung<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="zahlung" value="50000" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Zeitraum<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="laufzeit" value="10" onclick="clear_ergebnis()"></td><td class="td2">Jahr(e)</td></tr></table>
+Inflationsrate<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz2" value="2,00" onclick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()"><br>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Barwert<br>
+<input class="ausgabe_b" name="barwert" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div class="unten"> <!-- Anfang Unten --></div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+<h2>Grunds&auml;tzliches</h2>
+Sie erwarten in 10 Jahren eine Zahlung von 50.000&nbsp;&euro;. Bei einer Inflationsrate von 2,0% ist der Barwert zum heutigen Zeitpunkt 41.017&nbsp;&euro;.
+<p>Mit diesem Rechner k&ouml;nnen Sie auch den Wert einer zuk&uuml;nftigen Rente beurteilen. Bei einer Inflationsrate von 1,8% und einer Rentenerwartung von 1000&nbsp;&euro; in 30 Jahren ist der Barwert 586&nbsp;&euro;. Dieser Barwert ist die <b>Kaufkraft</b> in 30 Jahren!
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

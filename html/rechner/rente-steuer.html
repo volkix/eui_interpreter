@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rente, Einkommensteuer? – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Rente, Einkommensteuer?</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rs_rechner" id="rs_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="splitting">Familienstand</label>
+              <div class="fx-control">
+                <select name="splitting" id="splitting" onchange="clear_ergebnis()"><option value="ledig">ledig</option><option value="verheiratet">verheiratet</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder" id="kinder" value="" onclick="clear_ergebnis()">
+                <span>Sie haben Kinder?</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="neben" id="neben" value="" onclick="clear_ergebnis()">
+                <span>Sie haben Nebeneinkünfte?</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahr1">Verrentung im Jahr</label>
+              <div class="fx-control">
+                <select name="jahr1" id="jahr1" onchange="clear_ergebnis()"><option value="2005">bis 2005</option><option value="2006">2006</option><option value="2007">2007</option><option value="2008">2008</option><option value="2009">2009</option><option value="2010">2010</option><option value="2011">2011</option><option value="2012">2012</option><option value="2013">2013</option><option value="2014">2014</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020">2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option><option value="2036">2036</option><option value="2037">2037</option><option value="2038">2038</option><option value="2039">2039</option><option value="2040">2040</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rente1">Aktuelle Bruttorente</label>
+              <div class="fx-control">
+                <input type="text" name="rente1" id="rente1" value="1500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="partner" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="jahr2">Partner: Verrentung im Jahr</label>
+              <div class="fx-control">
+                <select name="jahr2" id="jahr2" onchange="clear_ergebnis()"><option value="2005">bis 2005</option><option value="2006">2006</option><option value="2007">2007</option><option value="2008">2008</option><option value="2009">2009</option><option value="2010">2010</option><option value="2011">2011</option><option value="2012">2012</option><option value="2013">2013</option><option value="2014">2014</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option><option value="2020" selected>2020</option><option value="2021">2021</option><option value="2022">2022</option><option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option><option value="2036">2036</option><option value="2037">2037</option><option value="2038">2038</option><option value="2039">2039</option><option value="2040">2040</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rente2">Partner: Aktuelle Bruttorente</label>
+              <div class="fx-control">
+                <input type="text" name="rente2" id="rente2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="neben" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="miete">Einkünfte aus Vermietung</label>
+              <div class="fx-control">
+                <input type="text" name="miete" id="miete" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen">Einkünfte aus Nebentätigkeit</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen" id="einkommen" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahrgang">Ihr Geburtsjahr</label>
+              <div class="fx-control">
+                <select name="jahrgang" id="jahrgang" onchange="clear_ergebnis()"><option value="1940">1940</option><option value="1941">1941</option><option value="1942">1942</option><option value="1943">1943</option><option value="1944">1944</option><option value="1945">1945</option><option value="1946">1946</option><option value="1947">1947</option><option value="1948">1948</option><option value="1949">1949</option><option value="1950" selected>1950</option><option value="1951">1951</option><option value="1952">1952</option><option value="1953">1953</option><option value="1954">1954</option><option value="1955">1955</option><option value="1956">1956</option><option value="1957">1957</option><option value="1958">1958</option><option value="1959">1959</option><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="1964">1964</option><option value="1965">1965</option><option value="1966">1966</option><option value="1967">1967</option><option value="1968">1968</option><option value="1969">1969</option><option value="1970">1970</option><option value="1971">1971</option><option value="1972">1972</option><option value="1973">1973</option><option value="1974">1974</option><option value="1975 und später">1975 und später</option></select>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer">(Jahreswerte) Zu zahlende Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer" id="steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bruttorente">Bruttorente(n)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bruttorente" id="bruttorente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bruttoeinkommen">+ Weitere Einnahmen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bruttoeinkommen" id="bruttoeinkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag">- Rentenfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag" id="freibetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="altersentlastung">- Altersentlastungsbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="altersentlastung" id="altersentlastung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vorsorge">- Vorsorgeaufwendungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vorsorge" id="vorsorge" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="werbungskosten">- Werbungskostenpauschale</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="werbungskosten" id="werbungskosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sonderausgaben">- Sonderausgabenpauschbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sonderausgaben" id="sonderausgaben" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zv_einkommen">Steuerrelevantes Gesamteinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zv_einkommen" id="zv_einkommen" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente12">Rahmendaten Selbst | Partner Altersrente bei Renteneintritt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente12" id="rente12" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente22">Rente22</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente22" id="rente22" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="st_anteil1">Steuerbarer Anteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="st_anteil1" id="st_anteil1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="st_anteil2">St anteil2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="st_anteil2" id="st_anteil2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="alp_anteil1">Altersentlastungsbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="alp_anteil1" id="alp_anteil1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="alm_anteil1">Alm anteil1</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="alm_anteil1" id="alm_anteil1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Ausnahme Minijob: Einkommen bis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundfrei">Für die Berechnung der Einkommensteuer sind alle Einkünfte (inklusive Mieteinnahmen) in der Summe entscheidend. Steuern fallen erst an, wenn das zu versteuernde Einkommen (zvE) über dem Grundfreibetrag liegt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundfrei" id="grundfrei" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Vorsorgeaufwendungen bei Renten Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Zusatzbeitrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/*
+var grundfreibetrag=0;
+*/
+
+
+
+/* Altersentlastungsbeitrag ab 65 Jahre abhängig vom Renteneintritt, Prozentual */
+altersentlast=new Array(
+40,38.4,36.8,35.2,33.6,32,30.4,28.8,27.2,25.6,24.0,22.4,20.8,19.2,17.6,16.0,15.2,14.4,13.6,12.8,12.0,11.2,10.4,9.6,8.8,8.0,7.2,6.4,5.6,4.8,4.0,3.2,2.4,1.6,0.8,0.0);
+
+/* Altersentlastungsbeitrag ab 65 Jahre abhängig vom Renteneintritt, Maximalwert */
+altersentlast_m=new Array(
+1900,1824,1748,1672,1596,1520,1444,1368,1292,1216,1140,1064,988,912,836,760,722,684,646,608,570,532,494,456,418,380,342,304,266,228,190,152,114,76,38,0);
+
+/*
+zvanteil=new Array(
+50,52,54,56,58,60,62,64,66,68,
+70,72,74,76,78,80,81,82,83,84,
+85,86,87,88,89,90,91,92,93,94,
+95,96,97,98,99,100);
+*/
+
+zvanteil=new Array(
+50,52,54,56,58,60,62,64,66,68,
+70,72,74,76,78,80,81,82,82.5,83,
+83.5,84,84.5,85,85.5,86,86.5,87,87.5,88,
+88.5,89,89.5,90,90.5,91);
+
+
+var rentenanpassung=new Array(
+/*2005-2010*/
+0,0,0.54,1.1,2.41,0,
+/*2011-2020*/
+0.99,2.18,0.25,1.67,2.1,4.25,1.9,3.22,3.18,3.45,
+/*2021-2030*/
+0,5.35,4.39,4.57,0,0,0,0,0,0,
+/*2031-2040*/
+0,0,0,0,0,0,0,0,0,0);
+
+var detailflag="false";
+var aktuelles_jahr=jetzt.getFullYear();
+var steuerjahr=aktuelles_jahr;
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+
+/************************************************************************/
+function clear_ergebnis()
+{
+document.rs_rechner.elements[11].value="";
+for(i=13;i<=24;++i)document.rs_rechner.elements[i].value="";
+
+
+if (document.rs_rechner.splitting.selectedIndex===0)
+document.getElementById("partner").style.display="none";
+else
+document.getElementById("partner").style.display="";
+
+if (document.rs_rechner.neben.checked==true)
+document.getElementById("neben").style.display="";
+else
+document.getElementById("neben").style.display="none";
+
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+document.rs_rechner.grundfrei.value="("+GRUNDFREIBETRAG+" "+String.fromCharCode(8364)+").";
+
+rente1=auslesen(document.rs_rechner.rente1.value);
+if (rente1>3500)
+{alert("Der maximale Eingabewert ist 3500 Euro. Die Eingabe wird auf diesen Wert begrenzt!");rente1=3500;}
+document.rs_rechner.rente1.value=rente1;
+
+rente2=auslesen(document.rs_rechner.rente2.value);
+if (document.rs_rechner.splitting.selectedIndex==0)rente2=0;
+
+if (rente2>3500)
+{alert("Der maximale Eingabewert ist 3500 Euro. Die Eingabe wird auf diesen Wert begrenzt!");rente2=3500;}
+document.rs_rechner.rente2.value=rente2;
+
+miete=auslesen(document.rs_rechner.miete.value);document.rs_rechner.miete.value=miete;
+einkommen=auslesen(document.rs_rechner.einkommen.value);document.rs_rechner.einkommen.value=einkommen;
+if (einkommen<=minigrenze)einkommen=0;
+if (document.rs_rechner.neben.checked==false){einkommen=0;miete=0;}
+
+
+/*********************** Rente 1 ***************************************/
+j1=(document.rs_rechner.jahr1.selectedIndex);
+jetzt=aktuelles_jahr-2005;
+vorher=auslesen(document.rs_rechner.jahr1.value)-2005; /*ta ok*/ 
+startrente=rente1;
+
+if (vorher<jetzt)
+{
+do
+{
+startrente=startrente/(1+rentenanpassung[jetzt]/100);
+jetzt=jetzt-1;
+}
+while (jetzt>vorher)
+}
+fp1=zvanteil[j1];
+
+document.rs_rechner.rente12.value=Math.round(startrente)+" "+String.fromCharCode(8364)+" ";
+document.rs_rechner.st_anteil1.value=fp1+" % ";
+fb1=(100-fp1)*startrente/100;
+
+/*********************** Rente 2 ***************************************/
+j2=(document.rs_rechner.jahr2.selectedIndex);
+fp2=zvanteil[j2];
+jetzt=aktuelles_jahr-2005;
+vorher=auslesen(document.rs_rechner.jahr2.value)-2005; /*ta ok*/ 
+startrente=rente2;
+
+if (vorher<jetzt)
+{
+do
+{
+startrente=startrente/(1+rentenanpassung[jetzt]/100);
+jetzt=jetzt-1;
+}
+while (jetzt>vorher)
+}
+
+
+if (document.rs_rechner.splitting.selectedIndex==0)
+{
+document.rs_rechner.st_anteil2.value="--";
+document.rs_rechner.rente22.value="--"
+}
+else 
+{
+document.rs_rechner.st_anteil2.value=fp2+" % ";
+document.rs_rechner.rente22.value=Math.round(startrente)+" "+String.fromCharCode(8364)+" ";
+}
+
+fb2=(100-fp2)*startrente/100;
+
+/*********************** Summe Freibetrag ***************************************/
+
+freibetrag1=Math.round(fb1*12);
+freibetrag2=Math.round(fb2*12);
+freibetrag=freibetrag1+freibetrag2;
+document.rs_rechner.freibetrag.value=freibetrag+" "+String.fromCharCode(8364)+" ";
+
+bruttorente1=12*rente1;
+bruttorente2=12*rente2;
+bruttorente=bruttorente1+bruttorente2;
+document.rs_rechner.bruttorente.value=bruttorente+" "+String.fromCharCode(8364)+" ";
+
+
+/*********************** Summe Freibetrag ***************************************/
+bruttoeinkommen=12*(miete+einkommen);
+document.rs_rechner.bruttoeinkommen.value=bruttoeinkommen+" "+String.fromCharCode(8364)+" ";
+
+/*********************** Altersentlastung ***************************************/
+
+/* ab dem 65. Lebensjahr ist ein Altersentlastungsbeitrag abziehbar */
+
+var z=document.rs_rechner.jahrgang.selectedIndex;
+
+
+altersentlastung=0;
+entlastung_max=0;
+entlastung_proz=0;
+
+if (z<36)
+	{
+	entlastung_max=altersentlast_m[z];
+	entlastung_proz=altersentlast[z];
+	}
+
+if (einkommen>520)
+{
+document.rs_rechner.alp_anteil1.value=entlastung_proz+" % ";
+document.rs_rechner.alm_anteil1.value=entlastung_max+" "+String.fromCharCode(8364);
+}
+else
+{
+document.rs_rechner.alp_anteil1.value="-";
+document.rs_rechner.alm_anteil1.value="-";
+}
+
+altersentlastung=Math.round(bruttoeinkommen*entlastung_proz/100);
+
+aktuelles_alter=aktuelles_jahr-z-1940;
+
+if(aktuelles_alter<65)
+{
+altersentlastung=0;
+document.rs_rechner.alp_anteil1.value="-";
+document.rs_rechner.alm_anteil1.value="-";
+}
+
+
+if (altersentlastung>=entlastung_max)altersentlastung=entlastung_max;
+document.rs_rechner.altersentlastung.value=altersentlastung+" "+String.fromCharCode(8364);
+
+
+/*********************** Werbungskosten ***************************************/
+
+if (rente1>0)wk1=102;else wk1=0;
+if (rente2>0)wk2=102;else wk2=0;
+if (einkommen>0)wk11=1200;else wk11=0;
+
+werbungskosten=wk1+wk2+wk11;
+document.rs_rechner.werbungskosten.value=werbungskosten+" "+String.fromCharCode(8364)+" ";
+
+/*********************** Sonderausgabenpauschbetrag ***************************************/
+
+sonderausgaben=72;
+if (rente2==0)sonderausgaben=36;
+if ((rente1==0)&&(rente2==0))sonderausgaben=0;
+document.rs_rechner.sonderausgaben.value=sonderausgaben+" "+String.fromCharCode(8364)+" ";
+
+
+/*********************** Vorsorge ***************************************/
+
+if (document.rs_rechner.kinder.checked==true)pvz=0;else pvz=pvz_satz;
+
+jrente1=12*rente1;jmiete=12*miete;jeinkommen=12*einkommen;
+vorsorge_rente1=jrente1*(pv_satz+pvz+kv_satz/2 +kvz_satz/2)/100;
+
+vorsorge_miete=0;
+
+vorsorge_einkommen=jeinkommen*(pv_satz+pvz+kv_satz +kvz_satz)/200;
+vorsorge1=Math.round(vorsorge_rente1+vorsorge_miete+vorsorge_einkommen);
+
+jrente2=12*rente2;
+vorsorge_rente2=jrente2*(pv_satz+pvz+kv_satz/2 +kvz_satz/2)/100;
+vorsorge2=Math.round(vorsorge_rente2);
+vorsorge=vorsorge1+vorsorge2;
+document.rs_rechner.vorsorge.value=vorsorge+" "+String.fromCharCode(8364)+" ";
+
+zve=bruttorente+bruttoeinkommen-freibetrag-vorsorge-werbungskosten-altersentlastung-sonderausgaben;
+if (zve<0)zve=0;
+
+document.rs_rechner.zv_einkommen.value=zve+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.rs_rechner.splitting.selectedIndex==0)split=1;else split=2;
+
+/************* jahresteuer.js ********************/
+zve=zve/split;
+steuer=split*STEUERBERECHNUNG(zve)
+/************************************************/
+
+document.rs_rechner.steuer.value=steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.rs_rechner.dat1.value=minigrenze+" "+String.fromCharCode(8364);
+
+
+document.rs_rechner.dat2.value=kv_satz/2+" %";
+document.rs_rechner.dat3.value=kvz_satz/2+" %";
+document.rs_rechner.dat4.value=(pv_satz+pvz)+" %";
+document.rs_rechner.dat5.value=(kv_satz/2+kvz_satz/2+pv_satz+pvz).toFixed(2)+" %";
+
+/* Punkt in Komma wandeln */
+
+for (i=24;i<=32;i++)safeFormElem(document.rs_rechner, i).value=safeFormElem(document.rs_rechner, i).value.replace(".",",");
+
+}
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rs_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rs_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/***********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rs_rechner", calcId: "rente-steuer", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

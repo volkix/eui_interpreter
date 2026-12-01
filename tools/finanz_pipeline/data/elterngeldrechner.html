@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ELTERNGELDRECHNER | Elterngeld berechnen | Online-Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Mit welchem Einkommen können Sie in der Elternzeit rechnen? Elterngeld und Elterngeld Plus aus dem Nettoeinkommen überschlägig berechnen.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/elterngeldrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=8;i++)document.eg_rechner[i].value="";
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function berechne()
+{
+var gesch=0;
+var zsatz=0;
+var an_pauschbetrag=1000/12;
+
+
+mehrlingzuschlag=eval(document.eg_rechner.erwartet.value)*300;
+
+hinzunetto=auslesen(document.eg_rechner.hinzu.value);document.eg_rechner.hinzu.value=hinzunetto;
+hinzunetto2=hinzunetto;
+hinzunetto=hinzunetto-an_pauschbetrag;
+if (hinzunetto<=0)hinzunetto=0;
+
+monatsnetto=auslesen
+(document.eg_rechner.monatsnetto.value);document.eg_rechner.monatsnetto.value=monatsnetto;
+monatsnetto=monatsnetto-an_pauschbetrag;
+
+
+if (monatsnetto<0)monatsnetto=0;
+if (monatsnetto>2770)monatsnetto=2770;
+
+
+
+/* Monatsnetto für die Ersatzratenberechnung */
+if (monatsnetto>=1240)ersatzrate=0.65;
+
+if (monatsnetto<1240 && monatsnetto>=1200)ersatzrate=0.65+0.001*(1240-monatsnetto)/2;
+if (monatsnetto<1200 && monatsnetto>1000)ersatzrate=0.67;
+
+
+if (monatsnetto<=1000)ersatzrate=0.67+0.001*(1000-monatsnetto)/2;
+
+
+
+/*Begrenzung auf 3 Stellen */
+ersatzrate=Math.floor(ersatzrate*1000)/1000;
+if (ersatzrate>1)ersatzrate=1;
+
+grundbetrag=(monatsnetto-hinzunetto)*ersatzrate;
+if (grundbetrag>1800)grundbetrag=1800;
+if (grundbetrag<300)grundbetrag=300;
+
+
+/* min. 300 bis max. 1800 */
+vgrundbetrag=monatsnetto*ersatzrate;
+if (vgrundbetrag<300)vgrundbetrag=300;
+
+
+/* Rahmendaten */
+ersatzrate=ersatzrate*100;
+mehrlingzuschlag=eval(document.eg_rechner.erwartet.value)*300;
+
+
+if (document.eg_rechner.gesch.checked)gesch=1;else gesch=0;
+
+
+
+zuschlag_geschwister=grundbetrag*0.1
+if (zuschlag_geschwister<75)zuschlag_geschwister=75;
+zuschlag_geschwister=zuschlag_geschwister*gesch;
+
+
+
+
+
+document.eg_rechner.geschwister.value=zuschlag_geschwister.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.eg_rechner.mehrling.value=mehrlingzuschlag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+elterngeld=grundbetrag+mehrlingzuschlag+zuschlag_geschwister;
+document.eg_rechner.elterngeld.value=(elterngeld).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+elterngeldplus=(vgrundbetrag+mehrlingzuschlag+zuschlag_geschwister)/2;
+if (elterngeldplus>elterngeld)elterngeldplus=elterngeld;
+document.eg_rechner.elterngeldplus.value=(elterngeldplus).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/*   Punkt in Komma wandeln  */
+
+}
+/********************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form action="" name="eg_rechner">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Elterngeldrechner, Anspruch berechnen</h1>
+<div id="kopftext">
+Mit welchem Einkommen können Sie in der Elternzeit rechnen? Elterngeld und Elterngeld Plus aus dem Nettoeinkommen überschlägig berechnen.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Elterngeld-Schnellrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Sie erwarten<br>
+<select class="eingabe" name="erwartet" size="1"   onChange="clear_ergebnis()"><option selected value="0">1 Kind&nbsp;</option><option value="1">Zwillinge&nbsp;</option><option value="2">Drillinge&nbsp;</option><option value="3">Vierlinge&nbsp;</option></select><br>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Sie haben bereits ein Kind unter 3 Jahren oder zwei Kinder unter 6 Jahren?</td>
+<td class="checkborder" align="right"><input name="gesch" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+Mittleres Monatsnetto&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="monatsnetto" value="2000"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Hinzuverdienst in der Elternzeit&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hinzu" value="0"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Basiselterngeld&nbsp;<br>
+<input class="ausgabe_b" type="text" name="elterngeld" value=""  readonly><br>
+<br>
+Elterngeld Plus&nbsp;<br>
+<input class="ausgabe" type="text" name="elterngeldplus" value=""  readonly><br>
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten</h2>
+Zuschlag Geschwister:&nbsp;<input class="ausgabe_nl" style="width:5em" type="text" name="geschwister" value=""  readonly><br>
+Zuschlag Mehrlingsgeburt:&nbsp;<input class="ausgabe_nl" style="width:5em" type="text" name="mehrling" value="" readonly><br>
+</div>
+
+
+<h2>Grundsätzlich</h2>
+Berechnen Sie mit dem  Elterngeld-Rechner Ihren Elterngeldanspruch aus dem Nettoeinkommen der letzten 12 Monate. Das Elterngeld ist eine Lohnersatzleistung und unterliegt dem <a href="progressionsrechner.html" style="font-weight:bold">Progressionsvorbehalt</a>.
+<p>
+Dieser Elterngeld-Schnellrechner berechnet aus dem Nettoeinkommen das monatliche Basiselterngeld und das ElterngeldPlus n&auml;herungsweise. Eine genaue Berechnung (umfangreich) aus dem Bruttoeinkommen finden Sie beim <a href="https://familienportal.de/familienportal/rechner-antraege/elterngeldrechner" target="_blank">Bundesministerium</a> f&uuml;r Familie, Senioren, Frauen und Jugend.<br>
+Das Basiselterngeld kann 12 Monate bezogen werden und das ElterngeldPlus 24 Monate. Eine Verl&auml;ngerung um zwei &quot;Partnermonate&quot; ist m&ouml;glich. Wie wirkt sich ein Hinzuverdienst aus? Tragen Sie Ihre Werte in den Elterngeldrechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+
+<h2>Basiselterngeld</h2>
+Basiselterngeld wird bis zu 12 Monate nach der Geburt des Kindes ausbezahlt und kann um zwei &quot;Partnermonate&quot; verl&auml;ngert, sofern auch der zweite Elternteil mindestens f&uuml;r diese beiden Monate die Elternzeit in Anspruch nimmt. Die Elterngeldmonate k&ouml;nnen auch gleichzeitig in Anspruch genommen werden.
+<br>
+Die H&ouml;he des Elterngeldes richtet sich nach dem Einkommen der Eltern und dient als vor&uuml;bergehender Entgeltersatz. 
+Es betr&auml;gt mindestens 300&nbsp;&euro; und ist auf 1800&nbsp;&euro; begrenzt.
+Auch Nicht-Erwerbst&auml;tige erhalten das Mindestelterngeld. 
+
+<h2>ElterngeldPlus</h2>
+Mit dem ElterngeldPlus kann die Bezugszeit des Elterngeldes verl&auml;ngert werden. Es ist f&uuml;r Eltern gedacht, die fr&uuml;her wieder berufst&auml;tig werden. Es betr&auml;gt maximal die H&auml;lfte des Elterngeldes ohne Teilzeiteinkommen, aber wird f&uuml;r den doppelten Zeitraum gezahlt.
+<br>
+Wenn sich die Eltern die Betreuung teilen und parallel &uuml;ber 4 Monate <b>25 bis 30 Wochenstunden</b> arbeiten gibt es einen Partnerschaftsbonus von weiteren 4 Monaten ElterngeldPlus!
+<p>
+
+In den Monaten mit <b>Mutterschaftsleistungen</b> kann nur Basiselterngeld aber kein ElterngeldPlus bezogen werden!
+<br>
+Das ElterngeldPlus mu&szlig; <b>schriftlich beantragt</b> werden. Jeder Elternteil kann nur einmal ElterngeldPlus in Anspruch nehmen.
+
+
+<h2>Berechnung des Elterngeldes</h2>
+Das durchschnittliche Nettoeinkommen der letzten zw&ouml;lf Kalendermonate vor der Geburt ist die Basis f&uuml;r die Berechnung des Elterngeldes.
+Die H&ouml;he des Elterngeldes ist gestaffelt. Die sogenannte Ersatzrate betr&auml;gt bei einem <i>ma&szlig;geblichen Einkommen</i> ab 1240&nbsp;&euro; 65%, von 1000&nbsp;&euro; bis 1200&nbsp;&euro; 67% und unterhalb 1000&nbsp;&euro; gestaffelt bis 100%. Zwischenwerte errechnen sich mit 0,1% pro 2&nbsp;&euro;, d.h. bei 1220&nbsp;&euro; betr&auml;gt die Ersatzrate 66% und bei z.B. 800&nbsp;&euro; betr&auml;gt die Ersatzrate 77%.
+<br>
+Das Mindestelterngeld von 300&nbsp;&euro; erhalten alle, also auch die Bezieher von Bürgergeld.
+<br>
+Der Anspruch auf Elterngeld entf&auml;llt bei einem zu versteuernden Jahreseinkommen über 175.000&nbsp;&euro;.
+
+
+<h2>Grundvoraussetzungen f&uuml;r den Bezug des Elterngeldes</h2>
+<ul type="square">
+<li>Sie m&uuml;ssen Ihren Wohnsitz oder gew&ouml;hnlichen Aufenthalt in Deutschland haben!</li>
+<li>Sie m&uuml;ssen Ihr Kind selbst betreuen und erziehen!</li>
+<li>Sie m&uuml;ssen mit ihrem Kind in einem Haushalt leben!</li>
+<li>Sie haben keine oder keine volle Erwerbst&auml;tigkeit!</li>
+</ul>
+<p>
+
+Wenn Sie nach der Geburt einer <b>Erwerbst&auml;tigkeit</b> nachgehen (Begrenzung auf 30 Wochenstunden) wird das erzielte Einkommen bei der Berechnung ber&uuml;cksichtigt.  Das ma&szlig;gebliche Erwerbseinkommen (Monatsdurchschnitt) vor der Geburt des Kindes ist dabei auf den Betrag von maximal 2769&nbsp;&euro; begrenzt!
+
+<br>
+<span class="stichworte">elterngeld berechnen, online-rechner, antrag auf elterngeld, elterngeld plus, rechner für elterngeld</span>
+
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

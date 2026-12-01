@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>GRUNDSICHERUNG | Rechner | Leistung berechnen</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="Der Grundsicherungsrechner berechnet die Sozialleistung, die nicht erwerbsfähigen Menschen zusteht. Was wird angerechnet?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/grundsicherung.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+
+
+var detailflag="false";
+var regelsatz1;
+
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function voreinstellung()
+{
+clear_ergebnis();
+
+if (document.grusi.riesterrente[1].checked==true)
+{
+document.getElementById("riester1").style.display="";
+document.getElementById("riester2").style.display="";
+}
+else 
+{
+document.getElementById("riester1").style.display="none";
+document.getElementById("riester2").style.display="none";
+
+document.grusi.riester1.value="";
+document.grusi.riester2.value="";
+}
+
+
+if (document.grusi.erwerbseinkommen[1].checked==true)
+{
+document.getElementById("erwerbseinkommen1").style.display="";
+document.getElementById("erwerbseinkommen2").style.display="";
+}
+else
+{
+document.getElementById("erwerbseinkommen1").style.display="none";
+document.getElementById("erwerbseinkommen2").style.display="none";
+document.grusi.erwerbseinkommen1.value="";
+document.grusi.erwerbseinkommen2.value="";
+}
+
+
+if (document.grusi.sonstige_einkommen[1].checked==true)
+{
+document.getElementById("sonstige1").style.display="";
+document.getElementById("sonstige2").style.display="";
+}
+else 
+{
+document.getElementById("sonstige1").style.display="none";
+document.getElementById("sonstige2").style.display="none";
+document.grusi.sonstige1.value="";
+document.grusi.sonstige2.value="";
+}
+
+}
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function freibetrag(x)
+{
+
+y=0;
+if (x<=100)y=x;
+if (x>100)y=100+(x-100)*0.3;
+if (y>regelsatz1/2)y=regelsatz1/2;
+return y;
+
+
+}
+/*****************************************************************************/
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+if (document.grusi.rentenjahre_selbst.checked==true)document.getElementById("brente1_anzeigen").style.display="block";else document.getElementById("brente1_anzeigen").style.display="none";
+if (document.grusi.rentenjahre_partner.checked==true)document.getElementById("brente2_anzeigen").style.display="block";else document.getElementById("brente2_anzeigen").style.display="none";
+
+if ((document.grusi.behinderung_selbst.checked==true)||(document.grusi.behinderung_partner.checked==true))document.getElementById("am").style.display="block";else document.getElementById("am").style.display="none";
+if (document.grusi.ww.checked==true)document.getElementById("aw").style.display="none";else document.getElementById("aw").style.display="block";
+if (document.grusi.erwerbseinkommen[1].checked==true)document.getElementById("ae").style.display="block";else document.getElementById("ae").style.display="none";
+
+if (document.grusi.partner.selectedIndex==0)document.getElementById("partner").style.display="none";else document.getElementById("partner").style.display="";
+
+document.grusi[25].value="";
+document.grusi[26].value="";
+for (i=28;i<=37;i++)document.grusi[i].value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+rentenfreibetrag=0;
+
+unterkunft=auslesen(document.grusi.ukosten.value);document.grusi.ukosten.value=unterkunft;
+brente1=auslesen(document.grusi.brente1.value);document.grusi.brente1.value=brente1;
+if (brente1<=0)document.grusi.brente1.value="";
+brente2=auslesen(document.grusi.brente2.value);document.grusi.brente2.value=brente2;
+if (brente2<=0)document.grusi.brente2.value="";
+nrente1=auslesen(document.grusi.nrente1.value);document.grusi.nrente1.value=nrente1;
+nrente2=auslesen(document.grusi.nrente2.value);document.grusi.nrente2.value=nrente2;
+riester1=auslesen(document.grusi.riester1.value);document.grusi.riester1.value=riester1;
+riester2=auslesen(document.grusi.riester2.value);document.grusi.riester2.value=riester2;
+erwerbseinkommen1=auslesen(document.grusi.erwerbseinkommen1.value);document.grusi.erwerbseinkommen1.value=erwerbseinkommen1;
+erwerbseinkommen2=auslesen(document.grusi.erwerbseinkommen2.value);document.grusi.erwerbseinkommen2.value=erwerbseinkommen2;
+sonstige1=auslesen(document.grusi.sonstige1.value);document.grusi.sonstige1.value=sonstige1;
+sonstige2=auslesen(document.grusi.sonstige2.value);document.grusi.sonstige2.value=sonstige2;
+versicherungen=auslesen(document.grusi.vkosten.value);document.grusi.vkosten.value=versicherungen;
+
+
+if ((brente1<nrente1)&&(document.grusi.rentenjahre_selbst.checked==true))
+{
+alert("Die eigene Bruttorente kann nicht kleiner als Nettorente sein!")
+document.grusi.brente1.focus();
+return;
+}
+
+if ((brente2<nrente2)&&(document.grusi.rentenjahre_partner.checked==true))
+{
+alert("Die Bruttorente des Partners kann nicht kleiner als seine Nettorente sein!")
+document.grusi.brente2.focus();
+return;
+}
+
+
+if (document.grusi.partner.selectedIndex==0)
+{
+regelsatz=regelsatz1;regelbedarf=regelsatz;}
+else 
+{
+regelsatz=regelsatz2;regelbedarf=2*regelsatz;
+}
+
+
+/*Mehrbedarf bei Behinderung*/
+if (document.grusi.behinderung_selbst.checked==true)mehrbedarf_selbst=Math.ceil(regelsatz*0.17);else mehrbedarf_selbst=0;
+if (document.grusi.behinderung_partner.checked==true)mehrbedarf_partner=Math.ceil(regelsatz*0.17);else mehrbedarf_partner=0;
+mehrbedarf=mehrbedarf_selbst+mehrbedarf_partner;
+
+
+/*Rentenfreibetrag*/
+if (document.grusi.rentenjahre_selbst.checked==true)rentenfreibetrag_selbst=freibetrag(brente1);else rentenfreibetrag_selbst=0;
+if (document.grusi.rentenjahre_partner.checked==true)rentenfreibetrag_partner=freibetrag(brente2);else rentenfreibetrag_partner=0;
+if (document.grusi.partner.selectedIndex==0)rentenfreibetrag_partner=0;
+rentenfreibetrag=rentenfreibetrag_selbst+rentenfreibetrag_partner;
+
+
+/*Unterkunft, Warmwasser*/
+if (document.grusi.ww.checked==true)
+{
+warmwasser=0;
+}
+else
+{
+if (document.grusi.partner.selectedIndex==0)warmwasser=Math.round(regelsatz*0.023);
+if (document.grusi.partner.selectedIndex==1)warmwasser=Math.round(2*regelsatz*0.023);
+}
+document.grusi.warmwasser.value=warmwasser+" "+String.fromCharCode(8364)+" ";;
+
+
+if (document.grusi.partner.selectedIndex==0)riester2=0;
+riester=riester1+riester2;
+
+
+riesterfreibetrag_selbst=freibetrag(riester1);
+riesterfreibetrag_partner=freibetrag(riester2);
+riesterfreibetrag=riesterfreibetrag_selbst+riesterfreibetrag_partner;
+
+
+rentenfreibetrag=Math.round(rentenfreibetrag+riesterfreibetrag);
+
+
+/*Freibetrag Erwerbseinkommen*/
+if (document.grusi.partner.selectedIndex==0)erwerbseinkommen2=0;
+freibetrag_erwerbseinkommen_selbst=erwerbseinkommen1*0.3;
+if(freibetrag_erwerbseinkommen_selbst>regelsatz1/2)freibetrag_erwerbseinkommen_selbst=regelsatz1/2;
+freibetrag_erwerbseinkommen_partner=erwerbseinkommen2*0.3;
+if(freibetrag_erwerbseinkommen_partner>regelsatz1/2)freibetrag_erwerbseinkommen_partner=regelsatz1/2;
+freibetrag_erwerbseinkommen=freibetrag_erwerbseinkommen_selbst+freibetrag_erwerbseinkommen_partner;
+
+
+erwerbseinkommen=erwerbseinkommen1+erwerbseinkommen2;
+
+if (document.grusi.partner.selectedIndex==0)sonstige2=0
+sonstige=sonstige1+sonstige2;
+
+
+if (document.grusi.partner.selectedIndex==0)nrente2=0;
+einkommen=Math.round(nrente1+nrente2+riester+sonstige+erwerbseinkommen);
+
+anrechenbares_einkommen=einkommen-freibetrag_erwerbseinkommen-rentenfreibetrag
+
+leistung=Math.round(regelbedarf+mehrbedarf+warmwasser+unterkunft+versicherungen-anrechenbares_einkommen);
+if (leistung<0)leistung=0;
+
+document.grusi.regelbedarf.value=regelbedarf+" "+String.fromCharCode(8364)+" ";
+document.grusi.mehrbedarf.value=mehrbedarf+" "+String.fromCharCode(8364)+" ";
+document.grusi.unterkunft.value=unterkunft+" "+String.fromCharCode(8364)+" ";
+document.grusi.versicherungen.value=versicherungen+" "+String.fromCharCode(8364)+" ";
+document.grusi.bedarfssumme.value=(regelbedarf+mehrbedarf+unterkunft+warmwasser+versicherungen)+" "+String.fromCharCode(8364)+" ";
+document.grusi.einkommen.value=einkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.anrechenbares_einkommen.value=anrechenbares_einkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.rentenfreibetrag.value=rentenfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.grusi.freibetrag_erwerbseinkommen.value=freibetrag_erwerbseinkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.leistung.value=leistung+" "+String.fromCharCode(8364)+" ";
+document.grusi.gesamtnetto.value=(leistung+einkommen)+" "+String.fromCharCode(8364)+" ";
+
+
+document.grusi.dat0.value=aktuelles_jahr;
+document.grusi.dat1.value=regelsatz1+" "+String.fromCharCode(8364);
+document.grusi.dat2.value=2*regelsatz2+" "+String.fromCharCode(8364);
+document.grusi.dat3.value=(regelsatz1/2).toFixed(0)+" "+String.fromCharCode(8364)+".";
+document.grusi.dat4.value=(regelsatz1/2).toFixed(0)+" "+String.fromCharCode(8364)+".";
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=16;i++)document.grusi[i].value=document.grusi[i].value.replace(".",",");
+}
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grusi.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grusi.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="grusi" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Grundsicherung, Leistung</h1>
+<div id="kopftext">
+Der Grundsicherungsrechner berechnet die Sozialleistung, die nicht erwerbsfähigen Menschen zusteht. Was wird angerechnet?
+Grundeinstellung sind gesetzliche Renten! 
+</div>
+
+<p>
+<div id="voreinstellung">
+<b>Weitere Einkünfte</b> hinzuf&uuml;gen!
+<table><tr>
+<td class="checkborder">Privatrenten (Riester)&nbsp;&nbsp;</td>
+<td class="checkborder" align="right">
+<input name="riesterrente" style="align:right" type="radio" checked  onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="riesterrente" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr><tr>
+<td class="checkborder">Erwerbseinkommen</td>
+<td class="checkborder" align="right">
+<input name="erwerbseinkommen" style="align:right" type="radio" checked  onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="erwerbseinkommen" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr><tr>
+<td class="checkborder">Sonstige Einkünfte</td>
+<td class="checkborder" align="right">
+<input name="sonstige_einkommen" style="align:right" type="radio" checked  onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="sonstige_einkommen" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr></table>
+
+</div>
+
+<br>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Grundsicherungsrechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Bedarfsgemeinschaft<br>
+<select class="eingabe" name="partner" size="1" onChange="clear_ergebnis()">
+<option>ohne Partner&nbsp;</option>
+<option>mit Partner&nbsp;</option>
+</select><br>
+
+
+Unterkunftskosten<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="ukosten" value="600" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<table width="100%"><tr>
+<td>Unterkunftskosten mit Warmwasser</td>
+<td  align="right"><input name="ww" style="align:right" class="checkbox" type="checkbox" checked onclick="clear_ergebnis()"></td>
+</tr></table>
+
+
+<br>
+Versicherungsbeitr&auml;ge<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="vkosten" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<br>
+<div class="ueberschrift">Antragsteller</div>
+
+<table width="100%"><tr>
+<td class="checkborder">Behinderung</td>
+<td class="checkborder" align="right"><input name="behinderung_selbst" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Mindestens 33 Rentenbeitragsjahre</td>
+<td class="checkborder" align="right"><input name="rentenjahre_selbst" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</table>
+<p>
+
+<div id="brente1_anzeigen" style="display:none" > 
+Gesetzliche Bruttorente(n)<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input  id="33s" type="tel" class="td1" name="brente1" value="" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+</div>
+
+Gesetzliche Nettorente(n)<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="nrente1" value="450" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+
+
+<div id="riester1" style="display:none">
+Privatrente(n)<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="riester1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div> 
+
+<div id="erwerbseinkommen1" style="display:none">
+Erwerbseinkommen<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="erwerbseinkommen1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+</div>
+
+<div id="sonstige1" style="display:none">
+Sonstige Eink&uuml;nfte<br>
+<table class="tt" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="sonstige1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table><br> 
+</div>
+
+
+<div id="partner" style="display:none"><!-- Anfang Partner -->
+<br><br><br><br>
+
+<div class="ueberschrift">Partner</div> 
+<p>
+
+
+
+<table width="100%"><tr>
+<td class="checkborder">Behinderung</td>
+<td class="checkborder" align="right"><input name="behinderung_partner" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Mindestens 33 Rentenbeitragsjahre</td>
+<td class="checkborder" align="right"><input name="rentenjahre_partner" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</table>
+<p>
+
+
+
+<div id="brente2_anzeigen" style="display:none" > 
+Gesetzliche Bruttorente(n)<br>
+<table class="tt"><tr><td><input id="33p" type="tel" class="td1" name="brente2" value="" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+Gesetzliche Nettorente(n)<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="nrente2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div id="riester2" style="display:none">
+Privatrente(n)<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="riester2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="erwerbseinkommen2" style="display:none">
+Erwerbseinkommen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="erwerbseinkommen2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="sonstige2" style="display:none">
+Sonstige Eink&uuml;nfte<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="sonstige2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+</div> <!-- Ende Partner -->
+
+<br>
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Grundsicherung<br>
+<input class="ausgabe_b" name="leistung" value="" readonly><br>
+Nettoeinkommen mit Grundsicherung<br>
+<input class="ausgabe" name="gesamtnetto" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none;"> <!-- Anfang Detail --> 
+Regelbedarf<br>
+<input class="ausgabe"  name="regelbedarf" value="" readonly><br>
+
+<div id="am" style="display:none">
++ Mehrbedarf<br>
+<input class="ausgabe"  name="mehrbedarf" value="" readonly><br>
+</div>
+
++ Kosten f&uuml;r Unterkunft<br>
+<input class="ausgabe"  name="unterkunft" value="" readonly><br>
+
+<div id="aw" style="display:none">
++ Warmwasser<br>
+<input class="ausgabe"  name="warmwasser" value="" readonly><br>
+</div>
+
++ Versicherungen<br>
+<input class="ausgabe"  name="versicherungen" value="" readonly><br>
+
+= Bedarf<br>
+<input  class="ausgabe" style="font-weight:bold" name="bedarfssumme" value="" readonly><br>
+<p><br>
+
+Einkommen<br>
+<input  class="ausgabe"  name="einkommen" value="" readonly><br>
+- Rentenfreibeträge<br>
+<input  class="ausgabe"  name="rentenfreibetrag" value="" readonly><br>
+
+<div id="ae" style="display:none">
+- Nicht anzurechnendes Einkommen&nbsp;<br>
+<input  class="ausgabe"  name="freibetrag_erwerbseinkommen" value="" readonly><br>
+</div>
+
+= anrechenbares Einkommen<br>
+<input  class="ausgabe" style="font-weight:bold"  name="anrechenbares_einkommen" value="" readonly><br>
+<p>
+</div> <!-- Ende Detail -->
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Regelleistungen <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Regelleistung f&uuml;r einen Alleinstehenden <input class="ausgabe_nl" type="text" name="dat1" value="" size="4" readonly><br>
+Regelleistung f&uuml;r Ehepaare oder zusammenlebende Paare <input class="ausgabe_nl" type="text" name="dat2" value="" size="4" readonly>
+</div>
+
+<h2>Grundsätzlich</h2>
+Grundsicherung im Alter ist ein aktuelles Thema. Immer mehr Menschen sind gezwungen staatliche Leistungen in Anspruch zu nehmen. Diese Grundsicherung gibt es ab dem regul&auml;ren Rentenalter oder bei Erwerbsunf&auml;higkeit.
+<br>
+Der Umfang der Leistungen besteht aus dem Regelbedarf, angemessenen Aufwendungen f&uuml;r Unterkunft und Heizung, Mehrbedarf bei z.B. einer Gehbehinderung und die &Uuml;bernahme von Kranken- und Pflegeversicherungsbeitr&auml;gen.
+
+
+
+
+<h2>Unterkunft und Heizung</h2>
+Angemessenheitsgrenze Bruttokaltmiete ohne Heizung. Beispiel:Rellingen, Schleswig Holstein
+<p>
+
+
+<table class="tabelle"><tr>
+<th>Haushalt</th><th>Gr&ouml;&szlig;e</th><th>Unterkunftskosten</th></tr><tr>
+<td>1 Person</td><td>bis 50m²</td><td>462&nbsp;&euro;</td></tr><tr>
+<td>2 Personen</td><td>bis 60m²</td><td>536&nbsp;&euro;</td></tr><tr>
+<td>3 Personen</td><td>bis 75m²</td><td>672&nbsp;&euro;</td></tr><tr>
+<td>4 Personen</td><td>bis 85m²</td><td>803&nbsp;&euro;</td></tr>
+</table>
+
+
+<p>
+Ein Haus mit 70 Quadratmetern oder eine Eigentumswohnung mit 60 Quadratmetern sind bei einem Alleinstehenden kein Problem.
+<p>
+Heizkosten werden in tatsächlicher H&ouml;he &uuml;bernommen, wenn sie nicht unangemessen hoch sind. 
+
+
+<h2>Eink&uuml;nfte</h2>
+Mit dem Bedarf verrechnet werden alle Einkommen, also neben den gesetzlichen Renten (Altersrente, Witwenrente, Erwerbsunfähigkeitsrente) auch die Anspr&uuml;che aus einer Riesterrente oder Erwerbseinkommen. 
+<p>
+
+Ab 2018 (Betriebsrentenst&auml;rkungsgesetz) sind aus einer Riesterrente 100&nbsp;&euro; monatlich zuz&uuml;glich 30% der diesen Betrag &uuml;bersteigenden Summe auf die Grundsicherung nicht anrechenbar (Freibetrag). 
+<br>
+Der Freibetrag ist begrenzt auf <input class="ausgabe_nl" type="text" name="dat3" value="" size="4" readonly>
+<br>
+Dieses Gesetz war &uuml;berf&auml;llig! 
+
+<p>
+Vom Einkommen aus nichtselbst&auml;ndiger oder selbst&auml;ndiger T&auml;tigkeit (Erwerbseinkommen) werden 30% nicht angerechnet. 
+<br>
+Auch hier gilt eine Begrenzung von <input class="ausgabe_nl" type="text" name="dat4" value="" size="4">
+<br>
+Von einem 450&nbsp;&euro;&nbsp;Job d&uuml;rfen folglich 135&nbsp;&euro; behalten werden. Geben Sie das volle Erwerbseinkommen ein.
+
+
+<p>
+Bei bestimmten steuerfreien Tätigkeiten (beispielsweise Ehrenamt) werden bis zu 175&nbsp;&euro; nicht angerechnet.
+<p>
+Auch das erhaltene Pflegegeld wird nicht bei der Ermittlung der Grundsicherung angerechnet.
+
+
+<h2>Rentenfreibetrag</h2>
+Ab 2021 können Sie für die anrechenbaren Renten einen <b>Freibetrag</b> erhalten. Bedingung ist eine <b>Rentenversicherungszeit von 33&nbsp;Jahren</b>.
+<br>
+Der Freibetrag errechnet sich nicht aus der Nettorente sondern aus der Bruttorente. Bei einem Anspruch öffnen sich die Felder für die Eingabe der Bruttorente.
+<br>
+Der Freibetrag ist 100&nbsp;&euro; plus 30% von dem 100&nbsp;&euro; übersteigenden Betrag.  Der Freibetrag ist begrenzt auf 50% vom Regelbedarf. 
+
+
+
+<h2>Was muss beachtet werden?</h2>
+<ul>
+<li>
+<b>Ersparnisse:</b> Bevor der Staat seiner sozialen Verpflichtung nachkommt und die Renten mit <i>Steuergeldern</i> aufstockt, m&uuml;ssen die R&uuml;cklagen des Bed&uuml;rftigen bis auf einen Freibetrag aufgebraucht werden (&sect;90 SGB XII).
+<p>
+
+Dieser Freibetrag ist erheblich niedriger als bei Bürgergeld-Beziehern und betr&auml;gt 2600&nbsp;&euro; bei einem Alleinstehenden und 614&nbsp;&euro; f&uuml;r den Partner (Verordnung zur Durchf&uuml;hrung des &sect;90 Abs.2 Nr.9 des SGB XII).<br><br></li>
+<li>
+<b>Eigenes Auto:</b> Wer Grundsicherung im Alter bezieht, darf nur ein eigenes Auto besitzen, wenn der Wert dieses Autos und seine sonstigen Verm&ouml;genswerte in der Summe die Verm&ouml;gensgrenze von 5000 &euro; nicht &uuml;berschreiten!
+<br><br></li>
+<li>
+<b>Private Krankenkasse:</b> Der halbe Basistarif einer privaten Krankenversicherung (PKV) wird &uuml;bernommen wenn ein &quot;sozialhilferechtlicher Bedarf&quot; besteht. 
+<br><br></li>
+<li>
+<b>Rundfunk- und Fernsehgeb&uuml;hren:</b>
+Nach Vorlage des Leistungsbescheids des Sozialamtes bei der GEZ in K&ouml;ln erfolgt Befreiung von der Geb&uuml;hrenpflicht. 
+<br><br></li>
+<li>
+<b>M&uuml;ssen Kinder finanziell einspringen:</b> Wenn die Kinder kein f&uuml;rstliches Einkommen haben, also 100.000&nbsp;&euro; im Jahr nach Abzug aller Kosten, m&uuml;ssen sie sich nicht an den Kosten beteiligen. Der Staat verschont Sie!
+</li>
+</ul>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

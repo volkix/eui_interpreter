@@ -1,0 +1,369 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<title>LEIBRENTE | Vorteile, Nachteile | berechnen und entscheiden</title>
+<META NAME="robots" content="index, follow">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+<meta name="description" content="Ihre Immobilie an einen Anbieter verkaufen. Wohnrecht und monatliche Zahlungen abhängig von ihrem Alter und dem Wert der Immobilie.">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/leibrente.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+bw_m=new Array()
+bw_m[0]=new Array(17.92,17.19,16.48,15.77,15.08,14.39,13.71,13.05,12.39,11.74,11.10,10.48,9.87,9.26,8.67,8.09,7.54,7.01,6.49,6.01,5.55);
+bw_m[1]=new Array(16.157,15.56,14.969,14.382,13.8,13.221,12.643,12.076,11.506,10.945,10.387,9.838,9.297,8.755,8.226,7.707,7.206,6.719,6.246,5.798,5.373);
+bw_m[2]=new Array(14.626,14.132,13.641,13.149,12.659,12.168,11.673,11.186,10.693,10.203,9.714,9.229,8.748,8.263,7.787,7.316,6.86,6.414,5.979,5.564,5.169);
+bw_m[3]=new Array(13.318,12.907,12.496,12.081,11.666,11.247,10.822,10.401,9.972,9.543,9.112,8.682,8.253,7.818,7.387,6.96,6.544,6.134,5.732,5.347,4.979);
+bw_m[4]=new Array(12.194,11.849,11.503,11.151,10.797,10.437,10.071,9.706,9.33,8.953,8.19,7.806,7.414,7.024,6.634,6.253,5.876,5.504,5.146,4.802);
+bw_m[5]=new Array(11.221,10.93,10.637,10.337,10.034,9.723,9.405,9.087,8.757,8.424,8.086,7.744,7.4,7.045,6.691,6.335,5.985,5.638,5.292,4.959,4.637);
+
+
+
+bw_w=new Array()
+bw_w[0]=new Array(21.12,20.29,19.47,18.64,17.83,17.03,16.24,15.46,14.69,13.93,13.18,12.44,11.71,10.99,10.28,9.59,8.92,8.28,7.66,7.08,6.53);
+bw_w[1]=new Array(18.817,18.149,17.482,16.813,16.145,15.485,14.827,14.172,13.517,12.87,12.224,11.583,10.946,10.308,9.681,9.066,8.466,7.883,7.322,6.79,6.282);
+bw_w[2]=new Array(16.849,16.31,15.767,15.219,14.667,14.118,13.565,13.012,12.455,11.9,11.342,10.784,10.226,9.662,9.104,8.553,8.013,7.483,6.971,6.483,6.015);
+bw_w[3]=new Array(15.189,14.751,14.307,13.854,13.395,12.935,12.469,12,11.523,11.045,10.561,10.073,9.582,9.082,8.584,8.089,7.6,7.118,6.65,6.201,5.769);
+bw_w[4]=new Array(13.78,13.421,13.054,12.678,12.294,11.907,11.513,11.112,10.702,10.288,9.866,9.439,9.005,8.559,8.114,7.667,7.224,6.784,6.355,5.941,5.541);
+bw_w[5]=new Array(12.574,12.278,11.974,11.66,11.337,11.009,10.673,10.329,9.975,9.616,9.247,8.87,8.485,8.087,7.687,7.283,6.88,6.478,6.083,5.701,5.329);
+
+
+var detailflag="false";
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=9;i++)document.rechner[i].value="";
+for (i=11;i<=16;i++)document.rechner[i].value="";
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function berechne()
+{
+
+
+var x=parseFloat(document.rechner.alter.selectedIndex);
+var y=parseFloat(document.rechner.zf.selectedIndex);
+
+
+if (document.rechner.geschlecht.value=="m")
+{
+rest=bw_m[0][x];
+barwert=bw_m[y][x];
+}
+else 
+{
+rest=bw_w[0][x];
+barwert=bw_w[y][x];
+}
+
+document.rechner.barwert.value=barwert;
+document.rechner.lebenserwartung.value=rest.toFixed(1)+" Jahre ";
+
+verkehrswert=Math.round(auslesen(document.rechner.verkehrswert.value));
+document.rechner.verkehrswert.value=verkehrswert;
+document.rechner.a_verkehrswert.value=verkehrswert+" "+String.fromCharCode(8364)+" ";
+
+mz=Math.round(auslesen(document.rechner.mietzins.value));document.rechner.mietzins.value=mz;
+wk=Math.round(auslesen(document.rechner.wkosten.value));document.rechner.wkosten.value=wk;
+
+wohnwert=Math.round(mz+wk);
+
+einmalzahlung=Math.abs(Math.round(auslesen(document.rechner.einmalzahlung.value)));
+document.rechner.einmalzahlung.value=einmalzahlung;
+document.rechner.a_einmalzahlung.value=einmalzahlung+" "+String.fromCharCode(8364)+" ";
+
+beleihungswert=Math.round(verkehrswert-einmalzahlung);
+if (beleihungswert<0)
+{
+alert("Die Einmalzahlung übersteigt den Immobilienenwert. Verringern Sie die Einmalzahlung!") ; 
+return;
+}
+document.rechner.beleihungswert.value=beleihungswert+" "+String.fromCharCode(8364)+" ";
+document.rechner.wohnwert.value=wohnwert+" "+String.fromCharCode(8364);
+
+rente=beleihungswert/barwert/12;
+
+document.rechner.rente.value=rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+leibrente=rente-mz-wk;
+
+if ((mz+wk)>rente)
+{
+alert("Der Wohnwert übersteigt den Rentenbetrag! Kaltmiete zu hoch!"); 
+return;
+}
+
+document.rechner.leibrente.value=leibrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=16;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Immobilie verrenten, Leibrente</h1>
+<div id="kopftext">
+Ihre Immobilie an einen Anbieter verkaufen. Wohnrecht und monatliche Zahlungen abhängig von ihrem Alter und dem Wert der Immobilie.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Leibrente-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+<table width="100%"><tr><td width="50%">Alter</td><td>Geschlecht</td></tr></table>
+<select class="eingabe2"   style="float:left;margin-right:3px" name="alter" onClick="clear_ausgabe()">
+<option>65 Jahre&nbsp;</option>
+<option>66 Jahre&nbsp;</option>
+<option>67 Jahre&nbsp;</option>
+<option>68 Jahre&nbsp;</option>
+<option>69 Jahre&nbsp;</option>
+<option>70 Jahre&nbsp;</option>
+<option>71 Jahre&nbsp;</option>
+<option>72 Jahre&nbsp;</option>
+<option>73 Jahre&nbsp;</option>
+<option>74 Jahre&nbsp;</option>
+<option selected>75 Jahre&nbsp;</option>
+<option>76 Jahre&nbsp;</option>
+<option>77 Jahre&nbsp;</option>
+<option>78 Jahre&nbsp;</option>
+<option>79 Jahre&nbsp;</option>
+<option>80 Jahre&nbsp;</option>
+<option>81 Jahre&nbsp;</option>
+<option>82 Jahre&nbsp;</option>
+<option>83 Jahre&nbsp;</option>
+<option>84 Jahre&nbsp;</option>
+<option>85 Jahre&nbsp;</option>
+</select>
+
+
+<select class="eingabe2" name="geschlecht" onClick="clear_ausgabe()"><option value="m">Mann&nbsp;</option><option value="w" >Frau&nbsp;</option></select><br>
+Immobilienwert<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="verkehrswert" value="200000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Zinsfuß<br>
+<select class="eingabe" name="zf" onClick="clear_ausgabe()">
+<option value="0">---&nbsp;</option>
+<option value="1">1%&nbsp;</option>
+<option value="2" selected="selected">2%&nbsp;</option>
+<option value="3">3%&nbsp;</option>
+<option value="4">4%&nbsp;</option>
+<option value="5">5%&nbsp;</option>
+</select><br>
+
+Ortsübliche Kaltmiete<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="mietzins" value="500" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Weitere Kosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="wkosten" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Einmalzahlung<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="einmalzahlung" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+	
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Monatliche Leibrente<br>
+<input class="ausgabe_b" type="text" name="leibrente" value="" readonly>
+<p>
+Statistische (Rest)Lebenserwartung<br>
+<input class="ausgabe" type="text" name="lebenserwartung" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+<p>
+
+<div id="detail" style="display:none;"><!-- Detail Anfang -->
+Immobilienwert<br>
+<input class="ausgabe" type="text" name="a_verkehrswert" value="" readonly><br>
+- Einmalzahlung<br>
+<input class="ausgabe" type="text" name="a_einmalzahlung" value="" readonly><br>
+= Kaufpreis<br>
+<input class="ausgabe" type="text" name="beleihungswert" value="" readonly><br>
+<br>
+Barwert<br>
+<input class="ausgabe" type="text" name="barwert" value="" readonly><br>
+
+Monatlicher Rentenbetrag<br>
+<input class="ausgabe" type="text" name="rente" value="" readonly><br>
+abz. Wohnwert<br>
+<input class="ausgabe" type="text" name="wohnwert" value="" readonly><br>
+</div> <!-- Detail Ende -->
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzliches</h2>
+Eine <b>Immobilienrente</b> ist eine Rente, die bis zu einem bestimmten Ereignis - &uuml;blicherweise bis zum Tod des Empf&auml;ngers - gezahlt wird. 
+Ein Anwendungsfall für die Immobilienrente ist der Verkauf eines Hauses und ein verbleibendes Wohnrecht (Nie&szlig;brauch). Der Kaufpreis wird bei der Vereinbarung einer Leibrente nicht vollst&auml;ndig, sondern nur teilweise bezahlt. Der K&auml;ufer verpflichtet sich dann gegen&uuml;ber dem Verk&auml;ufer den Rest als monatliche Leibrente bis zum Tod des Verk&auml;ufers zu zahlen.
+<p>
+
+F&uuml;r den Verk&auml;ufer ist vorteilhaft, da&szlig; er f&uuml;r den Rest seines Lebens neben der Rente ein weiteres sicheres Einkommen hat. Für den K&auml;ufer besteht die Hoffnung, dass der Verk&auml;ufer unerwartet fr&uuml;h stirbt und so die Leibrente vorzeitig endet. Man spricht in einem solchen Fall von einem versicherungsmathematischen Gewinn. Falls keine Anpassung an die Inflationsrate vorgesehen ist, kann der K&auml;ufer außerdem darauf hoffen, da&szlig; seine Eink&uuml;nfte steigen, aber der Wert der Leibrente durch die Inflation sinkt.
+<p>
+
+Dieser Rechner soll Sie bei der Kalkulation unterst&uuml;tzen, wenn Sie Ihre Immobilie privat anbieten oder privat eine Immobilie auf Leibrente erwerben wollen. Die statistische Lebenserwartung und die Berücksichtigung der Inflationsrate <i>(Barwert)</i> sind dabei die entscheidenden Gr&ouml;&szlig;en.
+
+<p>
+
+Dieser Rechner soll Sie bei der Kalkulation unterst&uuml;tzen, wenn Sie Ihre Immobilie privat anbieten oder privat eine Immobilie auf Leibrente erwerben wollen. Die statistische Lebenserwartung und die Berücksichtigung der Inflationsrate <i>(Barwert)</i> sind dabei die entscheidenden Gr&ouml;&szlig;en.
+<!--p>
+Kommerzielle Vermarkter werden kein Risiko eingehen und rechnen daher mit einer Lebenserwartung von 100 Jahren. Dazu kommt noch ein Risikoabschlag und eine Verzinsung des eingesetzten Kapitals. Das Ergebnis ist f&uuml;r Sie entsprechend geringer. Mit meinem Rechner zur <a href="immobilienrente.html">Immobilienrente</a> k&ouml;nnen Sie den kommerziellen Ansatz nachrechnen und sich dann entscheiden.-->
+
+
+<h2>Berechnung</h2>
+Kalkulationsgrundlage von Leibrenten sind Versicherungsbarwerte, die aus den Basisdaten zur Sterblichkeit der Bevölkerung erstellt werden. 
+Eine Leibrentenberechnung für Ehepartner mit unterschiedlichem Alter ist sehr komplex und wird hier nicht dargestellt. 
+<br>
+Die Berechnung für <b>einen</b> Leibrentenempfänger gibt Ihnen einen ersten Überblick.  
+<br>
+Basis der Berechnung sind die <a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/Publikationen/Downloads-Sterbefaelle/versicherungsbarwerte-leibrenten-5126201209004.pdf;jsessionid=3D0ADD9FA4C6DCE781AEB8FB1339ADC6.live731?__blob=publicationFile" target="_blank">Versicherungsbarwerte für Leibrenten 2018/2020</a> (Destatis).
+
+<br>
+Die verbleibende, durchschnittliche Lebenserwartungen wird für jedes Alter ermittelt und im Rechner ausgewiesen.
+<br>
+Im Grunde ist die Berechnung einfach. Die Immobilie hat einen Wert und Sie haben eine kalkulatorische Restlebenszeit. Der Immobilienwert abzüglich des Wohnwerts (Wohnwert summiert) dividiert durch die Restlebenszeit (Monate) ergibt im einfachsten Fall den monatlichen Rentenbetrag. Eine Einmalzahlung wird natürlich vom Immobilienwert abgezogen und reduziert die Rente.
+<p>
+Auf diese einfache Variante sollten Sie sich nicht einlassen. Der <b>Zinsfuß ist faktisch ein Korrekturfaktor für die Inflation</b> und erhöht Ihre monatliche Leibrente. Ein Wert von 2% ist aktuell angemessen!
+<p>
+<b>Wohnwert</b><br>
+Der Mietwert der Immobilie wird mit dem örtlichen Mietenspiegel ermittelt. Kaltmiete pro Quadatmeter multipliziert mit der Wohnfläche ergibt dem Mietwert. Eventuelle weitere Kosten werden dem Mietwert zugeschlagen und ergeben in der Summe den Wohnwert. 
+
+<p>
+<b>Monatliche Immobilienrente (Leibrente)</b><br>
+Der Kapitalwert (abhängig vom Zinsfuß) ist die Basis für die Ermittlung des monatlichen Rentenbetrags. Nach Abzug des Wohnwerts verbleibt die Leibrente.
+<p style="font-size:22px;text-align:center;">
+Rente&nbsp;=&nbsp;Kaufpreis&nbsp;/ Barwert&nbsp;/ 12
+</p>
+
+<h2>Vorauf Sie achten sollten</h2>
+<ul>
+<li>Leibrentenvertrag notariell beurkunden (Rentengarantiezeit)</li>
+<li>Beleihungswert zur Sicherung der Rentenzahlungen ins Grundbuch eintragen lassen</li>
+<li>Lebenslanges Wohnrecht an erster Stelle ins Grundbuch eintragen lassen</li>
+<li>Klären Sie vertraglich die Verantwortung für die Instandhaltung der Immobilie</li>
+<li>Vertragliche Absicherung für den Fall ausbleibender Rentenzahlungen</li>
+</ul>
+
+
+<h2>Leibrente und Steuern</h2>
+Bei einer Leibrente muss nur der Ertragsanteil versteuert werden. Dieser ist vom  Alter bei Beginn der Leibrente abhängig.
+Der Ertragsanteil wird dem Einkommen zugeschlagen und ist natürlich nur steuerbar, wenn das Gesamteinkommen entsprechend hoch ist.<br>
+<br>
+Alter 65-66 Jahre: 18%<br>
+Alter 67 Jahre: 17%<br>
+Alter 68 Jahre: 16%<br>
+Alter 69-70 Jahre: 15%<br>
+Alter 71 Jahre: 14%<br>
+Alter 72-73 Jahre: 13%<br>
+Alter 74 Jahre: 12%<br>
+Alter 75 Jahre: 11%<br>
+Alter 76-77 Jahre: 10%<br>
+Alter 78-79 Jahre: 9%<br>
+Alter 80 Jahre: 8%<br>
+Alter 81-82 Jahre: 7%<br>
+Alter 83-84 Jahre: 6%<br>
+Alter 85 Jahre: 5%<br>
+<br>
+
+
+
+<h2>Alternativen</h2>
+Eventuell ist der Verkauf Ihrer Immobilie zu einem guten Preis und der Erwerb oder die Mietung einer neuen, kleineren Wohnung eine bessere L&ouml;sung. Der Differenzbetrag aus Verkaufserl&ouml;s und den Kosten des neuen Objekts kann als Zusatzrente genutzt werden.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

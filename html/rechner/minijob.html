@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minijob, Nebenjob – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Recht &amp; Sonstiges</span>
+        <h1 class="fx-title">Minijob, Nebenjob</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="mrechner" id="mrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">Bruttolohn</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="603" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="603" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">€ / Monat Beschäftigung</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="clear_ergebnis()"><option value="Betrieb, gewerblich">Betrieb, gewerblich</option><option value="Privathaushalt">Privathaushalt</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="rvfrei" id="rvfrei" value="" onclick="clear_ergebnis()">
+                <span>Verzicht auf Rentenversicherungspflicht</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="an_rvp">Arbeitnehmer Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="an_rvp" id="an_rvp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="an_rv">An rv</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="an_rv" id="an_rv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto">Nettolohn</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto" id="netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_aufwand">Arbeitgeber Lohnkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_aufwand" id="ag_aufwand" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_rvp">Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_rvp" id="ag_rvp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_rv">Ag rv</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_rv" id="ag_rv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_kvp">Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_kvp" id="ag_kvp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_kv">Ag kv</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_kv" id="ag_kv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="stp">Pauschalsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="stp" id="stp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_st">Ag st</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_st" id="ag_st" value="" readonly>
+                
+              </div>
+            </div>
+<div id="u1u3a" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u1p">Umlage U1</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u1p" id="u1p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u1">U1</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u1" id="u1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u2p">Umlage U2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u2p" id="u2p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u2">U2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u2" id="u2" value="" readonly>
+                
+              </div>
+            </div>
+<div id="umlage3" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u3p">Umlage U3</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u3p" id="u3p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="u3">U3</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="u3" id="u3" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_uvp">Unfallversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_uvp" id="ag_uvp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ag_uv">Ag uv</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ag_uv" id="ag_uv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abgaben_p">Summe Abgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abgaben_p" id="abgaben_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abgaben">Abgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abgaben" id="abgaben" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var PV;
+var PV23;
+var detailflag="false";
+rvs=18.6/100; /* Beitragssatz Rentenversicherung aks Dezimalwert*/
+
+/**********************************************************************************/
+
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+
+if (document.mrechner.art.selectedIndex==0)document.getElementById("umlage3").style.display="block";else document.getElementById("umlage3").style.display="none";
+
+for (i=4;i<=7;i++)safeFormElem(document.mrechner, i).value="";
+for (i=9;i<=24;i++)safeFormElem(document.mrechner, i).value="";
+
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function berechne()
+{
+var rv_satz=18.6;
+
+
+mg1=minigrenze;
+
+brutto=Math.round(auslesen(document.mrechner.brutto.value));
+if (brutto>mg1) 
+{
+alert("Das Bruttoeinkommen liegt über der Minijobgrenze von "+mg1+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe!");
+document.mrechner.brutto.focus();
+return;
+}
+
+if (brutto<50) 
+{
+alert("Das Bruttoeinkommen sollte nicht unter 50 Euro monatlich liegen.");
+document.mrechner.brutto.focus();
+return;
+}
+document.mrechner.brutto.value=brutto;
+
+
+/*Betrieb*/
+if (document.mrechner.art.selectedIndex==0)
+{
+uvp=1.3;
+kvp=13;
+rvp=15;
+rvp_an=3.6;
+stp=2;
+u1p=0.8;
+u2p=0.22;
+u3p=0.15;
+}
+
+/*Privat*/
+if (document.mrechner.art.selectedIndex==1)
+{
+uvp=1.6;
+kvp=5;
+rvp=5;
+rvp_an=13.6;
+stp=2;
+u1p=0.8;
+u2p=0.22;
+u3p=0;
+}
+
+ag_rv=brutto*rvp/100;
+ag_kv=brutto*kvp/100;
+
+ag_st=brutto*stp/100;
+an_st=brutto*stp/100;
+u1=Math.round(brutto*u1p)/100;
+u2=Math.round(brutto*u2p)/100;
+u3=Math.round(brutto*u3p)/100;
+ag_uv=brutto*uvp/100;
+
+rvan=brutto*rvp_an/100;
+document.mrechner.an_rvp.value=rvp_an.toFixed(1)+"% ";
+
+
+/* Mindestbeitrag RV Basis 175 Euro, AG rechnet mit Realbrutto, AN zahlt Differenzbetrag zu 175 Euro*/
+if (brutto<=175)
+	{
+	rvan=175*rvs-ag_rv;
+	document.mrechner.an_rvp.value="";
+	}
+
+if (document.mrechner.rvfrei.checked==true)
+{
+rvan=0;
+document.mrechner.an_rvp.value="-"
+}
+
+
+document.mrechner.an_rv.value=rvan.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.netto.value=(brutto-rvan).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_rvp.value=rvp+"% ";
+document.mrechner.ag_rv.value=ag_rv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_kvp.value=kvp+"% ";
+document.mrechner.ag_kv.value=ag_kv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.stp.value=stp+"% ";
+document.mrechner.ag_st.value=ag_st.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u1p.value=u1p+"% ";
+document.mrechner.u1.value=u1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u2p.value=u2p.toFixed(2)+"% ";
+document.mrechner.u2.value=u2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.mrechner.u3p.value=u3p+"% ";
+document.mrechner.u3.value=u3+" "+String.fromCharCode(8364)+" ";
+document.mrechner.ag_uvp.value=uvp+"% ";
+document.mrechner.ag_uv.value=ag_uv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+ag_aufwand=brutto+ag_rv+ag_kv+ag_st+u1+u2+u3+ag_uv;
+document.mrechner.ag_aufwand.value=ag_aufwand.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+abgaben_p=rvp+kvp+stp+u1p+u2p+u3p+uvp;
+document.mrechner.abgaben_p.value=abgaben_p.toFixed(2)+" % ",
+
+abgaben=ag_rv+ag_kv+ag_st+u1+u2+u3+ag_uv;
+document.mrechner.abgaben.value=(Math.round(abgaben*100)/100).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.mrechner.dat0.value=aktuelles_jahr;
+document.mrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.mrechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+
+
+
+/* Punkt in Komma wandeln */
+for (i=4;i<=28;i++)safeFormElem(document.mrechner, i).value=safeFormElem(document.mrechner, i).value.replace(".",",");
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail2").style.display="block";
+document.mrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail2").style.display="none";
+document.mrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "mrechner", calcId: "minijob", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

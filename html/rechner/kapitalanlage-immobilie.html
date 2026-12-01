@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immobilie als Kapitalanlage – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Immobilie als Kapitalanlage</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="immo_rechner" id="immo_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="ipreis">Immobilienpreis</label>
+              <div class="fx-control">
+                <input type="text" name="ipreis" id="ipreis" value="105000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="105000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="gstk">Kostenanteil Grundstück</label>
+              <div class="fx-control">
+                <input type="text" name="gstk" id="gstk" value="10" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="10" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="isteuer">Grunderwerbsteuer</label>
+              <div class="fx-control">
+                <input type="text" name="isteuer" id="isteuer" value="6,5" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="6,5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="imakler">Maklerprovision Notarkosten</label>
+              <div class="fx-control">
+                <input type="text" name="imakler" id="imakler" value="6" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="6" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="inotar">Inotar</label>
+              <div class="fx-control">
+                <input type="text" name="inotar" id="inotar" value="2" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wfl">Wohnfläche Miete</label>
+              <div class="fx-control">
+                <input type="text" name="wfl" id="wfl" value="40" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="40" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">m²</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="mpr">Mpr</label>
+              <div class="fx-control">
+                <input type="text" name="mpr" id="mpr" value="9" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="9" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€ / m²</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="sts">Spitzensteuersatz</label>
+              <div class="fx-control">
+                <input type="text" name="sts" id="sts" value="35" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="35" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="invest">Investition</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="invest" id="invest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nst">Einnahmen nach Steuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nst" id="nst" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rendite">Rendite pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rendite" id="rendite" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="miete">Monatsmiete</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="miete" id="miete" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jplus">Jahreseinnahmen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jplus" id="jplus" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jab">- Abschreibung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jab" id="jab" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gw">= Gewinn</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gw" id="gw" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="stgw">Steuern auf Gewinn</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="stgw" id="stgw" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.immo_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.immo_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=9;i<=11;i++)safeFormElem(document.immo_rechner, i).value="";
+for (i=13;i<=17;i++)safeFormElem(document.immo_rechner, i).value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+ipreis=auslesen(document.immo_rechner.ipreis.value);document.immo_rechner.ipreis.value=ipreis;
+isteuer=auslesen(document.immo_rechner.isteuer.value);document.immo_rechner.isteuer.value=isteuer.toFixed(1);
+imakler=auslesen(document.immo_rechner.imakler.value);document.immo_rechner.imakler.value=imakler.toFixed(1);
+inotar=auslesen(document.immo_rechner.inotar.value);document.immo_rechner.inotar.value=inotar.toFixed(1);
+
+gstk=auslesen(document.immo_rechner.gstk.value); document.immo_rechner.gstk.value=gstk;
+sts=auslesen(document.immo_rechner.sts.value);
+
+if (sts>42)
+{
+alert("Der Spitzensteuersatz wird auf 42% begrenzt!")
+sts=42;
+}
+document.immo_rechner.sts.value=sts;
+
+invest=ipreis+ipreis*(isteuer+imakler+inotar)/100;
+document.immo_rechner.invest.value=invest+" "+String.fromCharCode(8364)+" ";
+
+
+mpr=auslesen(document.immo_rechner.mpr.value);mpr=mpr.toFixed(2);document.immo_rechner.mpr.value=mpr;
+wfl=Math.round(auslesen(document.immo_rechner.wfl.value));document.immo_rechner.wfl.value=wfl;
+
+miete=mpr*wfl;
+document.immo_rechner.miete.value=miete+" "+String.fromCharCode(8364)+" ";
+
+jplus=miete*12;
+document.immo_rechner.jplus.value=jplus+" "+String.fromCharCode(8364)+" ";
+
+jab=Math.round(0.03*(invest-ipreis*gstk/100));
+document.immo_rechner.jab.value=jab+" "+String.fromCharCode(8364)+" ";
+
+gw=jplus-jab;
+document.immo_rechner.gw.value=gw+" "+String.fromCharCode(8364)+" ";
+
+stgw=gw*sts/100;
+stgw=Math.round(stgw+stgw*0.055);
+
+document.immo_rechner.stgw.value=stgw+" "+String.fromCharCode(8364)+" ";
+
+nst=jplus-stgw;
+document.immo_rechner.nst.value=nst+" "+String.fromCharCode(8364)+" ";
+
+rendite=100*nst/invest;
+document.immo_rechner.rendite.value=rendite.toFixed(2)+" % ";
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=6;i++)safeFormElem(document.immo_rechner, i).value=safeFormElem(document.immo_rechner, i).value.replace(".",",");
+
+
+safeFormElem(document.immo_rechner, 11).value=safeFormElem(document.immo_rechner, 11).value.replace(".",",");
+
+}
+/*****************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "immo_rechner", calcId: "kapitalanlage-immobilie", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

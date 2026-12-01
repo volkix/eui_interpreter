@@ -1,0 +1,376 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<TITLE>LOHNKOSTENRECHNER | Gehaltsrechner | Arbeitgeber</TITLE>
+<META NAME="description" CONTENT="Welche Belastung hat der Arbeitgeber? Umlagen U1, U2, U3 und Unfallversicherung erhöhen die Kosten.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/lohnkostenrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+
+/**********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function clear_ergebnis()
+{
+if (document.lohnrechner.monat_stunde.selectedIndex==0)
+	{
+	document.getElementById("stundenlohn").style.display="none";
+	document.getElementById("bruttolohn").style.display="block";
+	}
+	else
+	{
+	document.getElementById("stundenlohn").style.display="block";
+	document.getElementById("bruttolohn").style.display="none";
+	}
+
+if (document.lohnrechner.kv.checked==true)document.getElementById("kvz").style.display="block";else document.getElementById("kvz").style.display="none";
+
+for (i=14;i<=15;i++)document.lohnrechner[i].value="";
+for (i=17;i<=25;i++)document.lohnrechner[i].value="";
+
+}
+/**********************************************************************************/
+
+
+/**********************************************************************************/
+function berechne()
+{
+var brutto;
+
+if (document.lohnrechner.monat_stunde.selectedIndex==0)
+	{
+	brutto=Math.round(auslesen(document.lohnrechner.brutto1.value));
+	document.lohnrechner.brutto1.value=brutto;
+	document.lohnrechner.brutto2.value=brutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+	}
+	else
+	{
+	stundenlohn=auslesen(document.lohnrechner.stundenlohn.value);document.lohnrechner.stundenlohn.value=stundenlohn.toFixed(2);
+	mast=auslesen(document.lohnrechner.mast.value);document.lohnrechner.mast.value=mast.toFixed(2);
+	brutto=mast*stundenlohn;
+
+	document.lohnrechner.brutto2.value=brutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+	}
+
+if (brutto<=450)alert("Sie haben einen Minijob!\nWer einen Minijob ausübt, zahlt keine Beiträge für die Kranken-, Arbeitslosen- oder Pflegeversicherung. \nNutzen Sie meinen Minijob-Rechner!");
+
+sozbrutto=brutto;
+//rv_grenzwert=rv_grenzwert/12;
+
+if (sozbrutto>rv_grenzwert)sozbrutto=rv_grenzwert;
+
+if (document.lohnrechner.rv.checked==true)ag_rv=sozbrutto*rv_satz/200;else ag_rv=0;
+document.lohnrechner.ag_rv.value=ag_rv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+if (document.lohnrechner.av.checked==true)ag_av=sozbrutto*av_satz/200;else ag_av=0;
+document.lohnrechner.ag_av.value=ag_av.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+kvz_satz=auslesen(document.lohnrechner.kvz.value);document.lohnrechner.kvz.value=kvz_satz.toFixed(2);
+
+kvbrutto=brutto;
+if (kvbrutto>kv_grenzwert/12)kvbrutto=kv_grenzwert/12;
+ag_kv=kvbrutto*(kv_satz+kvz_satz)/200;
+if (document.lohnrechner.kv.checked==false)ag_kv=0;
+document.lohnrechner.ag_kv.value=ag_kv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+ag_pv=kvbrutto*pv_satz/200;
+if (document.lohnrechner.bundesland.selectedIndex==13)ag_pv=kvbrutto*(pv_satz+1)/200;
+
+if (document.lohnrechner.kv.checked==false)ag_pv=0;
+document.lohnrechner.ag_pv.value=ag_pv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+u1=auslesen(document.lohnrechner.pu1.value);document.lohnrechner.pu1.value=u1.toFixed(2);
+ag_u1=brutto*u1/100;
+document.lohnrechner.ag_u1.value=ag_u1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+u2=auslesen(document.lohnrechner.pu2.value);document.lohnrechner.pu2.value=u2.toFixed(2);
+ag_u2=brutto*u2/100;
+document.lohnrechner.ag_u2.value=ag_u2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+u3=auslesen(document.lohnrechner.pu3.value);document.lohnrechner.pu3.value=u3.toFixed(2);
+ag_u3=brutto*u3/100;
+document.lohnrechner.ag_u3.value=ag_u3.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+u4=auslesen(document.lohnrechner.pu4.value);document.lohnrechner.pu4.value=u4.toFixed(2);
+ag_u4=brutto*u4/100;
+document.lohnrechner.ag_u4.value=ag_u4.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+ag_aufwand=brutto+ag_rv+ag_av+ag_kv+ag_pv+ag_u1+ag_u2+ag_u3+ag_u4;
+document.lohnrechner.ag_aufwand_m.value=ag_aufwand.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.lohnrechner.ag_aufwand_j.value=(12*ag_aufwand).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.lohnrechner.dat0.value=aktuelles_jahr;
+document.lohnrechner.dat1.value=rv_satz+"%";
+document.lohnrechner.dat2.value=av_satz+"%"
+document.lohnrechner.dat3.value=kv_satz+"%";
+document.lohnrechner.dat4.value=pv_satz+"%";
+document.lohnrechner.dat5.value=(pv_satz+1)+"%";
+
+
+/* Punkt in Komma wandeln */
+document.lohnrechner[1].value=document.lohnrechner[1].value.replace(".",",");
+document.lohnrechner[2].value=document.lohnrechner[2].value.replace(".",",");
+for (i=8;i<=12;i++)document.lohnrechner[i].value=document.lohnrechner[i].value.replace(".",",");
+for (i=14;i<=31;i++)document.lohnrechner[i].value=document.lohnrechner[i].value.replace(".",",");
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.lohnrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.lohnrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+// -->
+</script>
+
+
+</HEAD>
+
+<body onload="berechne()">
+<form action="" name="lohnrechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Lohnkosten Arbeitgeber</h1>
+<div id="kopftext">
+Welche Belastung hat der Arbeitgeber? Umlagen U1, U2, U3 und Unfallversicherung erhöhen die Kosten.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Lohnkosten-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Berechnungsbasis<br>
+<select class="eingabe" style="font-weight:bold;" name="monat_stunde" size="1" onChange="clear_ergebnis()">
+<option>Monatslohn&nbsp;</option>
+<option>Stundenlohn&nbsp;</option>
+</select><br>
+
+<div id="stundenlohn" style="display:none;">
+
+<table class="tt"><tr><td><input class="td1" type="tel" name="stundenlohn" value="12,00" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Arbeitzeit<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="mast" value="160,00" onClick="clear_ergebnis()"></td><td class="td2">Stunden&nbsp;/&nbsp;Monat</td></tr></table>
+</div>
+
+<div id="bruttolohn">
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto1" value="2000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+Arbeitsplatz in<br>
+
+<select  class="eingabe" name="bundesland" size="1" onChange="clear_ergebnis()"> 
+<option value="w">Baden-W&uuml;rttemberg&nbsp;</option> 
+<option value="w">Bayern&nbsp;</option> 
+<option value="w">Berlin-West&nbsp;</option> 
+<option value="o">Berlin-Ost&nbsp;</option> 
+<option value="o">Brandenburg&nbsp;</option> 
+<option value="w">Bremen&nbsp;</option> 
+<option value="w">Hamburg&nbsp;</option> 
+<option value="w">Hessen&nbsp;</option> 
+<option value="o">Mecklenburg-Vorpom.&nbsp;</option> 
+<option value="w">Niedersachsen&nbsp;</option> 
+<option value="w">Nordrhein-Westfalen&nbsp;</option> 
+<option value="w">Rheinland-Pfalz&nbsp;</option> 
+<option value="w">Saarland&nbsp;</option> 
+<option value="o">Sachsen&nbsp;</option> 
+<option value="o">Sachsen-Anhalt&nbsp;</option> 
+<option value="w">Schleswig-Holstein&nbsp;</option> 
+<option value="o">Th&uuml;ringen&nbsp;</option> 
+</select>
+<br>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Rentenversicherung</td>
+<td class="checkborder" align="right"><input name="rv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Arbeitslosenversicherung</td>
+<td class="checkborder" align="right"><input name="av" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Krankenversicherung gesetzlich</td>
+<td class="checkborder" align="right"><input name="kv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+<div id="kvz" style="margin-top:10px;">
+KV-Zusatzbeitrag<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kvz" value="2,9" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+</div>
+<br><br>
+
+Umlage U1 (Arbeitsunf&auml;higkeit)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pu1" value="1,3" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Umlage U2  (Mutterschaft)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pu2" value="0,44" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Umlage U3 (Insolvenzgeld)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pu3" value="0,15" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Gesetzliche Unfallversicherung<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pu4" value="1.6" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<b>Lohnkosten / Monat</b><br>
+<input class="ausgabe_b" type="text" name="ag_aufwand_m" value="" readonly><br>
+Lohnkosten / Jahr<br>
+<input class="ausgabe" type="text" name="ag_aufwand_j" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none">
+AN Bruttolohn<br>
+<input class="ausgabe" type="text" name="brutto2" value="" readonly>
+<br>
+AG Rentenversicherung<br>
+<input class="ausgabe" type="text" name="ag_rv" value="" readonly><br>
+AG Arbeitslosenversicherung<br>
+<input class="ausgabe" type="text" name="ag_av" value="" readonly><br>
+AG Krankenversicherung<br>
+<input class="ausgabe" type="text" name="ag_kv" value="" readonly><br>
+AG Pflegeversicherung<br>
+<input class="ausgabe" type="text" name="ag_pv" value="" readonly><br>
+<br>
+Umlage U1<br>
+<input class="ausgabe" type="text" name="ag_u1" value="" readonly><br>
+Umlage U2<br>
+<input class="ausgabe" type="text" name="ag_u2" value="" readonly><br>
+Umlage U3<br>
+<input class="ausgabe" type="text" name="ag_u3" value="" readonly><br>
+Unfallversicherung<br>
+<input class="ausgabe" type="text" name="ag_u4" value="" readonly><br>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Sie wollen eine Firma gr&uuml;nden? Bei den Personalkosten ist der Bruttolohn des Arbeitnehmers nur ein Teil der Kosten. Der Arbeitgeber ist anteilig (zur H&auml;lfte) an den Sozialabgaben beteiligt. Dazu kommen Umlagekosten (Entgeltfortzahlung im Krankheitsfall und bei Mutterschaft, Insolvenzgeld zur Absicherung und Beitr&auml;ge zur branchenabh&auml;ngigen Unfallversicherung). Theoretisch k&ouml;nnen Sie n&auml;herungsweise dem Bruttolohn des Arbeitnehmers 24% zuschlagen um einen kalkulatorischen Wert f&uuml;r die Finanzplanung (Kosten) zu bekommen. 
+<p>
+Die Berechnungsbasis k&ouml;nnen Sie im Lohnkostenrechner (Gehaltsrechner) frei w&auml;hlen ... Monatslohn direkt eingeben oder den Stundenlohn und die monatlichen Arbeitsstunden. 
+
+
+
+<h2>Sozialabgaben</h2>
+Die Sätze der Sozialabgaben sind paritätisch finanziert, d.h. Arbeitnehmer und Arbeitgeber tragen die Kosten jeweils zur Hälfte. Dieses gilt seit 2019 auch für den Zusatzbeitrag zur Krankenversicherung. Die Pflegeversicherung in Sachsen ist ein Sonderfall. Der Beitragssatz liegt 1% höher als in den anderen Bundesländern. <i>Dafür haben die Sachsen einen Feiertag mehr als die anderen Bundesländer.</i>
+<p>
+Beitragss&auml;tze <input class="ausgabe_nl" type="text" name="dat0" value="" readonly>
+<br>
+Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" readonly>
+<br>
+Arbeitslosenversicherung: <input class="ausgabe_nl" type="text" name="dat2" value="" readonly>
+<br>
+Krankenversicherung: <input class="ausgabe_nl" type="text" name="dat3" value="" readonly>
+<br>
+Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat4" value="" readonly><br>
+Sonderfall Pflegeversicherung Sachsen: <input class="ausgabe_nl" type="text" name="dat5" value="" readonly>
+
+
+<h2>Umlage U1</h2>
+Die Umlage U1 ist ein Pflichtbeitrag für Firmen mit relativ geringer Personalstärke (bis 30 Mitarbeiter) zur solidarischen Finanzierung einer Entgeltfortzahlung im Krankheitsfall. Wenn der Arbeitgeber im Krankheitsfall den Lohn weiter zahlt, bekommt er einen Teil der Aufwendungen 
+von der Krankenkasse erstattet. Die Erstattung ist flexibel und richtet sich nach dem mit der Krankenkasse vereinbarten Prämiensatz.
+<p>
+Beispiel TKK 2026
+<ul>
+<li>bei 50% Erstattung 1,3%</li>
+<li>bei 70% Erstattung 2,1%</li>
+<li>bei 80% Erstattung 3,1%</li>
+</ul>
+
+
+<h2>Umlage U2</h2>
+Mit der Umlage U2 werden die Arbeitgeber beim Mutterschutz finanziell entlastet. Es werden alle Ausgaben des Arbeitgebers nach dem Mutterschutzgesetz von der Krankenkasse der Arbeitnehmerin erstattet. Auch der Zuschuss zum  Mutterschaftsgeld wird mit 100% erstattet.
+<br>
+Die Beiträge müssen von allen Arbeitgebern gezahlt werden.
+Der Umlagesatz wird von den Krankenkassen individuell festgelegt.
+<p>
+Beispiel TKK 2026:
+<br>
+0,44%
+
+<h2>Umlage U3</h2>
+Die Umlage U3 dient der Absicherung des Arbeitnehmers im Insolvenzfall seines Arbeitgebers. Wenn der Arbeitnehmer dann keinen Arbeitslohn erhält, bekommt er für maximal 3 Monate Insolvenzgeld in der Höhe seines Nettolohns von der Bundesagentur für Arbeit. 
+
+<h2>Unfallversicherung</h2>
+Der Beitragssatz ist sehr branchenabhängig. Er richtet sich nach dem Grad der Unfallgefahr.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

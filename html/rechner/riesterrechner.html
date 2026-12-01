@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riesterrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Riesterrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="r_rechner" id="r_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="lohn">Jahresbruttoeinkommen des Riesterversicherten (im Vorjahr)</label>
+              <div class="fx-control">
+                <input type="text" name="lohn" id="lohn" value="36000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="36000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zvlohn">Zu versteuerndes Einkommen des Riesterversicherten</label>
+              <div class="fx-control">
+                <input type="text" name="zvlohn" id="zvlohn" value="29000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="29000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="fam">Steuerklasse</label>
+              <div class="fx-control">
+                <select name="fam" id="fam" onchange="clear_ausgabe()"><option value="1">I</option><option value="2">III</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectKind">Kinder (Geburt)</label>
+              <div class="fx-control">
+                <select name="selectKind" id="selectKind" onchange="clear_ausgabe()"><option value="0" selected>bis 2007 - 0</option><option value="1">bis 2007 - 1</option><option value="2">bis 2007 - 2</option><option value="3">bis 2007 - 3</option><option value="4">bis 2007 - 4</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectKind2008">SelectKind2008</label>
+              <div class="fx-control">
+                <select name="selectKind2008" id="selectKind2008" onchange="clear_ausgabe()"><option value="0" selected>ab 2008 - 0</option><option value="1">ab 2008 - 1</option><option value="2">ab 2008 - 2</option><option value="3">ab 2008 - 3</option><option value="4">ab 2008 - 4</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="eigenbeitrag">Berechnung für</label>
+              <div class="fx-control">
+                <select name="eigenbeitrag" id="eigenbeitrag" onchange="clear_ausgabe()"><option value="0">maximale Zulagen</option><option value="1">individueller Beitrag</option></select>
+              </div>
+            </div>
+<div id="riester1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="fixbeitrag">Monatlicher Eigenanteil</label>
+              <div class="fx-control">
+                <input type="text" name="fixbeitrag" id="fixbeitrag" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kosten_brutto">Monatlicher Eigenbeitrag (gerundet)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kosten_brutto" id="kosten_brutto" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="riester_grund">Riester-Grundzulage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="riester_grund" id="riester_grund" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="riester_kinder">Riester-Kinderzulage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="riester_kinder" id="riester_kinder" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="p_riester">Zulagenausschöpfung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="p_riester" id="p_riester" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahresbeitrag">Anlagebetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahresbeitrag" id="jahresbeitrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="eigen">Eigenanteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="eigen" id="eigen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="r_steuerentlastung">Steuerentlastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="r_steuerentlastung" id="r_steuerentlastung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anrechnung">- Riesterzulagen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anrechnung" id="anrechnung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuerentlastung">Reale Steuerentlastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuerentlastung" id="steuerentlastung" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Bemessungsgrenze Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Zu versteuernden Einkommen ohne Riester</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Zu versteuernden Einkommen mit Riester</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var partnerbeitrag=0;
+var STKL=3;
+var KFB=0;
+var ZTABFB=0;
+var ZKF=0;
+var VSP=0;
+var RV=rv_satz;
+var ARBGRENZ=rv_grenzwert
+var KPGRENZ=kv_grenzwert;
+var steuerjahr=aktuelles_jahr;
+var KZTAB;
+var SOLZLZZ=0;
+var PV=pv_satz;
+var PV23=pvz_satz;
+var detailflag="false";
+var PVS=0;
+
+
+
+
+/**************************************************************************/
+function clear_ausgabe()
+{
+safeFormElem(document.r_rechner, 8).value="";
+for (i=10;i<=18;i++)safeFormElem(document.r_rechner, i).value="";
+
+if (document.r_rechner.eigenbeitrag.selectedIndex==0)
+{document.getElementById("riester1").style.display="none";}
+else
+{document.getElementById("riester1").style.display="";}
+
+
+}
+/**************************************************************************/
+
+
+
+/**************************************************************************/
+
+/**************************************************************************/
+
+
+
+/**************************************************************************/
+function berechne()
+{
+JBRUTTO=auslesen(document.r_rechner.lohn.value);document.r_rechner.lohn.value=JBRUTTO.toFixed(0);
+anlagebetrag=JBRUTTO*0.04;
+if (anlagebetrag>2100)anlagebetrag=2100;
+foerderfaktor=1;
+if (document.r_rechner.fam.value==1){z0=175;STKL=1;}
+if (document.r_rechner.fam.value==2){z0=175;STKL=3;}
+kinder2007=document.r_rechner.selectKind.selectedIndex;
+kinder2008=document.r_rechner.selectKind2008.selectedIndex;
+kinder=kinder2007+kinder2008;
+ZKF=kinder;
+zulage=(z0+kinder2007*185+kinder2008*300)
+grundzulage=z0;document.r_rechner.riester_grund.value=grundzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+kinderzulage=zulage-z0;document.r_rechner.riester_kinder.value=kinderzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+zulage=zulage*foerderfaktor;
+
+
+
+ZV_EINKOMMEN=auslesen(document.r_rechner.zvlohn.value);
+
+if ((ZV_EINKOMMEN>JBRUTTO)&&(document.r_rechner.fam.selectedIndex==0))
+{
+alert("Das zu versteuernde Einkommen kann nicht grösser als das Jahresbrutto sein!");
+return;
+}
+document.r_rechner.zvlohn.value=ZV_EINKOMMEN;
+
+
+
+
+if (document.r_rechner.eigenbeitrag.selectedIndex==0)
+{
+eigenbeitrag=anlagebetrag-zulage;
+if (eigenbeitrag<60)eigenbeitrag=60;
+document.r_rechner.eigen.value=(eigenbeitrag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+
+if (document.r_rechner.eigenbeitrag.selectedIndex==1)
+{
+	eigenbeitrag=Math.round(100*auslesen(document.r_rechner.fixbeitrag.value))/100;
+	if (eigenbeitrag<5)eigenbeitrag=5;
+if (eigenbeitrag>175)eigenbeitrag=175;
+
+	document.r_rechner.fixbeitrag.value=eigenbeitrag.toFixed(0);
+	eigenbeitrag=12*eigenbeitrag;
+	document.r_rechner.eigen.value=(eigenbeitrag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+	if (anlagebetrag>2100)anlagebetrag=2100;
+
+	foerderfaktor=eigenbeitrag/anlagebetrag/(1-zulage/anlagebetrag);
+	if (foerderfaktor>1)foerderfaktor=1;
+	zulage=zulage*foerderfaktor;
+	grundzulage=grundzulage*foerderfaktor;document.r_rechner.riester_grund.value=grundzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	kinderzulage=kinderzulage*foerderfaktor;document.r_rechner.riester_kinder.value=kinderzulage.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+
+
+document.r_rechner.jahresbeitrag.value=(eigenbeitrag+zulage).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+steuerriester=eigenbeitrag+zulage;
+if (steuerriester>2100)steuerriester=2100;
+
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+
+/************************************************************/
+
+
+
+
+
+ZVE = ZV_EINKOMMEN;
+JAHRESSTEUER();
+STEUER=ST;
+document.r_rechner.dat3.value=ZVE+" "+String.fromCharCode(8364)+" ";
+
+/* Steuerentlastung */
+ZVE = ZVE-steuerriester
+JAHRESSTEUER();
+STEUER2=ST;
+document.r_rechner.dat4.value=ZVE+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+document.r_rechner.r_steuerentlastung.value=(STEUER-STEUER2)+" "+String.fromCharCode(8364)+" ";
+document.r_rechner.anrechnung.value=zulage.toFixed(0)+" "+String.fromCharCode(8364)+" "
+
+
+entlastung_real=STEUER-STEUER2-zulage;
+if (entlastung_real<=0)entlastung_real=0;
+
+document.r_rechner.steuerentlastung.value=entlastung_real.toFixed(0)+" "+String.fromCharCode(8364)+" "
+
+document.r_rechner.p_riester.value=(foerderfaktor*100).toFixed(1)+" % ";
+kosten_brutto=Math.round((eigenbeitrag)/12);
+
+
+document.r_rechner.kosten_brutto.value=kosten_brutto+" "+String.fromCharCode(8364)+" ";
+
+
+document.r_rechner.dat0.value=aktuelles_jahr;
+document.r_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.r_rechner.dat2.value=kv_grenzwert+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+
+
+for (i=7;i<=17;i++)safeFormElem(document.r_rechner, i).value=safeFormElem(document.r_rechner, i).value.replace(".",",");
+}
+/**************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.r_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.r_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "r_rechner", calcId: "riesterrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

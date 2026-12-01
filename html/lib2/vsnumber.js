@@ -21,20 +21,23 @@ export default class vsnumber {
 
   static s2n(mystr, nk) {
     try {
-      mystr = mystr.trim();
+      nk = (nk === undefined || nk === null || isNaN(nk)) ? 2 : parseInt(nk, 10);
+      if (typeof mystr === "number") {
+        return isNaN(mystr) ? 0 : parseFloat(mystr.toFixed(nk));
+      }
+      mystr = String(mystr ?? "").trim().replace(/[€%\s]/g, "");
       if (mystr.length == 0) {
-        return parseFloat("0.00");
+        return 0;
       }
       mystr = mystr.replace(/\./gi, "");
       mystr = mystr.replace(/,/gi, ".");
       if (isNaN(mystr)) {
-        let tt = parseFloat("0.00");
-        return parseFloat(tt.toFixed(nk));
+        return 0;
       }
       let tmpnr = parseFloat(mystr);
       return parseFloat(tmpnr.toFixed(nk));
     } catch (e) {
-      return parseFloat("0.00");
+      return 0;
     }
   }
   /**
@@ -46,9 +49,12 @@ export default class vsnumber {
    */
   static n2s(mynr, nk) {
     try {
-      mynr = Number(mynr).toFixed(nk);
-      let mystr = "" + mynr;
-      mystr = mystr.replace(/\./gi, ",");
+      nk = (nk === undefined || nk === null || isNaN(nk)) ? 2 : parseInt(nk, 10);
+      mynr = Number(mynr);
+      if (isNaN(mynr)) mynr = 0;
+      let sign = mynr < 0 ? "-" : "";
+      let absStr = Math.abs(mynr).toFixed(nk);
+      let mystr = absStr.replace(/\./gi, ",");
       let comma_pos = mystr.indexOf(",");
       if (comma_pos == -1) {
         comma_pos = mystr.length;
@@ -60,10 +66,10 @@ export default class vsnumber {
           tmp_number.substr(tmp_number.length - 3, tmp_number.length) + mystr;
         tmp_number = tmp_number.substr(0, tmp_number.length - 3);
       }
-      mystr = tmp_number + mystr;
+      mystr = sign + tmp_number + mystr;
       return mystr;
     } catch (error) {
-      return "0,00";
+      return nk === 0 ? "0" : "0," + "0".repeat(nk);
     }
   }
   /**

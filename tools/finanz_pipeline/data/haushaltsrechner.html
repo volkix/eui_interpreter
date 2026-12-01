@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>HAUSHALTSRECHNER | Einnahmen und Ausgaben</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Dieser Haushaltsrechner vergleicht mit einem Haushaltsplan ihre monatlichen Einkünfte und Ausgaben. Welcher Betrag bleibt am Monatsende über?">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/haushaltsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+betrag=new Array();
+zeitraum=new Array();
+
+var detailflag="false";
+
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(Math.round(wert));
+}
+
+
+/*****************************************************************************/
+
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+
+for (i=0;i<=23;++i)document.hw_rechner.betrag[i].value="";
+//for (i=0;i<=23;++i)document.hw_rechner.zeitraum[i].selectedIndex=2;
+
+
+clear_ergebnis();
+
+}
+/*****************************************************************************/
+
+function clear_ergebnis()
+{
+document.hw_rechner.m_einnahme.value="";
+document.hw_rechner.m_wohnen.value="";
+document.hw_rechner.m_leben.value="";
+document.hw_rechner.m_medien.value="";
+document.hw_rechner.m_auto.value="";
+document.hw_rechner.m_freizeit.value="";
+document.hw_rechner.m_av.value="";
+document.hw_rechner.m_stv.value="";
+document.hw_rechner.m_sa.value="";
+document.hw_rechner.m_ausgabe.value="";
+document.hw_rechner.m_bilanz.value="";
+document.hw_rechner.j_bilanz.value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+summe_einnahmen=0;
+for (i=0;i<=2;++i)
+{
+einnahme=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=einnahme;
+summe_einnahmen=summe_einnahmen+einnahme/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_einnahme.value=Math.floor(summe_einnahmen)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_leben=0;
+for (i=3;i<=5;++i)
+{
+leben=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=leben;
+summe_leben=summe_leben+leben/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_leben.value=Math.floor(summe_leben)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_wohnen=0;
+for (i=6;i<=12;++i)
+{
+wohnen=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=wohnen;
+summe_wohnen=summe_wohnen+wohnen/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_wohnen.value=Math.floor(summe_wohnen)+" "+String.fromCharCode(8364)+" ";
+
+summe_medien=0;
+for (i=13;i<=14;++i)
+{
+medien=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=medien;
+summe_medien=summe_medien+medien/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_medien.value=Math.floor(summe_medien)+" "+String.fromCharCode(8364)+" ";
+
+summe_auto=0;
+for (i=15;i<=18;++i)
+{
+auto=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=auto;
+summe_auto=summe_auto+auto/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_auto.value=Math.floor(summe_auto)+" "+String.fromCharCode(8364)+" ";
+
+summe_freizeit=0;
+for (i=19;i<=20;++i)
+{
+freizeit=auslesen(document.hw_rechner.betrag[i].value);document.hw_rechner.betrag[i].value=freizeit;
+summe_freizeit=summe_freizeit+freizeit/parseFloat(document.hw_rechner.zeitraum[i].value);
+}
+document.hw_rechner.m_freizeit.value=Math.floor(summe_freizeit)+" "+String.fromCharCode(8364)+" ";
+
+
+stv=auslesen(document.hw_rechner.betrag[21].value);document.hw_rechner.betrag[21].value=stv;
+stv=stv/parseFloat(document.hw_rechner.zeitraum[21].value);
+document.hw_rechner.m_stv.value=stv.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+av=auslesen(document.hw_rechner.betrag[22].value);document.hw_rechner.betrag[22].value=av;
+av=av/parseFloat(document.hw_rechner.zeitraum[22].value);
+document.hw_rechner.m_av.value=av.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+sa=auslesen(document.hw_rechner.betrag[23].value);document.hw_rechner.betrag[23].value=sa;
+sa=sa/parseFloat(document.hw_rechner.zeitraum[23].value);
+document.hw_rechner.m_sa.value=sa.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+summe_ausgaben=summe_leben+summe_wohnen+summe_medien+summe_auto+summe_freizeit+stv+av+sa;
+document.hw_rechner.m_ausgabe.value=Math.floor(summe_ausgaben)+" "+String.fromCharCode(8364)+" ";
+monatsbilanz=summe_einnahmen-summe_ausgaben;
+document.hw_rechner.m_bilanz.value=Math.floor(monatsbilanz)+" "+String.fromCharCode(8364)+" ";
+
+if (monatsbilanz<0)
+{
+document.hw_rechner.m_bilanz.style.color="red";
+document.hw_rechner.j_bilanz.style.color="red";
+document.hw_rechner.m_bilanz.value=monatsbilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.hw_rechner.j_bilanz.value=(monatsbilanz*12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.hw_rechner.m_bilanz.style.color="green";
+document.hw_rechner.j_bilanz.style.color="green";
+document.hw_rechner.m_bilanz.value="+"+monatsbilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.hw_rechner.j_bilanz.value="+"+(monatsbilanz*12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+}
+}
+/*****************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.hw_rechner.detailbutton.value="Ausgaben ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.hw_rechner.detailbutton.value="Ausgaben anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/* Anfang Datensicherung mit Cookies ****************************************/
+
+function CookieSetz(Bezeichner, Wert, Dauer)
+{
+jetzt = new Date();
+Auszeit = new Date(jetzt.getTime() + Dauer*86400000);
+document.cookie = Bezeichner+"="+Wert+";expires="+Auszeit.toGMTString()+";";
+}
+
+
+/*
+function CookieLesen2()
+{
+document.hw_rechner.test.value=document.cookie;
+}
+*/
+
+
+function CookieLesen(Haushalt_Ausgabe)
+{
+if(!document.cookie){return;}
+if(document.cookie)
+{
+Check = confirm("Sollen Ihre gespeicherten Daten in die Tabelle übertragen werden?");
+if(Check == false) return;
+}
+ausgabe = document.cookie.split("#");
+z=0;
+
+for(i=0;i<=47;++i)
+{
+
+if (i<=23)
+{
+x=ausgabe[i+2];
+document.hw_rechner.betrag[i].value=x;
+}
+else
+{
+document.hw_rechner.zeitraum[i-24].selectedIndex=ausgabe[i+2];
+
+}
+}
+
+clear_ergebnis();
+}
+
+
+
+function CookieSchreiben()
+{
+var ausgabe="#";
+var zeit="";
+
+if(document.cookie)
+{
+Check = confirm("Sie hatten bereits Haushaltsdaten gesichert!"+"\n"+"Sollen diese Daten mit dem aktuellen Daten überschrieben werden?");
+if(Check == false) return;
+}
+
+
+for(i=0;i<=23;++i)
+{
+ausgabe=ausgabe+"#"+ document.hw_rechner.betrag[i].value
+zeit=zeit+"#"+document.hw_rechner.zeitraum[i].selectedIndex;
+}
+wert=ausgabe+zeit;
+
+CookieSetz("Haushalt_Ausgabe",wert,365);
+
+}
+
+// Ende Datensicherung mit Cookies ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="hw_rechner" action="">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<!--div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div-->
+
+<h1 class="titel">Haushaltsrechner</h1>
+<div id="kopftext">
+Mit diesem Haushaltsrechner stellen Sie Ihre monatlichen Einnahmen und Ausgaben ins Verh&auml;ltnis und k&ouml;nnen dann beurteilen, ob Ihr Leben gut geplant ist. Reicht das Geld f&uuml;r eine Urlaubsreise in die Karibik oder nur f&uuml;r die Ostsee? K&ouml;nnen Sie R&uuml;cklagen bilden?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Haushaltsrechner</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+Nettoeinkommen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="3000" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+
+Kapitalertrag<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Sonstige Einnahmen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+
+
+
+<br><br>
+<b style="font-size:18px">Leben:</b><br><br>
+Lebenshaltung<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="800" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+priv. Krankenversicherungen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+allg. Versicherungen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="300" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+<br><br>
+
+<b style="font-size:18px">Wohnen:</b><br><br>
+Miete<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="650" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Strom<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="70" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Gas, Heizung<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="70" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Wasser<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="100" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4" selected>&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Versicherungen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="200" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Grundsteuer<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Sonstige Kosten<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="100" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+
+
+<br><br>
+<b style="font-size:18px">Medien:</b><br><br>
+Radio, Fernsehen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="150" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4" selected>&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Telefon, Internet<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="100" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+<br><br>
+
+<b style="font-size:18px">Auto:</b><br><br>
+Benzin<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="100" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Wartung<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="1000" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Versicherung<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="400" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Steuern<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="100" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+<br><br>
+
+<b style="font-size:18px">Freizeit:</b><br><br>
+Sport, Wellness<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Urlaub<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="4000" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12" selected>&euro; / Jahr&nbsp;</option></select></td></tr></table>
+<br><br>
+
+<b style="font-size:18px">Sonstige:</b><br><br>
+Steuervorauszahlungen<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4" selected>&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Altersvorsorge<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+Weitere Ausgaben<br>
+<table class="tt"><tr><td width="100%"><input type="tel" class="td1" name="betrag" value="0" onClick="clear_ergebnis()"></td><td class="td3"><select name="zeitraum" onChange="clear_ergebnis()"><option value="1">&euro; / Monat&nbsp;</option><option value="4">&euro; / Quartal&nbsp;</option><option value="6">&euro; / Halbjahr&nbsp;</option><option value="12">&euro; / Jahr&nbsp;</option></select></td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+<br>
+</div>
+
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Monatliche Einnahmen<br>
+<input class="ausgabe" name="m_einnahme" value="" readonly><br>
+Monatliche Ausgaben<br>
+<input class="ausgabe" name="m_ausgabe" value="" readonly><br>
+Monatsbilanz<br>
+<input class="ausgabe" name="m_bilanz" style="font-weight:bold" value="" readonly><br>
+Jahresbilanz<br>
+<input class="ausgabe_b" name="j_bilanz" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Ausgaben anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none;">
+
+Leben<br>
+<input class="ausgabe" name="m_leben" value="" readonly><br>
+Wohnen<br>
+<input class="ausgabe" name="m_wohnen" value="" readonly><br>
+Medien<br>
+<input class="ausgabe" name="m_medien" value="" readonly><br>
+Autokosten<br>
+<input class="ausgabe" name="m_auto" value="" readonly><br>
+Freizeit<br>
+<input class="ausgabe" name="m_freizeit" value="" readonly><br>
+
+Steuervorauszahlungen<br>
+<input class="ausgabe" name="m_stv" value="" readonly><br>
+Altersvorsorge<br>
+<input class="ausgabe" name="m_av" value="" readonly><br>
+
+Weitere Ausgaben<br>
+<input class="ausgabe" name="m_sa" value="" readonly><br>
+</div>
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<!--div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div-->
+
+
+<div id="text">
+
+<div id="datensicherung" style="display:block">
+<h2>Einfache Datensicherung</h2>
+Wenn Sie Ihren persönlichen Haushaltsplan erstellen wollen, sollten Sie die voreingestellten Werte löschen. Hinter der Überschrift &quot;<b>Ihre Angaben</b>&quot; ist der entsprechende Link.
+<br>
+Ihren persönlichen Haushaltsplan können Sie speichern und bei Bedarf jederzeit in den Rechner einfügen. 
+<p>
+<b>&#8680</b>&nbsp;<a href="javascript:CookieSchreiben();"><b>Daten speichern</b></a>
+<br>
+<b>&#8680</b>&nbsp;<a href="javascript:CookieLesen();"><b>Daten einfügen</b></a>
+<p>
+Die Daten sind in einem Cookie gespeichert und werden nach jeder Änderung für ein Jahr nur auf <b>Ihrem</b> Rechner gespeichert! 
+</div>
+
+
+<h2>Bedienungshinweise</h2>
+Der Rechner ist in verschiedene Bereiche gegliedert. Einnahmen (Nettoeinnahmen, Kapitalertr&auml;ge, Sonstige), Lebenshaltungskosten, Wohnen (Miete oder Abtrag, Strom, Gas, Wasser, Versicherung, Müll, Grundsteuer),
+Medien (Telefon, Fernsehen), Autokosten (Benzin, Wartung, Versicherung, Steuer), Freizeit (Sport, Hobby, Urlaub) sowie sonstige Ausgaben und Steuervorauszahlungen.
+<p>
+Da viele Ausgaben erst im Quartal oder j&auml;hrlich anfallen, besteht neben den Eingabefeldern die M&ouml;glichkeit den Zahlungszeitraum (Monat, Quartal, Halbjahr, Jahr) f&uuml;r die jeweilige Ausgabe einzustellen. F&uuml;r die Bilanz werden diese Ausgaben sinnvollerweise auf einen Monat umgerechnet.
+<br>
+Als Ergebnis werden die Einnahmen und Ausgaben gegen&uuml;bergestellt und als Monatsbilanz mit Vorzeichen (positiv oder negativ) ausgewertet.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

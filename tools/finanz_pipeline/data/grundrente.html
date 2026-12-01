@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>GRUNDRENTE | Respektrente | Rechner</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Profitieren Sie von der geplanten Grundrente? Wer bekommt die Grundrente? Berechnung mit meinem Grundrenten-Rechner.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/grundrente.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" async src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var r=1;
+var sgr=0;
+
+/*****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return (wert)
+}
+/*****************************************************************************/
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=4;i<=6;i++)document.rrechner[i].value="";
+for (i=11;i<=12;i++)document.rrechner[i].value="";
+
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+jahresbrutto=auslesen(document.rrechner.jahresbrutto.value);
+if (jahresbrutto>rv_grenzwert)jahresbrutto=rv_grenzwert;
+document.rrechner.jahresbrutto.value=jahresbrutto;
+
+
+zeit=auslesen(document.rrechner.zeit.value);
+if (zeit>50){alert("Erwerbstätigkeit ist nicht realistisch");return}
+document.rrechner.zeit.value=zeit;
+
+kzeit=auslesen(document.rrechner.kzeit.value);
+if (kzeit>30){alert("Kinderberücksichtigungszeit ist nicht realistisch");return}
+document.rrechner.kzeit.value=kzeit;
+
+ep=(jahresbrutto/rv_durchschnitt).toFixed(4);
+rente=Math.round(rentenwert*zeit*ep);
+document.rrechner.rente.value=rente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+zeit=zeit+kzeit;
+/* Korrektur wegen gleitendem Übergang 33-34-35 */
+gzeit=0;
+if (zeit>=35){korr=0.8;gzeit=35}
+if (zeit==34){korr=0.6;gzeit=34}
+if (zeit==33){korr=0.4;gzeit=33}
+
+
+ep35=ep*2;
+if (ep35>korr)ep35=korr;
+ep35=(ep35-ep)*0.875
+if (ep35<0)ep35=0;
+if (ep<0.3)ep35=0;
+if (zeit<33)ep35=0;
+
+grundrente=ep35*rentenwert*gzeit;
+grundrente=Math.round(grundrente);
+
+if (grundrente<0)grundrente=0;
+
+document.rrechner.grundrente.value=grundrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+gesamtrente=rente+grundrente;
+document.rrechner.bruttorente.value=gesamtrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.gesamteinkommen.value=(rente+grundrente)+" "+String.fromCharCode(8364)+" ";
+
+document.rrechner.dat0.value=aktuelles_jahr;
+
+
+document.rrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rrechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+document.rrechner.dat4.value=ep;
+document.rrechner.dat5.value=ep35.toFixed(4);
+
+
+document.rrechner.j30.value=Math.round(rv_durchschnitt*0.3)+" "+String.fromCharCode(8364);
+document.rrechner.j80.value=Math.round(rv_durchschnitt*0.8)+" "+String.fromCharCode(8364);
+
+for(i=10;i<=12;i++)document.rrechner[i].value=document.rrechner[i].value.replace(".",",");
+
+}
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Grundrente, Bruttojahreseinkommen</h1>
+Profitieren Sie von der geplanten Grundrente? Wer bekommt die Grundrente? Berechnung mit meinem Grundrenten-Rechner.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Grundrente</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Beitragspflichtiges Bruttoeinkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="jahresbrutto" value="24000" onClick="clear_ergebnis()"></td><td class="td2">&euro;&nbsp;/&nbsp;Jahr</td></tr></table>
+Erwerbstätigkeit<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="zeit" value="35" onClick="clear_ergebnis()"></td><td class="td2">Jahre</td></tr></table>
+
+Kinderberücksichtigungszeit<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kzeit" value="0" onClick="clear_ergebnis()"></td><td class="td2">Jahre</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+</div>
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Rente<br>
+<input class="ausgabe" type="text" name="rente" readonly><br>
+Grundrente<br>
+<input class="ausgabe_b" type="text" name="grundrente" readonly><br>
+<p>
+Rente plus Grundrente<br>
+<input  class="ausgabe" type="text" name="bruttorente" readonly><br>
+
+</div>
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div>
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+<div style="display:none;"> 
+Monatliches Gesamteinkommen<br>nach Verrentung<br>
+<input type="text" name="gesamteinkommen" readonly>
+</div>
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+
+
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="15" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat3" value="" size="15" readonly><br>
+Berechnungsbasis<br>
+Ihre Entgeltpunkte pro Jahr: <input class="ausgabe_nl" type="text" name="dat4" size="5"><br>
+Aufstockung:  <input class="ausgabe_nl" type="text" name="dat5" size="5">
+</div>
+
+
+
+<h2>Grundsätzlich</h2>
+Die Grundrente ist keine neue Rente im engeren Sinne, sondern ein Zuschlag zur Rente (Aufstockung)! Anspruchsberechtigt ist man aber nur, wenn das  rentenversicherungspflichtige Einkommen zwischen 30% und 80% des jährlichen Durchschnittseinkommen gelegen hat. Im Jahr 2024 wären es 13.607&nbsp;&euro; bis 
+36.286&nbsp;&euro;.
+<br>
+ Die Grundrente wird bis zu einem monatlichen Einkommen von 1250&nbsp;&euro; für Alleinstehende und 1950&nbsp;&euro; für Paare ungekürzt gezahlt. Das Einkommen ist das zu versteuernde Einkommen (Mieteinnahmen, private Renten ...). Rentenversicherung und Finanzbehörden werden entsprechende Daten austauschen.
+<p>
+Eckdaten:
+<ul>
+<li>33 Beitragsjahre sind die Voraussetzung für den Anspruch auf Grundrente</li>
+<li>Kindererziehungs- und Pflegezeiten von Angehörigen werden angerechnet, wenn man in dieser Zeit <b>nicht</b>(!) erwerbstätig war. </li>
+<li>Anspruch haben auch bestehende Rentenbezieher</li>
+<li>Wohneigentum und Vermögen werden nicht angerechnet</li>
+<li>Es wird eine Einkommensprüfung vorgenommen (steuerlich relevante Einnahmen)</li>
+</ul>
+<b>Dieser Grundrenten-Rechner kann auf der Basis eines Jahreseinkommens nur ein überschlägiges Ergebnis liefern.</b>
+<p>
+Wenn ein Rentenbescheid vorliegt, sollten Sie meinen <a href="grundrente_entgeltpunkte.html" style="font-weight:bold">genauen Grundrenten-Rechner</a> verwenden, der den Anspruch aus den jährlichen Entgeltpunkten errechnet. Der Rechner ist konkurrenzlos ;-)
+
+
+
+
+
+
+
+
+
+<h2>Fragen - Antworten</h2>
+<ul>
+<li>Wer hat Anspruch auf Grundrente?<br>
+Es müssen mindestens 33 Jahre Rentenversicherungszeiten vorliegen. Zu diesen Zeiten zählen die Beitragszeiten und auch Kindererziehungs- und Pflegezeiten in denen <b>kein</b> Beitrag geleistet wurde.
+
+
+<br><br></li>
+<li>Wie hoch ist die Grundrente?<br>
+Sie beträgt maximal 461&nbsp;&euro; in den alten und neuen Bundesländern.
+Die Höhe ist gestaffelt. Sie beginnt mit 33 Jahren und erreicht mit 35 Jahre den Höchstwert.
+
+<br><br></li>
+<li>Welche Einkommensgrenzen gelten?<br>
+Uneingeschränkt erhält man die Grundrente bei Einkommen bis 1.250&nbsp;&euro; (ledig) und 1.950&nbsp;&euro; (verheiratet).
+Zu den Einkommen zählt auch die &quot;normale&quot; Rente und die Witwenrente.
+
+<br><br>
+</li>
+<li>Ab wann gibt es die Grundrente?<br>
+Sie wird ab dem 1.Januar 2021 gezahlt.<br><br>
+</li>
+
+<li>Muss die Grundrente beantragt werden?<br>
+Es ist keine Beantragung notwendig.
+<br><br>
+</li>
+
+
+<li>Wie wird die Grundrente finanziert?<br>
+Die Finanzierung erfolgt nicht aus Mitteln der Deutschen Rentenversicherung, sondern aus Steuermitteln. Veranschlagt ist eine Summe von 1, 3 Milliarden pro Jahr.
+
+</li>
+</ul>
+
+
+<h2>Kinderberücksichtigungszeit</h2>
+<b>Kindererziehungszeiten</b> werden bei den Grundrentenjahren berücksichtigt. Für jedes Kind das vor 1992 geboren wurde werden 2,5&nbsp;Jahre angerechnet. Für Kinder die ab 1992 geboren sind werden 3 Jahre angerechnet. 
+<br>
+Grundrente erhalten Sie erst ab 33&nbsp;Grundrentenjahren. Wenn Sie "nur" 28&nbsp;Beitragsjahre zur Rentenversicherung, aber zwei Kinder haben, könnten Sie folglich auch eine Grundrente bekommen.
+
+
+<h2>Berechnungsgrundlage</h2>
+Für jedes Arbeitsjahr werden Entgeltpunkte (EP) ermittelt. EP&nbsp;=&nbsp;Bruttoeinkommen&nbsp;/ Durchschnittseinkommen.
+
+<br>
+In die Berechnung der Grundrente fließen nur Zeiten ein, in denen man zwischen 30% und 80% des Durchschnittseinkommen verdient hat.
+Das wären aktuell<input class="ausgabe_nl" type="text" style="font-weight:bold" name="j30" size="5"> bis<input class="ausgabe_nl" type="text" style="font-weight:bold" name="j80" size="5">.
+
+
+<p>
+Wer in die Deutsche Rentenversicherung eingezahlt und mit Erwerbstätigkeit und anrechenbaren Zeiten auf mindesten 33 Jahre kommt, kann Grundrente erhalten. Anrechenbare Zeiten sind rentenrechtliche Zeiten wegen Bezug von Leistungen bei Krankheit und Zeiten wegen Pflege und Kindererziehung. 
+<p>
+<ul>
+<li>33 Jahre: Aufwertung der jährlichen Entgeltpunkte zwischen 0,3 und 0,4</li>
+<li>34 Jahre: Aufwertung der jährlichen Entgeltpunkte zwischen 0,3 und 0,6</li>
+<li>35 Jahre: Aufwertung der jährlichen Entgeltpunkte zwischen 0,3 und 0,8</li>
+</ul>
+
+Wenn Sie in 35 Jahren die Hälfte des Durchschnittseinkommen verdient haben, hätten Sie 35x0,5&nbsp;EP=17,5&nbsp;EP. Bei der Grundrente werden die jährlichen 0,5&nbsp;EP verdoppelt, aber auf 0,8&nbsp;EP begrenzt. Die zusätzlichen Rentenpunkte ergeben sich aus der Differenz, also 0,8&nbsp;EP minus 0,5&nbsp;EP gleich 0,3&nbsp;RP. Von diesem Wert werden 12,5% abgezogen. 0,3&nbsp;EP&nbsp;x&nbsp;0,875 ergeben 0,2625&nbsp;EP für die Grundrente. Bei 35&nbsp;Jahren rentenversicherungspflichtiger 
+Zeit sind es 35x0,2625&nbsp;EP= 9,1875 Rentenpunkte. Daraus entsteht 2024 eine Grundrente von 345&nbsp;&euro;.
+
+
+<h2>Mindestlohn und Grundrente (Beispiel 2024)</h2>
+Wenn Sie einen Mindestlohn von 12,41&nbsp;&euro; bekommen, haben Sie bei 40 Arbeitsstunden pro Woche ein Jahreseinkommen von 25.812&nbsp;&euro;. Mit diesem Einkommen erzielen Sie jedes Jahr 25.812&nbsp;&euro;&nbsp;/&nbsp;45.358&nbsp;&euro;&nbsp;=&nbsp;0,569 Entgeltpunkte. 
+Nach 45 Jahren hätten Sie damit eine Rente von 0,569&nbsp;x&nbsp;45&nbsp;x&nbsp;39,32&nbsp;&euro;&nbsp;=&nbsp;1006&nbsp;&euro; erarbeitet ... in der heutigen Zeiten (Mietkosten) nicht sehr viel. Sie müßten Grundsicherung beantragen, obwohl Sie in Ihrem Arbeitsleben mit Arbeitgeberanteil 160.000&nbsp;&euro; in die Rentenkasse eingezahlt hatten!
+<br>
+Mit der Grundrente hätten Sie eine Aufstockung um 278&nbsp;&euro; und kommen auf 1.285&nbsp;&euro; (brutto).
+
+
+<h2>Einkommens&uuml;berpr&uuml;fung</h2>
+Nebeneinkommen werden auf die Grundrente angerechnet. Für diese Einnahmen gibt es Freibeträge. 1.250&nbsp;&euro; (ledig) und 1.950&nbsp;&euro; (verheiratet) haben keine Auswirkung auf die Grundrente. Einkünfte darüber bis 1.600&nbsp;&euro; (ledig) und 2.300&nbsp;&euro; (verheiratet) werden mit 60% auf die Grundrente angerechnet. Einkünfte über diesen Werten werden mit 100% angerechnet. 
+<br>
+Die Einkommensüberprüfung erfolgt auf Grundlage der Finanzamtsdaten. Wenn Sie also neben der Rente z.B. noch Mieteinahmen (die immer steuerlich ausgewiesen werden müssen) haben, werden diese Einnahmen, wenn Sie den Freibetrag übersteigen, anteilig von der Grundrente abgezogen. 
+<p>
+Ein Sparkonto mit z.B. 100.000&nbsp;&euro; hat keine Relevanz. 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

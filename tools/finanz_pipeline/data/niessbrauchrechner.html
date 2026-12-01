@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>NIESSBRAUCH | Schenkung statt Erbe, Immobilie, Steuer</title>
+<META NAME="robots" content="index, follow">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<meta name="description" content="Im Alter Immobilie verschenken mit Nießbrauch. Keine Nachteile für den Schenkenden. ">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/niessbrauchrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var detailflag="false";
+
+/*
+rest_m=new Array(30.34,29.44,28.54,27.66,26.78,25.91,25.06,24.21,23.38,22.56,21.75,20.96,20.18,19.41,18.66,17.92,17.19,16.48,15.77,15.08,14.39,
+13.71,13.05,12.39,11.74,11.10,10.48,9.87,9.26,8.67,8.09,7.54,7.01,6.49,6.01,5.55,5.12,4.72,4.35,4.01,3.71
+);
+*/
+
+rest_m=new Array(30.05,29.15,28.26,27.37,26.49,25.62,24.77,23.92,23.09,22.27,21.46,20.67,19.89,19.12,18.37,17.63,16.91,16.20,15.51,14.82,14.15,
+13.48,12.83,12.18,11.55,10.92,10.32,9.71,9.12,8.54,7.97,7.43,6.90,6.39,5.90,5.43,5.00,4.59,4.22,3.87,3.56);
+bw_m=new Array(14.943,14.759,14.567,14.367,14.158,13.943,13.722,13.491,13.255,13.012,12.760,12.505,12.241,11.970,11.695,11.413,
+11.127,10.834,10.539,10.233,9.924,9.604,9.283,8.950,8.616,8.271,7.931,7.574,7.217,6.856,6.489,6.132,5.770,5.413,5.060,4.713,4.388,4.070,3.778,3.496,3.242);
+
+
+rest_w=new Array(34.30,33.37,32.43,31.50,30.58,29.66,28.75,27.85,26.95,26.06,25.18,24.30,23.44,22.58,21.74,20.90,20.07,19.25,
+18.43,17.63,16.84,16.05,15.28,14.51,13.76,13.01,12.28,11.56,10.86,10.17,9.49,8.83,8.19,7.58,6.99,6.43,5.90,5.42,4.97,4.54,4.16);
+bw_w=new Array(15.704,15.552,15.391,15.223,15.048,14.865,14.674,14.476,14.268,14.053,13.830,13.596,13.356,13.105,12.849,12.580,
+12.303,12.017,11.718,11.413,11.099,10.771,10.438,10.091,9.739,9.373,9.002,8.621,8.237,7.844,7.442,7.038,6.632,6.232,5.832,5.441,5.060,4.706,4.365,4.031,3.730);
+
+
+/************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/************************************************************************/
+
+function clear_ausgabe()
+{
+for (i=5;i<=9;i++)document.rechner[i].value="";
+for (i=11;i<=19;i++)document.rechner[i].value="";
+}
+
+
+/************************************************************************/
+function notarkosten(x)
+{
+
+gwert=x;
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+80*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+return kkosten
+
+}
+
+/************************************************************************/
+function grundbuchkosten(x)
+{
+grundschuld=x;
+
+if (grundschuld<=500)gkosten=15;
+if (grundschuld>500 && grundschuld<=2000)gkosten=15+4*Math.round((grundschuld-500)/500.1+0.5);
+if (grundschuld>2000 && grundschuld<=10000)gkosten=27+6*Math.round((grundschuld-2000)/1000.1+0.5);
+if (grundschuld>10000 && grundschuld<=25000)gkosten=75+8*Math.round((grundschuld-10000)/3000.1+0.5);
+if (grundschuld>25000 && grundschuld<=50000)gkosten=115+10*Math.round((grundschuld-25000)/5000.1+0.5);
+if (grundschuld>50000 && grundschuld<=200000)gkosten=165+27*Math.round((grundschuld-50000)/15000.1+0.5);
+if (grundschuld>200000 && grundschuld<=500000)gkosten=435+50*Math.round((grundschuld-200000)/30000.1+0.5);
+if (grundschuld>500000)gkosten=935+80*Math.round((grundschuld-500000)/50000.1+0.5);
+if (grundschuld==0)gkosten=0;
+return gkosten
+
+}
+
+
+/************************************************************************/
+function berechne()
+{
+var x=parseFloat(document.rechner.alter.selectedIndex);
+var y=5;
+
+if (document.rechner.geschlecht.value=="m")
+{
+rest=rest_m[x];
+barwert=bw_m[x];
+}
+else 
+{
+rest=rest_w[x];
+barwert=bw_w[x];
+}
+
+document.rechner.barwert.value=barwert;
+
+document.rechner.lebenserwartung.value=rest+" Jahre ";
+
+
+verkehrswert=Math.round(auslesen(document.rechner.verkehrswert.value));
+document.rechner.verkehrswert.value=verkehrswert;
+km=Math.round(auslesen(document.rechner.kaltmiete.value));document.rechner.kaltmiete.value=km;
+
+document.rechner.jahresmiete.value=km*12+" "+String.fromCharCode(8364);
+
+kapitalwert=km*12*barwert;
+document.rechner.kapitalwert.value=Math.round(kapitalwert)+" "+String.fromCharCode(8364);
+
+immobilienwert=verkehrswert-kapitalwert;
+
+if (immobilienwert<=0)immobilienwert=0;
+
+
+document.rechner.immobilienwert.value=Math.round(immobilienwert)+" "+String.fromCharCode(8364);
+
+
+
+
+notargebuehr=2*notarkosten(verkehrswert)
+document.rechner.notargebuehr.value=notargebuehr+" "+String.fromCharCode(8364);
+
+
+pauschale=20;
+document.rechner.pauschale.value=pauschale+" "+String.fromCharCode(8364);
+
+
+m_steuer=Math.round((notargebuehr+pauschale)*0.19);
+document.rechner.m_steuer.value=m_steuer+" "+String.fromCharCode(8364);
+
+nb=notargebuehr+pauschale+m_steuer;
+document.rechner.notarkosten.value=nb+" "+String.fromCharCode(8364);
+
+
+
+grundbuch1=grundbuchkosten(verkehrswert)
+document.rechner.grundbuch1.value=grundbuch1+" "+String.fromCharCode(8364);
+
+
+
+grundbuch2=grundbuchkosten(kapitalwert)
+document.rechner.grundbuch2.value=grundbuch2+" "+String.fromCharCode(8364);
+
+
+grundbuch3=grundbuchkosten(kapitalwert)
+document.rechner.grundbuch3.value=grundbuch3+" "+String.fromCharCode(8364);
+
+
+
+gk=grundbuch1+grundbuch2+grundbuch3;
+document.rechner.grundbuchkosten.value=gk+" "+String.fromCharCode(8364);
+
+
+
+
+sk=nb+gk;
+document.rechner.summe_kosten.value=sk+" "+String.fromCharCode(8364);
+
+
+
+
+/* Punkt in Komma wandeln */
+document.rechner[5].value=document.rechner[5].value.replace(".",",");
+document.rechner[7].value=document.rechner[7].value.replace(".",",");
+
+
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Immobilie, Nießbrauch, Schenkungssteuer</h1>
+<div id="kopftext">
+Im Alter Immobilie verschenken mit Nießbrauch. Keine Nachteile für den Schenkenden.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Nießbrauch-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+<table width="100%"><tr><td width="50%">Alter</td><td>Geschlecht</td></tr></table>
+<select class="eingabe2" style="float:left;margin-right:3px;" name="alter" onClick="clear_ausgabe()">
+<option>50 Jahre&nbsp;</option>
+<option>51 Jahre&nbsp;</option>
+<option>52 Jahre&nbsp;</option>
+<option>53 Jahre&nbsp;</option>
+<option>54 Jahre&nbsp;</option>
+<option>55 Jahre&nbsp;</option>
+<option>56 Jahre&nbsp;</option>
+<option>57 Jahre&nbsp;</option>
+<option>58 Jahre&nbsp;</option>
+<option>59 Jahre&nbsp;</option>
+<option>60 Jahre&nbsp;</option>
+<option>61 Jahre&nbsp;</option>
+<option>62 Jahre&nbsp;</option>
+<option>63 Jahre&nbsp;</option>
+<option>64 Jahre&nbsp;</option>
+<option>65 Jahre&nbsp;</option>
+<option>66 Jahre&nbsp;</option>
+<option>67 Jahre&nbsp;</option>
+<option>68 Jahre&nbsp;</option>
+<option>69 Jahre&nbsp;</option>
+<option selected="selected">70 Jahre&nbsp;</option>
+<option>71 Jahre&nbsp;</option>
+<option>72 Jahre&nbsp;</option>
+<option>73 Jahre&nbsp;</option>
+<option>74 Jahre&nbsp;</option>
+<option>75 Jahre&nbsp;</option>
+<option>76 Jahre&nbsp;</option>
+<option>77 Jahre&nbsp;</option>
+<option>78 Jahre&nbsp;</option>
+<option>79 Jahre&nbsp;</option>
+<option>80 Jahre&nbsp;</option>
+<option>81 Jahre&nbsp;</option>
+<option>82 Jahre&nbsp;</option>
+<option>83 Jahre&nbsp;</option>
+<option>84 Jahre&nbsp;</option>
+<option>85 Jahre&nbsp;</option>
+<option>86 Jahre&nbsp;</option>
+<option>87 Jahre&nbsp;</option>
+<option>88 Jahre&nbsp;</option>
+<option>89 Jahre&nbsp;</option>
+<option>90 Jahre&nbsp;</option>
+</select>
+<select class="eingabe2" name="geschlecht" onClick="clear_ausgabe()"><option value="m">Mann&nbsp;</option><option value="w" >Frau&nbsp;</option></select><br>
+Immobilienwert<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="verkehrswert" value="300000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Ortsübliche Kaltmiete<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="kaltmiete" value="900" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+	
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Statistische (Rest)Lebenserwartung<br>
+<input class="ausgabe" type="text" name="lebenserwartung" value="" readonly><br>
+Jahresmiete<br>
+<input class="ausgabe" type="text" name="jahresmiete" value="" readonly><br>
+x Barwert (Multiplikator)<br>
+<input class="ausgabe" type="text" name="barwert" value="" readonly><br>
+= Kapitalwert des Nießbrauchs<br>
+<input class="ausgabe" type="text" name="kapitalwert" value="" readonly><br>
+Steuerlich relevanter Immobilienwert<br>
+<input class="ausgabe_b" type="text" name="immobilienwert" value="" readonly><br>
+<p><br>
+
+
+
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none">
+Notar Gebühr<br>
+<input class="ausgabe" type="text" name="notargebuehr" value="" readonly><br>
+Pauschale<br>
+<input class="ausgabe" type="text" name="pauschale" value="" readonly><br>
+
+Mehrwertsteuer<br>
+<input class="ausgabe" type="text" name="m_steuer" value="" readonly><br>
+<b>Notar, Kosten</b><br>
+<input class="ausgabe" style="font-weight:bold" type="text" name="notarkosten" value="" readonly><br>
+
+<p><br>
+Eigentümereintrag<br>
+<input class="ausgabe" type="text" name="grundbuch1" value="" readonly><br>
+Nießbraucheintrag<br>
+<input class="ausgabe" type="text" name="grundbuch2" value="" readonly><br>
+Vormerkung<br>
+<input class="ausgabe" type="text" name="grundbuch3" value="" readonly><br>
+<b>Grundbuch, Kosten</b><br>
+<input class="ausgabe" style="font-weight:bold" type="text" name="grundbuchkosten" value="" readonly><br>
+Gesamtkosten Notar&nbsp;+&nbsp;Grundbuch<br> 
+<input class="ausgabe_b" type="text" name="summe_kosten" value="" readonly><br>
+</div>
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+
+
+
+<h2>Grundsätzliches</h2>
+Für Immobilienbesitzer kann es sinnvoll sein zu Lebzeiten bereits die Immobilie z.B. den Kindern zu übergeben. Die Kinder werden Eigentümer der Immobilie und der Schenkende erhält ein lebenslanges Nutzungsrecht. Dieses Nutzungsrecht oder auch Nießbrauch wird in das Grundbuch eingetragen. Bei der Überlassung der Immobilie wird Schenkungsteuer fällig.
+Wenn der Wert der Immobilie den Freibetrag des &quot;Erben&quot; übersteigt, vermindert ein Nießbrauch den Wert der Immobilie und damit die wertbezogene Schenkungsteuer.
+<p>
+Nießbrauchrecht kann nicht weitergegeben werden, es ist an den Nutzer gebunden. Der Nutzer muss nicht zwingend die Immobilie bewohnen, er kann Sie auch vermieten.
+<br>
+Ein schöner Nebeneffekt ist, falls der Schenkende (Nutzer) zum Pflegefall  wird hat das Sozialamt keinen Zugriff auf die Immobilie.
+
+<p>
+Geben Sie Ihre Daten in den Rechner ein, bei Alter und Geschlecht ist immer der jüngere Eigentümer anzugeben!
+
+
+Kalkulationsbasis des Nießbrauchrechners: <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Erbschaft_Schenkungsteuerrecht/2023-12-01-bewertung-einer-lebenslaenglichen-nutzung-oder-leistung-stichtage-ab-1-1-2024.html" target="_blank">BMF</a>, Berechnung einer lebenslänglichen Nutzung oder Leistung für Bewertungsstichtage ab&nbsp;1.&nbsp;Januar&nbsp:2024<br>
+Der Kapitalwert ist nach der am 25. Juli 2023 veröffentlichten Allgemeinen Sterbetafel 2020/2022
+des Statistischen Bundesamtes unter Berücksichtigung von Zwischenzinsen und Zinseszinsen mit
+5,5 Prozent errechnet worden.
+
+
+
+<h2>Kosten, Notar und Grundbuchamt</h2>
+Das Gerichts- und Notarkostengesetz (GNotKG) ist bindend für alle Notare.  Basis für die Berechnung der Notargebühren ist der Geschäftswert des Objekts (Immobilienwert).
+Für Schenkungen und Nießbrauch  werden vom Notar zweifache Gebühren nach dem GNotKG berechnet. 
+
+<p>
+Das Grundbuchamt erhebt Gebühren nach dem GNotKG wenn eine Immobilie mit Nießbrauch übertragen werden soll. Es werden drei Eintragungen erforderlich.
+<ul>
+<li>Eigentümerwechsel: Abteilung I des Grundbuchs</li>
+<li>Nießbrauchrecht:  Abteilung II des Grundbuchs </li>
+<li>Vormerkung: eventuelle Rückübertragung ermöglichen</li>
+</ul>
+
+
+
+<h2>Rechtsfolgen und praktische Bedeutung, Wikipedia</h2>
+<i>&quot;In der Praxis wird der Nießbrauch häufig bei der Vermögensübertragung im Wege der vorweggenommenen Erbfolge eingesetzt. Der Übertragende verschafft dem Nachfolger zwar das Eigentum an den Gegenständen, behält sich aber zu seinen Lebzeiten den Nießbrauch vor. Damit die Früchte gezogen werden können, hat der Nießbraucher gegen den Eigentümer ein Recht zum Besitz. Zwischen dem Eigentümer und dem Nießbraucher besteht ein gesetzliches Schuldverhältnis, das den Nießbraucher verpflichtet, ordnungsgemäß zu wirtschaften, die Sache zu erhalten und sie zu versichern.&quot;</i>
+
+<h2>Praktisches Beispiel</h2>
+Sie sind 70 Jahre und schenken Ihrem Sohn eine Immobilie im Wert von 500.000&nbsp;&euro;. Der Nießbrauch hat einen Mietwert von 900&nbsp;&euro; pro Monat. Der Kapitalwert ist 107.179&nbsp;&euro; und damit reduziert sich der Immobilienwert auf 392.821&nbsp;&euro;. Der Sohn hat einen Freibetrag von 400.000&nbsp;&euro; und zahlt keine Schenkungsteuer.
+<p>
+Im Erbfall wäre mit der Immobilie bereits der Freibetrag ausgereizt und der Sohn müßte 11.000&nbsp;&euro; <a href="erbschaftsteuer.html">Schenkungssteuer</a> zahlen.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+

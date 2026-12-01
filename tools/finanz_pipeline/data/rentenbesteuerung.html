@@ -1,0 +1,1361 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="de">
+<head>
+<title>RENTENRECHNER | Nettorente und Rentenbesteuerung schnell berechnen</title>
+<meta name="author" content="Euphorix">
+<meta name="description" content="Der Rentenrechner ermittelt schnell Ihre Nettorente. Der Freibetrag für die Rentenbesteuerung wird aus der Rente bei Renteneintritt ermitteln.">
+<meta name="robots" content="index, follow">
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/rentenbesteuerung.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript"  src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+var zve=0;
+var split=1;
+var KZTAB=1;
+
+var steuer=0;
+var j=8;
+var kvgrenz=kv_grenzwert/12;
+var wj=0;
+var wjahr=2005;
+var faktor=1;
+var SOLZFREI;
+var schwerbehinderung_freibetrag=0;
+var detailflag="false";
+var fgk="false"; /*freiwillig gesetzlich krankenversichert*/
+var kv_zuschuss=0;
+
+
+zvanteil=new Array(
+50,52,54,56,58,60,62,64,66,68,
+70,72,74,76,78,80,81,82,82.5,83,
+83.5,84,84.5,85,85.5,86,86.5,87,87.5,88,
+88.5,89,89.5,90,90.5,91);
+
+
+vorsorg1=new Array(
+40.0,38.4,36.8,35.2,33.6,32,
+30.4,28.8,27.2,25.6,24.0,22.4,
+20.8,19.2,17.6,16.0,15.2,14.4,
+14,13.3,13.2,12.8,12.4,12.0,
+11.6,11.2,10.8,10.4,10.0,9.6,
+9.2,8.8,8.4,8.0,7.7,7.2);
+
+
+vorsorg1m=new Array(
+3000,2880,2760,2640,2520,2400,
+2280,2160,2040,1920,1800,1680,
+1560,1440,1320,1200,1140,1080,
+1050,1020,990,960,930,900,
+870,840,810,780,750,720,
+690,660,630,600,570,540);
+
+
+vorsorg2=new Array(
+900,864,828,792,756,720,
+684,648,612,576,540,504,
+468,432,396,360,342,324,
+315,306,297,288,279,270,
+261,252,243,234,225,216,
+207,198,189,180,171,162);
+
+
+
+
+
+
+
+
+
+altersentlast=new Array(
+40,38.4,36.8,35.2,33.6,32,
+30.4,28.8,27.2,25.6,24.0,22.4,
+20.8,19.2,17.6,16.0,15.2,14.4,
+13.6,12.8,12.0,11.2,10.4,9.6,
+8.8,8.0,7.2,6.4,5.6,4.8,
+4.0,3.2,2.4,1.6,0.8,0.0);
+
+
+altersentlast_m=new Array(
+1900,1824,1748,1672,1596,1520,
+1444,1368,1292,1216,1140,1064,
+988,912,836,760,722,684,
+646,608,570,532,494,456,
+418,380,342,304,266,228,
+190,152,114,76,38,0);
+
+
+
+var rentenanpassung=new Array(
+/*2005-2010*/
+0,0,0.54,1.1,2.41,0,
+/*2011-2020*/
+0.99,2.18,0.25,1.67,2.1,4.25,1.9,3.22,3.18,3.45,
+/*2021-2030*/
+0,5.35,4.39,4.57,3.74,4.24,0,0,0,0,
+/*2031-2040*/
+0,0,0,0,0,0,0,0,0,0);
+
+
+schwerbehinderung_frei=new Array(0,384,620,860,1140,1440,1780,2120,2460,2840,7400,7400);
+
+fb=new Array(50,48,46,44,42,40,38,36,34,32,30,28,26,24,22,20,19,18,17.5,17,16.5,16,15.5,15,14.5,14,13.5,13,12.5,12,11.5,11,10.5,10,9.5,9,8.5,8,7.5,7,6.5,6,5.5,5,4.5,4,3.5,3,2.5,2,1.5,1,0.5,0);
+
+
+
+/*******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/*******************************************************************/
+
+
+/*******************************************************************/
+function clear_alles()
+{
+document.rsteuer.arente.value="0";
+document.rsteuer.brente1.value="0";
+document.rsteuer.brente2.value="0";
+document.rsteuer.brrente.value="0";
+document.rsteuer.prente.value="0";
+document.rsteuer.rrente.value="0";
+document.rsteuer.wrente.value="0";
+
+clear_ergebnis();
+}
+/*******************************************************************/
+
+
+
+
+
+
+/*******************************************************************/
+function voreinstellung()
+{
+clear_ergebnis();
+
+if (document.rsteuer.riesterrente[1].checked==true)
+{document.getElementById("riesterrente").style.display="";document.getElementById("riesterrente_a").style.display="";document.rsteuer.rrente.value="0";}
+else 
+{document.getElementById("riesterrente").style.display="none";document.getElementById("riesterrente_a").style.display="none";document.rsteuer.rrente.value="0";}
+
+if (document.rsteuer.basisrente[1].checked==true)
+{document.getElementById("basisrente").style.display="";document.getElementById("basisrente_a").style.display="";document.rsteuer.brrente.value="0";}
+else 
+{document.getElementById("basisrente").style.display="none";document.getElementById("basisrente_a").style.display="none";document.rsteuer.brrente.value="0";}
+
+if (document.rsteuer.privatrente[1].checked==true)
+{document.getElementById("privatrente").style.display="";document.getElementById("privatrente_a").style.display="";document.rsteuer.prente.value="0";}
+else 
+{document.getElementById("privatrente").style.display="none";document.getElementById("privatrente_a").style.display="none";document.rsteuer.prente.value="0";}
+
+if (document.rsteuer.betriebsrente[1].checked==true)
+{document.getElementById("betriebsrente").style.display="";document.rsteuer.brente2.value="0";}
+else 
+{document.getElementById("betriebsrente").style.display="none";document.rsteuer;document.rsteuer.brente2.value="0";}
+
+
+if (document.rsteuer.erwerbsminderungsrente[1].checked==true)
+{document.getElementById("emrente").style.display="";}
+else 
+{document.getElementById("emrente").style.display="none";}
+
+
+
+
+
+
+
+
+}
+
+/*******************************************************************/
+
+/*******************************************************************/
+function clear_ergebnis()
+{
+
+
+if (parseFloat(document.rsteuer.wrente.value)>0)
+{
+document.getElementById("wz1").style.color="maroon";
+}
+else
+{
+document.getElementById("wz1").style.color="#FFF";
+}
+
+
+
+
+if (document.rsteuer.schwerbehinderung_grad.selectedIndex==0)document.getElementById("schwerbehinderung_a").style.display="none";else document.getElementById("schwerbehinderung_a").style.display="";
+
+for(i=35;i<=44;++i)document.rsteuer.elements[i].value="";
+for(i=46;i<=68;++i)document.rsteuer.elements[i].value="";
+
+}
+/*******************************************************************/
+
+
+
+
+/********************************************************************/
+function kv_einstellen()
+{
+if (document.rsteuer.kv_art.selectedIndex==0)
+{
+document.getElementById("zuschuss").style.display="none";
+document.getElementById("k2").style.display="none";
+document.getElementById("k3").style.display="";
+document.getElementById("k4").style.display="none";
+document.getElementById("k5").style.display="none";
+document.getElementById("k6").style.display="";
+document.getElementById("k8").style.display="";
+document.getElementById("k9").style.display="";
+
+}
+
+if (document.rsteuer.kv_art.selectedIndex==1)
+{
+document.getElementById("zuschuss").style.display="";
+document.getElementById("k2").style.display="none";
+document.getElementById("k3").style.display="";
+document.getElementById("k4").style.display="none";
+document.getElementById("k7").style.display="";
+document.getElementById("k8").style.display="";
+document.getElementById("k9").style.display="";
+
+fgk="true";
+}
+else
+{
+document.getElementById("k7").style.display="none";
+fgk="false";
+}
+
+
+if (document.rsteuer.kv_art.selectedIndex==2)
+{
+document.getElementById("zuschuss").style.display="";
+document.getElementById("k2").style.display="";
+document.getElementById("k3").style.display="none";
+document.getElementById("k4").style.display="";
+document.getElementById("k5").style.display="";
+document.getElementById("k6").style.display="none";
+document.getElementById("k7").style.display="";
+document.getElementById("k8").style.display="none";
+document.getElementById("k9").style.display="none";
+
+}
+
+clear_ergebnis();
+}
+/********************************************************************/
+
+
+
+
+
+
+
+/*******************************************************************/
+function berechne()
+{
+
+j=parseFloat(document.rsteuer.jahr.selectedIndex)-parseFloat(document.rsteuer.ewjahr.value);
+if (j<0)j=0;
+document.rsteuer.r_anteil.value=100-zvanteil[j]+" %";
+
+
+
+
+wj=(document.rsteuer.wjahr.selectedIndex);
+document.rsteuer.w_anteil.value=zvanteil[wj]+" %";
+document.rsteuer.vorsorg1.value="("+vorsorg1[j]+"%, max. "+vorsorg1m[j]+" "+String.fromCharCode(8364)+")";
+
+
+/* Zuschuss private Krankenversicherung getetzlicher Zusatzbeitrag, aktuell 2024 1,7%*/
+if(document.rsteuer.kv_art.selectedIndex<=1)
+{
+kvzsatz=auslesen(document.rsteuer.kvz.value);document.rsteuer.kvz.value=kvzsatz.toFixed(2);
+}
+else kvzsatz=kvz_satz;
+
+
+
+
+/*Schwerbehinderung, Steuerfreibetrag*/
+if(document.rsteuer.schwerbehinderung_grad.selectedIndex==0)
+{
+schwerbehinderung_freibetrag=0;
+
+}
+else 
+{schwerbehinderung_freibetrag=schwerbehinderung_frei[document.rsteuer.schwerbehinderung_grad.selectedIndex];
+}
+
+
+document.rsteuer.jsb_frei.value=schwerbehinderung_freibetrag;
+
+if ((document.rsteuer.ausland.checked==true)&&(document.rsteuer.split.value==2))
+	{
+		alert("Bei Auslandswohnsitz ist keine gemeinsame steuerliche Veranlagung zulässig! \n\n\C4ndern Sie die Einstellung!");		
+		document.rsteuer.split.focus();
+		return;
+	}
+
+
+
+rentenbeginn=2005+parseFloat(document.rsteuer.jahr.value);
+document.rsteuer.renteneintritt.value=rentenbeginn;
+
+arente=Math.round(auslesen(document.rsteuer.arente.value));
+document.rsteuer.arente.value=arente;
+
+
+
+/* Rente im Verrentungsjahr ermitteln wenn Verrentungsjahr nicht das aktuelle Jahr ist */
+altersrente_aktuell=arente*12;
+/*
+document.rsteuer.altersrente_aktuell.value=altersrente_aktuell+" "+String.fromCharCode(8364)+" ";
+*/
+
+startrente=arente;
+
+var jetzt=aktuelles_jahr-2005;
+var vorher=parseFloat(document.rsteuer.jahr.value)-2005; /*ta ok*/ 
+
+startrente=arente;
+if (vorher<jetzt)
+{
+
+do
+{
+
+startrente=startrente/(1+rentenanpassung[jetzt]/100);
+jetzt=jetzt-1;
+}
+while (jetzt>vorher)
+}
+
+document.rsteuer.altersrente_bei_renteneintritt.value=Math.round(startrente)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/****************************************************************************************/
+/* Betriebsrente 1 */
+brente1=Math.round(auslesen(document.rsteuer.brente1.value));
+if (brente1>20000)brente1=20000;
+document.rsteuer.brente1.value=brente1;
+
+
+/* Betriebsrente 2 */
+brente2=Math.round(auslesen(document.rsteuer.brente2.value));
+if (brente2>20000)brente2=20000;
+document.rsteuer.brente2.value=brente2;
+brente=brente1+brente2;
+
+
+/* Basis Rürup */
+brrente=Math.round(auslesen(document.rsteuer.brrente.value));
+if (brrente>10000)brrente=10000;document.rsteuer.brrente.value=brrente;
+
+/* Privatrente */
+prente=Math.round(auslesen(document.rsteuer.prente.value));
+if (prente>10000)prente=10000;document.rsteuer.prente.value=prente;
+
+/* Riesterrente */
+rrente=Math.round(auslesen(document.rsteuer.rrente.value));
+if (rrente>10000)rrente=10000;document.rsteuer.rrente.value=rrente;
+
+/* Witwenrente */
+wrente=Math.round(auslesen(document.rsteuer.wrente.value));
+if (wrente>3000)wrente=3000;document.rsteuer.wrente.value=wrente;
+
+w_startrente=wrente;
+var x1=parseFloat(document.rsteuer.wjahr.value);
+var x2=aktuelles_jahr-2005;
+
+do
+{
+w_startrente=w_startrente-w_startrente*rentenanpassung[x2]/100;
+x2=x2-1;
+}
+while (x2>x1)
+
+if ((aktuelles_jahr-2005)<=parseFloat(document.rsteuer.wjahr.value))w_startrente=wrente;
+
+document.rsteuer.witwenrente_bei_renteneintritt.value=Math.round(w_startrente)+" "+String.fromCharCode(8364)+" ";
+/****************************************************************************************/
+
+
+/* Private Krankenversicherung */
+pkvbeitrag=Math.round(auslesen(document.rsteuer.pkvbeitrag.value));
+pvanteil=Math.round(auslesen(document.rsteuer.pvanteil.value));
+basisbeitrag=Math.round(auslesen(document.rsteuer.basisbeitrag.value));
+
+
+
+if (basisbeitrag>(pkvbeitrag))
+{
+alert("Der Basisbeitrag kann nicht höher sein als der PKV/PV-Beitrag.\nKorrigieren Sie die Eingabe!");
+document.rsteuer.basisbeitrag.focus();
+return;
+}
+
+
+/************** PKV ******************************************/
+if(document.rsteuer.kv_art.selectedIndex<=1){pkvbeitrag=0;pvanteil=0;basisbeitrag=0;}
+/*************************************************************/
+
+document.rsteuer.pkvbeitrag.value=Math.round(pkvbeitrag);
+document.rsteuer.pvanteil.value=Math.round(pvanteil);
+
+
+document.rsteuer.pkvbeitrag2.value=Math.round(pkvbeitrag)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.basisbeitrag.value=Math.round(basisbeitrag);
+
+
+
+pkvbeitrag=pkvbeitrag-pvanteil;
+
+
+/* bei der PKV ist der Zusatzbeitrag immer der mittlere Wert der gesetzlichen Krankenkasse. 2024 1,7% */
+pkv_zuschuss=(kv_satz+kvzsatz)*(arente+wrente)/200;
+if (document.rsteuer.zuschuss.checked==false)pkv_zuschuss=0;
+if (pkv_zuschuss>pkvbeitrag/2)pkv_zuschuss=pkvbeitrag/2;
+
+
+document.rsteuer.kv_zuschuss.value=pkv_zuschuss.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+var kist=document.rsteuer.kirchensteuer.value;
+
+/* Rentensteuerfreibetag ermitteln aus der Startrente (Renteneintritt) */
+rentenfreibetrag=Math.round((100-zvanteil[j])*12*startrente/100);
+
+p_rf=100-zvanteil[j]
+document.rsteuer.p_renten_freibetrag.value=p_rf+" % ";
+
+document.rsteuer.renten_freibetrag.value=rentenfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.zjarente.value=(12*arente-rentenfreibetrag)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.monat_anteil.value=(rentenfreibetrag/12).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.rsteuer.mbr.value=(arente+brente+brrente+prente+rrente+wrente).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.zjbrente.value=Math.round(12*(brente1+ brente2*parseFloat(document.rsteuer.ertrag2.value)))+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.zjbrrente.value=Math.round(zvanteil[j]*12*brrente/100)+" "+String.fromCharCode(8364)+" ";
+
+pertrag=document.rsteuer.pertrag.value;
+document.rsteuer.zjprente.value=Math.round(pertrag*12*prente)+" "+String.fromCharCode(8364)+" ";
+
+document.rsteuer.zjrrente.value=(12*rrente)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Witwenrentensteuerfreibetag ermitteln aus der Startrente (Renteneintritt) */
+w_rentenfreibetrag=Math.round((100-zvanteil[wj])*12*w_startrente/100);
+document.rsteuer.wrenten_freibetrag.value=w_rentenfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.zjwrente.value=Math.round(12*wrente-w_rentenfreibetrag)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Versorgungsfreibetrag aus den Betriebsrenten ermitteln */
+jbrente1=12*brente1;
+jbrente2=12*brente2;
+if(jbrente2>0 && document.rsteuer.ertrag2.selectedIndex>0)jbrente2=0;
+
+jbrente=jbrente1+jbrente2;
+jvsfrei=vorsorg1[j]*jbrente/100;
+
+if (jvsfrei>vorsorg1m[j])jvsfrei=vorsorg1m[j];
+
+
+if (document.rsteuer.direkt.selectedIndex==1)jvsfrei=0;
+
+document.rsteuer.jvsfrei.value=Math.round(jvsfrei)+" "+String.fromCharCode(8364)+" ";
+
+zjbrente=document.rsteuer.zjbrente.value;
+
+if (jvsfrei>0)
+{
+jzvsfrei=vorsorg2[j];
+
+if ((jzvsfrei+jvsfrei)>jbrente)jzvsfrei=jbrente-jvsfrei;
+document.rsteuer.jzvsfrei.value=Math.round(jzvsfrei)+" "+String.fromCharCode(8364)+" ";
+
+}
+else 
+document.rsteuer.jzvsfrei.value=0+" "+String.fromCharCode(8364)+" ";
+
+split=parseFloat(document.rsteuer.split.value);KZTAB=split;
+document.rsteuer.wkpausch.value=102+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.spausch.value=(36*split)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.jsb_frei.value=schwerbehinderung_freibetrag+" "+String.fromCharCode(8364)+" ";
+
+
+/* Sozialabgaben */
+awrente=arente+wrente;
+if (awrente>kvgrenz)awrente=kvgrenz;
+
+awkrank=(kv_satz/2+kvzsatz/2)*awrente/100;
+
+
+if (fgk=="true")
+{
+awkrank=Math.round((kv_satz+kvzsatz)*awrente)/100;
+kv_zuschuss=(kv_satz+kvzsatz)/2*awrente/100;
+
+if (document.rsteuer.zuschuss.checked==false)kv_zuschuss=0;
+
+document.rsteuer.kv_zuschuss.value=kv_zuschuss.toFixed(2)+" "+String.fromCharCode(8364);
+}
+
+
+/************** PKV *******************************************/
+if(document.rsteuer.kv_art.selectedIndex==2)awkrank=0;
+/**************************************************************/
+
+document.rsteuer.awkrank.value=awkrank.toFixed(2)+" "+String.fromCharCode(8364)+" "
+
+vbmax=kvgrenz-awrente;
+
+/* Basis für Pflegeversicherung */
+bpvrente=brente;
+
+/* Basis für Krankenversicherung */
+if (document.rsteuer.kv_art.selectedIndex==0)brente=brente-bu_versorgung;
+if (brente<=0)brente=0;
+if (fgk=="true")brente=brente+rrente+prente+brrente;
+if (brente>vbmax)bkrank=(kv_satz+kvzsatz)*vbmax/100;else bkrank=(kv_satz+kvzsatz)*brente/100;
+
+
+/************** PKV ******************************************/
+if(document.rsteuer.kv_art.selectedIndex==2)bkrank=0;
+/*************************************************************/
+
+
+
+bkrank=Math.round(100*bkrank)/100;
+document.rsteuer.bkrank.value=bkrank.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+soz_brente=bpvrente;
+
+if (soz_brente<=bu_versorgung)soz_brente=0;
+
+if (document.rsteuer.kinder.checked==true) /* Zusatzbeitrag Pflegeversicherung */
+{
+pvz_anzeige=0;
+if ((awrente+soz_brente)>kvgrenz)mpv=kvgrenz*pv_satz/100; else mpv=(awrente+soz_brente)*pv_satz/100;
+}
+else
+{
+pvz_anzeige=pvz_satz;
+if ((awrente+soz_brente)>kvgrenz)mpv=kvgrenz*(pv_satz+pvz_satz)/100; else mpv=(awrente+soz_brente)*(pv_satz+pvz_satz)/100;
+}
+
+mpv=Math.round(mpv*100)/100;
+
+file:///home/norbert/homepage/rentenbesteuerung.html
+jsumme=parseFloat(document.rsteuer.zjarente.value)+parseFloat(document.rsteuer.zjbrente.value)+parseFloat(document.rsteuer.zjbrrente.value)+parseFloat(document.rsteuer.zjprente.value)+parseFloat(document.rsteuer.zjrrente.value)+parseFloat(document.rsteuer.zjwrente.value);
+
+document.rsteuer.jsumme.value=jsumme+" "+String.fromCharCode(8364)+" ";
+
+
+if (jsumme<=0)
+{
+document.rsteuer.wkpausch.value=0;
+document.rsteuer.spausch.value=0;
+}
+
+if(document.rsteuer.kv_art.selectedIndex==2)mpv=0;
+document.rsteuer.mpv.value=mpv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rsteuer.jkv.value=Math.round(12*(awkrank+bkrank))+" "+String.fromCharCode(8364)+" ";
+/************** PKV ******************************************/
+
+
+/*Zuschuss zur PKV mindert den steuerlich anrechenbaren Basisbeitrag*/
+
+anrechnenbarer_basisbeitrag=basisbeitrag-pkv_zuschuss;
+if (anrechnenbarer_basisbeitrag<=0)anrechnenbarer_basisbeitrag=0;
+
+document.rsteuer.jpkv.value=Math.round(12*anrechnenbarer_basisbeitrag)+" "+String.fromCharCode(8364)+" ";
+/*************************************************************/
+
+document.rsteuer.jpv.value=Math.round(12*mpv)+" "+String.fromCharCode(8364)+" ";
+
+/*Pflegeversicherung wird zu 100% steuermindernd angerechnet (pvanteil)*/
+zve1=jsumme-parseFloat(document.rsteuer.jkv.value)-parseFloat(document.rsteuer.jpkv.value)-parseFloat(document.rsteuer.jpv.value)-parseFloat(document.rsteuer.wkpausch.value)-parseFloat(document.rsteuer.spausch.value)-jvsfrei-parseFloat(document.rsteuer.jzvsfrei.value)-parseFloat(document.rsteuer.jsb_frei.value)-pvanteil*12;
+
+if (zve1<0)zve1=0;
+document.rsteuer.zve.value=Math.round(zve1)+" "+String.fromCharCode(8364)+" ";
+
+//document.rsteuer.zve3.value=Math.round(zve1)+" "+String.fromCharCode(8364)+" ";
+
+zve2=jsumme-parseFloat(document.rsteuer.wkpausch.value)-parseFloat(document.rsteuer.spausch.value)-jvsfrei-parseFloat(document.rsteuer.jzvsfrei.value)-parseFloat(document.rsteuer.jsb_frei.value);
+if (zve2<0)zve2=0;
+document.rsteuer.zsumme.value=Math.round(zve2)+" "+String.fromCharCode(8364)+" ";
+
+/* Jahressteuer */
+zve=zve1/split;
+if (document.rsteuer.ausland.checked==true)zve=zve+GRUNDFREIBETRAG;
+steuer1=STEUERBERECHNUNG(zve)*split;
+
+/* Jahreskirchensteuer */
+jkisteu=steuer1*kist;
+document.rsteuer.jkisteu.value=Math.round(jkisteu)+" "+String.fromCharCode(8364)+" ";
+
+kisteu=jkisteu/12;
+kisteu=Math.round(100*kisteu)/100;
+document.rsteuer.kisteu.value=kisteu.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+soli_soll=SOLIBERECHNUNG(steuer1);
+document.rsteuer.jsoli.value=Math.round(soli_soll)+" "+String.fromCharCode(8364)+" ";
+
+document.rsteuer.jsteuer.value=Math.round(steuer1)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.msteuer.value=(steuer1/12).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.msoli.value=(soli_soll/12).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+nettorente=parseFloat(document.rsteuer.mbr.value)-parseFloat(document.rsteuer.msteuer.value)-parseFloat(document.rsteuer.msoli.value)-awkrank-bkrank-parseFloat(document.rsteuer.mpv.value)-kisteu-pkvbeitrag-pvanteil;
+
+if (nettorente<0)nettorente=0;
+document.rsteuer.nettorente.value=nettorente.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rsteuer.dat0.value=aktuelles_jahr;
+document.rsteuer.dat1.value=kv_grenzwert+" "+String.fromCharCode(8364)+" ";
+document.rsteuer.dat2.value=kv_satz+"%";
+document.rsteuer.dat3.value=kvzsatz+"%";
+document.rsteuer.dat4.value=(pv_satz+pvz_anzeige)+"%";
+if (document.rsteuer.ausland.checked==true)document.rsteuer.dat5.value=0+" "+String.fromCharCode(8364);else document.rsteuer.dat5.value=GRUNDFREIBETRAG+" "+String.fromCharCode(8364)+" ";
+
+document.rsteuer.dat6.value=bu_versorgung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+document.rsteuer[24].value=document.rsteuer[24].value.replace(".",",");
+for (i=35;i<=79;i++)document.rsteuer[i].value=document.rsteuer[i].value.replace(".",",");
+
+
+}
+/*******************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rsteuer.detailbutton.value="Jahresberechnung ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rsteuer.detailbutton.value="Jahresberechnung anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+/************************************************************************/
+function freibetrag_berechnen()
+{
+x=document.rsteuer.verrentung.selectedIndex;
+document.rsteuer.freibetrag.value=fb[x]+" %";
+document.rsteuer.besteuerung.value=(100-fb[x])+" %";
+
+document.rsteuer.freibetrag.value=document.rsteuer.freibetrag.value.replace(".",",");
+document.rsteuer.besteuerung.value=document.rsteuer.besteuerung.value.replace(".",",");
+}
+
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rsteuer" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Rentenrechner, Rentenbesteuerung</h1>
+
+<div id="kopftext">
+Der Rentenrechner ermittelt schnell Ihre Nettorente. Der Freibetrag für die Rentenbesteuerung wird aus der Rente bei Renteneintritt ermitteln.
+</div>
+
+<p>
+<div id="voreinstellung">
+<b>Weitere Renten</b> hinzuf&uuml;gen!
+<br>
+<table><tr>
+<td class="checkborder">Riesterrente</td>
+<td class="checkborder" align="right">
+<input name="riesterrente" style="align:right" type="radio" checked onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="riesterrente" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr><tr>
+<td class="checkborder">Basisrente (R&uuml;rup)</td>
+<td class="checkborder" align="right">
+<input name="basisrente" style="align:right" type="radio" checked onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="basisrente" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr><tr>
+<td class="checkborder">Privatrente <i style="font-size:16px;"></td>
+<td class="checkborder" align="right">
+<input name="privatrente" style="align:right" type="radio" checked onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="privatrente" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr><tr>
+<td class="checkborder">Betriebsrente (VBL)</td>
+<td class="checkborder" align="right"><nobr>
+<input name="betriebsrente" style="align:right" type="radio" checked onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="betriebsrente" style="align:right" type="radio" onclick="voreinstellung()">ja</nobr></td>
+</tr><tr>
+<td class="checkborder">EM-Rente</td>
+<td class="checkborder" align="right">
+<input name="erwerbsminderungsrente" style="align:right" type="radio" checked onclick="voreinstellung()">nein&nbsp;&nbsp;
+<input name="erwerbsminderungsrente" style="align:right" type="radio" onclick="voreinstellung()">ja</td>
+</tr></table>
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rentenbesteuerung-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben (brutto)</div>
+
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%">Altersrente heute</td><td>Renteneintrittsjahr</td></tr></table>
+
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="arente" value="2000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<select class="eingabe2" style="margin-top:4px" name="jahr" size="1" onChange="clear_ergebnis()">
+<option value="2005">bis 2005&nbsp;</option><option value="2006">2006&nbsp;</option><option value="2007">2007&nbsp;</option><option value="2008">2008&nbsp;</option><option value="2009">2009&nbsp;</option><option value="2010">2010&nbsp;</option><option value="2011">2011&nbsp;</option><option value="2012">2012&nbsp;</option><option value="2013">2013&nbsp;</option><option value="2014">2014&nbsp;</option><option value="2015">2015&nbsp;</option><option value="2016">2016&nbsp;</option><option value="2017">2017&nbsp;</option><option value="2018">2018&nbsp;</option><option value="2019">2019&nbsp;</option><option value="2020">2020&nbsp;</option><option value="2021">2021&nbsp;</option><option value="2022">2022&nbsp;</option><option value="2023">2023&nbsp;</option><option value="2024">2024&nbsp;</option><option value="2025" selected="selected">2025&nbsp;</option><option value="2026">2026&nbsp;</option><option value="2027">2027&nbsp;</option><option value="2028">2028&nbsp;</option><option value="2029">2029&nbsp;</option><option value="2030">2030&nbsp;</option><option value="2031">2031&nbsp;</option><option value="2032">2032&nbsp;</option><option value="2033">2033&nbsp;</option><option value="2034">2034&nbsp;</option><option value="2035">2035&nbsp;</option><option value="2036">2036&nbsp;</option><option value="2037">2037&nbsp;</option><option value="2038">2038&nbsp;</option><option value="2039">2039&nbsp;</option><option value="2040">2040&nbsp;</option>
+</select><br>
+
+<div id="emrente" style=display:none>
+Erwerbsminderungsrente<br>
+<select class="eingabe" style="margin-top:4px" name="ewjahr" size="1" onChange="clear_ergebnis()">
+<option value="0">---&nbsp;</option>
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+<option value="13">13 Jahre&nbsp;</option>
+<option value="14">14 Jahre&nbsp;</option>
+<option value="15">15 Jahre&nbsp;</option>
+<option value="16">16 Jahre&nbsp;</option>
+<option value="17">17 Jahre&nbsp;</option>
+<option value="18">18 Jahre&nbsp;</option>
+<option value="19">19 Jahre&nbsp;</option>
+<option value="20">20 Jahre&nbsp;</option>
+</select><br>
+</div>
+
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%">Witwenrente heute</td><td>verwitwet seit</td></tr></table>
+<table class="tt2"  style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="wrente" value="0" onKeyup="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<select id="wz1" class="eingabe2"  style="margin-top:4px;color:#FFF"  name="wjahr" size="1" onChange="clear_ergebnis()"><option value="0" >2005&nbsp;</option><option value="1">2006&nbsp;</option><option value="2">2007&nbsp;</option><option value="3">2008&nbsp;</option><option value="4">2009&nbsp;</option><option value="5">2010&nbsp;</option><option value="6">2011&nbsp;</option><option value="7">2012&nbsp;</option><option value="8">2013&nbsp;</option><option value="9">2014&nbsp;</option><option value="10">2015&nbsp;</option><option value="11">2016&nbsp;</option><option value="12">2017&nbsp;</option><option value="13">2018&nbsp;</option><option value="14">2019&nbsp;</option><option value="15" selected="selected">2020&nbsp;</option><option value="16">2021&nbsp;</option><option value="17">2022&nbsp;</option><option value="18">2023&nbsp;</option><option value="19">2024&nbsp;</option><option value="20">2025&nbsp;</option><option value="21">2026&nbsp;</option><option value="22">2027&nbsp;</option><option value="23">2028&nbsp;</option><option value="24">2029&nbsp;</option><option value="25">2030&nbsp;</option><option value="26">2031&nbsp;</option><option value="27">2032&nbsp;</option><option value="28">2033&nbsp;</option><option value="29">2034&nbsp;</option><option value="30">2035&nbsp;</option><option value="31">2036&nbsp;</option><option value="32">2037&nbsp;</option><option value="33">2038&nbsp;</option><option value="34">2039&nbsp;</option><option value="35">2040&nbsp;</option>
+</select>
+<br>
+
+<div style="clear:both;">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td width="50%">Betriebsrente</td><td>Versorgungsfreibetrag</td></tr></table>
+</div>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="brente1" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<select class="eingabe2" style="margin-top:4px" name="direkt" onChange="clear_ergebnis()">
+<option>ja&nbsp;</option><option>nein&nbsp;</option>
+</select>
+<br>
+
+<div id="betriebsrente" style="display:none;">
+<div style="clear:both;">
+<table width="100%"><tr><td width="50%">VBL Betriebsrente</td><td>Ertragsanteil</td></tr></table>
+</div> 
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="brente2" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<select class="eingabe2" style="margin-top:4px" name="ertrag2" onChange="clear_ergebnis()">
+<option value="0.17">17%&nbsp;</option><option value="0.18">18%&nbsp;</option><option value="0.19">19%&nbsp;</option><option value="0.2">20%&nbsp;</option><option value="0.21">21%&nbsp;</option><option value="0.22">22%&nbsp;</option>
+</select>
+</div>
+
+<div id="privatrente" style="display:none;">
+<div style="clear:both;">
+<table width="100%"><tr><td width="50%">Privatrente</td><td>Ertragsanteil</td></tr></table>
+</div>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="tel" name="prente" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<select class="eingabe2"  style="margin-top:4px" name="pertrag" onChange="clear_ergebnis()"><option value="0.17">17%&nbsp;</option><option value="0.18">18%&nbsp;</option><option value="0.19">19%&nbsp;</option><option value="0.2">20%&nbsp;</option><option value="0.21">21%&nbsp;</option><option value="0.22">22%&nbsp;</option>
+</select>
+</div>
+
+<div id="riesterrente" style="display:none;">
+<div style="clear:both;">Riesterrente</div>
+<table class="tt"><tr><td><input class="td1" type="tel" name="rrente" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="basisrente" style="display:none;">
+Basisrente (R&uuml;rup)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brrente" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<p>
+Krankenversicherung<br>
+<select class="eingabe" style="margin-bottom:0px" name="kv_art" onchange="kv_einstellen()">
+<option selected="selected">pflichtversichert (KVdR)&nbsp;&nbsp;</option>
+<option>freiwillig versichert&nbsp;&nbsp;</option>
+<option>privat versichert&nbsp;&nbsp;</option>
+</select>
+
+<div id="k9">
+Zusatzbeitrag der KVdR
+<table class="tt"><tr><td><input class="td1" type="tel" name="kvz" value="2.5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+</div>
+
+<div id="zuschuss" style="display:none">
+<table width="100%"><tr>
+<td class="checkborder">Zuschuss zur Krankenversicherung</td>
+<td class="checkborder" align="right"><input name="zuschuss" style="align:right" class="checkbox" type="checkbox" checked onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+</div>
+
+<div id="k2" style="display:none;border:solid 1px #DDD;padding:10px;display:none;border-radius:6px;background:#FFF">
+PKV-Beitrag<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pkvbeitrag" value="400" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+... davon Anteil Pflegeversicherung<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="pvanteil" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Basisbeitrag, steuerrelevant<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="basisbeitrag" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+<p>
+
+Schwerbehinderung<br>
+<select class="eingabe" name="schwerbehinderung_grad" size="1" onChange="clear_ergebnis()">
+<option>nein&nbsp;</option><option>20%&nbsp;</option><option>30%&nbsp;</option><option>40%&nbsp;</option><option>50%&nbsp;</option><option>60%&nbsp;</option><option>70%&nbsp;</option><option>80%&nbsp;</option><option>90%&nbsp;</option><option>100%&nbsp;</option><option>hilflos oder blind&nbsp;</option><option>Pflegegrad 4 oder 5&nbsp;</option>
+</select><br>
+
+Kirchensteuer<br>
+<select class="eingabe" name="kirchensteuer" onchange="clear_ergebnis()">
+<option value="0" selected="selected">keine&nbsp;</option>
+<option value="0.08">8%&nbsp;</option><option value="0.09">9%&nbsp;</option>
+</select><br>
+
+
+Steuerklasse<br>
+<select class="eingabe" name="split" size="1" onChange="clear_ergebnis()">
+<option value="1">I / IV&nbsp;</option>
+<option value="2">III&nbsp;</option>
+</select><br>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">Sie haben Kinder</td>
+<td class="checkborder" align="right"><input name="kinder" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Auslandswohnsitz</td>
+<td class="checkborder" align="right"><input name="ausland" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()"><br>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Bruttorente(n)<br>
+<input class="ausgabe" type="text" name="mbr" value="" readonly><br>
+
+Einkommensteuern<br>
+<input class="ausgabe" type="text" name="msteuer" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe" type="text" name="msoli" value="" readonly><br>
+
+Kirchensteuer<br>
+<input class="ausgabe" type="text" name="kisteu" value="" readonly><br>
+
+<div id="k3">
+KV-Beitrag Alters- u. Witwenrente<br>
+<input class="ausgabe" type="text" name="awkrank" value=""   readonly><br>
+
+KV-Beitrag sonstige Renten<br>
+<input class="ausgabe" type="text" name="bkrank" value="" readonly><br>
+</div>
+
+<div id="k4" style="display:none;">
+PKV-Beitrag<br>
+<input class="ausgabe" type="text" name="pkvbeitrag2" value=""><br>
+
+</div>
+
+<div id="k8">
+Pflegeversicherung<br>
+<input class="ausgabe" type="text" name="mpv" value="" readonly><br>
+</div>
+
+
+<br>
+<b>Nettorente</b><br>
+<input class="ausgabe_b" type="text" name="nettorente" value="" readonly><br>
+
+
+<div id="k7" style="display:none;margin-top:20px">
++ Zuschuss zur Krankenversicherung<br>
+<input class="ausgabe" type="text" name="kv_zuschuss" value="" readonly>
+</div>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Jahresberechnung anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none">
+
+Altersrente, steuerfreier Teil<br> 
+<input class="ausgabe2" type="text" name="p_renten_freibetrag" value="" readonly>
+<input class="ausgabe2" type="text" name="renten_freibetrag" value="" readonly><br>
+
+Witwenrente, steuerfreier Teil<br> 
+<input class="ausgabe" type="text" name="wrenten_freibetrag" value="" readonly><br>
+
+
+steuerbare Altersrente<br>
+<input class="ausgabe" type="text" name="zjarente" value="" readonly ><br>
+
+steuerbare Witwenrente<br>
+<input class="ausgabe" type="text" name="zjwrente" value="" readonly><br>
+
+steuerbare Betriebsrenten<br>
+<input class="ausgabe" type="text" name="zjbrente" value="" readonly><br>
+
+<div id="basisrente_a" style="display:none;">
+steuerbare Basisrente<br>
+<input class="ausgabe" type="text" name="zjbrrente" value="" readonly><br>
+</div>
+
+<div id="privatrente_a" style="display:none;">
+steuerbare Privatrente<br>
+<input class="ausgabe" type="text" name="zjprente" value="" readonly><br>
+</div>
+
+<div id="riesterrente_a" style="display:none;">
+steuerbare Riesterrente<br>
+<input class="ausgabe" type="text" name="zjrrente" value="" readonly><br>
+</div>
+
+<b>Summe</b><br>
+<input class="ausgabe" type="text" name="jsumme" value="" readonly><br>
+<br>
+
+- Versorgungsfreibetrag (Betriebsrente)<br>
+<input class="ausgabe" type="text" name="jvsfrei" value=""  readonly>
+
+- Zuschlag zum Freibetrag<br>
+<input class="ausgabe" type="text" name="jzvsfrei" value="" readonly><br>
+
+<div id="schwerbehinderung_a" style="display:none;">
+- Schwerbehindertenfreibetrag<br>
+<input class="ausgabe" type="text" name="jsb_frei" value="" readonly><br>
+</div>
+
+- Werbungskostenpauschbetrag<br>
+<input class="ausgabe" type="text" name="wkpausch" value="" readonly><br>
+- Sonderausgabenpauschbetrag<br>
+<input class="ausgabe" type="text" name="spausch" value="" readonly><br>
+
+<b>Zwischensumme</b><br>
+<input class="ausgabe" type="text" name="zsumme" value="" readonly><br>
+
+<div id="k5" style="display:none;">
+- PKV Basisbeitrag abz. Zuschuss zur PKV<br>
+<input class="ausgabe" type="text" name="jpkv" value=""   readonly><br>
+</div>
+
+<div id="k6">
+- Eigene Krankenversicherungsbeitr&auml;ge<br>
+<input class="ausgabe" type="text" name="jkv" value=""   readonly><br>
+- Pflegeversicherungsbeitr&auml;ge<br>
+<input class="ausgabe" type="text" name="jpv" value=""   readonly><br>
+</div>
+
+<b>Zu versteuerndes Einkommen</b><br>
+<input class="ausgabe" type="text" name="zve" value=""   readonly><br>
+
+Einkommensteuer<br>
+<input class="ausgabe" type="text" name="jsteuer" value=""   readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe" type="text" name="jsoli" value=""   readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" type="text" name="jkisteu" value=""   readonly><br>
+</div>
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+<input type="hidden" name="renteneintritt" size="4" value="" readonly>
+
+
+<div class="info">
+Hinweis: Die Berechnung der Steuer erfolgt mit der Steuerformel des <b>aktuellen</b> Jahres!
+<br>
+Der Steuerfreibetrag der Alters- und Witwenrente, sowie der Versorgungsfreibetrag einer Betriebsrente werden abhängig von Renteneintrittsjahr ermittelt.
+<br>
+Eine Wahl des Renteneintrittsjahres oberhalt des aktuellen Jahres ist möglich und zeigt den entsprechenden Rentenfreibetrag an. Die Nettorente ist dann aber nicht korrekt, weil die <b>aktuelle</b> Steuerformel verwendet wird.
+</div>
+<br>
+
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Grundfreibetrag: <input class="ausgabe_nl" type="text" name="dat5" value="" size="10" readonly>
+<br>
+Bemessungsgrenze Kranken- und Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly>
+<br>
+Betriebsrente, sozialrechtliche Freigrenze: <input class="ausgabe_nl" type="text" name="dat6" value="" size="10" readonly>
+
+<br>
+Krankenversicherungsbeitrag: <input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly>
+<br>
+KV Zusatzbeitrag: <input class="ausgabe_nl" type="text" name="dat3" value="" size="10" readonly>
+<br>
+Pflegeversicherungsbeitrag: <input class="ausgabe_nl" type="text" name="dat4" value="" size="10" readonly><br>
+<br>
+Altersrente bei Renteneintritt: <input class="ausgabe_nl" type="text" name="altersrente_bei_renteneintritt" value="" readonly><br>
+Davon steuerfrei: <input class="ausgabe_nl"  type="text" name="r_anteil" value="" readonly><br>
+Freibetrag: <input class="ausgabe_nl"  type="text" name="monat_anteil" value="" readonly><br>
+
+
+<div id="wz2" style="display:none;">
+Witwenrente bei Renteneintritt: <input class="ausgabe_nl" type="text" name="witwenrente_bei_renteneintritt" value="" readonly><br>
+Steuerbarer Anteil: <input class="ausgabe_nl"  type="text" name="w_anteil" value="" readonly><br>
+</div>
+
+<div style="display:none">
+Versorgungsfreibetrag (Betriebsrente) <input  class="ausgabe_nl" type="text" name="vorsorg1" value="" readonly><br>
+</div>
+
+</div>
+
+
+<h2>Grundsätzliches</h2>
+Das Programm berechnet die Nettorente f&uuml;r eine Einzelveranlagung (I/IV) oder f&uuml;r gemeinsame Veranlagung (III), wenn der Partner <b>kein</b> Einkommen (Rente) bezieht.
+<br>
+Bezieht der Partner auch eine Rente, berechnen Sie für jeden die Rente getrennt. Addieren Sie die zu versteuernden Jahreseinkommen. Mit dem
+<a href="einkommensteuer.html">Einkommensteuerrecher</a>  ermitteln Sie dann im Splittingtarif(!) Ihre gemeinsame jährliche Steuerlast.
+<p>
+Wenn Sie und der Ehepartner nur Sozialrente beziehen ist mein <a href="rente-steuer.html">einfacher Rechner</a> zur Rentenbesteuerung hilfreich. 
+<p>
+
+
+
+
+Der Rechner ber&uuml;cksichtigt Altersrente, Betriebsrente, VBL, Basisrente, Privatrente, Riesterrente und Witwenrente.
+<br>
+Bis 2004 musste nur der Ertragsanteil (27% bis 32%) der gesetzlichen Rente versteuert werden. Das Alterseinkünftegesetz änderte die Besteuerung von Renteneinkünften und Pensionen. Der steuerpflichtige Anteil bei gesetzlichen Alt- und Neurenten wurde 2005 auf 50% erhöht. Der steuerpflichtige Anteil erhöht sich danach für Neurentner jedes weitere Jahr um 2% (ab 2021 um 1%, ab 2023 um 0,5%). Ab 2058 muß die Rente voll versteuert werden. Ihr vom Renteneintritt abhängiger Steuerfreibetrag bleibt aber ein steuermindernder, fester Freibetrag.
+Alle Eingaben sind Bruttowerte!
+
+<h2>Steuerfreier Teil der Rente</h2>
+Der dauerhafte Steuerfreibetrag errechnet sich aus dem Renteneintrittsjahr und der Rente bei Renteneintritt. Dieser Wert muss bei mir nicht angegeben werden, weil er automatisch aus der aktuellen Rente ermittelt wird!
+<br>
+Der Freibetrag ist ein <b>konstanter</b> Wert der immer bei Ihrer Einkommensteuererklärung steuermindernd angerechnet wird.
+
+<p>
+
+Mit der Rentenreform wurde eine nachrangige Besteuerung des Einkommens eingeführt. Bei einem Renteneintritt 2005 sind 50% der Rente zu versteuern, d.h. Sie hätten dann einen Steuerfreibetrag von 50% Ihrer Rente. Wenn Sie später in Rente gehen verringert sich der Steuerfreibetrag. Bis 2022 um 1% und ab 2023 um 0,5% jährlich (Wachstumschancengesetz). Im Jahr 2058 muss die Rente voll versteuert werden, der Steuerfreibetrag entfällt.
+<br>
+
+<p>
+<b>Beispiel:</b> lediger Arbeitnehmer, Rente 1600&nbsp;&euro;, Jahresrente 19.200&nbsp;&euro;.
+<ul>
+<li>Renteneintritt 2021, steuerfreier Teil 3.648&nbsp;&euro;.<br> 
+Einkommensteuer 618&nbsp;&euro;<br>
+Einkommensteuererklärung erforderlich.</li>
+<li>Renteneintritt 2005, steuerfreier Teil 7.338&nbsp;&euro;.<br> 
+Keine Einkommensteuer<br>
+Keine Einkommensteuererklärung</li>
+</ul>
+
+
+<table class="tabelle"><tr>
+<th>&nbsp;Jahr&nbsp;</th><th>&nbsp;Besteuerung&nbsp;</th><th>&nbsp;Freibetrag&nbsp;</th>
+</tr><tr>
+<td>
+<select name="verrentung" style="border:none;background:#FFF" onchange="freibetrag_berechnen()">
+<option>2005&nbsp;</option>
+<option>2006&nbsp;</option>
+<option>2007&nbsp;</option>
+<option>2008&nbsp;</option>
+<option>2009&nbsp;</option>
+<option>2010&nbsp;</option>
+<option>2011&nbsp;</option>
+<option>2012&nbsp;</option>
+<option>2013&nbsp;</option>
+<option>2014&nbsp;</option>
+<option>2015&nbsp;</option>
+<option>2016&nbsp;</option>
+<option>2017&nbsp;</option>
+<option>2018&nbsp;</option>
+<option>2019&nbsp;</option>
+<option selected="selected">2020&nbsp;</option>
+<option>2021&nbsp;</option>
+<option>2022&nbsp;</option>
+<option>2023&nbsp;</option>
+<option>2024&nbsp;</option>
+<option>2025&nbsp;</option>
+<option>2026&nbsp;</option>
+<option>2027&nbsp;</option>
+<option>2028&nbsp;</option>
+<option>2029&nbsp;</option>
+<option>2030&nbsp;</option>
+<option>2031&nbsp;</option>
+<option>2032&nbsp;</option>
+<option>2033&nbsp;</option>
+<option>2034&nbsp;</option>
+<option>2035&nbsp;</option>
+<option>2036&nbsp;</option>
+<option>2037&nbsp;</option>
+<option>2038&nbsp;</option>
+<option>2039&nbsp;</option>
+<option>2040&nbsp;</option>
+<option>2041&nbsp;</option>
+<option>2042&nbsp;</option>
+<option>2043&nbsp;</option>
+<option>2044&nbsp;</option>
+<option>2045&nbsp;</option>
+<option>2046&nbsp;</option>
+<option>2047&nbsp;</option>
+<option>2048&nbsp;</option>
+<option>2049&nbsp;</option>
+<option>2050&nbsp;</option>
+<option>2051&nbsp;</option>
+<option>2052&nbsp;</option>
+<option>2053&nbsp;</option>
+<option>2054&nbsp;</option>
+<option>2055&nbsp;</option>
+<option>2056&nbsp;</option>
+<option>2057&nbsp;</option>
+<option>2058&nbsp;</option>
+</select>
+</td><td><input name="besteuerung" value="80 %" size="5"  style="border:none;" readonly></td><td><input name="freibetrag" value="20 %" size="5" style="border:none;" readonly></td></tr></table>
+
+<h2>EM-Rente, Erwerbsminderungsrente</h2>
+Abhängig von Verrentungsjahr wird ein Teil der Altersrente steuerfrei gestellt. Wenn Sie z.B. im Jahr 2024 verrentet werden sind 17% der Rente als Steuerfreibetrag anzurechnen, bei einer Verrentung im Jahr 2015 wären es 30%. Wenn Sie ab 2015 Erwerbsminderungsrente bezogen haben werden statt 17% steuerbefreiend 30% auf die Altersrente ab 2024 angerechnet.
+<p>
+Beispiel: Sie haben 2024 eine Altersrente von 2000&nbsp;&euro;. Im "Normalfall" wäre der Jahresfreibetrag 4080&nbsp;&euro;. Wenn Sie bereits ab 2015 Erwerbsminderungsrente bezogen haben ist der Freibetrag 7200&nbsp;&euro;. Die Nettorente ist dann höher!
+
+<h2>Steuern, gesetzliche Rente und weitere Renten</h2>
+Steuern werden normalerweise an der Quelle abgeführt. Die Deutsche Rentenversicherung ist eine Ausnahme. Bei den Renten werden nur die Sozialversicherungsbeiträge abgezogen. Bei der Betriebsrente zieht der Arbeitgeber auch die Steuern ab. Die Steuern auf Rente + Betriebsrente sind im progressiven Steuersystem höher als die Summe der Steuern auf die einzelnen Renten, deshalb muss eine Steuererklärung gemacht werden oder man läßt sich von der Nachweispflicht befreien.
+<p>
+Beispiel Steuerklasse III (2020, gemeinsam veranlagt)
+<ul>
+<li>Rente 1800&nbsp;&euro;, Steuer:0&nbsp;&euro;</li>
+<li>Betriebsrente 800&nbsp;&euro;, Steuer:0&nbsp;&euro;</li>
+<li>Beide Renten 2600&nbsp;&euro;, Steuer:19&nbsp;&euro;</li>
+<li>Steuernachzahlung 228&nbsp;&euro; (12x19&nbsp;&euro;)</li>
+</ul>
+
+Beispiel Steuerklasse IV (einzeln veranlagt)
+<ul>
+<li>Rente 1800&nbsp;&euro;, Steuer:77&nbsp;&euro;</li>
+<li>Betriebsrente 800&nbsp;&euro;, Steuer:0&nbsp;&euro;</li>
+<li>Beide Renten 2600&nbsp;&euro;, Steuer:203&nbsp;&euro;</li>
+<li>Steuernachzahlung 1512&nbsp;&euro; (12x126&nbsp;&euro;)</li>
+</ul>
+Aus den monatlich abgezogenen Steuern und meiner ausgewiesenen Steuer im Rechner können Sie sehen, welche Nachzahlungen das Finanzamt nach der Einkommensteuererkl&auml;rung fordern wird!
+
+
+<h2>Krankenversicherung, Pflegeversicherung</h2>
+<ul>
+<li><b>Pflichtversichert (KVdR)</b></li>
+Wenn Sie als Rentner pflichtversichert in der gesetzlichen Krankenkasse sind, zahlt der Rentenversicherungstr&auml;ger den halben Krankenversicherungs- und Zusatzbeitrag f&uuml;r Altersrente und Witwenrente. Sie zahlen also nur den halben Beitrag f&uuml;r die Krankenversicherung, aber den vollen Beitrag zur Pflegeversicherung.
+<p>
+Krankenkassenbeitr&auml;ge werden nur bis zur Beitragsbemessungsgrenze erhoben. Wenn bei mehreren versicherungspflichtigen Renten die  Gesamteink&uuml;nfte diesen Wert &uuml;berschreiten kann es zu &Uuml;berzahlungen kommen, weil der Beitrag f&uuml;r jede Rente einzeln berechnet und abgezogen wird. Auf Antrag zahlt die Krankenkasse die &Uuml;berzahlung zur&uuml;ck.
+<p>
+Ab 2020 gilt das GKV-Betriebsrentenfreibetragsgesetz (GKV-BRG). Damit wird ein <b>Freibetrag</b> in der gesetzlichen Krankenversicherung eingeführt. Erst die diesen Betrag übersteigende Betriebsrente ist krankenversicherungspflichtig.<br>
+Für die Pflegeversicherung gilt der gleiche Betrag als Freigrenze. D.h. eine  Rente bis zu diesem Betrag ist von der Pflegeversicherung befreit. Bei überschreiten der Freigrenze ist die Betriebrente aber in <b>vollem</b> Umfang pfegeversicherungspflichtig.
+<br>
+Privat-, Riester- und R&uuml;ruprenten sind sozialversicherungsfrei.
+<p>
+<li><b>Freiwillig versichert</b>
+<br>
+Rentner k&ouml;nnen sich bei einer gesetzlichen Krankenkasse freiwillig versichern. Auf alle Eink&uuml;nfte bis zur Bemessungsgrenze mu&szlig; der volle Krankenkassenbeitrag und der Zusatzbeitrag gezahlt werden. D.h. auch Eink&uuml;nfte aus Vermietung und Verpachtung, Kapitalertr&auml;ge, Privatrenten, Riester und R&uuml;rup sind beitragspflichtig!
+<br>
+Den Beitrag zahlen Sie selbst an Ihre Krankenkasse. 
+<p>
+Auf Antrag k&ouml;nnen Sie vom Rentenversicherungstr&auml;ger einen Beitragszuschuss erhalten.
+Der Zuschuss ist steuerfrei nach <a href="https://www.gesetze-im-internet.de/estg/__3.html" target="_blank">§3 Absatz 14, EStG</a> und wird mit der Rente ausgezahlt.<br>
+<br>
+Bei geringen Eink&uuml;nften zahlen freiwillig Versicherte einen Mindestbeitrag, der aus einer gesetzlich festgelegten Mindesteinnahme (2018 / 968,33&nbsp;&euro;) berechnet wird.
+<p>
+</li>
+<li><b>Privat versichert</b>
+Als privat krankenversicherter Rentner zahlen Sie Ihre Beitr&auml;ge selbst an die Versicherung. 
+Beim Rentenversicherungstr&auml;ger kann ein Zuschuss beantragt werden, der gemeinsam mit der Rentenzahlung gezahlt wird.
+Der Zuschuss (steuerfrei) errechnet sich aus der Rente und dem halben allgemeinen Beitragssatz und Zusatzbeitrag der gesetzlichen Krankenversicherung.
+Wenn Sie neben der Altersrente auch noch eine Witwenrente beziehen, wird der Zuschuss aus der Summe beider Renten berechnet.
+<p>
+Der Zuschuss zur PKV ist steuerfrei nach <a href="https://www.gesetze-im-internet.de/estg/__3.html" target="_blank">§3 Absatz 14, EStG</a> und wird mit der Rente ausgezahlt.<br>
+Achtung: der Zuschuss wird auf den halben Beitrag zur PKV begrenzt!
+
+<p>
+In dem Rechner mu&szlig; neben dem PKV-Beitrag auch der darin enthaltene <b>Basisbeitrag</b> eingegeben werden.
+Steuerlich kann nur dieser Basisbeitrag abzüglicht des Zusschusses abgesetzt werden. Er entspricht den Leistungen der gesetzlichen KV. Die Kosten f&uuml;r z.B. Chefarztbehandlung und Einzelzimmer sind nicht steuerlich absetzbar.
+<p>
+Der Beitrag zur privaten Pflegeversicherung ist zu 100% als Vorsorgeaufwendung von der Steuer absetzbar.
+
+</li>
+</ul>
+
+<h2>Rentenbesteuerung</h2>
+<ul>
+<li>
+<b>Altersrente, Basisrente (R&uuml;rup)</b><br>
+
+Von Altersrente und Basisrente mu&szlig; nur ein Anteil versteuert werden. Dieser Besteuerungsanteil ist bei Renteneintritt im Jahr 2005 50% und erh&ouml;ht sich bis zum Jahr 2040 auf 100%. Im Jahr 2020 z.B. m&uuml;ssen 80% versteuert werden. 20% der Altersrente werden als fester Rentenfreibetrag f&uuml;r die gesamte Dauer des Rentenbezugs jedes Jahr steuermindernd angerechnet. 
+</li>
+
+<li><b>Betriebsrenten, Pensionen</b><br>
+Betriebsrenten und Pensionen werden gleich behandelt und in der Regel voll versteuert. 
+<br>
+Der steuermindernde <b>Versorgungsfreibetrag</b> bei einer Direkt- oder Pensionszusage <i>(nach Vollendung des 63.Lebensjahres)</i>, von 3000&nbsp;&euro; verringert sich w&auml;hrend des &Uuml;bergangszeitraums von 35 Jahren in gleicher Weise, wie die Renten steuerpflichtig werden. Der wegen Fortfall der Arbeitnehmerpauschale eingef&uuml;hrte  Zuschlag zum Versorgungsfreibetrag von  900&nbsp;&euro; verringert sich entsprechend.
+<br>
+Dieser Zuschlag zum Versorgungsfreibetrag darf nur bis zur H&ouml;he der um den Versorgungsfreibetrag geminderten Bemessungsgrundlage ber&uuml;cksichtigt werden.
+<p>
+Eine Ausnahme gilt f&uuml;r Renten aus einer Direktversicherung, die mit Beitr&auml;gen aus bereits versteuertem Entgelt oder aus steuerpflichtigen Umlagezahlungen des Arbeitgebers finanziert sind. Hier mu&szlig; nur der Ertragsanteil versteuert werden. Der Versorgungsfreibetrag entf&auml;llt.
+<br></li>
+<li>
+<b>VBL (Betriebsrente)</b><br>
+Wenn für die VBL in der Ansparphase eine steuerliche Förderung (z.B. Riester) in Anspruch genommen wurde, ist die Rente voll zu versteuern. Eintrag unter Betriebsrente.
+<br>
+Wird keine steuerliche Förderung in der Ansparphase in Anspruch genommen, wenn also die Aufwendungen aus versteuertem Einkommen geleistet werden, wird nur der <b>Ertragsanteil</b> der VBL-Rente versteuert. 
+<br><br>
+</li>
+
+<li><b>Witwenrenten</b><br> 
+Witwenrenten aus der gesetzlichen Rentenversicherung sind steuerpflichtige Eink&uuml;nfte. 
+Die Besteuerung erfolgt aber nicht in voller H&ouml;he sondern richtet sich nach dem F&auml;lligkeitsdatum. Von Renten, die bis 2005 in Anspruch genommen wurden, sind 50% steuerpflichtig. Dieser Anteil erh&ouml;ht sich bis 2040 auf 100%:
+<br>
+Wenn die Witwenrente sich an die Altersrente anschlie&szlig;t, ist der Renteneintritt der Altersrente ma&szlig;geblich. Beispiel: Wenn der Renteneintritt 2005 erfolgt und die Witwenrente ab 2010 gezahlt wird, sind nicht 60% steuerbar sondern nur 50%.
+<br><br></li>
+
+<li><b>Privatrente</b><br>
+Von der Privatrente mu&szlig; nur der <b>Ertragsanteil</b> versteuert werden. Er betr&auml;gt bei Renteneintritt mit 60 Jahren 22% und reduziert sich bei Renteneintritt mit 67 Jahren auf 17%. Der Prozentsatz ist im Rechner wählbar.
+<br><br></li>
+
+<li><b>Riesterrente</b><br>
+F&uuml;r die Riesterrente gilt die nachgelagerte Besteuerung, d.h. in der Auszahlungsphase, also w&auml;hrend des Rentenbezugs, ist die Riesterrente voll zu versteuern!
+<br><br></li>
+
+<li><b>Rente aus Pensionsfonds</b><br>
+F&uuml;r Renten aus Pensionsfonds gilt die nachgelagerte Besteuerung und der Abzug von Sozialabgaben. Die Rente können Sie als Betriebsrente <b>ohne</b> Versorgungsfreibetrag eintragen.
+</li>
+</ul>
+
+<h2>Rente, Ertragsanteil</h2>
+Bei einer Betriebsrente (VBL) oder einer Privatrente ist nur der vom Alter bei Renteneintritt abhängige Ertragsanteil zu versteuern, siehe <a href="https://www.gesetze-im-internet.de/estg/__22.html"  target="_blank">&sect;22 EStG</a><p> 
+
+Vollendetes Lebensjahr bei Renteneintritt
+<ul>
+<li>60-61 Jahre: 22%</li>
+<li>62 Jahre: 21%</li>
+<li>63 Jahre: 20%</li>
+<li>64 Jahre: 19%</li>
+<li>65-66 Jahre: 18%</li>
+<li>67 Jahre: 17%</li>
+</ul>
+
+<h2>Rentenbezug und Arbeit</h2>
+<ul>
+<li>
+<b>Vorzeitiger Rentenbeginn und Nebenjob</b><br>
+Ab dem 1. Juli 2017 wurde die bisherige Teilrente durch die sogenannte Flexirente abgelöst. Ein jährlicher Hinzuverdienst von 6300&nbsp;&euro; hat weiterhin keine Auswirkungen auf die Rentenhöhe. 40% des diesen Wert übersteigenden Hinzuverdienstes kürzen allerdings die Rente. Zum <a href="flexirente.html">Rechner</a>
+<br><br></li>
+<li>
+<b>Arbeiten nach Erreichen der Regelarbeitsgrenze</b><br>
+Wer die Regelarbeitsgrenze erreicht hat kann weiterarbeiten und unbegrenzt hinzuverdienen. Der Beitrag zur Arbeitslosenversicherung entfällt. Einzahlungen von Beiträgen in die Rentenversicherung erhöhen den Rentenanspruch. Zusätzlich gibt es für jeden Monat einen Zuschlag von 0,5%.
+<p>
+Beispiel:<br>
+Wenn ein Eckrentner(West, 2018) mit einer Bruttorente von 1281&nbsp;&euro; ein Jahr länger arbeitet, erhält er eine Bruttorente von 1392&nbsp;&euro;, also ein plus von 111&nbsp;&euro;!
+</li></ul>
+
+
+<h2>Steuerfreibetrag bei Schwerbehinderung</h2>
+Der Behinderten-Pauschbetrag wird ab 2021 verdoppelt! Der Pauschbetrag wirkt sich steuermindernd aus. Er beginnt jetzt bereits bei einer Behinderung von 20% und wird in 10er Schritten bis zu einem Behinderungsgrad von 100% fortgeschrieben, siehe <a href="https://www.gesetze-im-internet.de/estg/__33b.html"  target="_blank">&sect;33b EStG</a>.
+<p>
+<table class="tabelle"><th>&nbsp;Grad&nbsp;</th><th>&nbsp;Pauschbetrag&nbsp;</th></tr><tr>
+<td>20% </td><td>384&nbsp;&euro;</td></tr><tr>
+<td>30% </td><td>620&nbsp;&euro;</td></tr><tr>
+<td>40% </td><td>860&nbsp;&euro;</td></tr><tr>
+<td>50% </td><td>1140&nbsp;&euro;</td></tr><tr>
+<td>60% </td><td>1440&nbsp;&euro;</td></tr><tr>
+<td>70% </td><td>1780&nbsp;&euro;</td></tr><tr>
+<td>80% </td><td>2120&nbsp;&euro;</td></tr><tr>
+<td>90% </td><td>2460&nbsp;&euro;</td></tr><tr>
+<td>100%</td><td> 2840&nbsp;&euro;</td></tr></table>
+
+
+
+<h2>Wohnsitz im Ausland</h2>
+Jeder kann sich seine deutsche Rente ins Ausland &uuml;berweisen lassen! Wer weniger als 6 Monate im Ausland lebt, wird genauso besteuert wie in Deutschland. 
+
+Ein Rentenempf&auml;nger mit dauerhaften Wohnsitz im Ausland kann in Deutschland beschr&auml;nkt steuerpflichtig sein. D.h. die zu zahlende Einkommensteuer ist h&ouml;her als bei einem unbeschr&auml;nkt Steuerpflichtigen, weil der Grundfreibetrag entf&auml;llt und Ehegattensplitting nicht m&ouml;glich ist.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

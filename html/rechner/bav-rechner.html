@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="dv_rechner" id="dv_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="zahlung">Eigener bAV-Beitrag</label>
+              <div class="fx-control">
+                <input type="text" name="zahlung" id="zahlung" value="200" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="200" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="perioden">€ / Monat Zeit bis zur Verrentung</label>
+              <div class="fx-control">
+                <input type="text" name="perioden" id="perioden" value="37" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="37" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rap">Rentenanpassung</label>
+              <div class="fx-control">
+                <select name="rap" id="rap" onchange="clear_ausgabe()"><option value="0.0">keine</option><option value="0.1">0,1% pro Jahr</option><option value="0.2">0,2% pro Jahr</option><option value="0.3">0,3% pro Jahr</option><option value="0.4">0,4% pro Jahr</option><option value="0.5">0,5% pro Jahr</option><option value="0.6">0,6% pro Jahr</option><option value="0.7">0,7% pro Jahr</option><option value="0.8">0,8% pro Jahr</option><option value="0.9">0,9% pro Jahr</option><option value="1.0">1,0% pro Jahr</option><option value="1.1">1,1% pro Jahr</option><option value="1.2">1,2% pro Jahr</option><option value="1.3">1,3% pro Jahr</option><option value="1.4">1,4% pro Jahr</option><option value="1.5">1,5% pro Jahr</option><option value="1.6">1,6% pro Jahr</option><option value="1.7">1,7% pro Jahr</option><option value="1.8">1,8% pro Jahr</option><option value="1.9">1,9% pro Jahr</option><option value="2.0" selected>2,0% pro Jahr</option><option value="2.1">2,1% pro Jahr</option><option value="2.2">2,2% pro Jahr</option><option value="2.3">2,3% pro Jahr</option><option value="2.4">2,4% pro Jahr</option><option value="2.5">2,5% pro Jahr</option><option value="2.6">2,6% pro Jahr</option><option value="2.7">2,7% pro Jahr</option><option value="2.8">2,8% pro Jahr</option><option value="2.9">2,9% pro Jahr</option><option value="3.0">3,0% pro Jahr</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bav_jahr">Jährlich fehlende Einzahlungen (gesetzliche Rentenversicherung)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bav_jahr" id="bav_jahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ebav">Fehlende Einzahlungen bei Verrentung (gesetzliche Rentenversicherung)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ebav" id="ebav" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="frp">Fehlende Entgeltpunkte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="frp" id="frp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rw">Rentenwert bei Verrentung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rw" id="rw" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="verlust">Monatlich dauerhafter Rentenverlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="verlust" id="verlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Bei Verrentung (Schätzung) Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+
+
+for (i=4;i<=8;i++)safeFormElem(document.dv_rechner, i).value="";
+for (i=13;i<=14;i++)safeFormElem(document.dv_rechner, i).value="";
+
+
+
+
+}
+/**********************************************************************/
+
+
+/**********************************************************************/
+
+/**********************************************************************/
+
+
+/**********************************************************************/
+function rechner()
+{
+var z=Math.round(auslesen(document.dv_rechner.zahlung.value));
+
+
+rvg=rv_grenzwert;
+rw=rentenwert;
+rvd=rv_durchschnitt;
+
+
+
+if (z>0.04*rvg/12)
+{
+alert("Die monatliche Einzahlung wird auf die jährliche Fördergrenze im Startjahr von "+0.04*rvg+" "+String.fromCharCode(8364)+" reduziert")
+z=0.04*rvg/12;
+}
+
+document.dv_rechner.zahlung.value=z;
+egu=z;
+
+document.dv_rechner.bav_jahr.value=12*egu+" "+String.fromCharCode(8364)+" ";
+
+rap=auslesen(document.dv_rechner.rap.value);
+rap=rap/100;
+
+t=Math.round(auslesen(document.dv_rechner.perioden.value));document.dv_rechner.perioden.value=t;
+if (t>50)
+{
+alert("Eingabewert ist unrealistisch!");
+document.dv_rechner.perioden.focus();
+return;
+}
+
+
+rp=egu*12/rvd;
+
+for (i=1;i<=t;i++)
+{
+rvd=rvd+rvd*0.028;
+rp=rp+egu*12/rvd;
+}
+
+
+
+/*Rentenwert nach Zeitraum t, Steigerung rap (Rentenanpassung)*/
+rentenwert2=rw*Math.pow(1+rap,t);
+document.dv_rechner.rw.value=rentenwert2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.dv_rechner.frp.value=rp.toFixed(5)+" ";
+document.dv_rechner.ebav.value=(egu*12*t)+" "+String.fromCharCode(8364)+" ";
+document.dv_rechner.verlust.value=(rentenwert2*rp).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.dv_rechner.dat0.value=aktuelles_jahr;
+document.dv_rechner.dat1.value=rentenwert+" "+String.fromCharCode(8364);
+document.dv_rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.dv_rechner.dat3.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+document.dv_rechner.dat4.value=rvd.toFixed(0)+" "+String.fromCharCode(8364);
+document.dv_rechner.dat5.value=rentenwert2.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=16;i++)safeFormElem(document.dv_rechner, i).value=safeFormElem(document.dv_rechner, i).value.replace(".",",");
+
+
+
+}
+/**********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "dv_rechner", calcId: "bav-rechner", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

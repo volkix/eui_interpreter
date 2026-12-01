@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stromkostenrechner, Vergleich, Sparpotenzial? – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Stromkostenrechner, Vergleich, Sparpotenzial?</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="stromkosten" id="stromkosten" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="leistung">Leistung</label>
+              <div class="fx-control">
+                <input type="text" name="leistung" id="leistung" value="200" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="200" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="dauer">W Tägliche Betriebsstunden</label>
+              <div class="fx-control">
+                <input type="text" name="dauer" id="dauer" value="4" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="4" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wtage">Nutzung pro Woche</label>
+              <div class="fx-control">
+                <select name="wtage" id="wtage" onchange="clear_ausgabe()"><option value="1 Tag">1 Tag</option><option value="2 Tage">2 Tage</option><option value="3 Tage">3 Tage</option><option value="4 Tage">4 Tage</option><option value="5 Tage">5 Tage</option><option value="6 Tage">6 Tage</option><option value="7 Tage" selected>7 Tage</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="strompreis">Strompreis</label>
+              <div class="fx-control">
+                <input type="text" name="strompreis" id="strompreis" value="45" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="45" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mverbrauch">Monatsverbrauch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mverbrauch" id="mverbrauch" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mkosten">Kosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mkosten" id="mkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="strom">Jahresverbrauch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="strom" id="strom" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jkosten">Kosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jkosten" id="jkosten" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var kwh_preis=0.43;
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=8;i++)safeFormElem(document.stromkosten, i).value="";
+
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function berechne()
+{
+/* Eingabewerte auslesen und auf Plausibilität prüfen */
+
+leistung=Math.round(auslesen(document.stromkosten.leistung.value));document.stromkosten.leistung.value=leistung.toFixed(0);
+
+dauer=auslesen(document.stromkosten.dauer.value);
+if (dauer>24)dauer=24;document.stromkosten.dauer.value=dauer;
+
+kwh_preis=auslesen(document.stromkosten.strompreis.value);document.stromkosten.strompreis.value=kwh_preis.toFixed(2);
+kwh_preis=kwh_preis/100;
+
+
+wtage=document.stromkosten.wtage.selectedIndex+1;
+
+strom=(52*dauer*wtage*leistung)/1000;
+document.stromkosten.strom.value=strom.toFixed(3)+" kWh ";
+
+jkosten=strom*kwh_preis;
+
+mkosten=jkosten/12;
+mverbrauch=strom/12;
+
+
+document.stromkosten.jkosten.value=jkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.stromkosten.mverbrauch.value=mverbrauch.toFixed(3)+" kWh ";
+document.stromkosten.mkosten.value=mkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Nach der Berechnung Punkt in Komma wandeln */
+for (i=1;i<=8;i++)safeFormElem(document.stromkosten, i).value=safeFormElem(document.stromkosten, i).value.replace(".",",");
+}
+/**********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "stromkosten", calcId: "stromkostenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

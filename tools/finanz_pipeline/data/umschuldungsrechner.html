@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>UMSCHULDUNG | Kredit umschulden, Kosten sparen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Bei den niedrigen Zinsen kann eine Umschuldung sinnvoll sein.">
+<meta name="keywords" content="Kreditrechner,Ratenkredit,Kreditzinsen,Annuitätendarlehen,Berechnung">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<link rel="canonical" href="https://euphorix.org/finanz/umschuldungsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var p=0;
+var n=0;
+var s=0;
+var z=0;
+var rest=0;
+var laufzeit=0;
+var detailflag="false";
+/******************************************************************/
+function clear_ergebnis()
+{
+for (i=7;i<=9;i++)document.rechner[i].value="";
+for (i=11;i<=17;i++)document.rechner[i].value="";
+
+
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+s=Math.round(auslesen(document.rechner.kredit.value));document.rechner.kredit.value=s;
+n=parseFloat(document.rechner.zeitraum.value);
+p=auslesen(document.rechner.zinssatz.value);document.rechner.zinssatz.value=p.toFixed(2);
+if (p==0)p=0.0001;
+
+p=p/100;
+q=1+p/12;
+
+
+/* Effektivformel */
+if (p>0)rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));else rate=s/n;
+aufwand1=n*rate
+
+var n2=parseFloat(document.rechner.zeitraum2.value)
+if(n2>=n){alert("Die Umschuldung kann nicht nach der Kreditlaufzeit erfolgen.\nKorrigieren Sie die Eingaben!");document.rechner.zeitraum2.focus();return;}
+
+p2=auslesen(document.rechner.zinssatz2.value);document.rechner.zinssatz2.value=p2.toFixed(2);
+
+if (p2==0)p2=0.0001;
+p2=p2/100;
+q2=1+p2/12;
+
+z=n2;
+rest=Math.round(s*Math.pow(1+p,z/12)-rate*(Math.pow(1+p,z/12)-1)/(Math.pow(1+p,1/12)-1));
+s2=rest;
+t=n-n2;
+		
+
+if (p2>0)rate2=s2*(Math.pow(1+p2,1/12)-1)/(1-Math.pow(1+p2,-t/12));else rate2=s2/t;
+if (t==0)rate2=0;
+aufwand2=n*rate2
+
+ersparnis=Math.round(aufwand1-aufwand2);
+if (t==0)ersparnis=0;
+if (ersparnis<=0)ersparnis=0;
+
+vfe=Math.round(rest*0.01);
+ersparnis2=ersparnis-vfe;
+//if (ersparnis2<0)ersparnis2=0;
+
+
+if (n2>n)
+{
+alert("Der Umschuldungszeitraum muß kleiner als die Kreditlaufzeit sein.\nKorrigieren Sie die Eingaben!")
+return
+}
+
+laufzeit=(n-n2)/12;
+
+document.rechner.rest.value=rest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rate.value=rate.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.aufwand.value=aufwand1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rate2.value=rate2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.aufwand2.value=aufwand2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ersparnis.value=ersparnis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.vfe.value=vfe.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ersparnis2.value=ersparnis2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.nettodarlehensbetrag.value=rest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.laufzeit.value=laufzeit.toFixed(0)+" Jahre ";
+
+
+/* Punkt in Komma wandeln */
+
+
+document.rechner[2].value=document.rechner[2].value.replace(".",",");
+document.rechner[4].value=document.rechner[4].value.replace(".",",");
+
+for (i=6;i<=16;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+}
+/******************************************************************/
+
+function vergleich()
+{
+berechne();
+laufzeit=laufzeit*12;
+antrag="https://www.finanzcheck.de/coop/kreditantrag/?refId=WqkNqfpVbYmD&subId=umschuldung&amount="+rest+"&term="+laufzeit+"&purpose=refinancing"
+
+//antrag="kreditangebote.html?s_amount="+rest+"&s_duration="+laufzeit+"&s_category=8992946"
+window.open(antrag);
+
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Umschuldung von Ratenkrediten</h1>
+<div id="kopftext">
+Bei den niedrigen Zinsen kann eine Umschuldung sinnvoll sein.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Umschuldung Ratenkredit</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Nettokreditbetrag<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kredit" value="30000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Kreditlaufzeit&nbsp;<br>
+<select class="eingabe" name="zeitraum" onClick="clear_ergebnis()">
+<option value="12">1 Jahr&nbsp;</option>
+<option value="24">2 Jahre&nbsp;</option>
+<option value="36">3 Jahre&nbsp;</option>
+<option value="48">4 Jahre&nbsp;</option>
+<option value="60">5 Jahre&nbsp;</option>
+<option value="72">6 Jahre&nbsp;</option>
+<option value="84" selected="selected">7 Jahre&nbsp;</option>
+<option value="96">8 Jahre&nbsp;</option>
+<option value="108">9 Jahre&nbsp;</option>
+<option value="120">10 Jahre&nbsp;</option>
+</select>
+
+Zinssatz<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="5,00" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+<br>
+Umschuldung nach&nbsp;<br>
+<select class="eingabe" name="zeitraum2" onClick="clear_ergebnis()">
+<option value="12">1 Jahr&nbsp;</option>
+<option value="24">2 Jahren&nbsp;</option>
+<option value="36" selected="selected">3 Jahren&nbsp;</option>
+<option value="48">4 Jahren&nbsp;</option>
+<option value="60">5 Jahren&nbsp;</option>
+<option value="72">6 Jahren&nbsp;</option>
+<option value="84">7 Jahren&nbsp;</option>
+<option value="96">8 Jahren&nbsp;</option>
+<option value="108">9 Jahren&nbsp;</option>
+<option value="120">10 Jahren&nbsp;</option>
+</select>
+
+Zinssatz nach Umschuldung<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz2" value="3,50" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+<a href="https://a.partner-versicherung.de/click.php?partner_id=150602&ad_id=15&deep=kredit" target="_blank"><input class="button" value="Angebote vergleichen" style="display:none"></a>
+</div>	
+
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Neuer Darlehnensbetrag<br>
+<input class="ausgabe" name="nettodarlehensbetrag" readonly><br>
+Laufzeit<br>
+<input class="ausgabe" name="laufzeit" readonly><br>
+Ersparnis<br>
+<input class="ausgabe_b" name="ersparnis2" value="" readonly><br>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none">
+Monatliche Rate vor Umschuldung<br>
+<input name="rate"  class="ausgabe"  value="" readonly><br>
+Aufwand<br>
+<input class="ausgabe" name="aufwand" value="" readonly><br>
+<br>
+<div class="ueberschrift">Ihr Ergebnis mit Umschuldung</div>
+Rest bei Umschuldung<br>
+<input name="rest"  class="ausgabe"  value="" readonly><br>
+Monatliche Rate<br>
+<input name="rate2"  class="ausgabe"  value="" readonly><br>
+Gesamtaufwand<br>
+<input class="ausgabe" name="aufwand2" value="" readonly><br>
+Rechnerische Ersparnis<br>
+<input class="ausgabe" name="ersparnis" value="" readonly><br>
+- Vorfälligkeitsentschädigung<br>
+<input class="ausgabe" name="vfe" value="" readonly><br>
+</div> <!-- Detailende--> 
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Die Zinsen sind aktuell auf einem sehr niedrigen Stand. Welche Kosten sparen Sie, wenn Sie einen bestehenden Kredit umschulden?
+Der Rechner ermittelt die Kosten des Kredits über die vereinbarte Laufzeit und die Ersparnis bei Umschuldung abhängig von der Restschuld und dem neuen, geringeren Zinssatz bei vorzeitiger Kündigung.
+<br>
+Die Bank wird eventuell einen Ausgleich (Vorfälligkeitsentschädigung) für die entgangenen Zinsen verlangen! Bei Ratenkrediten ist diese Entschädigung auf 1% der Restsumme begrenzt!
+
+
+
+<h2>Sonderkündigungsrecht</h2>
+Wenn Ihre Baufinanzierung 10 Jahre läuft haben Sie ein Sonderkündigungsrecht nach  &sect;489 Abs. 1 Nr. 1 des BGB. Die Kündigungsfrist beträgt 6 Monate.
+Es ist dabei uninteressant, wie lang die vereinbarte Laufzeit des Darlehen bei Vertragsabschluss war. Die Bank kann bei einer Kündigung zu diesem Termin keine Vorfälligkeitsentschädigung verlangen.
+Bei der aktuellen Niedrigzinsphase könnten Sie bei einer Umschuldung viel Geld sparen!
+
+<h2>Wann lohnt sich das Umschulden?</h2>
+Wenn die restliche Laufzeit des Kredits noch verhältnismäßig hoch ist und der aktuelle Zinssatz unter dem vertraglichen Zinssatz liegt, sollten Sie zumindest prüfen, ob Sie &quot;unterm Strich&quot; einen Gewinn machen. Mein einfach zu bedienender Rechner ist hier die optimale Hilfe. Eine eventuelle Vorfälligkeitsentschädigung der Bank ist bereits eingearbeitet.
+
+
+<h2>Wo findet man passende Kreditangebote zur Umschuldung?</h2>
+
+Es gibt viele Portale, die aber m.E. den gleichen Kreditvergleich anbieten.
+<br>
+Verivox, Check24, Smava, Finanzcheck.
+
+<p>
+Wie ist der Ablauf?
+<br>
+<ul>
+<li>Aus mehreren Angeboten auswählen.</li>
+<li>Formular ausfüllen und persönliche Daten angeben.</li>
+<li>Individuelle Angebote von den Banken erhalten und auswählen.</li>
+<li>Kreditvertrag unterschreiben und abschicken.</li>
+</ul>
+
+Sobald die Bank die manuelle Kreditprüfung abgeschlossen hat, wird der Kreditbetrag schnellstmöglich ausgezahlt.
+<p>
+Wenn die neue Bank einen Kreditwechselservice anbietet, ist das Verfahren besonders einfach. Sie unterzeichnen eine Ablösevollmacht und die neue Bank wird in Ihrem Auftrag den Kredit bei der alten Bank ablösen.
+
+</div>
+
+
+<!--div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div-->
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

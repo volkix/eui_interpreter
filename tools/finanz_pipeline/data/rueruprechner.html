@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>RÜRUP RECHNER - Sonderausgabenabzug berechnen, Basisrente</TITLE>
+<META NAME="description" CONTENT="Steuern sparen mit einer Basisrente. Alternative für Selbständige!">
+<META NAME="keywords" CONTENT="Ruerup, Rente, Steuern,Euro">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="GOOGLEBOT" CONTENT="NOARCHIVE">
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/rueruprechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/***************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=4;i<=8;i++)document.ru_rechner[i].value="";
+document.ru_rechner[10].value="";
+
+}
+/***************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.ru_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.ru_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/***************************************************************************/
+
+
+/***************************************************************************/
+function berechne()
+{
+var steueranteil;
+netto=auslesen(document.ru_rechner.netto.value);document.ru_rechner.netto.value=netto;
+
+if (document.ru_rechner.splitting.selectedIndex==1)split=2;else split=1;
+hbetrag=split*Math.ceil(knappschaft_grenzwert*knappschaft_satz/100);
+
+
+
+
+document.ru_rechner.maxbetrag.value=hbetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*Änderung 2023*/
+steueranteil=100;
+
+
+rbeitrag=auslesen(document.ru_rechner.rbeitrag.value);document.ru_rechner.rbeitrag.value=rbeitrag;
+
+srv=rbeitrag;
+rbeitragmax=Math.round(hbetrag);
+
+if (srv>hbetrag)
+{
+
+alert("Maximaler steuerrelevanter Beitrag zur Rürup-Versicherung: "+rbeitragmax+" "+String.fromCharCode(8364));
+srv=rbeitragmax;
+}
+
+asrv=srv*steueranteil/100;
+
+document.ru_rechner.asrv.value=asrv.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+aaufwand=asrv;
+
+
+ZVE = netto/split;
+STEUERBERECHNUNG(ZVE);
+STEUER=Math.round(ST*split);
+document.ru_rechner.steuer.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+ZVE2 = (netto-aaufwand)/split;
+STEUERBERECHNUNG(ZVE2);
+STEUER2=Math.round(ST*split);
+
+document.ru_rechner.steuer2.value=STEUER2+" "+String.fromCharCode(8364)+" ";
+
+
+ERSPARNIS=STEUER-STEUER2;
+
+document.ru_rechner.steuerersparnis.value=ERSPARNIS+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.ru_rechner.dat0.value=aktuelles_jahr;
+
+
+}
+/***************************************************************************/
+
+
+// -->
+</script>
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form name="ru_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+
+<h1 class="titel">Rüruprechner, Sonderausgabenabzug</h1>
+<div id="kopftext">
+Steuern sparen mit einer Basisrente. Alternative für Selbständige!
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rürup-Rechner für Selbständige</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Zu versteuerndes Einkommen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto" value="60000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Jahresbeitrag R&uuml;rup<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="rbeitrag" value="4800" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Ehegattensplitting<br>
+<select class="eingabe" name="splitting" size="1"  onClick="clear_ausgabe()">
+<option value="1">nein&nbsp;</option>
+<option value="2">ja&nbsp;</option></select><br>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen"><br>
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Einkommensteuer ohne Rürup<br>
+<input class="ausgabe" type="text" name="steuer" value="" readonly><br>
+
+Sonderausgaben (Rürup)<br>
+<input class="ausgabe" type="text" name="asrv" value="" readonly><br>
+
+Einkommensteuer mit Rürup<br>
+<input class="ausgabe" type="text" name="steuer2" value="" readonly><br>
+
+Steuerersparnis<br>
+<input class="ausgabe_b" type="text" name="steuerersparnis" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Abzugsf&auml;higer H&ouml;chstbetrag:<input class="ausgabe_nl" type="text" name="maxbetrag" value="" size="10" readonly><br>
+</div>
+<p>
+
+
+<h2>Grundsätzliches</h2>
+Die R&uuml;ruprente (Basisrente) ist eine staatlich gef&ouml;rderte Altersversorgung, die ausschlie&szlig;lich kapitalgedeckt ist. Diese Form der Altersvorsorge ist besonders interessant f&uuml;r Personen, die nicht gesetzlich rentenversichert sind. 
+<br>
+Die R&uuml;ruprente wird lebenslang gezahlt.
+<p>
+
+
+
+Ein Selbst&auml;ndiger kann den abzugsf&auml;higen H&ouml;chstbetrag in einen R&uuml;rupvertrag investieren. Die Steuerminderung durch den Sonderausgabenabzug reduziert den Vorsorgeaufwand erheblich. Auch f&uuml;r einen Angestellten mit hoher Steuerbelastung ist ein R&uuml;rup-Vertrag interessant.
+<p>
+Die Rendite ist bei jeder Altersvorsorge der zentrale Punkt! Bei der gesetzlichen Rentenversicherung haben Sie keinen Einflu&szlig;, bei der privaten Vorsorge schon!
+
+
+
+<h2>Die Fakten des R&uuml;rup-Vertrags</h2>
+
+<ul>
+<li>In der Ansparphase entsteht ein Steuervorteil, weil alle Beitr&auml;ge zur Altersvorsorge anteilig als Sonderausgaben geltend gemacht werden k&ouml;nnen.</li>
+<li>In der Rentenphase sind R&uuml;ruprenten bis 2040 begrenzt steuerpflichtig. Danach sind die ausgezahlten Betr&auml;ge zu 100% steuerpflichtig.</li>
+<li>Die R&uuml;ruprente kann in der Ansparphase nicht gepf&auml;ndet werden und ist insolvenzgesch&uuml;tzt. In der Rentenphase gelten die &uuml;blichen Pf&auml;ndungsfreigrenzen.</li>
+<li>Anspr&uuml;che aus dem Vertrag sind nicht vererbbar und k&ouml;nnen nicht kapitalisiert werden.<br></li>
+<li>Auch bei Tod des Rentenbeziehers verf&auml;llt das gesamte eingezahlte Kapital. F&uuml;r den Ehegatten kann eine Hinterbliebenenrente vereinbart werden.</li>
+</ul>
+<p>
+
+Ein Rürupvertrag ist optimal für gutverdienende Selbständige. Die Beiträge können bis 30.826&nbsp;&euro; (2026) jährlich als Sonderausgaben steuerlich berücksichtigt werden. Für Verheiratete gilt der doppelte Betrag.
+<br>
+Auch wenn aktuell die Guthabenzinsen bei allen Rentenversicherungen sehr gering sind, kann sich ein solcher Vertrag für die Altersvorsorge lohnen. 
+<br>
+Ein Lediger mit einem zu versteuernden Einkommen von 60.000&nbsp;&euro; und einem Jahresbeitrag von 4.800&nbsp;&euro; hat eine Steuerersparnis von 1.812&nbsp;&euro;. Die Ausgaben für die Rüruprente sind  faktisch nur 2.988&nbsp;&euro;, statt 400&nbsp;&euro; monatlich nur 249&nbsp;&euro;.
+Bei einer Verzinsung von 2% beträgt das Rürup-Guthaben nach 20 Jahren 117.890&nbsp;&euro;. Der Aufwand für dieses Guthaben ist monatlich 249&nbsp;&euro;, auf den Aufwand bezogen wäre die Verzinsung 6,4%!
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

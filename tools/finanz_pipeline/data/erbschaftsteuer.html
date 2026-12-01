@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ERBSCHAFTSTEUERRECHNER | Erbschaftssteuer berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Schneller Rechner für Erbschaftsteuer &#10004; Wie hoch sind die Freibeträge? Was bleibt Ihnen netto?">
+<meta name="keywords"  content="Erbschaftsteuerrechner, Erbschaftsteuer berechnen, Erbschaftssteuer Rechner">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/erbschaftsteuer.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+pers_fr2010=new Array(500000,400000,400000,400000,400000,400000,400000,200000,100000, 100000,20000,20000,20000);
+vers_fr=new Array(256000,52000,41000,30700,20500,10300,0,0,0,0,0,0,0,0,0,0);
+zw1=new Array(75000,300000,600000,6000000,13000000,26000000);
+zw2=new Array(52000,256000,512000,5113000,12783000,25565000);
+
+var zwv=0;
+var zw=0;
+
+/*********************************************************************************/
+function neu()
+{
+}
+/*********************************************************************************/
+
+/*********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_alles()
+{
+document.erbrechner.verwandt.selectedIndex=0;
+document.erbrechner.vermoegen.value="";
+clear_ergebnis();
+}
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_ergebnis()
+{
+for (i=6;i<=14;i++)document.erbrechner.elements[i].value="";
+
+if (document.erbrechner.immo1.selectedIndex>0)document.getElementById("i_wert").style.display="";else document.getElementById("i_wert").style.display="none";
+if (document.erbrechner.immo1.selectedIndex==2)document.getElementById("m_frei").style.display="";else document.getElementById("m_frei").style.display="none";
+
+
+
+
+}
+/*********************************************************************************/
+
+
+/*********************************************************************************/
+function berechne()
+{
+var i=0;
+var st=0;
+var zwsumme=0;
+var esteuer=0;
+var versorgungsfreibetrag=0;
+var freibetrag_vermietet=0;
+
+
+clear_ergebnis();
+
+
+vermoegen=auslesen(document.erbrechner.vermoegen.value);document.erbrechner.vermoegen.value=vermoegen;
+
+imw=0;
+if (document.erbrechner.immo1.selectedIndex>=2)imw=parseFloat(document.erbrechner.immo1_wert.value);
+vermoegen=vermoegen+imw;
+if (document.erbrechner.immo1.selectedIndex==2)
+{
+freibetrag_vermietet=imw*0.1;
+document.erbrechner.freibetrag_vermietet.value=freibetrag_vermietet+" "+String.fromCharCode(8364)+" ";
+}
+else
+document.erbrechner.freibetrag_vermietet.value=0+" "+String.fromCharCode(8364)+" ";
+
+
+nachlass=auslesen(document.erbrechner.abzug.value);document.erbrechner.abzug.value=nachlass;
+document.erbrechner.abzug2.value=nachlass+" "+String.fromCharCode(8364)+" ";
+
+bruttoerbe=vermoegen;
+
+document.erbrechner.bruttoerbe.value=bruttoerbe+" "+String.fromCharCode(8364)+" ";
+
+i=document.erbrechner.verwandt.selectedIndex;
+document.erbrechner.freibetrag.value=pers_fr2010[i]+" "+String.fromCharCode(8364)+" ";
+versorgungsfreibetrag=vers_fr[i];
+
+zwsumme=bruttoerbe-pers_fr2010[i]-versorgungsfreibetrag-nachlass-freibetrag_vermietet;
+
+if (zwsumme<0)zwsumme=0;
+
+if (i<=9)
+	{
+	if (zwsumme<=zw1[0]){st = 0.07;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.11;zwv=zw1[0]*0.07;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.15;zwv=zw1[1]*0.11;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.19;zwv=zw1[2]*0.15;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.23;zwv=zw1[3]*0.19;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.27;zwv=zw1[4]*0.23;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.30;zwv=zw1[5]*0.27;zw=zw1[5];}
+	}
+
+if (i>9 && i<12)
+ 	{
+	if (zwsumme<=zw1[0]){st = 0.15;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.2;zwv=zw1[0]*0.15;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.25;zwv=zw1[1]*0.2;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.3;zwv=zw1[2]*0.25;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.35;zwv=zw1[3]*0.3;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.4;zwv=zw1[4]*0.35;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.43;zwv=zw1[5]*0.4;zw=zw1[5];}
+	}
+
+if (i>=12)
+ 	{
+	if (zwsumme<=zw1[0]){st = 0.3;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.3;zwv=zw1[0]*0.3;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.3;zwv=zw1[1]*0.3;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.3;zwv=zw1[2]*0.3;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.5;zwv=zw1[3]*0.3;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.5;zwv=zw1[4]*0.5;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.5;zwv=zw1[5]*0.5;zw=zw1[5];}
+	}
+
+	document.erbrechner.test1.value="vorherige Wertgrenze: "+zw;
+	document.erbrechner.test2.value="Steuer auf diese Wertgrenze: "+zwv;
+	uw=zwsumme-zw;
+
+	document.erbrechner.test4.value="Oberhalb der Wertgrenze: "+uw;
+
+	/* neue Steuer nach §19 ErbStG Absatz 3 */
+	if (st<=0.3) faktor=0.5;else faktor=0.75;
+	nSt=zwv+faktor*uw;
+	document.erbrechner.test6.value="Steuer plus 0.5 oder 0,75 des Oberhalbwerts: "+nSt;
+	esteuer=zwsumme*st;
+	/* alte Steuer normale Rechnung x% esteuer */
+	document.erbrechner.test7.value="Normaler prozentualer Steuerwert: "+esteuer;
+
+	if (esteuer<=nSt)ksteuer=esteuer; else ksteuer=nSt;
+
+document.erbrechner.versorgungsfreibetrag.value=versorgungsfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.erbrechner.zve.value=zwsumme+" "+String.fromCharCode(8364)+" ";
+document.erbrechner.steuersatz.value=(st*100).toFixed(0)+" % ";
+
+/* §22 ErbStG Kleinbetragsgrenze 50 Euro */
+if (ksteuer<50)ksteuer=0;
+nettoerbe=bruttoerbe-ksteuer;
+if (esteuer==0)esteuer=0;
+/*
+document.erbrechner.erbschaftssteuer_r.value=esteuer+" "+String.fromCharCode(8364)+" ";
+*/
+
+if (ksteuer==0)ksteuer=0;
+
+ksteuer=Math.round(ksteuer);
+document.erbrechner.erbschaftssteuer.value=ksteuer+" "+String.fromCharCode(8364)+" ";
+
+
+nettovermoegen=bruttoerbe-ksteuer;
+document.erbrechner.nettovermoegen.value=nettovermoegen+" "+String.fromCharCode(8364)+" ";
+
+}
+/*********************************************************************************/
+
+
+// -->
+</script>
+
+
+</head>
+
+
+<body onload="berechne()">
+<form name="erbrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Erbschaftsteuer, Freibetr&auml;ge</h1>
+<div id="kopftext">
+Schneller Rechner für Erbschaftsteuer. Wie hoch sind die Freibeträge? Was bleibt Ihnen netto als geerbtes Vermögen?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Erbschaftsteuer-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Verwandtschaftsverh&auml;ltnis zum Erblasser<br>
+<select class="eingabe" name="verwandt" size="1"   onChange="clear_ergebnis()">
+ 	 	<option value="1" selected="selected">Ehegatte (Lebenspartner)&nbsp;</option>
+   		<option value="2">Kind bis 5 Jahre&nbsp;</option>
+   		<option value="3">Kind 5-10 Jahre&nbsp;</option>
+   		<option value="4">Kind 10-15 Jahre&nbsp;</option>
+  		<option value="5">Kind 15-20 Jahre&nbsp;</option>
+   		<option value="6">Kind 20-27 Jahre&nbsp;</option>
+   		<option value="7">Kind ab 27 Jahre&nbsp;</option>
+   		<option value="8">Enkel&nbsp;</option>
+   		<option value="9">Eltern&nbsp;</option>
+		<option value="10">Grosseltern&nbsp;</option>    		
+		<option value="11">Geschwister&nbsp;</option>
+  		<option value="12">Neffen, Nichten&nbsp;</option>
+      		<option value="15">andere Berechtigte&nbsp;</option>
+
+</select><br>
+Privatvermögen<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="vermoegen" value="500000"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Immobilie<br>
+<select class="eingabe" name="immo1" size="1"   onChange="clear_ergebnis()">
+		<option>keine&nbsp;</option>
+ 	 	<option>selbstgenutzt&nbsp;</option>
+		<option>vermietet&nbsp;</option>
+		<option>sonstige&nbsp;</option>
+</select> 
+
+<div id="i_wert" style="display:none">
+Wert<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="immo1_wert" value="300000"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<p>
+Nachlassverbindlichkeiten&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="abzug" value="0"  onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+		
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Wert des Erbes<br>
+<input class="ausgabe" type="text" name="bruttoerbe"  value="" readonly><br>
+
+
+- Nachlassverbindlichkeiten<br>
+<input class="ausgabe" type="text" name="abzug2" value="" readonly><br>
+
+
+- Pers&ouml;nlicher Freibetrag<br>
+<input class="ausgabe" type="text" name="freibetrag"  value="" readonly><br>
+
+<div id="v_frei">
+- Versorgungsfreibetrag<br>
+<input class="ausgabe" type="text" name="versorgungsfreibetrag"  value="" readonly><br>
+</div>
+
+<div id="m_frei" style="display:none">
+- 10% der vermieteten Immobilie<br>
+<input class="ausgabe" type="text" name="freibetrag_vermietet"  value="" readonly><br>
+</div>
+
+= Steuerpflichtiger Erbanteil<br>
+<input class="ausgabe" type="text" name="zve"  value="" readonly><br>
+
+
+Erbschaftsteuer<br>
+<input class="ausgabe2" type="text" name="steuersatz"  value="" readonly>
+<input class="ausgabe2" type="text" name="erbschaftssteuer"  value="" readonly><br>
+<br>
+
+
+Geerbtes Verm&ouml;gen (netto)<br>
+<input class="ausgabe_b" type="text" name="nettovermoegen"  value="" readonly><br>
+
+
+
+
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten">
+</div><!-- Unten Ende -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<!--Rechnerische Erbschaftssteuer&nbsp;<br>
+<input class="ausgabe" type="text" name="erbschaftssteuer_r"  value="" readonly><br-->
+
+
+<div style="display:none;">
+<input name="test1" size="50">
+<input name="test2" size="50">
+<input name="test4" size="50">
+<input name="test6" size="50">
+<input name="test7" size="50">
+</div>
+
+<div id="text">
+
+
+<h2>Grundsätzlich</h2>
+Erbschaften sind steuerpflichtig! Die Erbschaftsteuer in Deutschland hat gesetzliche Regelungen zur H&ouml;he von Freibetr&auml;gen und Steuers&auml;tzen. 
+<br>
+Der Wert des Erbes kann <b>Geldvermögen</b> und (oder) <b>Immobilienwerte</b> sein.
+<br>
+Die anfallende Steuer ist abh&auml;ngig vom Wert des Erbes und dem Verwandtschaftsverh&auml;ltnis des Nutznie&szlig;ers.
+
+
+
+<h2>Immobilien in der Erbmasse</h2>
+<ul>
+<li>Immobilien werden dem Wert des Erbes zugerechnet und sind normalerweise <b>steuerpflichtig</b>.</li>
+<li>Bei einer vermieteten Immobilie sind 10% des Immobilienwertes von der Erbmasse <b>steuermindernd</b> abziehbar.</li>
+<li>Die Vererbung von Wohneigentum ist <b>steuerfrei</b> und muss nicht als Wert eingetragen werden, wenn
+
+<ul>
+<li>der Erblasser die Immobilie selbst bewohnt hatte</li>
+<li> und die Erben (Ehepartner oder Kinder) das Wohneigentum mindestens 10 Jahre selbst nutzen</li>
+<li>f&uuml;r Kinder gilt die zus&auml;tzliche Einschr&auml;nkung, dass die Wohnfl&auml;che 200 Quadratmeter nicht &uuml;berschreiten darf. F&uuml;r den dar&uuml;ber liegenden Teil der Wohnfl&auml;che muss Erbschaftssteuer entrichtet werden, wenn die Freibetr&auml;ge &uuml;berschritten werden.</li>
+</ul>
+</ul>
+
+
+
+<h2>Abziehbare Nachlassverbindlichkeiten</h2>
+<ul>
+<li>Schulden des Erblassers</li>
+<li>Verbindlichkeiten aus Verm&auml;chtnissen, Auflagen und geltend gemachten Pflichtteilen</li>
+<li>Kosten der Bestattung des Erblassers, ein angemessenes Grabdenkmal, die &uuml;bliche Grabpflege mit ihrem Kapitalwert f&uuml;r eine unbestimmte Dauer sowie die Kosten, die dem Erwerber unmittelbar im Zusammenhang mit der Abwicklung und Verteilung des Nachlasses entstehen. F&uuml;r diese Kosten ist insgesamt ein Betrag von 10.300&nbsp;&euro; ohne Nachweis abziehbar.</li>
+</ul>
+
+
+
+<h2>Freibetrag</h2>
+Ein Teil des Erbes bleibt steuerfrei. Der Freibetrag richtet sich nach dem Grad der Verwandschaft zum Erblassers.
+<ul>
+<li>Ehegatten/Lebenspartner: 500.000&nbsp;&euro;</li>
+<li>Kind/Stiefkind: 400.000&nbsp;&euro;</li>
+<li>Enkel: 200.000&nbsp;&euro;</li>
+<li>Eltern: 100.000&nbsp;&euro;</li>
+<li>Voreltern (Grosseltern): 100.000&nbsp;&euro;</li>
+<li>Geschwister: 20.000&nbsp;&euro;</li>
+<li>Neffen, Nichten: 20.000&nbsp;&euro;</li>
+
+<li>Onkel, Tante: 20.000&nbsp;&euro;</li>
+<li>Cousins, Cousinen: 20.000&nbsp;&euro;</li>
+<li>andere Berechtigte: 20.000&nbsp;&euro;</li>
+</ul>
+
+
+
+
+
+<h2>Versorgungsfreibetrag</h2>
+Neben dem &quot;normalen&quot; Freibetrag steht Ehegatten/Lebenspartner und den Kindern ein Versorgungsfreibetrag zu.
+
+<ul>
+<li>Ehegatte/Lebenspartner: 256.000&nbsp;&euro;</li>
+<li>Kind bis 5 Jahre: 52.000&nbsp;&euro;</li>
+<li>Kind  6 bis 10 Jahre: 41.000&nbsp;&euro;</li>
+<li>Kind  11 bis 15 Jahre: 30.700&nbsp;&euro;</li>
+<li>Kind 16 bis 20 Jahre: 20.500&nbsp;&euro;</li>
+<li>Kind 21 bis 27 Jahre: 10.300&nbsp;&euro;</li>
+<li>Erbende Kinder ab 28 Jahre: kein Versorgungsfreibetrag!</li>
+</ul>
+
+<h2>Steuersatz (Stufentarif) bei Vermögen</h2> 
+Der Steuersatz ist nach Vermögenswert und Steuerklassen aufgeteilt. Diese Steuerklassen sind nicht die Steuerklassen der Lohnabrechnung!<br>
+Steuerklasse I: direkte Verwandte: Ehegatte, Kinder, Enkel, Eltern.<br>
+Steuerklasse II: Geschwister, Neffen, Nichten.<br>
+Steuerklasse III: alle übrigen.
+<p>
+
+<table class="tabelle"><tr>
+<th>Wert</th><th>Stkl. I</th><th>Stkl. II</th><th>Stkl. III</th>
+</tr><tr>
+<td>bis 75.000&nbsp;&euro;</td><td>7%</td><td>15%</td><td rowspan="4">30%</td>
+</tr><tr>
+<td>bis 300.000&nbsp;&euro;</td><td>11%</td><td>20%</td>
+</tr><tr>
+<td>bis 600.000&nbsp;&euro;</td><td>15%</td><td>25%</td>
+</tr><tr>
+<td>bis 6.000.000&nbsp;&euro;</td><td>19%</td><td>30%</td>
+</tr><tr>
+<td>bis 13.000.000&nbsp;&euro;</td><td>23%</td><td>35%</td><td rowspan="3">50%</td>
+</tr><tr>
+<td>bis 26.000.000&nbsp;&euro;</td><td>27%</td><td>40%</td>
+</tr><tr>
+<td>&nbsp;über 26.000.000&nbsp;&euro;&nbsp;</td><td>30%</td><td>43%</td>
+</tr></table>
+
+
+
+
+<h2>Berechnung der Erbschaftsteuer</h2> 
+Die Erbschaftsteuer wird mit einem <b>Stufentarif</b> berechnet. Wenn die Wertgrenze nur leicht &uuml;berschritten wird (Beispiel Ehegatte, 7.000.000&nbsp;&euro;), kann es zu H&auml;rtef&auml;llen kommen. Deshalb greift Absatz 3 des <a href="http://bundesrecht.juris.de/erbstg_1974/__19.html" target="_blank">&sect;19 ErbStG</a> kompensierend ein. 
+F&uuml;r die Steuerschuld gibt es auch eine Kleinbetragsgrenze nach <a href="http://bundesrecht.juris.de/erbstg_1974/__22.html" target="_blank">&sect;22 ErbStG</a>. Es werden nur Betr&auml;ge &uuml;ber diesem Mindestbetrag erfa&szlig;t!
+Die meisten Rechner im Internet (stern.de, sueddeutsche.de) ber&uuml;cksichtigen diese gesetzlichen Regelungen leider nicht!
+
+
+
+
+
+
+
+<h2>Anmerkungen zur Erbfolge.</h2>
+<p>
+Die Aufteilung des Erbes ist gesetzlich im BGB geregelt. Die Angeh&ouml;rigen des Erblassers sind in einer gesetzlichen Erbfolge mit f&uuml;nf Ordnungseinteilungen festgelegt, von denen nur die ersten drei Ordnungen praktisch relevant sind. 
+
+<p>
+<b>Ehegatten</b> haben eine Sonderstellung, da sie nach dem Gesetz nicht miteinander verwandt sind. Sie erscheinen nicht in der Erbfolge nach dem Verwandtenerbrecht.
+Der Ehegatte des Erblassers hat neben Verwandten der ersten Ordnung einen Anspruch auf ein Viertel, neben Verwandten der zweiten Ordnung oder neben Großeltern auf die H&auml;lfte der Erbschaft.
+<p>
+Erben der <b>1.Ordnung</b> sind die Abk&ouml;mmlinge des Erblassers. Siehe <a href="http://www.gesetze-im-internet.de/bgb/__1924.html" target="_blank">&sect;1924 BGB</a>
+<p>
+
+<ul>
+<li>Kinder</li>
+<li>Enkel</li>
+<p>
+Erben der <b>2.Ordnung</b> sind die Eltern des Erblassers und deren Abkömmlinge. Siehe <a href="http://www.gesetze-im-internet.de/bgb/__1925.html" target="_blank">&sect;1925 BGB</a>
+<ul>
+<li>Eltern</li>
+<li>Geschwister</li>
+<li>Nichten, Neffen</li>
+<p>
+Erben der <b>3.Ordnung</b> sind die Gro&szlig;eltern des Erblassers und deren Abkömmlinge. Siehe <a href="http://www.gesetze-im-internet.de/bgb/__1926.html" target="_blank">&sect;1926 BGB</a>
+<ul>
+<li>Grosseltern</li>
+<li>Onkel, Tanten</li>
+<li>Cousins, Cousinen</li>
+</ul>
+</ul>
+</ul>
+
+<br>
+<i>Erben der 4.Ordnung sind die Urgroßeltern des Erblassers und deren Abk&ouml;mmlinge. Erben der 5.Ordnung und der ferneren Ordnungen sind die entfernteren Voreltern des Erblassers und deren Abk&ouml;mmlinge.</i>
+
+<h2>Anwendungsbeispiel Erbfolge</h2>
+Sind keine Kinder, Enkelkinder oder Urenkel des Verstorbenen vorhanden, verteilt sich die Erbmasse auf die Erben der zweiten Ordnung. Wenn ein Elternteil und zwei Geschwister vorhanden sind, erh&auml;lt ein Elternteil 50% und die Geschwister jeweils 25%. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

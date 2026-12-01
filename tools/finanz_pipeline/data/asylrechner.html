@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ASYLRECHNER | GELDLEISTUNG berechnen</title>
+<META NAME="robots" content="index, follow">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<meta name="keywords" content="">
+<meta name="description" content="Asylbewerberleistungsgesetz, Geldleistungen für Flüchtlinge und Asylbewerber.">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/asylrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript">
+
+var detailflag="false";
+
+
+/****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/****************************************************************************/
+
+
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+document.arechner.partner.selectedIndex=0;
+document.arechner.k5.selectedIndex=0;
+document.arechner.k13.selectedIndex=0;
+document.arechner.k17.selectedIndex=0;
+document.arechner.k18.selectedIndex=0;
+
+
+clear_ausgabe();
+}
+/******************************************************************/
+
+
+
+
+/****************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=6;i<=9;i++)document.arechner[i].value="";
+
+}
+/****************************************************************************/
+
+
+/****************************************************************************/
+function berechne()
+{
+
+k1=0;k1b=0;
+k2=0;k2b=0;
+k3=0;k3b=0;
+k4=0;k4b=0;
+k5=0;k5b=0;
+k6=0;k6b=0;
+
+if (document.arechner.partner.selectedIndex==0) 
+{
+sach_antragsteller=253;
+bar_antragsteller=202;
+sach_partner=0;
+bar_partner=0;
+}
+
+
+if (document.arechner.partner.value==1) 
+{
+sach_antragsteller=227;
+bar_antragsteller=182;
+sach_partner=227;
+bar_partner=182;
+}
+
+
+
+
+k1s=document.arechner.k5.selectedIndex*179;
+k1b=document.arechner.k5.selectedIndex*130;
+
+
+k2s=document.arechner.k13.selectedIndex*202;
+k2b=document.arechner.k13.selectedIndex*135;
+
+k3s=document.arechner.k17.selectedIndex*267;
+k3b=document.arechner.k17.selectedIndex*138;
+
+k4s=document.arechner.k18.selectedIndex*202;
+k4b=document.arechner.k18.selectedIndex*163;
+
+
+sach_gesamt=k1s+k2s+k3s+k4s+sach_antragsteller+sach_partner;
+document.arechner.sachleistung.value=sach_gesamt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+bar_gesamt=k1b+k2b+k3b+k4b+bar_antragsteller+bar_partner;
+document.arechner.barleistung.value=bar_gesamt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.arechner.leistung.value=(bar_gesamt+sach_gesamt).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.arechner.j_leistung.value=(12*(bar_gesamt+sach_gesamt)).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+}
+/****************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.arechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.arechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="arechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Grundleistung Asyl</h1>
+Asylbewerberleistungsgesetz, Geldleistungen für Flüchtlinge und Asylbewerber.
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Asylbewerberleistung, Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+Asylbewerbung<br>
+<select class="eingabe" name="partner" size="1" onChange="clear_ausgabe()">
+<option value="0">ohne Ehepartner&nbsp;</option>
+<option value="1" selected="selected">mit Ehepartner&nbsp;</option>
+</select><br>
+<p>
+
+Anzahl Kinder im Alter 0-5 Jahre<br>
+<select class="eingabe" name="k5" size="1" onChange="clear_ausgabe()">
+<option>--&nbsp;</option>
+<option selected="selected">1&nbsp;</option>
+<option>2&nbsp;</option>
+<option>3&nbsp;</option>
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+</select><br>
+
+Anzahl Kinder im Alter 6-13 Jahre<br>
+<select class="eingabe" name="k13" size="1" onChange="clear_ausgabe()">
+<option>--&nbsp;</option>
+<option selected="selected">1&nbsp;</option>
+<option>2&nbsp;</option>
+<option>3&nbsp;</option>
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+</select><br>
+
+Anzahl Kinder im Alter 14-17 Jahre<br>
+<select class="eingabe" name="k17" size="1" onChange="clear_ausgabe()">
+<option>--&nbsp;</option>
+<option>1&nbsp;</option>
+<option>2&nbsp;</option>
+<option>3&nbsp;</option>
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+</select><br>
+
+Anzahl Kinder ab 18 Jahre <br>
+<select class="eingabe" name="k18" size="1" onChange="clear_ausgabe()">
+<option>--&nbsp;</option>
+<option>1&nbsp;</option>
+<option>2&nbsp;</option>
+<option>3&nbsp;</option>
+<option>4&nbsp;</option>
+<option>5&nbsp;</option>
+<option>6&nbsp;</option>
+<option>7&nbsp;</option>
+<option>8&nbsp;</option>
+</select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Monatliche Gesamtleistung<br>
+<input class="ausgabe_b" type="text" name="leistung" value="" readonly><br>
+<p>
+
+
+Monatliche Sachleistung<br>
+<input class="ausgabe" type="text" name="sachleistung" value="" readonly><br>
+Monatliche Barleistung<br>
+<input class="ausgabe" type="text" name="barleistung" value="" readonly><br>
+<br>
+J&auml;hrliche Gesamtleistung<br>
+<input class="ausgabe" type="text" name="j_leistung" value="" readonly><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Rahmenbedingungen</h2>
+In der <b>Erstaufnahmeeinrichtung</b> wird der Bedarf f&uuml;r Unterkunft, Kleidung und Ern&auml;hrung durch Sachleistungen gedeckt. Zur freien Verf&uuml;gung wird ein Taschengeld gezahlt. 
+
+
+<ul>
+<li>Haushaltsvorstand: 253&nbsp;&euro; Sachleistung + 202&nbsp;&euro; Geldleistung (455&nbsp;&euro;)</li>
+<li>Ehepartner jeweils: 227&nbsp;&euro; Sachleistung + 182&nbsp;&euro; Geldleistung (409&nbsp;&euro;)</li>
+<li>Kinder ab 18 Jahren: 202&nbsp;&euro; Sachleistung + 163&nbsp;&euro; Geldleistung (365&nbsp;&euro;)</li>
+<li>Kinder 14-17 Jahre: 267&nbsp;&euro; Sachleistung + 138&nbsp;&euro; Geldleistung (405&nbsp;&euro;)</li>
+<li>Kinder 6-13 Jahre: 202&nbsp;&euro; Sachleistung + 135&nbsp;&euro; Geldleistung (337&nbsp;&euro;)</li>
+<li>Kinder 0-5 Jahre: 179&nbsp;&euro; Sachleistung + 130&nbsp;&euro; Geldleistung (309&nbsp;&euro;)</li>
+</ul>
+
+
+Beispiel Familie mit 2 Kindern (7 Jahre und 3 Jahre): <b>629&nbsp;&euro; Geldleistung</b>
+
+<p>
+Bei einer Unterbringung <b>au&szlig;erhalb der Erstaufnahmeeinrichtung</b> wird die gesamte Leistung bar ausgezahlt.
+Die Unterkunft bezahlt die Kommune.
+<br>
+Kinder erhalten Unterst&uuml;tzung für Klassenfahrten, Ausfl&uuml;ge, schulische Veranstaltungen und f&uuml;r laufenden Schulbedarf.
+
+<p>
+
+Nach einer Wartefrist <b>von 15 Monaten</b> haben Asylbewerber <b>Anspruch auf Leistungen</b> nach dem <a href="buergergeld.html">SGB&nbsp;XII.</a> Das Sachleistungsprinzip entf&auml;llt ... die Leistung wird als Barleistung gezahlt! Unterkunft (Miete etc.) bezahlt die ARGE. Wenn der Asylantrag positiv entschieden wurde, wird auch Kindergeld bezahlt.
+
+<p>
+Leistungsberechtigte erhalten eine <b>Gesundheitskarte</b> und haben den <b>gleichen Versicherungsanspruch</b> wie gesetzlich Krankenversicherte in Deutschland.
+
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div></div></div>
+
+</form>
+
+<p><br>
+
+</body>
+</html>

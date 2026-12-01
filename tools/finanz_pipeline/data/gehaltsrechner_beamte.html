@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>GEHALTSRECHNER BEAMTE | Bundesbeamte A3 bis A16 | Nettogehalt</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Gehaltsrechner öffentlicher Dienst. Berechnung des Nettogehalts nach der Besoldungstabelle A. Familienzuschlag und Stellenzulage. Vollzeit oder Teilzeit.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="jahressteuer.js"></script>
+<script type="text/javascript" async src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var ARBGRENZ;
+var STKL;
+var PV23=0;
+var SOLZ=0;
+var STEUER=0;
+var JBRUTTO=0;
+var KFB=0;
+var detailflag="false";
+
+
+
+/* Bund ab 1.4.2025 */
+
+var A3  =new Array(0,2788.20,2846.21,2904.25,2950.96,2997.67,3044.39,3091.11,3137.81);
+var A4  =new Array(0,2842.01,2911.35,2980.70,3035.89,3091.11,3146.32,3201.51,3252.49);
+var A5  =new Array(0,2861.79,2948.13,3017.48,3085.45,3153.42,3222.78,3290.69,3357.24);
+var A6  =new Array(0,2918.40,3018.93,3120.82,3198.68,3279.38,3357.24,3443.56,3518.59);
+var A7  =new Array(0,3052.89,3142.09,3259.59,3379.86,3497.35,3616.27,3705.46,3794.62);
+var A8  =new Array(0,3217.09,3324.69,3476.12,3629.03,3781.88,3888.04,3995.62,4101.79);
+var A9  =new Array(0,3454.89,3561.06,3728.11,3897.95,4064.96,4178.50,4296.61,4411.80);
+var A10  =new Array(0,3682.78,3828.58,4039.52,4251.38,4467.19,4617.38,4767.53,4917.77);
+var A11  =new Array(0,4178.50,4401.57,4623.20,4846.28,4999.37,5152.47,5305.57,5458.71);
+var A12  =new Array(0,4464.29,4728.20,4993.56,5257.45,5441.18,5621.98,5804.24,5989.42);
+var A13  =new Array(0,5197.69,5445.55,5691.96,5939.83,6110.42,6282.50,6453.06,6620.73);
+var A14  =new Array(0,5339.11,5658.42,5979.20,6298.51,6518.66,6740.33,6960.46,7182.11);
+var A15  =new Array(0,6477.85,6766.56,6986.72,7206.91,7427.06,7645.77,7864.49,8081.71);
+var A16  =new Array(0,7123.78,7459.16,7712.84,7966.56,8218.79,8473.97,8727.66,8978.48);
+
+var famz0=0;
+var famz1=171.27
+
+var famz2=317.65
+var famz3=146.38
+var famz4=456.06
+
+
+
+
+
+
+
+/*********************************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/*********************************************************************************************/
+
+
+
+/*********************************************************************************************/
+function teilzeit()
+{
+if (document.rechner.auswahl[0].checked)document.getElementById("vt").style.display="none";else document.getElementById("vt").style.display="";
+clear_ergebnis();
+}
+
+/*********************************************************************************************/
+
+
+
+
+/*********************************************************************************************/
+function clear_ergebnis()
+{
+for (i=11;i<=18;i++)document.rechner[i].value="";
+}
+/*********************************************************************************************/
+
+
+/*********************************************************************************************/
+function berechne()
+{
+taz=auslesen(document.rechner.taz.value);document.rechner.taz.value=taz.toFixed(2);
+waz=auslesen(document.rechner.waz.value);document.rechner.waz.value=waz.toFixed(2);
+if (taz>waz){alert("Die Arbeitszeit bei Teilzeit muss kleiner sein als die Arbeitszeit bei Vollzeit!");document.rechner.taz.focus();return}
+
+
+
+tzfaktor=taz/waz
+if (document.rechner.auswahl[0].checked)tzfaktor=1;
+
+amtszulage=auslesen(document.rechner.amtszulage.value);
+document.rechner.amtszulage.value=amtszulage.toFixed(2);
+
+
+amtszulage=amtszulage*tzfaktor;
+document.rechner.amtszulage1.value=amtszulage.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+	switch( parseFloat(document.rechner.gruppeA.value))
+		{
+		case 2: grundgehalt=A2[parseFloat(document.rechner.stufe.value)] ;break;
+		case 3: grundgehalt=A3[parseFloat(document.rechner.stufe.value)] ;break;
+		case 4: grundgehalt=A4[parseFloat(document.rechner.stufe.value)] ;break;
+		case 5: grundgehalt=A5[parseFloat(document.rechner.stufe.value)];break;
+		case 6: grundgehalt=A6[parseFloat(document.rechner.stufe.value)];break;
+		case 7: grundgehalt=A7[parseFloat(document.rechner.stufe.value)] ;break;
+		case 8: grundgehalt=A8[parseFloat(document.rechner.stufe.value)] ;break;
+		case 9: grundgehalt=A9[parseFloat(document.rechner.stufe.value)];break;
+		case 10: grundgehalt=A10[parseFloat(document.rechner.stufe.value)];break;
+		case 11: grundgehalt=A11[parseFloat(document.rechner.stufe.value)] ;break;
+		case 12: grundgehalt=A12[parseFloat(document.rechner.stufe.value)] ;break;
+		case 13: grundgehalt=A13[parseFloat(document.rechner.stufe.value)] ;break;
+		case 14: grundgehalt=A14[parseFloat(document.rechner.stufe.value)] ;break;
+		case 15: grundgehalt=A15[parseFloat(document.rechner.stufe.value)] ;break;
+		case 16: grundgehalt=A16[parseFloat(document.rechner.stufe.value)] ;break;
+		}
+
+grundgehalt=grundgehalt*tzfaktor;
+document.rechner.grundgehalt.value=grundgehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.rechner.status.selectedIndex==0)famz=famz0;
+if (document.rechner.status.selectedIndex==1)famz=famz1;
+if (document.rechner.status.selectedIndex==2)famz=famz2;
+if (document.rechner.status.selectedIndex==3)famz=famz2+famz3;
+if (document.rechner.status.selectedIndex==4)famz=famz2+famz3+famz4;
+if (document.rechner.status.selectedIndex==5)famz=famz2+famz3+2*famz4;
+if (document.rechner.status.selectedIndex==6)famz=famz2+famz3+3*famz4;
+if (document.rechner.status.selectedIndex==7)famz=famz2+famz3+4*famz4;
+
+
+famz=famz*tzfaktor;
+
+document.rechner.famz_a.value=famz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+monatsbrutto=grundgehalt+famz+amtszulage;
+document.rechner.monatsbrutto.value=monatsbrutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+ZKF=0;
+STKL=document.rechner.selectstkl.selectedIndex +1;
+BULAND=4;
+HFB=0;
+
+if (STKL==1)VSP=1900;
+if (STKL==2){VSP=1900;}
+if (STKL==3)VSP=3000;
+if (STKL==4)VSP=1900;
+
+JBRUTTO=12*monatsbrutto;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+
+/* Steuer */
+ZVE = JBRUTTO-1036-VSP-HFB;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+document.rechner.lohnsteuer.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Kirchensteuer */
+
+kist=STEUER*parseFloat(document.rechner.kirchensteuer.value);
+kist=Math.floor(100*kist)/100;
+document.rechner.kist.value=kist.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Steuer für Soli (mit Kinderfreibetrag) */
+ZVE = JBRUTTO-1036-VSP-KFB-HFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+SOLZ=Math.floor(100*SOLZ)/100;
+document.rechner.soli.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.rechner.netto.value=(monatsbrutto-STEUER-SOLZ-kist).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Familienzuschlag Ausgabe im Text */
+document.rechner.famz_text1.value=famz1+" "+String.fromCharCode(8364)+" ";
+document.rechner.famz_text2.value=famz2+" "+String.fromCharCode(8364)+" ";
+document.rechner.famz_text3.value=famz3+" "+String.fromCharCode(8364)+" ";
+document.rechner.famz_text4.value=famz4+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+document.rechner[3].value=document.rechner[3].value.replace(".",",");
+document.rechner[8].value=document.rechner[8].value.replace(".",",");
+document.rechner[9].value=document.rechner[9].value.replace(".",",");
+
+
+for (i=11;i<=31;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+/*********************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Besoldung Bundesbeamte, Gehaltsrechner</h1>
+Sie sind Bundesbeamter in der Besoldungsgruppe A3 bis A16. Welche Bruttobezüge erhalten Sie bei einer Änderung des Familienstatus oder bei einer Umgruppierung? Wie entwickelt sich Ihr Einkommen bei einer Beförderung? Welches Nettogehalt haben Sie bei Teilzeit?
+<br>
+Basis des Gehaltsrechners ist die <b>Besoldungtabelle des Bundes</b>, Besoldungsgruppe A, gültig ab <b>1.&nbsp;April&nbsp;2025</b>. Die Steuerberechnung erfolgt nach der aktuellen Einkommensteuertabelle.
+
+
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Gehaltsrechner Beamte <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<table width="100%"><tr><td width="50%">Besoldungsgruppe</td><td>Stufe</td></tr></table>
+<select class="eingabe2"  style="float:left;margin-right:3px;" name="gruppeA" size="1" onChange="clear_ergebnis()">
+<option value="3">A 3&nbsp;</option>ion>
+<option value="4">A 4&nbsp;</option>ion>
+<option value="5">A 5&nbsp;</option>ion>
+<option value="6">A 6&nbsp;</option>ion>
+<option value="7">A 7&nbsp;</option>ion>
+<option value="8" selected>A 8&nbsp;</option>ion>
+<option value="9">A 9&nbsp;</option>ion>
+<option value="10">A 10&nbsp;</option>ion>
+<option value="11">A 11&nbsp;</option>ion>
+<option value="12">A 12&nbsp;</option>ion>
+<option value="13">A 13&nbsp;</option>ion>
+<option value="14">A 14&nbsp;</option>ion>
+<option value="15">A 15&nbsp;</option>ion>
+<option value="16">A 16&nbsp;</option>ion>
+</select>
+
+<select class="eingabe2" name="stufe" size="1"  onChange="clear_ergebnis()"><option value="1">1&nbsp;</option>ion><option value="2">2&nbsp;</option>ion><option value="3">3&nbsp;</option>ion><option value="4">4&nbsp;</option>ion><option value="5">5&nbsp;</option>ion><option value="6">6&nbsp;</option>ion><option value="7">7&nbsp;</option>ion><option value="8" selected="selected">8&nbsp;</option>ion></select><br>
+
+
+Familienstand<br>
+<select class="eingabe" name="status" size="1"  onClick="clear_ergebnis()">
+<option>ledig&nbsp;</option>ion>
+<option selected="selected">verheiratet&nbsp;</option>ion>
+<option>verheiratet, 1 Kind&nbsp;</option>ion>
+<option>verheiratet, 2 Kinder&nbsp;</option>ion>
+<option>verheiratet, 3 Kinder&nbsp;</option>ion>
+<option>verheiratet, 4 Kinder&nbsp;</option>ion>
+<option>verheiratet, 5 Kinder&nbsp;</option>ion>
+<option>verheiratet, 6 Kinder&nbsp;</option>ion>
+</select><br>
+
+Stellen- und Amtszulage<br>
+<table class="tt"><tr><td><input class="td1" name="amtszulage" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Lohnsteuerklasse<br>
+<select class="eingabe" style="padding-right:10px;" name="selectstkl" size="1" onclick="clear_ergebnis()"><option value="1">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3" selected="selected">III&nbsp;</option><option value="4">IV&nbsp;</option><option value="5">V&nbsp;</option>
+</select><br>
+
+Kirchensteuer<br>
+<select  class="eingabe" name="kirchensteuer" size="1"  onClick="clear_ergebnis()"><option selected value="0">keine&nbsp;</option>ion><option value="0.08">8%&nbsp;</option>ion><option value="0.09">9%&nbsp;</option>ion></select><br>
+
+<br>
+<div style="font-size:17px;">
+<input type="radio" name="auswahl" checked  onClick="teilzeit();"> Vollzeit  &nbsp;&nbsp; <input type="radio" name="auswahl" onClick="teilzeit();"> Teilzeit<br>
+</div>
+<br>
+
+<div id="vt"  style="border:solid 1px #999;padding:10px;display:none;border-radius:6px;background:#FFF" class="rechner_text">
+Regelarbeitszeit<br>
+<table class="tt"><tr><td><input class="td1" name="waz" value="40.0" onClick="clear_ergebnis()"></td><td class="td2">Stunden&nbsp;/&nbsp;Woche</td></tr></table>
+Teilzeit<br>
+<table class="tt"><tr><td><input class="td1" name="taz" value="20.0" onClick="clear_ergebnis()"></td><td class="td2">Stunden&nbsp;/&nbsp;Woche</td></tr></table>
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Grundgehalt<br>
+<input class="ausgabe" name="grundgehalt" value="" readonly><br>
+
+<div id="detail" style="display:block;">
+
+Familienzuschlag<br>
+<input class="ausgabe" name="famz_a" value="" readonly><br>
+Stellen- und Amtszulage<br>
+<input class="ausgabe" name="amtszulage1" value="" readonly><br>
+Monatsbrutto<br>
+<input class="ausgabe" style="font-weight:bold;" name="monatsbrutto" value="" readonly><br>
+
+Lohnsteuer<br>
+<input class="ausgabe" name="lohnsteuer" value="" readonly><br>
+Soli<br>
+<input class="ausgabe" name="soli" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe" name="kist" value="" readonly><br>
+</div>
+
+<b>Nettogehalt</b><br>
+<input class="ausgabe_b" name="netto" value="" readonly><br>
+
+<!--br>
+<input type="button" class="button" style="width:99%" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()"-->
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<br>
+<b>Ansehen:</b> <a href="gehaltsrechner_beamte_2026.html">Referentenentwurf</a>. Besoldungsänderung zum  1.Mai 2026. Noch nicht rechtsgültig. (Bundestag, Bundesrat).
+
+
+
+<div id="text">
+
+<h2>Hinweis</h2>
+Vom gesetzlichen Nettogehalt muss noch der Beitrag zur Kranken- und Pflegeversicherung abgezogen werden!
+<p>
+<b>Stellen- und Amtszulagen</b> müssen manuell eingetragen werden! Nicht berücksichtigt ist auch die Erhöhung des Grundgehalts in den Besoldungsgruppen A 5 und A 6 für Beamte des mittleren Dienstes (23,51&nbsp;&euro;) und in den Besoldungsgruppen A 9 und A 10 für Beamte des gehobenen Dienstes (10,26&nbsp;&euro;).
+
+
+
+<h2>Weitere Rechner, Bundesbeamte</h2>
+<a href="pensionsrechner.html">Pensionsrechner</a>: Bezüge (brutto, netto) nach Erreichen der Altersgrenze oder bei Dienstunfähigkeit.
+<br>
+<a href="altersteilzeit_beamte.html">Altersteilzeit</a>: Altersteilzeit der Besoldungsgruppen A3 bis A16.
+
+<h2>Familienzuschlag</h2>
+Der Familienzuschlag beträgt für Verheiratete<input class="ausgabe_nl" size="6" name="famz_text1"><br>
+Für Verheiratete mit einem Kind<input class="ausgabe_nl" size="6" name="famz_text2"><br>
+Für das zweite zu berücksichtigende Kind eine Erhöhung um<input class="ausgabe_nl" size="6" name="famz_text3"> <br>
+Für das dritte und jedes weitere zu berücksichtigende Kind eine Erhöhung um<input class="ausgabe_nl" size="6" name="famz_text4">
+
+<h2>Zulagen, Auszug</h2>
+<b>Polizeizulage</b>
+<br>
+Die Zulage beträgt nach einer Dienstzeit von einem Jahr: 66,87&nbsp;&euro;, von zwei Jahren: 187,25&nbsp;&euro;.
+<p>
+<b>Feuerwehrzulage</b>
+<br>
+Die Zulage beträgt nach einer Dienstzeit von einem Jahr: 93,62&nbsp;&euro;, von zwei Jahren: 133,75&nbsp;&euro;.
+<p>
+<b>Dienst zu ungünstigen Zeiten</b>
+<br>
+Eine Zulage von  5,44&nbsp;&euro; gibt es 
+<ul>
+<li>an Sonntagen und gesetzlichen Wochenfeiertagen</li>
+<li>an Samstagen vor Ostern und Pfingsten nach 12 Uhr</li>
+<li>am 24. und 31. Dezember jeden Jahres nach 12 Uhr, wenn diese Tage nicht auf einen Sonntag fallen
+</ul>
+<p>
+An den übrigen Samstagen in der Zeit zwischen 13 Uhr und 20 Uhr: 2,56&nbsp;&euro;. 
+<br>
+In der Zeit zwischen 20 Uhr und 6 Uhr: 1,29&nbsp;&euro;.
+
+<h2>Teilzeit</h2>
+Das Bundesbesoldungsgesetz regelt auch die Besoldung bei Teilzeitbeschäftigung <a href="https://www.gesetze-im-internet.de/bbesg/BJNR011740975.html" target="_blank">&sect;6&nbsp;BBesG</a>.
+Bei Teilzeitbeschäftigung werden die Dienstbezüge und die Anwärterbezüge im gleichen Verhältnis wie die Arbeitszeit gekürzt.
+<br>
+
+Auch Zulagen und Vergütungen in festen Monatsbeträgen stehen teilzeitbeschäftigten Besoldungsempfängern grundsätzlich nur anteilig zu. 
+<br>
+Dieser Proportionalitätsgrundsatz gilt auch, wenn die Zulage unabhängig vom konkreten Arbeits- und Zeitaufwand gewährt wird, z.B. Stellenzulagen. 
+
+<h2>Grundzüge des Besoldungsrechts <span style="font-weight:normal">(Auszug&nbsp;Wikipedia)</span></h2>
+Die Besoldung wird im Bundesbesoldungsgesetz bzw. Landesbesoldungsgesetz geregelt und richtet sich nach der Besoldungsordnung, der Besoldungsgruppe und innerhalb der Besoldungsgruppe nach der Erfahrungsstufe oder der Dienstaltersstufe, außerdem nach dem Familienstand und der Zahl der kindergeldberechtigten Kinder (Familienzuschlag). Gegebenenfalls kommen auch noch andere Zulagen (Stellenzulagen, Amtszulagen u. Ä.) hinzu. Bei der Bemessung des Bruttogehalts werden Sachbezüge des Besoldungsempfängers wirtschaftlich berücksichtigt (§ 10 BBesG).
+
+Im Bereich des Bundesbesoldungsgesetzes erfolgt der Stufenaufstieg grundsätzlich wie folgt (§ 27 Abs. 3 Satz 1 BBesG):
+<p>
+<table class="tabelle"><tr>
+<th>Stufe</th><th>Dienstjahr</th><th>Aufstieg nach</th></tr><tr>
+<td>1</td><td>1-2</td><td>2 Jahren</td></tr><tr>
+<td>2</td><td>3-5</td><td>3 Jahren</td></tr><tr>
+<td>3</td><td>6-9</td><td>3 Jahren</td></tr><tr>
+<td>4</td><td>10-12</td><td>3 Jahren</td></tr><tr>
+<td>5</td><td>13-16</td><td>4 Jahren</td></tr><tr>
+<td>6</td><td>17-20</td><td>4 Jahren</td></tr><tr>
+<td>7</td><td>21-24</td><td>4 Jahren</td></tr><tr>
+<td>8</td><td>ab 25</td><td>-</td>
+</tr></table>
+<p>
+Die Besoldung der Beamten, Soldaten und Richter richtet sich in Deutschland nach den Bundesbesoldungsordnungen bzw. den vergleichbar aufgebauten Landesbesoldungsordnungen. 
+<p>
+Info: <a href="https://oeffentlicher-dienst.info/beamte/bund" target="_blank">Besoldungstabellen</a>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

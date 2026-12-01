@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>HYPOTHEKENRECHNER | Hypothekendarlehen berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Der Hypothekenrechner ermöglicht Berechnungen zu Hypothekendarlehen unter Berücksichtigung jährlicher Sondertilgung und Zinsanpassungen und liefert einen detaillierten Tilgungsplan.">
+<meta name="keywords" content="Hypothekenrechner , Hypothekendarlehen, Berechnung, Darlehen, Tilgungsplan, Sondertilgung">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/hypothek.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var restschuld=new Array();
+var restsumme=new Array();
+var detailflag="false";
+var tabelle="false";
+
+
+/******************************************************************************/
+
+function clear_ergebnis()
+{
+
+for (i=11;i<=16;i++)document.hyporechner[i].value="";
+if (document.hyporechner.sz.checked)document.getElementById("sondertilgung").style.display="block";else document.getElementById("sondertilgung").style.display="none";
+if (document.hyporechner.ta.checked)
+{
+document.getElementById("tilgunganpassung").style.display="block";
+document.getElementById("ml2").style.display="block";
+}
+else 
+{
+document.getElementById("tilgunganpassung").style.display="none";
+document.getElementById("ml2").style.display="none";
+}
+
+
+tabelle="false";
+for (i=1;i<=30;i++)document.getElementById("tilgungsplan").deleteRow(1);
+}
+
+/******************************************************************************/
+
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+
+/******************************************************************************/
+
+function berechne()
+{
+
+if(document.hyporechner.tilgung.value <= 0)
+{
+alert("Tilgungsfreie Darlehen werden mit diesem Hypothekenrechner nicht berechnet!");
+document.hyporechner.tilgung.focus();
+return;
+}
+
+if(document.hyporechner.tilgung.value >= 50)
+{
+alert("Geben Sie einen realistischen Tilgungssatz unter 50% ein!");
+document.hyporechner.tilgung.focus();
+return;
+}
+
+darlehen=auslesen(document.hyporechner.darlehen.value);
+document.hyporechner.darlehen.value=darlehen;
+
+zinssatz=auslesen(document.hyporechner.zinssatz.value);document.hyporechner.zinssatz.value=zinssatz.toFixed(2);
+zinssatz=zinssatz/100;if(zinssatz<=0)zinssatz=0.000000001;
+tilgung=auslesen(document.hyporechner.tilgung.value);document.hyporechner.tilgung.value=tilgung.toFixed(2);
+tilgung=tilgung/100;
+
+tilgunganpassung=auslesen(document.hyporechner.tilgunganpassung.value);document.hyporechner.tilgunganpassung.value=tilgunganpassung.toFixed(2);
+if (document.hyporechner.ta.checked==false)tilgunganpassung=parseFloat(document.hyporechner.tilgung.value);
+tilgunganpassung=tilgunganpassung/100;
+
+tap=document.hyporechner.tap_jahr.selectedIndex+2;
+
+sondertilgung=Math.abs(auslesen(document.hyporechner.sondertilgung.value));document.hyporechner.sondertilgung.value=sondertilgung.toFixed(2);
+if (document.hyporechner.sz.checked==false)sondertilgung=0;
+
+
+var sondertilgung_jahr=document.hyporechner.sondertilgung_jahr.selectedIndex;
+zinsbindung=parseFloat(document.hyporechner.zinsbindung.selectedIndex+5);
+
+if (sondertilgung>10)
+	{
+	alert("Geben Sie für die Sondertilgung einen realistischen Wert zwischen 0 und 10% ein!");
+	document.hyporechner.sondertilgung.focus();
+	return;
+	}
+
+sondertilgung=darlehen*sondertilgung/100;
+document.hyporechner.sondertilgung_wert.value=sondertilgung.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+monatslast=(zinssatz+tilgung)*darlehen/12;
+document.hyporechner.monatslast.value=monatslast.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+monatslast2=(zinssatz+tilgunganpassung)*darlehen/12;
+document.hyporechner.monatslast2.value=monatslast2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+jahr=1;
+saldo=darlehen;
+aufwand=0;
+
+
+do
+	{
+	jahreszinsen=0;
+	jahrestilgung=0;
+	
+	for (m=1;m<=12;m++)
+		{
+			zinsen=saldo*zinssatz/12
+			if (jahr>=tap)tilgung=monatslast2-zinsen;else tilgung=monatslast-zinsen;
+			saldo=saldo-tilgung;
+			jahreszinsen=jahreszinsen+zinsen;
+			jahrestilgung=jahrestilgung+tilgung;
+		}
+
+		if (jahr>sondertilgung_jahr)
+		{
+			jahrestilgung=jahrestilgung+sondertilgung;
+			saldo=saldo-sondertilgung;
+		}
+
+		saldo=Math.round(saldo);
+		jahreszinsen=Math.round(jahreszinsen);
+		jahrestilgung=Math.round(jahrestilgung);
+
+	
+/* Korrektur letzte Zeile, wenn Saldo negativ wird */
+		if (saldo>0)tx=saldo;
+		if (saldo<0){jahrestilgung=tx;saldo=0}
+/***************************************************/
+
+		z=jahreszinsen;
+		if (z<0)jahreszinsen=Math.round(tx*zinssatz);		
+
+		if (tabelle=="false")appendTR();
+		aufwand=aufwand+jahreszinsen+jahrestilgung
+		if (saldo<=0)break;
+		jahr=jahr+1;
+}
+while (jahr<=zinsbindung)
+
+
+if (saldo<0)saldo=0;document.hyporechner.restschuld_za.value=Math.round(saldo)+" "+String.fromCharCode(8364)+" ";
+document.hyporechner.aufwand.value=aufwand.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/**********************************************************************************************/
+/* Laufzeit ermitteln */
+
+
+saldo=darlehen;
+var j=1;
+var m=1;
+do
+	{
+	jahreszinsen=0;jahrestilgung=0;
+
+	m=m+1
+	zinsen=saldo*zinssatz/12
+	if (j>=tap)tilgung=monatslast2-zinsen;else tilgung=monatslast-zinsen;
+
+	if (m%12==0)
+		{
+		if(j>sondertilgung_jahr)tilgung=tilgung+sondertilgung;
+		j=j+1
+
+		}
+
+	saldo=saldo-tilgung;
+	}
+
+while (saldo>=0)
+
+/***********************************************************************************************/
+
+document.hyporechner.laufzeit_ende.value=(m/12).toFixed(1)+" Jahre "
+
+
+/* Punkt in Komma wandeln */
+
+
+
+document.hyporechner[1].value=document.hyporechner[1].value.replace(".",",");
+document.hyporechner[2].value=document.hyporechner[2].value.replace(".",",");
+document.hyporechner[6].value=document.hyporechner[6].value.replace(".",",");
+document.hyporechner[9].value=document.hyporechner[9].value.replace(".",",");
+
+
+for (i=11;i<=16;i++)document.hyporechner[i].value=document.hyporechner[i].value.replace(".",",");
+tabelle="true";
+
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.hyporechner.detailbutton.value="Tilgungsplan ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.hyporechner.detailbutton.value="Tilgungsplan anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+
+function appendTR(){
+
+var TR="";
+var TD="";
+
+
+
+  TR = document.createElement("tr");
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahr;
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahreszinsen+" "+String.fromCharCode(8364);
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahrestilgung+" "+String.fromCharCode(8364);
+
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = saldo+" "+String.fromCharCode(8364);
+
+  // Neue Tabellenzelle an Zeile "anhängen"
+  TR.appendChild(TD);
+  // Neue Zeile in Tabelle "einhängen"
+  document.getElementById("tilgungsplan").appendChild(TR);
+
+}
+
+// -->
+</script>
+
+<style type="text/css">
+<!--
+#tilgungsplan td{font-size:18px;background:#FFF;border-bottom:solid 1px #999;text-align:center}
+
+/*
+#tilgungsplan {background:#CCC;text-align:center}
+*/
+file:///home/norbert/homepage/hypothek.html
+-->
+</style>
+
+</head>
+
+<body onload="berechne()">
+<form name="hyporechner" action="">
+
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Hypothekenrechner, Tilgungsplan</h1>
+<div id="kopftext">
+Der Hypothekenrechner ermöglicht Berechnungen zu Hypothekendarlehen unter Berücksichtigung jährlicher Sondertilgung und Zinsanpassungen und liefert einen detaillierten Tilgungsplan.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Hypothekenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Darlehen<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="darlehen" value="270000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Sollzinssatz pro Jahr<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="2,15" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Anfangstilgung<br>
+<table class="tt"><tr><td><input class="td1" name="tilgung" value="1,7" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+Sollzinsbindung<br>
+<select class="eingabe" name="zinsbindung" onChange="clear_ergebnis()">
+<option>5 Jahre&nbsp;</option>
+<option>6 Jahre&nbsp;</option>
+<option>7 Jahre&nbsp;</option>
+<option>8 Jahre&nbsp;</option>
+<option>9 Jahre&nbsp;</option>
+<option>10 Jahre&nbsp;</option>
+<option>11 Jahre&nbsp;</option>
+<option>12 Jahre&nbsp;</option>
+<option>13 Jahre&nbsp;</option>
+<option>14 Jahre&nbsp;</option>
+<option selected="selected">15 Jahre&nbsp;</option>
+<option>16 Jahre&nbsp;</option>
+<option>17 Jahre&nbsp;</option>
+<option>18 Jahre&nbsp;</option>
+<option>19 Jahre&nbsp;</option>
+<option>20 Jahre&nbsp;</option>
+<option>21 Jahre&nbsp;</option>
+<option>22 Jahre&nbsp;</option>
+<option>23 Jahre&nbsp;</option>
+<option>24 Jahre&nbsp;</option>
+<option>25 Jahre&nbsp;</option>
+<option>26 Jahre&nbsp;</option>
+<option>27 Jahre&nbsp;</option>
+<option>28 Jahre&nbsp;</option>
+<option>29 Jahre&nbsp;</option>
+<option>30 Jahre&nbsp;</option>
+</select>
+
+<p>
+<div style="border:solid 1px #999;padding:10px;border-radius:6px;background:#FFF">
+
+<table width="100%"><tr>
+<td class="checkborder" style="border-bottom:none">J&auml;hrliche Sondertilgung</td>
+<td class="checkborder" style="border-bottom:none" align="right"><input name="sz" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<div id="sondertilgung" style="display:none">
+<select class="eingabe2" style="float:left;margin-right:3px" name="sondertilgung_jahr" onChange="clear_ergebnis()">
+<option>ab dem 1.Jahr&nbsp;</option>
+<option selected>ab dem 2.Jahr&nbsp;</option>
+<option>ab dem 3.Jahr&nbsp;</option>
+<option>ab dem 4.Jahr&nbsp;</option>
+<option>ab dem 5.Jahr&nbsp;</option>
+</select>
+<table class="eingabe2"  style=""><tr><td><input class="td1" name="sondertilgung" value="5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+</div>
+<table width="100%"><tr>
+<td class="checkborder" style="border-bottom:none">Tilgungsänderung in der Laufzeit</td>
+<td class="checkborder" style="border-bottom:none" align="right"><input name="ta" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+<div id="tilgunganpassung" style="display:none">
+
+<select class="eingabe2"  style="float:left;margin-right:3px" name="tap_jahr" onChange="clear_ergebnis()">
+<option>ab dem 2.Jahr&nbsp;</option>
+<option>ab dem 3.Jahr&nbsp;</option>
+<option>ab dem 4.Jahr&nbsp;</option>
+<option>ab dem 5.Jahr&nbsp;</option>
+<option selected>ab dem 6.Jahr&nbsp;</option>
+<option>ab dem 7.Jahr&nbsp;</option>
+<option>ab dem 8.Jahr&nbsp;</option>
+<option>ab dem 9.Jahr&nbsp;</option>
+<option>ab dem 10.Jahr&nbsp;</option>
+<option>ab dem 11.Jahr&nbsp;</option>
+<option>ab dem 12.Jahr&nbsp;</option>
+<option>ab dem 13.Jahr&nbsp;</option>
+<option>ab dem 14.Jahr&nbsp;</option>
+<option>ab dem 15.Jahr&nbsp;</option>
+</select>
+<table class="eingabe2" ><tr><td><input class="td1" name="tilgunganpassung" value="3" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+</div>
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onclick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Monatliche Rate<br>
+<input class="ausgabe_b" name="monatslast" value="0" readonly>
+
+<div id="ml2" style="display:none">
+Monatliche Rate nach Tilgungsänderung<br>
+<input class="ausgabe_b" name="monatslast2" value="0" readonly>
+</div>
+<br><br>
+J&auml;hrliche Sondertilgung<br>
+<input class="ausgabe" name="sondertilgung_wert" value="0" readonly><br>
+Aufwand bis Zinsbindungsfrist<br>
+<input class="ausgabe" name="aufwand" value="0" readonly><br>
+
+Restschuld nach Zinsbindungsfrist<br>
+<input class="ausgabe" name="restschuld_za" value="0" readonly><br>
+<br><br>
+
+Laufzeit des Darlehens bis zur vollst&auml;ndigen<br> 
+Tilgung bei Sollzinssatz<br>
+<input class="ausgabe" name="laufzeit_ende" value="0" readonly><br>
+
+<center><input type="button" class="button" id="detailbutton" name="detail" value="Tilgungsplan anzeigen!" onclick="detail_anzeigen()"></center>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten">
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<!--div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div-->
+
+
+<div id="detail" style="display:none;">
+<p>
+<table border="0" bgcolor="#FFF" cellpadding="0px" cellspacing="3" style="width:100%;max-width:500px">
+	<tbody id="tilgungsplan">
+	    	<tr valign="top" style="font-weight:bold;">
+	      		<td align="left" width="30px">&nbsp;Jahr&nbsp;</td><td>Zinsen</td><td>Tilgung</td><td>Restschuld</td>
+	    	</tr>
+    	</tbody>
+</table>
+
+
+</div> <!-- Ende Detail -->
+
+
+<div id="text">
+
+<h2>Hypothekenvergleich</h2>
+Der Kauf eines Hauses oder einer Eigentumswohnung sollte sehr gut überlegt sein. Es ist eine Entscheidung, die Sie über einen langen Zeitraum finanziell bindet. Wenn Sie die Immobilie nur mit Eigengeld finanzieren können, brauchen Sie nicht weiter zu lesen&nbsp;;-)
+<br>
+Die entscheidenden Parameter bei einer Kreditaufnahme sind Zinssatz, Tilgungssatz, Laufzeit des Darlehens und mögliche Sondertilgung.
+<br> 
+Der Zeitraum bis zur vollständigen Tilgung und die Gesamtkosten sind die entscheidenden Größen.
+<br>
+Mein <a href="hypothekenvergleich.html" style="font-weight:bold">Rechner zum Hypothekenvergleich</a> ist das optimale Hilfsmittel.
+Sie können die Wirkung von Zinssatz, Tilgungssatz und Sondertilgung vergleichen und sind dann bei einem Gespräch mit den Banken gut vorbereitet.
+
+
+<h2>Grundsätzliches</h2>
+Mit dem Hypothekenrechner können Sie alle Berechnungen durchführen und sehen sofort mit welcher Belastung Sie rechnen müssen.
+Die monatliche Belastung durch Zinsen und Tilgung bei einer gewählten  Vertragslaufzeit zeigt Ihnen die Bank und fast jeder Rechner im Internet an.
+Wichtig ist aber für Sie die Zeit bis zu vollständigen Tilgung und die Gesamtkosten.
+<br>
+Tilgungssatz und Laufzeit sind die entscheidenden Größen für eine Planung.
+Mit meinem Rechner können Sie den Tilgungsatz nach einer bestimmten Zeit verändern und auch <i>(wenn das Geld reicht)</i> eine jährliche Sondertilgung (max. 5%) leisten.
+<p>
+Ein Darlehensvertrag sollt flexibel sein. Ein solcher Vertrag läuft über einen langen Zeitraum und es ist nicht vorhersehbar wie sich die Lebensumstände und die finanzielle Leistungsfähigkeit des Kreditnehmers entwickeln. Ein ausreichender Spielraum bei <b>Sondertilgung</b> und <b>Tilgungsrate</b> sollte vertraglich mit der Bank vereinbart werden.
+
+
+
+<h2>Sondertilgung</h2>
+Sondertilgungen sollten gebührenfrei sein. M&ouml;glich ist die Eingabe von j&auml;hrlichen Sonderzahlungen bis 10% des Darlehensbetrags. Die Sonderzahlung k&ouml;nnen Sie, abh&auml;ngig von den finanziellen M&ouml;glichkeiten, leisten oder auch nicht.
+Die Zahlung kann <b>einmal j&auml;hrlich</b> zu einem beliebigen Zeitpunkt erfolgen.
+<br>
+Da, aus eigener Erfahrung, das Geld am Anfang etwas knapp sein kann, bietet mein Rechner die Option den Beginn der Sonderzahlungen um maximal fünf Jahre zu verschieben.
+
+
+<h2>Tilgungssatz ändern</h2>
+Im Vertrag über ein Immobiliardarlehen meiner Sparkasse findet sich folgender Hinweis. 
+<p> 
+<div class="info">
+Der Darlehensnehmer hat die Möglichkeit innerhalb eines Korridors des Kreditnennbetrages den Tilgungssatz zu wechseln. Ein Wechsel ist maximal einmal im Kalenderjahr möglich. Der Zeitpunkt ist frei wählbar, jedoch 30 Tage vor dem Leistungstermin der Sparkasse mitzuteilen ...
+</div>
+<p>
+Ein wichtiger Vertragsbestandteil!<br>
+Der Tilgungskorridor ist verhandelbar und liegt m.W. bei Sparkassen zwischen 1% und 5%. 
+
+<p>
+Sondertilgungen und Tilgungswechsel haben einen entscheidenden Einfluss auf die Laufzeit. Ich empfehle meinen Besuchern immer ein Immobiliendarlehen spätestens 5 Jahre vor der Verrentung getilgt zu haben. Bei einem Neubau haben Sie nach einiger Zeit einen Kostenüberblick und können eventuell Sondertilgungen leisten. Prüfen Sie mit meinem Rechner die Auswirkung auf die Zeit bis zur vollständigen Tilgung und den Aufwand bis zur Zinsbindungfrist. Eine andere Alternative ist die Erhöhung des Tilgungssatzes. Variieren Sie beide Möglichkeiten und finden Sie die für Sie optimale Lösung.
+<p>
+
+
+<h2>Tilgungsentwicklung</h2>
+Das Verh&auml;ltnis von Zinsbetrag und Tilgungsbetrag &auml;ndert sich mit jeder Zahlung!
+<br>
+Im Tilgungsplan, Spalte &quot;Tilgung&quot;, wird der Tilgungsbetrag f&uuml;r jedes Jahr ausgewiesen. Wenn Sie also umschulden m&uuml;ssen und innerhalb der berechneten Laufzeit bleiben wollen, sollten Sie den neuen Folgekredit, falls der Zinssatz gleich geblieben ist, mit dem Tilgungssatz zu diesem Zeitpunkt abschlie&szlig;en. Der erreichte Tilgungsatz errechnet sich aus dem Sollzinssatz x Tilgungsbetrag / Zinsbetrag (jeweils des Jahres). Lassen Sie sich in diesem Fall nicht durch die Bank von einer kleineren Monatsrate &uuml;berzeugen, denn Sie wollen doch sicherlich m&ouml;glichst fr&uuml;hzeitig schuldenfrei sein! 
+
+<h2>Zinssatz und Laufzeit</h2>
+Ein niedriger Zinssatz verringert zwar den Gesamtaufwand, erh&ouml;ht aber gleichzeitig die Laufzeit des Darlehens bis zur vollst&auml;ndigen Tilgung! 
+Ein geringer Zinssatz ist also im Moment erfreulich, aber die Kosten &uuml;ber den gesamten Zeitraum sind weniger &uuml;berschaubar, weil Kreditinstitute Darlehen in der Regel nur mit zeitbegrenzter Zinsbindung anbieten. Falls Sie dann nach Ablauf Ihrer Vertragsbindung und einer notwendigen Umschuldung in eine Hochzinsphase geraten, verschlechtert sich  trotz des geringen Anfangszinssatzes die Gesamtbilanz. Nutzen Sie die M&ouml;glichkeiten h&ouml;herer Tilgung und Sonderzahlungen um die Kosten zu minimieren!
+<p>
+Mein Hypothekenrechner wurde schon am am 22. April 2005 vom MDR in der Sendung &quot;ein Fall für Escher&quot; genutzt um die Wirkung des Tilgungssatzes auf den Tilgungszeitraum und die Gesamtkosten des Darlehens darzustellen<br>
+
+<h2>Umschuldung</h2>
+Es ist leider kaum bekannt, dass man bei Darlehen nach 10 Jahren ein Sonderk&uuml;ndigungsrecht hat (&sect;489 BGB). Es f&auml;llt dann keine Vorf&auml;lligkeitsentsch&auml;digung mehr an.
+Beachten Sie dabei die Kündigungsfrist von sechs Monaten.
+<br>
+Wenn der aktuelle Zinssatz günstiger ist als der Zinssatz in Ihren Vertrag, kündigen Sie diesen und schlie&szlig;en Sie einen neuen Vertrag mit der <b>gleichen monatlichen Belastung</b> ab. Die Tilgung ist dann erheblich h&ouml;her, die Immobilie ist fr&uuml;her bezahlt und Ihr gesamter Aufwand ist entsprechend niedriger!
+
+
+<h2>Meine Tipps</h2>
+Nutzen Sie meinen unabh&auml;ngigen Hypothekenrechner um die Belastungen auch im Alter zu kalkulieren und vermeiden Sie damit finanzielle Abenteuer. Notfalls ist leider eine Mietwohnung die bessere L&ouml;sung!
+<p>
+Berechnen Sie mit dem Hypothekenrechner die Angebote im Internet und trennen Sie die Spreu vom Weizen! Achten Sie auch auf verborgene Geb&uuml;hren!
+<p>
+Wohneigentum ist neben der gesetzlichen Rente und der Betriebsrente ein elementarer Teil der Altersversorgung.
+Wenn der Zinssatz g&uuml;nstig ist  und Sie es sich wirtschaftlich erlauben k&ouml;nnen, 
+dann variieren Sie den Tilgungssatz um die Hypothek vor dem Erreichen des Rentenalters zu tilgen!
+Der entstehende finanzielle Spielraum durch die fehlende Belastung kann Ihnen ein vorzeitiges Ausscheiden aus 
+dem Arbeitsproze&szlig; erleichtern und die Mindereinnahmen bei Renteneintritt kompensieren!
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

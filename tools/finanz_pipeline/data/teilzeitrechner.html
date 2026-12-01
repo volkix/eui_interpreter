@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>TEILZEITRECHNER | Brutto Netto Rechner | Gehaltsrechner</title>
+<META name="robots" content="index, follow">
+<meta name="keywords" content="Teilzeit Brutto Netto">
+<meta name="description" content="Aktueller Gehaltsrechner. Wieviel bleibt Netto vom Brutto und was bleibt netto bei Teilzeit?">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="expires" content="0">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META http-equiv="Content-Style-Type" content="text/css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/teilzeitrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/* Werte aus Parameterdatei */
+var ARBGRENZ=rv_grenzwert;		
+var KPGRENZ=kv_grenzwert;
+var RV=rv_satz;	
+var PV=pv_satz;	
+var PV23=pvz_satz;
+var ALV=av_satz;
+var KV=kv_satz;	
+var KVZ=kvz_satz;
+var KINDFREI=kinderfreibetrag;
+/****************************/
+		
+var HAUSHALTFREI=1908;
+var KFB=0;
+
+var ZKF;
+var GWV=0;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+
+var SOLZ=0;
+var STEUER=0;
+var JBRUTTO=0;
+var PVS=0;
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=13;i<=35;i++)document.teilzeit_rechner[i].value="";
+
+
+if (document.teilzeit_rechner.kv.checked==false)document.getElementById("zusatzbeitrag").style.display="none";else document.getElementById("zusatzbeitrag").style.display="block";
+
+}
+/***************************************************************************/
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+/********************************************************************************/
+function steuerrechnung()
+{
+
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO,KVFLAG,RVFLAG);
+
+ZVE = JBRUTTO-ZTABFB-VORSORGEFREI;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+
+/* Soli; Steuer mit Kinderfreibetrag */
+ZVE=ZVE-KFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+
+
+JBRUTTO_KV=JBRUTTO;if (JBRUTTO_KV>KPGRENZ)JBRUTTO_KV=KPGRENZ;
+JBRUTTO_RV=JBRUTTO;if (JBRUTTO_RV>ARBGRENZ)JBRUTTO_RV=ARBGRENZ;
+
+/* Sonderfall für Sachsen Erhöhte Pflegeversicherung um 1%*/
+if (document.teilzeit_rechner.bundesland.selectedIndex==13)PVS=0.5;else PVS=0;
+
+
+if (KISTFLAG==1)KIRCHENSTEUER=Math.floor(100*STEUER*KISTEU)/100;else KIRCHENSTEUER=0;
+if (KVFLAG==1)KRANKENVERSICHERUNG=JBRUTTO_KV*(KVZ/2+KV/2)/1200;else KRANKENVERSICHERUNG=0;
+if (RVFLAG==1)RENTENVERSICHERUNG=JBRUTTO_RV*RV/1200/2;else RENTENVERSICHERUNG=0;
+if (RVFLAG==1)ARBEITSLOSENVERSICHERUNG=JBRUTTO_RV*ALV/1200/2;else ARBEITSLOSENVERSICHERUNG=0;
+if (KVFLAG==1)PFLEGEVERSICHERUNG=JBRUTTO_KV*(PV/2+PV23+PVS)/1200;else PFLEGEVERSICHERUNG=0;
+
+
+NETTO=JBRUTTO/12-STEUER-SOLZ-KIRCHENSTEUER-KRANKENVERSICHERUNG-RENTENVERSICHERUNG-ARBEITSLOSENVERSICHERUNG-PFLEGEVERSICHERUNG;
+
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+KVZ=auslesen(document.teilzeit_rechner.kvz.value);
+kvz_satz=KVZ;
+
+
+/**********************************************************************************/
+
+
+wast1=auslesen(document.teilzeit_rechner.wast1.value);document.teilzeit_rechner.wast1.value=wast1;
+wast2=auslesen(document.teilzeit_rechner.wast2.value);
+if (wast2>=wast1)
+{
+alert("Teilzeit ist immer kleiner als Vollzeit.\nKorrigieren Sie die Eingabe!");
+document.teilzeit_rechner.wast2.focus();
+
+return
+}
+
+document.teilzeit_rechner.wast2.value=wast2;
+
+BRUTTO1=auslesen(document.teilzeit_rechner.lohn.value);
+document.teilzeit_rechner.lohn.value=BRUTTO1.toFixed(2);
+document.teilzeit_rechner.lohn2.value=BRUTTO1.toFixed(2)+" "+String.fromCharCode(8364);
+
+BRUTTO2=BRUTTO1*wast2/wast1;
+document.teilzeit_rechner.lohn1.value=BRUTTO2.toFixed(2)+" "+String.fromCharCode(8364);
+
+ZKF=(document.teilzeit_rechner.selectKind.value);
+if (ZKF<0)PV23=pvz_satz;else PV23=0;
+if (ZKF<=0)ZKF=0;
+
+STKL=document.teilzeit_rechner.selectstkl.selectedIndex + 1;
+
+if ((ZKF==0)&&(STKL==2))
+	{
+	alert("Steuerklassse II nur mit Kinderfreibetrag.\n Auswahl im Feld [Kinder] !");
+	document.teilzeit_rechner.selectKind.focus();
+	return;
+	}
+
+if (document.teilzeit_rechner.kist.checked==true)KISTFLAG=1;else KISTFLAG=0;
+if (document.teilzeit_rechner.rv.checked==true)RVFLAG=1;else RVFLAG=0;
+if (document.teilzeit_rechner.kv.checked==true)KVFLAG=1;else KVFLAG=0;
+
+BULAND=document.teilzeit_rechner.bundesland.selectedIndex + 1;
+switch(BULAND)
+	{
+	case 1:KISTEU=0.08;break; /* Baden-Württemberg */
+	case 2:KISTEU=0.08;break; /* Bayern */
+	case 3:KISTEU=0.09;break; /* Berlin-West */
+	case 4:KISTEU=0.09;break; /* Berlin-Ost */	
+	case 5:KISTEU=0.09;break; /* Brandenburg */
+	case 6:KISTEU=0.09;break; /* Bremen */
+	case 7:KISTEU=0.09;break; /* Hamburg */
+	case 8:KISTEU=0.09;break; /* Hessen */
+	case 9:KISTEU=0.09;break; /* Mecklemburg-Vorp. */
+	case 10:KISTEU=0.09;break; /* Niedersachsen */
+	case 11:KISTEU=0.09;break; /* Nordrhein-Westfalen */
+	case 12:KISTEU=0.09;break; /* Rheinland-Pfalz */
+	case 13:KISTEU=0.09;break; /* Saarland */
+	case 14:KISTEU=0.09;break; /* Sachsen */
+	case 15:KISTEU=0.09;break; /* Sachsen-Anhalt */
+	case 16:KISTEU=0.09;break; /* Schleswig-Holstein */
+	case 17:KISTEU=0.09;break; /* Thüringen */
+}
+
+if (KISTFLAG==false)KISTEU=0;
+
+/* Steuerberechnung BRUTTO1 */ 
+JBRUTTO=12*(BRUTTO1);
+steuerrechnung(JBRUTTO)
+NETTO1=NETTO;
+document.teilzeit_rechner.netto_ov.value=NETTO1.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.lohnst1.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.soli1.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.kirchensteuer1.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.krankenversicherung1.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.pflegeversicherung1.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.rentenversicherung1.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.arbeitslosenversicherung1.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.steuer1.value=(STEUER+SOLZ+KIRCHENSTEUER).toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.sozialabgaben1.value=(KRANKENVERSICHERUNG+PFLEGEVERSICHERUNG+RENTENVERSICHERUNG+ARBEITSLOSENVERSICHERUNG).toFixed(2)+" "+String.fromCharCode(8364);
+
+
+
+
+/* Steuerberechnung BRUTTO2 */
+JBRUTTO=12*(BRUTTO2);
+steuerrechnung(JBRUTTO)
+NETTO2=NETTO;
+document.teilzeit_rechner.netto_mv.value=NETTO.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.lohnst2.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.soli2.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.kirchensteuer2.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.krankenversicherung2.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.pflegeversicherung2.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.rentenversicherung2.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.arbeitslosenversicherung2.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.steuer2.value=(STEUER+SOLZ+KIRCHENSTEUER).toFixed(2)+" "+String.fromCharCode(8364);
+document.teilzeit_rechner.sozialabgaben2.value=(KRANKENVERSICHERUNG+PFLEGEVERSICHERUNG+RENTENVERSICHERUNG+ARBEITSLOSENVERSICHERUNG).toFixed(2)+" "+String.fromCharCode(8364);
+
+
+document.teilzeit_rechner.nettoverzicht.value=(NETTO1-NETTO).toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+
+document.teilzeit_rechner[0].value=document.teilzeit_rechner[0].value.replace(".",",");
+document.teilzeit_rechner[7].value=document.teilzeit_rechner[7].value.replace(".",",");
+document.teilzeit_rechner[8].value=document.teilzeit_rechner[8].value.replace(".",",");
+document.teilzeit_rechner[9].value=document.teilzeit_rechner[9].value.replace(".",",");
+
+for (i=13;i<=35;i++)document.teilzeit_rechner[i].value=document.teilzeit_rechner[i].value.replace(".",",");
+
+}
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function modus(m)
+{
+if (m==1)
+	{
+	document.getElementById("dr1").style.display="none";
+	document.getElementById("einfach").style.display="none";
+	document.getElementById("erweitert").style.display="";
+	document.getElementById("detail1").style.display="none";
+	document.getElementById("detail2").style.display="none";
+	}
+	else
+	{
+	document.getElementById("dr1").style.display="";
+	document.getElementById("einfach").style.display="";
+	document.getElementById("erweitert").style.display="none";
+	document.getElementById("detail1").style.display="";
+	document.getElementById("detail2").style.display="";
+	}
+
+}
+/************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+<body onLoad="berechne()">
+<form name="teilzeit_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Teilzeitrechner, Brutto, Netto</h1>
+<div id="kopftext">
+Aktueller Gehaltsrechner. Wieviel bleibt Netto vom Brutto und was bleibt netto bei Teilzeit?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Teilzeitrechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihre Eingabe</div>
+
+
+Bruttomonatsgehalt<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="lohn" value="3000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Steuerklasse<br>
+<select class="eingabe" name="selectstkl" size="1" onChange="clear_ergebnis()"><option value="1">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3" >III&nbsp;</option><option value="4">IV&nbsp;</option><option value="5">V&nbsp;</option><option value="6">VI&nbsp;</option>
+</select>
+
+<div id="dr1" style="display:none">
+
+Kinder<br>
+<select class="eingabe" name="selectKind" size="1" onChange="clear_ergebnis()">
+<option value="-1" selected="selected">nein&nbsp;</option><option value="0">ja&nbsp;</option><option value="0.5">Kinderfreibetrag 0,5&nbsp;</option><option value="1">Kinderfreibetrag 1&nbsp;</option><option value="1.5">Kinderfreibetrag 1,5&nbsp;</option><option value="2">Kinderfreibetrag 2&nbsp;</option><option value="2.5">Kinderfreibetrag 2,5&nbsp;</option><option value="3">Kinderfreibetrag 3&nbsp;</option><option value="3.5">Kinderfreibetrag 3,5&nbsp;</option><option value="4">Kinderfreibetrag 4&nbsp;</option><option value="4.5">Kinderfreibetrag 4,5&nbsp;</option><option value="5">Kinderfreibetrag 5&nbsp;</option><option value="5.5">Kinderfreibetrag 5,5&nbsp;</option><option value="6">Kinderfreibetrag 6&nbsp;</option>
+</select>
+
+Bundesland<br>
+<select class="eingabe"  name="bundesland" size="1" onchange="clear_ergebnis()">
+<option value="01">Baden-W&uuml;rttemberg&nbsp;</option> <option value="02">Bayern&nbsp;</option> <option value="03">Berlin-West&nbsp;</option> <option value="04">Berlin-Ost&nbsp;</option> <option value="05">Brandenburg&nbsp;</option> <option value="06">Bremen&nbsp;</option> <option value="07">Hamburg&nbsp;</option> <option value="08">Hessen&nbsp;</option> <option value="09">Mecklenburg-Vorpom.&nbsp;</option> <option value="10">Niedersachsen&nbsp;</option> <option value="11">Nordrhein-Westfalen&nbsp;</option> <option value="12">Rheinland-Pfalz&nbsp;</option> <option value="13">Saarland&nbsp;</option> <option value="14">Sachsen&nbsp;</option> <option value="15">Sachsen-Anhalt&nbsp;</option> <option value="16">Schleswig-Holstein&nbsp;</option> <option value="17">Th&uuml;ringen&nbsp;</option> 
+</select>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Kirchensteuer</td>
+<td class="checkborder" align="right"><input name="kist" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Rentenversicherung</td>
+<td class="checkborder" align="right"><input name="rv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Gesetzliche Krankenkasse</td>
+<td class="checkborder" align="right"><input name="kv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div id="zusatzbeitrag">
+KV-Zusatzbeitrag<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kvz" value="2.5" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+</div>
+
+</div>
+
+<br><br>
+Wochenarbeitszeit Vollzeit<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="wast1" value="40" onClick="clear_ergebnis()"></td><td class="td2">Stunden</td></tr></table>
+Wochenarbeitszeit Teilzeit</b><br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="wast2" value="32" onClick="clear_ergebnis()"></td><td class="td2">Stunden</td></tr></table>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+<input id="einfach" class="button" style="display:none;background:#DDD;color:#000;font-weight:normal;text-transform:none;" type="button" onclick="modus(1)" value="Rechner einfach">
+<input id="erweitert" class="button"  style="background:#DDD;color:#000;font-weight:normal;text-transform:none;" type="button" onclick="modus(2)" value="Rechner erweitert">
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<table border="0" width="100%" cellpadding="0px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;padding:6px;">Vollzeit</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Teilzeit</td></tr></table>
+<br>
+Bruttomonatsgehalt<br>
+<input class="ausgabe2" name="lohn2" readonly>
+<input class="ausgabe2" name="lohn1" readonly><br>
+
+<div id="detail1" style="display:none">
+
+Lohnsteuer<br>
+<input class="ausgabe2" type="text" name="lohnst1" value="" readonly><input class="ausgabe2" type="text" name="lohnst2" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe2" type="text" name="soli1" value="" readonly><input class="ausgabe2" type="text" name="soli2" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe2" type="text" name="kirchensteuer1" value="" readonly><input class="ausgabe2" type="text" name="kirchensteuer2" value="" readonly><br>
+</div>
+
+Steuer<br>
+<input class="ausgabe2" type="text" name="steuer1" value="" readonly><input class="ausgabe2" type="text" name="steuer2" value="" readonly><br>
+
+
+<div id="detail2" style="display:none">
+Krankenversicherung<br>
+<input class="ausgabe2" type="text" name="krankenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="krankenversicherung2" value="" readonly><br>
+Pflegeversicherung<br>
+<input class="ausgabe2" type="text" name="pflegeversicherung1" value="" readonly><input class="ausgabe2" type="text" name="pflegeversicherung2" value="" readonly><br>
+Rentenversicherung<br>
+<input class="ausgabe2" type="text" name="rentenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="rentenversicherung2" value="" readonly><br>
+Arbeitslosenversicherung<br>
+<input class="ausgabe2" type="text" name="arbeitslosenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="arbeitslosenversicherung2" value="" readonly><br>
+</div>
+
+Sozialgaben<br>
+<input class="ausgabe2" type="text" name="sozialabgaben1" value="" readonly><input class="ausgabe2" type="text" name="sozialabgaben2" value="" readonly><br>
+<b>Netto</b><br>
+<input class="ausgabe2_b" type="text" name="netto_ov" value="" readonly><input class="ausgabe2_b" type="text" name="netto_mv" value="" readonly>
+<p>
+Nettoverzicht bei Teilzeit<br>
+<input class="ausgabe" type="text" name="nettoverzicht" value="" readonly>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<p>
+Berechnen Sie schnell Ihr Nettoeinkommen f&uuml;r das aktuelle Jahr bei Vollzeit und Teilzeit. Welchen Nettoverzicht werden Sie haben?
+<br>
+Die Berechnung ist übersichtlich und konkurrenzlos schnell auf nur einer Seite. Mit der Taste &quot;Rechner ...&quot; können Sie zwischen einfacher und erweiterter Anzeige umschalten.
+
+
+
+<div id="text">
+
+<h2>Netto bei Teilzeit</h2>
+Tragen Sie Ihren Bruttolohn bei Vollzeit in den Rechner ein.
+Stellen Sie dann in die Felder für die Wochenarbeitszeit die normale Arbeitszeit und die bei Teilzeit gew&uuml;nschte Arbeitszeit ein. Der Eingabewert für Teilzeit ist
+automatisch auf den Vollzeitwert begrenzt.
+Nach der Berechnung werden Brutto und Netto zum Vergleich für Vollzeit und Teilzeit nebeneinander angezeigt. Die Abzüge können auf Wunsch angezeigt werden.
+
+
+<h2>Erforderliche Eingaben</h2>
+Der Teilzeitrechner erwartet als Eingabe den Bruttolohn, die Steuerklasse und ihr Geburtsjahr. Im Auswahlfeld "Kinder" können Sie wählen ob Sie Kinder haben oder ob Sie Kinderfreibeträge auf Ihrer Lohnsteuerkarte haben. Für die Kirchensteuer und die Pflegeversicherung ist die Auswahl des Bundeslandes erforderlich.
+<p>
+Nutzen Sie auch meinen ausführlichen <a href="gehaltsrechner.html">Gehaltsrechner</a> mit umfangreichem Glossar und zus&auml;tzlichen Berechnungen von
+<ul>
+<li>Geldwerter Vorteil</li>
+<li>Faktorverfahren in der Steuerklasse IV</li>
+<li>Betriebliche Altersvorsorge</li>
+<li>Arbeitskammerbeitrag Saarland und Bremen</li>
+<li>Stundenlohn brutto, netto</li>
+<li>PV-Beitrag und KV-Beitrag getrennt bei privater Krankenversicherung</li>
+</ul>
+
+</div>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

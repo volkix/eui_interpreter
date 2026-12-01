@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pensionsrechner, Besoldungsgruppen A und B – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Pensionsrechner, Besoldungsgruppen A und B</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="berechnungsbasis">Berechnungsbasis</label>
+              <div class="fx-control">
+                <select name="berechnungsbasis" id="berechnungsbasis" onchange="clear_ergebnis()"><option value="Bundestabelle A">Bundestabelle A</option><option value="Bundestabelle B">Bundestabelle B</option><option value="Manuelle Eingabe">Manuelle Eingabe</option></select>
+              </div>
+            </div>
+<div id="manuell" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="brutto_m">Ruhegehaltfähige Dienstbezüge (Grundgehalt+Stellenzulage+Amtszulage)</label>
+              <div class="fx-control">
+                <input type="text" name="brutto_m" id="brutto_m" value="2000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="gruppeA" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="gruppeA">Besoldungsgruppe Stufe</label>
+              <div class="fx-control">
+                <select name="gruppeA" id="gruppeA" onchange="clear_ergebnis()"><option value="3">A 3</option><option value="4">A 4</option><option value="5">A 5</option><option value="6">A 6</option><option value="7">A 7</option><option value="8" selected>A 8</option><option value="9">A 9</option><option value="10">A 10</option><option value="11">A 11</option><option value="12">A 12</option><option value="13">A 13</option><option value="14">A 14</option><option value="15">A 15</option><option value="16">A 16</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="stufe">Stufe</label>
+              <div class="fx-control">
+                <select name="stufe" id="stufe" onchange="clear_ergebnis()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option></select>
+              </div>
+            </div>
+</div>
+<div id="gruppeB" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="gruppeB">Besoldungsgruppe</label>
+              <div class="fx-control">
+                <select name="gruppeB" id="gruppeB" onchange="clear_ergebnis()"><option value="B 1">B 1</option><option value="B 2">B 2</option><option value="B 3">B 3</option><option value="B 4">B 4</option><option value="B 5">B 5</option><option value="B 6">B 6</option><option value="B 7">B 7</option><option value="B 8">B 8</option><option value="B 9">B 9</option><option value="B 10">B 10</option><option value="B 11">B 11</option></select>
+              </div>
+            </div>
+</div>
+<div id="zulagen" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="amtszulage">Stellen- und Amtszulage</label>
+              <div class="fx-control">
+                <input type="text" name="amtszulage" id="amtszulage" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="geburtsjahr">Geburtsjahr</label>
+              <div class="fx-control">
+                <select name="geburtsjahr" id="geburtsjahr" onchange="altersgrenze()"><option value="1947">1947</option><option value="1948">1948</option><option value="1949">1949</option><option value="1950">1950</option><option value="1951">1951</option><option value="1952">1952</option><option value="1953">1953</option><option value="1954">1954</option><option value="1955">1955</option><option value="1956">1956</option><option value="1957">1957</option><option value="1958">1958</option><option value="1959">1959</option><option value="1960" selected>1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="1964">1964</option><option value="1965">1965</option><option value="1966">1966</option><option value="1967">1967</option><option value="1968">1968</option><option value="1969">1969</option><option value="1970">1970</option><option value="1971">1971</option><option value="1972">1972</option><option value="1973">1973</option><option value="1974">1974</option><option value="1975">1975</option><option value="1976">1976</option><option value="1977">1977</option><option value="1978">1978</option><option value="1979">1979</option><option value="1980">1980</option><option value="1981">1981</option><option value="1982">1982</option><option value="1983">1983</option><option value="1984">1984</option><option value="1985">1985</option><option value="1986">1986</option><option value="1987">1987</option><option value="1988">1988</option><option value="1989">1989</option><option value="1990">1990</option><option value="1991">1991</option><option value="1992">1992</option><option value="1993">1993</option><option value="1994">1994</option><option value="1995">1995</option><option value="1996">1996</option><option value="1997">1997</option><option value="1998">1998</option><option value="1999">1999</option><option value="2000">2000</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="stand">Familienstand</label>
+              <div class="fx-control">
+                <select name="stand" id="stand" onclick="clear_ergebnis()"><option value="true">verheiratet</option><option value="true">verheiratet (Partner Beamter oder öD)</option><option value="false" selected>ledig</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="eintritt">Beginn der ruhegehaltfähigen Dienstzeit</label>
+              <div class="fx-control">
+                <select name="eintritt" id="eintritt" onchange="clear_ergebnis()"><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="1964">1964</option><option value="1965">1965</option><option value="1966">1966</option><option value="1967">1967</option><option value="1968">1968</option><option value="1969">1969</option><option value="1970">1970</option><option value="1971">1971</option><option value="1972">1972</option><option value="1973">1973</option><option value="1974">1974</option><option value="1975">1975</option><option value="1976">1976</option><option value="1977">1977</option><option value="1978" selected>1978</option><option value="1979">1979</option><option value="1980">1980</option><option value="1981">1981</option><option value="1982">1982</option><option value="1983">1983</option><option value="1984">1984</option><option value="1985">1985</option><option value="1986">1986</option><option value="1987">1987</option><option value="1988">1988</option><option value="1989">1989</option><option value="1990">1990</option><option value="1991">1991</option><option value="1992">1992</option><option value="1993">1993</option><option value="1994">1994</option><option value="1995">1995</option><option value="1996">1996</option><option value="1997">1997</option><option value="1998">1998</option><option value="1999">1999</option><option value="2000">2000</option><option value="2001">2001</option><option value="2002">2002</option><option value="2003">2003</option><option value="2004">2004</option><option value="2005">2005</option><option value="2006">2006</option><option value="2007">2007</option><option value="2008">2008</option><option value="2009">2009</option><option value="2010">2010</option><option value="2011">2011</option><option value="2012">2012</option><option value="2013">2013</option><option value="2014">2014</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option><option value="2019">2019</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ausfall">Ausfallzeiten (Beurlaubung)</label>
+              <div class="fx-control">
+                <select name="ausfall" id="ausfall" onchange="clear_ergebnis()"><option value="0" selected>keine</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="teilzeit">Teilzeit</label>
+              <div class="fx-control">
+                <select name="teilzeit" id="teilzeit" onchange="clear_ergebnis()"><option value="0" selected>keine</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option><option value="25">25 Jahre</option><option value="26">26 Jahre</option><option value="27">27 Jahre</option><option value="28">28 Jahre</option><option value="29">29 Jahre</option><option value="30">30 Jahre</option><option value="31">31 Jahre</option><option value="32">32 Jahre</option><option value="33">33 Jahre</option><option value="34">34 Jahre</option><option value="35">35 Jahre</option><option value="36">36 Jahre</option><option value="37">37 Jahre</option><option value="38">38 Jahre</option><option value="39">39 Jahre</option><option value="40">40 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="teilzeitfaktor">Tanteil</label>
+              <div class="fx-control">
+                <select name="tanteil" id="teilzeitfaktor" onchange="clear_ergebnis()"><option value="0.2">20 % Arbeitszeit</option><option value="0.3">30 % Arbeitszeit</option><option value="0.4">40 % Arbeitszeit</option><option value="0.5" selected>50 % Arbeitszeit</option><option value="0.6">60 % Arbeitszeit</option><option value="0.7">70 % Arbeitszeit</option><option value="0.8">80 % Arbeitszeit</option><option value="0.9">90 % Arbeitszeit</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="auswahl" id="auswahl" value="" checked onclick="clear_monat();">
+                <span>Pension</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="auswahl" id="auswahl" value="" onclick="clear_monat();">
+                <span>Dienstunfähig</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ap">Alter</label>
+              <div class="fx-control">
+                <select name="palter" id="ap" onchange="clear_ergebnis()"><option value="63">63 Jahre</option><option value="64">64 Jahre</option><option value="65" selected>65 Jahre</option><option value="66">66 Jahre</option><option value="67">67 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="df">Dalter</label>
+              <div class="fx-control">
+                <select name="dalter" id="df" onchange="clear_ergebnis()"><option value="30">30 Jahre</option><option value="31">31 Jahre</option><option value="32">32 Jahre</option><option value="33">33 Jahre</option><option value="34">34 Jahre</option><option value="35">35 Jahre</option><option value="36">36 Jahre</option><option value="37">37 Jahre</option><option value="38">38 Jahre</option><option value="39">39 Jahre</option><option value="40">40 Jahre</option><option value="41">41 Jahre</option><option value="42">42 Jahre</option><option value="43">43 Jahre</option><option value="44">44 Jahre</option><option value="45">45 Jahre</option><option value="46">46 Jahre</option><option value="47">47 Jahre</option><option value="48">48 Jahre</option><option value="49">49 Jahre</option><option value="50">50 Jahre</option><option value="51">51 Jahre</option><option value="52">52 Jahre</option><option value="53">53 Jahre</option><option value="54">54 Jahre</option><option value="55" selected>55 Jahre</option><option value="56">56 Jahre</option><option value="57">57 Jahre</option><option value="58">58 Jahre</option><option value="59">59 Jahre</option><option value="60">60 Jahre</option><option value="61">61 Jahre</option><option value="62">62 Jahre</option><option value="63">63 Jahre</option><option value="64">64 Jahre</option><option value="65">65 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="monat">Monat</label>
+              <div class="fx-control">
+                <select name="monat" id="monat" onchange="clear_ergebnis()"><option value="0">- Monate</option><option value="1">1 Monat</option><option value="2">2 Monate</option><option value="3">3 Monate</option><option value="4">4 Monate</option><option value="5">5 Monate</option><option value="6">6 Monate</option><option value="7">7 Monate</option><option value="8">8 Monate</option><option value="9">9 Monate</option><option value="10">10 Monate</option><option value="11">11 Monate</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="svz_jahr">Ruhestand auf Antrag §52 Abs.2 BBG. Wenn Sie Ihr Geburtsjahr eingeben, werden die Altersgrenzen angezeigt.</label>
+              <div class="fx-control">
+                <select name="svz_jahr" id="svz_jahr" onchange="vorzeitig()"><option value="(Geburtsmonat) Geburtsjahr ?">(Geburtsmonat) Geburtsjahr ?</option><option value="vor 1952">vor 1952</option><option value="Jan. 1952">Jan. 1952</option><option value="Febr. 1952">Febr. 1952</option><option value="März. 1952">März. 1952</option><option value="April. 1952">April. 1952</option><option value="Mai. 1952">Mai. 1952</option><option value="Jun.- Dez. 1952">Jun.- Dez. 1952</option><option value="1953">1953</option><option value="1954">1954</option><option value="1955">1955</option><option value="1956">1956</option><option value="1957">1957</option><option value="1958">1958</option><option value="1959">1959</option><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="ab 1964">ab 1964</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ohne_verlust">Regelaltersgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ohne_verlust" id="ohne_verlust" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto_g">Grundgehalt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto_g" id="brutto_g" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ruhe">Ruhegehalt, brutto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ruhe" id="ruhe" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto_g2">Grundgehalt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto_g2" id="brutto_g2" value="" readonly>
+                
+              </div>
+            </div>
+<div id="famz" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto_z">neben dem Ruhegehalt gezahlt!</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto_z" id="brutto_z" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="amtszulage1">Stellen- und Amtszulage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="amtszulage1" id="amtszulage1" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahre">Ruhegehaltfähige Dienstzeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahre" id="jahre" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zjahre">Zurechnungszeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zjahre" id="zjahre" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto_r">Ruhegehaltfähige Dienstbezüge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto_r" id="brutto_r" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="faktor_5">Korrekturfaktor nach §5 BeamtVG</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="faktor_5" id="faktor_5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto_k">Korrigierte Dienstbezüge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto_k" id="brutto_k" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vsatz_65">Versorgungssatz bei Pensionseintritt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vsatz_65" id="vsatz_65" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ruhe_r">Ruhegehalt ohne Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ruhe_r" id="ruhe_r" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kurz">Abschlag nach §14 BeamtVG</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kurz" id="kurz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ruhe_p">Ruhegehalt mit Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ruhe_p" id="ruhe_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pflege">Pflegeleistungsabzug</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pflege" id="pflege" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ruhe_2">Ruhegehalt, brutto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ruhe_2" id="ruhe_2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test">Vorzeitig mit 45 Dienstjahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test" id="test" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Mit den eingegebenen Daten errechnet sich Ihr Eintritt in den Ruhestand im Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+<div id="abschlagtext" class="fx-cond-group" style="display:none">
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="svz_wert1">Svz wert1</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="svz_wert1" id="svz_wert1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="svz_wert2">Svz wert2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="svz_wert2" id="svz_wert2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mindestversorgung">Die Mindestversorgung wird, wie alle ruhegehaltfähigen Dienstbezüge, mit dem Korrekturfaktor nach §5 BeamtVG multipliziert. Daraus folgt eine aktuelle Mindestversorgung von</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mindestversorgung" id="mindestversorgung" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+var dienstzeit=0;
+var teilzeit=0;
+var abschlag=0;
+var duf=false;
+var waz=38.5;
+var bundfaktor=1;
+var detailflag="false";
+var berechnung="normal";
+
+var jj=1;
+var vmonate=1;
+var mm=1;
+
+
+/* spätere Pensionierung */
+
+var sp_monate   =new Array (1,2,3,4,5,6,7,8,9,10,11,12,14,16,18,20,22,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,
+24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24);
+
+
+/* Bund ab 1.4.2025 */
+
+var A3  =new Array(0,2788.20,2846.21,2904.25,2950.96,2997.67,3044.39,3091.11,3137.81);
+var A4  =new Array(0,2842.01,2911.35,2980.70,3035.89,3091.11,3146.32,3201.51,3252.49);
+var A5  =new Array(0,2861.79,2948.13,3017.48,3085.45,3153.42,3222.78,3290.69,3357.24);
+var A6  =new Array(0,2918.40,3018.93,3120.82,3198.68,3279.38,3357.24,3443.56,3518.59);
+var A7  =new Array(0,3052.89,3142.09,3259.59,3379.86,3497.35,3616.27,3705.46,3794.62);
+var A8  =new Array(0,3217.09,3324.69,3476.12,3629.03,3781.88,3888.04,3995.62,4101.79);
+var A9  =new Array(0,3454.89,3561.06,3728.11,3897.95,4064.96,4178.50,4296.61,4411.80);
+var A10  =new Array(0,3682.78,3828.58,4039.52,4251.38,4467.19,4617.38,4767.53,4917.77);
+var A11  =new Array(0,4178.50,4401.57,4623.20,4846.28,4999.37,5152.47,5305.57,5458.71);
+var A12  =new Array(0,4464.29,4728.20,4993.56,5257.45,5441.18,5621.98,5804.24,5989.42);
+var A13  =new Array(0,5197.69,5445.55,5691.96,5939.83,6110.42,6282.50,6453.06,6620.73);
+var A14  =new Array(0,5339.11,5658.42,5979.20,6298.51,6518.66,6740.33,6960.46,7182.11);
+var A15  =new Array(0,6477.85,6766.56,6986.72,7206.91,7427.06,7645.77,7864.49,8081.71);
+var A16  =new Array(0,7123.78,7459.16,7712.84,7966.56,8218.79,8473.97,8727.66,8978.48);
+
+var B  =new Array (8081.71,9353.18,9891.19,10454.00,11099.94,11713.81,12305.77,12925.42,13693.84,16080.70,16566.89);
+
+var famz8=176.42;
+var famz9=176.42;
+
+
+
+/* vorzeitige Pensionierung bei Schwerbehinderten */
+var svz_geburtsjahr1  =new Array ("60 Jahre","60 Jahre 1 Monat","60 Jahre 2 Monat","60 Jahre 3 Monate","60 Jahre 4 Monate","60 Jahre 5 Monate","60 Jahre 6 Monate","60 Jahre 7 Monate","60 Jahre 8 Monate","60 Jahre 9 Monate","60 Jahre 10 Monate","60 Jahre 11 Monate","61 Jahre","61 Jahre 2 Monate","61 Jahre 4 Monate","61 Jahre 6 Monate","61 Jahre 8 Monate","61 Jahre 10 Monate","62 Jahre");
+
+var svz_geburtsjahr2  =new Array ("63 Jahre","63 Jahre 1 Monat","63 Jahre 2 Monat","63 Jahre 3 Monate","63 Jahre 4 Monate","63 Jahre 5 Monate","63 Jahre 6 Monate","63 Jahre 7 Monate","63 Jahre 8 Monate","63 Jahre 9 Monate","63 Jahre 10 Monate","63 Jahre 11 Monate","64 Jahre","64 Jahre 2 Monate","64 Jahre 4 Monate","64 Jahre 6 Monate","64 Jahre 8 Monate","64 Jahre 10 Monate","65 Jahre");
+
+
+
+/*********************************************************************************************/
+function vorzeitig()
+{
+
+document.rechner.svz_wert1.value="";
+document.rechner.svz_wert2.value="";
+
+
+if (document.rechner.svz_jahr.selectedIndex>0)
+{
+document.rechner.svz_wert1.value=svz_geburtsjahr1[parseFloat(document.rechner.svz_jahr.selectedIndex)-1]+" mit 10,8% Abschlag";
+document.rechner.svz_wert2.value=svz_geburtsjahr2[parseFloat(document.rechner.svz_jahr.selectedIndex)-1]+" ohne Abschlag";
+}
+}
+
+/*********************************************************************************************/
+
+
+
+
+/*********************************************************************************************/
+
+/*********************************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*********************************************************************************************/
+function clear_monat()
+{
+document.rechner.monat.selectedIndex=0;
+clear_ergebnis();
+}
+
+/*********************************************************************************************/
+function altersgrenze()
+{
+
+/* Altersabhängiges Pensionierungsalter */
+vmonate=sp_monate[document.rechner.geburtsjahr.selectedIndex];
+jj=65+Math.floor(vmonate/12);
+mm=vmonate%12;
+
+if (mm>0)document.rechner.ohne_verlust.value=jj+" Jahre und "+mm+" Monate";
+else
+document.rechner.ohne_verlust.value=jj+" Jahre";
+if (mm==1)document.rechner.ohne_verlust.value=jj+" Jahre und "+mm+" Monat";
+
+clear_ergebnis();
+
+}
+
+
+
+/*********************************************************************************************/
+function clear_ergebnis()
+{
+for (i=19;i<=20;i++)safeFormElem(document.rechner, i).value="";
+for (i=22;i<=35;i++)safeFormElem(document.rechner, i).value="";
+
+
+if (document.rechner.teilzeit.value==0)
+document.getElementById("teilzeitfaktor").style.display="none";
+else 
+document.getElementById("teilzeitfaktor").style.display="";
+
+
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+document.getElementById("manuell").style.display="none";
+document.getElementById("gruppeA").style.display="";
+document.getElementById("gruppeB").style.display="none";
+document.getElementById("famz").style.display="";
+document.getElementById("zulagen").style.display="";
+}
+
+if (document.rechner.berechnungsbasis.selectedIndex==1)
+{
+document.getElementById("manuell").style.display="none";
+document.getElementById("gruppeA").style.display="none";
+document.getElementById("gruppeB").style.display="";
+document.getElementById("famz").style.display="";
+document.getElementById("zulagen").style.display="";
+}
+
+if (document.rechner.berechnungsbasis.selectedIndex==2)
+{
+document.getElementById("manuell").style.display="";
+document.getElementById("gruppeA").style.display="none";
+document.getElementById("gruppeB").style.display="none";
+document.getElementById("famz").style.display="none";
+document.getElementById("zulagen").style.display="none";
+}
+
+if (document.rechner.auswahl[0].checked)
+{
+document.getElementById("ap").style.display=""; 
+document.getElementById("df").style.display="none"; 
+berechnung="normal";
+document.rechner.monat.style.display="";
+}
+
+if (document.rechner.auswahl[1].checked)
+{
+document.getElementById("ap").style.display="none"; 
+document.getElementById("df").style.display=""; 
+berechnung="dienstunf";
+/*keine Monatswahl bei Dienstunfähigkeit*/
+document.rechner.monat.style.display="none";
+}
+
+/* Monatsanzeige bei 67 Jahren ausblenden */
+if (document.rechner.palter.selectedIndex==4)document.rechner.monat.style.display="none";
+
+document.rechner.dat0.value="";
+
+
+}
+/*********************************************************************************************/
+
+
+
+/*********************************************************************************************/
+function berechne()
+{
+var famz=0;
+var faktor=1;
+var pension=0;
+var gehalt=0;
+var MR=0;
+
+var geburtsjahr=auslesen(document.rechner.geburtsjahr.value);
+var eintrittsjahr=auslesen(document.rechner.eintritt.value);
+
+alter=auslesen(document.rechner.palter.value);
+/*alter bei Dienstunfähigkeit*/
+if (document.rechner.auswahl[1].checked)alter=auslesen(document.rechner.dalter.value);
+var pdmonat=auslesen(document.rechner.monat.value);
+
+var teilzeit=auslesen(document.rechner.teilzeit.value)-auslesen(document.rechner.teilzeit.value)*auslesen(document.rechner.tanteil.value);
+var ausfallzeit=auslesen(document.rechner.ausfall.value)
+
+
+if ((eintrittsjahr-geburtsjahr)<15){alert("Ihre eingegebenen Daten sind nicht realistisch!"+"\n"+"Prüfen Sie die Eingaben Geburtsjahr und Berufseintritt!");return;}
+
+altersgrenze();
+
+/* Brutto ohne Tabelle */
+brutto_m=auslesen(document.rechner.brutto_m.value);
+document.rechner.brutto_m.value=brutto_m.toFixed(2);
+
+amtszulage=auslesen(document.rechner.amtszulage.value);
+document.rechner.amtszulage.value=amtszulage.toFixed(2);
+document.rechner.amtszulage1.value=amtszulage.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Dienstalter */
+dienstzeit=alter-(eintrittsjahr-geburtsjahr+ausfallzeit+teilzeit);
+dienstzeit_65=alter-(eintrittsjahr-geburtsjahr+ausfallzeit);
+
+if (dienstzeit<5){alert("Die Dienstzeit muss mindestens 5 Jahre sein. Prüfen Sie Ihre Eingaben!"); return;}
+if (dienstzeit<0)dienstzeit=0;
+
+
+if (document.rechner.auswahl[0].checked)
+{
+	/* Normale Pensionierung*/
+
+	zurechnungszeit=0;
+	document.rechner.zjahre.value=zurechnungszeit.toFixed(1)+" Jahre ";
+
+	/* 
+	   dienstzeit65 ist normale Dienstzeit plus Teilzeit. Zählt nur für die Abschlagsrechnung
+	   Regelaltergrenze und Pensionseintritt werdem dezimal umgerechnet (Jahr, Monat) und verglichen. 
+	   Mit 45 Dienstjahren kann man 2 Jahre vor der Regelaltersgrenze abschlagfrei in Pension gehen!
+	   t1=Regelaltersgrenze, t2=Pensionsalter
+	*/
+
+
+	t1=jj+mm/12;
+	t2=(auslesen(document.rechner.palter.value)+pdmonat/12);
+	document.rechner.test.value="t1="+t1+"   t2="+t2;
+	abschlag=(t1-t2)*12*0.3;
+	if (abschlag<0)abschlag=0;
+	if ((t2>=65)&&(dienstzeit_65>=45))abschlag=0;
+}
+
+
+if (document.rechner.auswahl[1].checked)
+{
+	/*Pensionierung wegen Dienstunfähigkeit*/
+	
+	/* Zurechnungszeit */
+	zurechnungszeit=(Math.round(10*(60-auslesen(document.rechner.dalter.value))*2/3))/10;
+	if (zurechnungszeit<0)zurechnungszeit=0;
+	document.rechner.zjahre.value=zurechnungszeit.toFixed(1)+" Jahre ";
+
+	t1=65;
+	t2=(auslesen(document.rechner.dalter.value)+pdmonat/12);
+	document.rechner.test.value="t1="+t1+"   t2="+t2;
+	abschlag=(t1-t2)*12*0.3;
+	if (abschlag<0)abschlag=0;
+	if (abschlag>10.8)abschlag=10.8;
+
+
+
+
+
+/* siehe BeamtVG §14 Satz 3   63 und Dienstzeit 40 Jahre */
+if ((t2>=63)&&(dienstzeit_65>=40))abschlag=0;
+
+
+/* siehe BeamtVG §69h   63 und Dienstzeit 35 Jahre gilt bis 2024*/
+drentenjahr=geburtsjahr+auslesen(document.rechner.dalter.value);
+
+
+
+if (drentenjahr<2024)
+{
+if ((t2>=63)&&(dienstzeit_65>=35))abschlag=0;
+}
+
+}
+
+
+if (dienstzeit<5)
+	{
+	clear_ergebnis();
+	alert("Es besteht kein Anspruch auf Ruhegehalt bei einer Dienstzeit unter 5 Jahren");
+	return;
+	}
+
+/* Korrekturfaktor */
+faktor5=0.9901;
+
+
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+	switch( auslesen(document.rechner.gruppeA.value))
+		{
+		case 2: grundgehalt=A2[auslesen(document.rechner.stufe.value)] ;break;
+		case 3: grundgehalt=A3[auslesen(document.rechner.stufe.value)] ;break;
+		case 4: grundgehalt=A4[auslesen(document.rechner.stufe.value)] ;break;
+		case 5: grundgehalt=A5[auslesen(document.rechner.stufe.value)] ;break;
+		case 6: grundgehalt=A6[auslesen(document.rechner.stufe.value)] ;break;
+		case 7: grundgehalt=A7[auslesen(document.rechner.stufe.value)] ;break;
+		case 8: grundgehalt=A8[auslesen(document.rechner.stufe.value)] ;break;
+		case 9: grundgehalt=A9[auslesen(document.rechner.stufe.value)] ;break;
+		case 10: grundgehalt=A10[auslesen(document.rechner.stufe.value)] ;break;
+		case 11: grundgehalt=A11[auslesen(document.rechner.stufe.value)] ;break;
+		case 12: grundgehalt=A12[auslesen(document.rechner.stufe.value)] ;break;
+		case 13: grundgehalt=A13[auslesen(document.rechner.stufe.value)] ;break;
+		case 14: grundgehalt=A14[auslesen(document.rechner.stufe.value)] ;break;
+		case 15: grundgehalt=A15[auslesen(document.rechner.stufe.value)] ;break;
+		case 16: grundgehalt=A16[auslesen(document.rechner.stufe.value)] ;break;
+		}
+}
+
+
+if (document.rechner.berechnungsbasis.selectedIndex==1)grundgehalt=B[document.rechner.gruppeB.selectedIndex]; 
+if (document.rechner.berechnungsbasis.selectedIndex==2)grundgehalt=brutto_m;
+
+document.rechner.brutto_g.value=grundgehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.brutto_g2.value=grundgehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+
+
+
+/*--- Familienzuschlag --*/
+if (document.rechner.stand.value=="true")
+	{
+	if (auslesen(document.rechner.gruppeA.value)<9)famz=famz8;
+	if (auslesen(document.rechner.gruppeA.value)>8)famz=famz9;
+	}
+
+if (document.rechner.stand.selectedIndex==1)famz=famz/2;
+document.rechner.brutto_z.value=famz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Bundestabelle oder manueller Eintrag */
+if (document.rechner.berechnungsbasis.selectedIndex<=1)gehalt=grundgehalt+amtszulage+famz;else gehalt=brutto_m;
+
+document.rechner.brutto_r.value=gehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.faktor_5.value=faktor5.toFixed(4);
+
+/* Für die Pensionsberechnung korrigiertes Grundgehalt wg. Sonderzahlungen */
+gehalt=gehalt*faktor5;
+document.rechner.brutto_k.value=gehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+faktor=(dienstzeit+zurechnungszeit)*1.79375;
+if (faktor>71.75)faktor=71.75;
+document.rechner.jahre.value=dienstzeit.toFixed(1)+" Jahre ";
+
+ruhe_r=gehalt*faktor/100;
+document.rechner.ruhe_r.value=ruhe_r.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+pension=ruhe_r*(100-abschlag)/100;
+kv_pension=pension;if (kv_pension>kv_grenzwert/12)kv_pension=kv_grenzwert/12;
+pflege=kv_pension*pv_satz/200;
+document.rechner.pflege.value=pflege.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ruhe_p.value=pension.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.ruhe.value=(pension-pflege).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ruhe_2.value=(pension-pflege).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Mindestpension */
+
+MR=faktor5*0.65*(A4[8]+famz)+30.68;
+
+document.rechner.mindestversorgung.value=MR.toFixed(2)+" "+String.fromCharCode(8364)+".";
+document.rechner.vsatz_65.value=faktor.toFixed(2)+" % ";
+document.rechner.kurz.value=abschlag.toFixed(2)+" % ";
+
+/* Punkt in Komma wandeln */
+
+safeFormElem(document.rechner, 1).value=safeFormElem(document.rechner, 1).value.replace(".",",");
+safeFormElem(document.rechner, 5).value=safeFormElem(document.rechner, 5).value.replace(".",",");
+
+for (i=19;i<=35;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+document.rechner.mindestversorgung.value=document.rechner.mindestversorgung.value.replace(".",",");
+
+
+document.rechner.dat0.value=(auslesen(document.rechner.palter.value)+auslesen(document.rechner.geburtsjahr.value));
+if (document.rechner.auswahl[1].checked)document.rechner.dat0.value=(auslesen(document.rechner.dalter.value)+auslesen(document.rechner.geburtsjahr.value));
+
+
+}
+/*********************************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "pensionsrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

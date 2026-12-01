@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>RENTE MIT 63 | Rentenerwartung berechnen</title>
+<meta name="author" content="Euphorix">
+<meta name="robots" content="index, follow">
+<meta name="description" content="Abschlagfrei nach 45 Arbeitsjahren in Rente. Mit welchem Alter?">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/rente_mit_63.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+verrentung=new Array(
+"63 Jahre",
+"63 Jahre",
+"63 Jahre",
+"63 Jahre",
+"63 Jahre","63 Jahre","63 Jahre","63 Jahre und 2 Monate","63 Jahre und 4 Monate","63 Jahre und 6 Monate","63 Jahre und 8 Monate","63 Jahre und 10 Monate","64 Jahre","64 Jahre und 2 Monate","64 Jahre und 4 Monate","64 Jahre und 6 Monate","64 Jahre und 8 Monate","64 Jahre und 10 Monate","65 Jahre");
+
+regelgrenze=new Array("65 Jahre","65 Jahre und 1 Monat","65 Jahre und 2 Monate","65 Jahre und 3 Monate","65 Jahre und 4 Monate","65 Jahre und 5 Monate","65 Jahre und 6 Monate","65 Jahre und 7 Monate","65 Jahre und 8 Monate","65 Jahre und 9 Monate","65 Jahre und 10 Monate","65 Jahre und 11 Monate","66 Jahre","66 Jahre und 2 Monate","66 Jahre und 4 Monate","66 Jahre und 6 Monate","66 Jahre und 8 Monate","66 Jahre und 10 Monate",
+"67 Jahre");
+
+abschlag63=new Array(
+"7,2 %",
+"7,5 %",
+"7,8 %",
+"8,1 %",
+"8,4 %",
+"8,7 %",
+"9,0 %",
+"9,3 %",
+"9,6 %",
+"9,9 %",
+"10,2 %",
+"10,5 %",
+"10,8 %",
+"11,4 %",
+"12,0 %",
+"12,6 %",
+"13,2 %",
+"13,8 %",
+"14,4 %");
+
+abschlag64=new Array(
+"3,6 %",
+"3,9 %",
+"4,2 %",
+"4,5 %",
+"4,8 %",
+"5,1 %",
+"5,4 %",
+"5,7 %",
+"6,0 %",
+"6,3 %",
+"6,6 %",
+"6,9 %",
+"7,2 %",
+"7,8 %",
+"8,4 %",
+"9,0 %",
+"9,6 %",
+"10,2 %",
+"10,8 %");
+
+abschlag65=new Array(
+"--- ",
+"0,3 %",
+"0,6 %",
+"0,9 %",
+"1,2 %",
+"1,5 %",
+"1,8 %",
+"2,1 %",
+"2,4 %",
+"2,7 %",
+"3,0 %",
+"3,3 %",
+"3,6 %",
+"4,2 %",
+"4,8 %",
+"5,4 %",
+"6,0 %",
+"6,6 %",
+"7,2 %");
+
+abschlag66=new Array(
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"0,6 %",
+"1,2 %",
+"1,8 %",
+"2,4 %",
+"3,0 %",
+"3,6 %");
+
+function clear_ergebnis()
+{
+document.rrechner.rjahr1.value="";
+document.rrechner.rjahr2.value="";
+document.rrechner.a63.value="";
+document.rrechner.a64.value="";
+document.rrechner.a65.value="";
+document.rrechner.a66.value="";
+
+if (document.rrechner.b45.checked)
+{
+document.getElementById("45ja").style.display="";
+document.getElementById("45nein").style.display="none";
+}
+else
+{
+document.getElementById("45ja").style.display="none";
+document.getElementById("45nein").style.display="";
+}
+}
+
+function berechne()
+{
+document.rrechner.rjahr1.value=regelgrenze[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a63.value=abschlag63[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a64.value=abschlag64[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a65.value=abschlag65[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a66.value=abschlag66[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.rjahr2.value=verrentung[document.rrechner.gjahr1.selectedIndex];
+}
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rrechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Rente mit 63, Abschlag</h1>
+<div id="kopftext">
+Abschlagfrei nach 45 Arbeitsjahren in Rente. Mit welchem Alter?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rentenrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Geburtsjahr<br>
+<select class="eingabe" name="gjahr1" onChange="clear_ergebnis()">
+<option>1946&nbsp;</option>
+<option>1947&nbsp;</option>
+<option>1948&nbsp;</option>
+<option>1949&nbsp;</option>
+<option>1950&nbsp;</option>
+<option>1951&nbsp;</option>
+<option>1952&nbsp;</option>
+<option>1953&nbsp;</option>
+<option>1954&nbsp;</option>
+<option>1955&nbsp;</option>
+<option selected="selected">1956&nbsp;</option>
+<option>1957&nbsp;</option>
+<option>1958&nbsp;</option>
+<option>1959&nbsp;</option>
+<option>1960&nbsp;</option>
+<option>1961&nbsp;</option>
+<option>1962&nbsp;</option>
+<option>1963&nbsp;</option>
+<option>ab 1964&nbsp;</option>
+</select><br>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">45 RV-Beitragsjahre</td>
+<td class="checkborder" align="right"><input name="b45" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Regelaltersrente&nbsp;<br>
+<input class="ausgabe_b" type="text" name="rjahr1" value="" readonly><br>
+
+<div id="45ja" style="display:none;">
+<br>
+Abschlagfreie Rente
+<input class="ausgabe" type="text" name="rjahr2" value="63 Jahren" readonly><br>
+</div>
+<br>
+<div id="45nein">
+Abschlag Rente mit 63&nbsp;<br>
+<input class="ausgabe" type="text" name="a63" value="" readonly><br>
+
+Abschlag Rente mit 64&nbsp;<br>
+<input class="ausgabe" type="text" name="a64" value="" readonly><br>
+
+Abschlag Rente mit 65&nbsp;<br>
+<input class="ausgabe" type="text" name="a65" value="" readonly><br>
+
+Abschlag Rente mit 66&nbsp;<br>
+<input class="ausgabe" type="text" name="a66" value="" readonly><br>
+</div>
+<p>
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+
+<h2>Grunds&auml;tzlich</h2>
+Das Renteneintrittsalter wird in den Jahren 2012 bis 2029 schrittweise auf 67 Jahre angehoben. 
+Als Argument f&uuml;r diese Ma&szlig;nahme wird eine Deckelung des Rentenversicherungsbeitrags auf unter 20% angef&uuml;hrt, faktisch  ist diese Ma&szlig;nahme nur eine Rentenk&uuml;rzung!
+
+
+<h2>Altersrente f&uuml;r langj&auml;hrig Versicherte</h2>
+Sie k&ouml;nnen mit Abschl&auml;gen vorzeitig mit <b>63 Jahren</b> in Rente gehen wenn Sie 35 Jahre in die Rentenversicherung eingezahlt haben. Wenn Sie vor 1947 geboren, sind liegt die Regelaltersgrenze bei 65 Jahren und Sie haben bei einem Renteneintritt mit 63&nbsp;Jahren einen dauerhaften Verlust von 24&nbsp;x&nbsp;0,3%&nbsp;=&nbsp;7,2%.
+<br>
+Sind Sie nach 1964 geboren, liegt die Regelaltersgrenze bei 67 Jahren. Ein Renteneintritt mit 63 Jahren ergibt einen dauerhaften Verlust von 48&nbsp;x&nbsp;0,3&nbsp;=&nbsp;14,4%.
+<br>
+Bei einem Geburtsjahr zwischen  1947 und 1964 ist der Rentenverlust entsprechend kleiner, siehe Rechner!
+<p>
+
+<b>Ausnahmen</b>
+<ul>
+<li>Langj&auml;hrig Versicherte mit 45 Pflichtbeitragsjahren konnten abschlagsfrei mit 65 Jahren in Rente gehen.
+<br>
+Wer nach 1963 geboren ist und keine 45 Pflichtbeitragsjahre hat, mu&szlig; bei einer vorzeitigen Verrentung mit 65 Jahren einen Abschlag von 7,2% hinnehmen.</li>
+<li>63-j&auml;hrige und &auml;ltere Erwerbsgeminderte mit 35 Beitragsjahren konnten bis Ende 2023 weiterhin abschlagsfrei eine Erwerbsminderungsrente beziehen. Ab 2024 werden hierf&uuml;r 40 Beitragsjahre erforderlich sein.</li>
+<li>Schwerbehinderte Menschen erfahren eine stufenweise Anhebung des regul&auml;ren Renteneintrittsalters von heute 63 auf 65 Jahre. Fr&uuml;hestens ist hier die Rente mit 62 Jahren m&ouml;glich. Hiervon unber&uuml;hrt bleibt die H&ouml;he des Abschlags, er betr&auml;gt maximal 10,8 Prozent.</li>
+
+</ul>
+
+
+<h2>Rente mit 63 und 45 Arbeitsjahren (Beitragsjahren)</h2>
+Die SPD hat in der Koalition 2014 die abschlagfreie Rente mit 63 Jahren durchgesetzt! 
+Kritisiert wurde dieses von der Opposition, weil dieser Beschluss nicht aus dem Bundeshaushalt, sondern durch den Arbeitnehmer finanziert wird. Nach g&uuml;ltigen Rentenrecht sollten die Beitr&auml;ge zur Rentenversicherung von 18,9% auf 18,3% gesenkt werden. Diese Entlastung der Arbeitnehmer ist damals entfallen!
+<p>
+Achtung! Einen Anspruch auf die <b>abschlagfreie Rente mit 63 Jahren</b> hatten nur Versicherte, die <b>vor 1953</b> geboren sind und 45&nbsp;Beitragsjahre haben!
+
+F&uuml;r Versicherte mit 45&nbsp;Beitragsjahren, die sp&auml;ter geboren sind, steigt die Altersgrenze f&uuml;r den Bezug einer abschlagfreien Rente kontinuierlich. Siehe Rechner.
+<p>
+Wer nach 1963 geboren wurde, kann nach 45 Beitragsjahren abschlagsfrei in Rente gehen, wenn er das 65.&nbsp;Lebensjahr vollendet hat. Das war nach der bisherigen Gesetzeslage auch schon m&ouml;glich. 
+<p>
+Die politisch Verantwortlichen hatten es vers&auml;umt, den Sachverhalt klar darzustellen. Viele Arbeitnehmer glauben, sie k&ouml;nnten nach 45 Arbeitsjahren grunds&auml;tzlich mit 63 abschlagfrei in Rente gehen. Sch&ouml;n w&auml;re es ... ist aber leider ein Irrtum!
+
+
+<h2>Arbeitslosigkeit vor Rentenbeginn</h2>
+Nach einer Entscheidung des Bundessozialgerichts (BSG) in Kassel vom 17.08.2017 z&auml;hlen Zeiten der Arbeitslosigkeit zwei Jahre vor Rentenbeginn nicht zu den Beitragsjahren. Eine Ausnahme ist die Arbeitslosigkeit als Folge der Insolvenz oder Gesch&auml;ftsaufgabe des Arbeitgebers.
+<p>
+Diese Regelung kann man aber umgehen, wenn man sich nach 43 Beitragsjahren arbeitslos meldet und zwei Jahre nur wenige Stunden in der Woche in einem versicherungspflichtigen Minijob arbeitet. Diese Besch&auml;ftigungszeit wird angerechnet und man kann vorzeitig ohne Abschl&auml;ge in Rente gehen!
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+
+
+

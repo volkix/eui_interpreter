@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>BETRIEBLICHE ALTERSVORSORGE | bAV Rentenverlust berechnen</TITLE>
+<META NAME="description" CONTENT="Dauerhafter Rentenverlust bei einer Altersvorsorge mit Entgeltumwandlung. Darauf werden Versicherer kaum hinweisen!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/bav-rechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+
+
+for (i=4;i<=8;i++)document.dv_rechner[i].value="";
+for (i=13;i<=14;i++)document.dv_rechner[i].value="";
+
+
+
+
+}
+/**********************************************************************/
+
+
+/**********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/**********************************************************************/
+
+
+/**********************************************************************/
+function rechner()
+{
+var z=Math.round(auslesen(document.dv_rechner.zahlung.value));
+
+
+rvg=rv_grenzwert;
+rw=rentenwert;
+rvd=rv_durchschnitt;
+
+
+
+if (z>0.04*rvg/12)
+{
+alert("Die monatliche Einzahlung wird auf die jährliche Fördergrenze im Startjahr von "+0.04*rvg+" "+String.fromCharCode(8364)+" reduziert")
+z=0.04*rvg/12;
+}
+
+document.dv_rechner.zahlung.value=z;
+egu=z;
+
+document.dv_rechner.bav_jahr.value=12*egu+" "+String.fromCharCode(8364)+" ";
+
+rap=parseFloat(document.dv_rechner.rap.value);
+rap=rap/100;
+
+t=Math.round(auslesen(document.dv_rechner.perioden.value));document.dv_rechner.perioden.value=t;
+if (t>50)
+{
+alert("Eingabewert ist unrealistisch!");
+document.dv_rechner.perioden.focus();
+return;
+}
+
+
+rp=egu*12/rvd;
+
+for (i=1;i<=t;i++)
+{
+rvd=rvd+rvd*0.028;
+rp=rp+egu*12/rvd;
+}
+
+
+
+/*Rentenwert nach Zeitraum t, Steigerung rap (Rentenanpassung)*/
+rentenwert2=rw*Math.pow(1+rap,t);
+document.dv_rechner.rw.value=rentenwert2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.dv_rechner.frp.value=rp.toFixed(5)+" ";
+document.dv_rechner.ebav.value=(egu*12*t)+" "+String.fromCharCode(8364)+" ";
+document.dv_rechner.verlust.value=(rentenwert2*rp).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.dv_rechner.dat0.value=aktuelles_jahr;
+document.dv_rechner.dat1.value=rentenwert+" "+String.fromCharCode(8364);
+document.dv_rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.dv_rechner.dat3.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+document.dv_rechner.dat4.value=rvd.toFixed(0)+" "+String.fromCharCode(8364);
+document.dv_rechner.dat5.value=rentenwert2.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=16;i++)document.dv_rechner[i].value=document.dv_rechner[i].value.replace(".",",");
+
+
+
+}
+/**********************************************************************/
+
+
+// -->
+</script>
+</HEAD>
+
+<body onLoad="rechner()">
+<form name="dv_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen</h1>
+Dauerhafter Rentenverlust bei einer Altersvorsorge mit Entgeltumwandlung. Darauf werden Versicherer kaum hinweisen!
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rentenverlust ... überschlägig!</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Eigener bAV-Beitrag
+<table class="tt"><tr><td><input class="td1" type="tel" name="zahlung" value="200" onClick="clear_ausgabe()"></td><td class="td2">&euro;&nbsp;/&nbsp;Monat</td></tr></table>
+
+Zeit bis zur Verrentung&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="perioden" value="37" onClick="clear_ausgabe()"></td><td class="td2">Jahre</td></tr></table>
+
+Rentenanpassung<br>
+<select class="eingabe" name="rap" size="1" onChange="clear_ausgabe()">
+<option value="0.0">keine&nbsp;</option>
+<option value="0.1">0,1% pro Jahr&nbsp;</option>
+<option value="0.2">0,2% pro Jahr&nbsp;</option>
+<option value="0.3">0,3% pro Jahr&nbsp;</option>
+<option value="0.4">0,4% pro Jahr&nbsp;</option>
+<option value="0.5">0,5% pro Jahr&nbsp;</option>
+<option value="0.6">0,6% pro Jahr&nbsp;</option>
+<option value="0.7">0,7% pro Jahr&nbsp;</option>
+<option value="0.8">0,8% pro Jahr&nbsp;</option>
+<option value="0.9">0,9% pro Jahr&nbsp;</option>
+<option value="1.0">1,0% pro Jahr&nbsp;</option>
+<option value="1.1">1,1% pro Jahr&nbsp;</option>
+<option value="1.2">1,2% pro Jahr&nbsp;</option>
+<option value="1.3">1,3% pro Jahr&nbsp;</option>
+<option value="1.4">1,4% pro Jahr&nbsp;</option>
+<option value="1.5">1,5% pro Jahr&nbsp;</option>
+<option value="1.6">1,6% pro Jahr&nbsp;</option>
+<option value="1.7">1,7% pro Jahr&nbsp;</option>
+<option value="1.8">1,8% pro Jahr&nbsp;</option>
+<option value="1.9">1,9% pro Jahr&nbsp;</option>
+<option value="2.0" selected="selected">2,0% pro Jahr&nbsp;</option>
+<option value="2.1">2,1% pro Jahr&nbsp;</option>
+<option value="2.2">2,2% pro Jahr&nbsp;</option>
+<option value="2.3">2,3% pro Jahr&nbsp;</option>
+<option value="2.4">2,4% pro Jahr&nbsp;</option>
+<option value="2.5">2,5% pro Jahr&nbsp;</option>
+<option value="2.6">2,6% pro Jahr&nbsp;</option>
+<option value="2.7">2,7% pro Jahr&nbsp;</option>
+<option value="2.8">2,8% pro Jahr&nbsp;</option>
+<option value="2.9">2,9% pro Jahr&nbsp;</option>
+<option value="3.0">3,0% pro Jahr&nbsp;</option>
+</select><br>	
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="rechner()" value="berechnen">
+</div>	
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Jährlich fehlende Einzahlungen<br>
+<i style="font-size:13px">(gesetzliche Rentenversicherung)</i><br>
+<input class="ausgabe" type="text" name="bav_jahr" value="" readonly><br>
+Fehlende Einzahlungen bei Verrentung<br>
+<i style="font-size:13px">(gesetzliche Rentenversicherung)</i><br>
+<input class="ausgabe" type="text" name="ebav" value="" readonly><br>
+Fehlende Entgeltpunkte<br>
+<input class="ausgabe" type="text" name="frp" value="" readonly><br>
+Rentenwert bei Verrentung<br>
+<input class="ausgabe" type="text" name="rw" value="" readonly><br>
+<b>Monatlich dauerhafter Rentenverlust</b><br>
+<input class="ausgabe_b" type="text" name="verlust" size="7" value="" readonly><br>
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat3" value="" size="15" readonly><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="15" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat1" value="" size="15" readonly>
+
+<p>
+<b>Bei Verrentung (Schätzung)</b><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat4" value="" size="15" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat5" value="" size="15" readonly>
+</div>
+
+
+<h2>Achtung</h2>
+
+Bei einer betrieblichen Altersvorsorge (bAV) ist die <b>Entgeltumwandlung</b> die am häufigsten anzutreffende Finanzierung. Hierbei verzichtet der Arbeitnehmer auf einen Teil seines Einkommens zugunsten einer betrieblichen Altersversorgung. Fast jeder Arbeitnehmer hat Anspruch auf Entgeltumwandlung (§ 1a BetrAVG) bis zu 8% des Betrags der Beitragsbemessungsgrenze in der gesetzlichen Rentenversicherung.
+<p>
+Durch die fehlenden Einzahlungen in die "Rentenkasse" entsteht später ein dauerhafter monatlicher <b>Rentenverlust</b>!
+<p>
+
+
+
+Da die Entgeltumwandlung <b>steuerliche Vorteile</b> f&uuml;r Arbeitgeber und Arbeitnehmer bringt (<i>keine Lohnsteuer und keine Sozialabgaben in der Ansparphase</i>), ist diese Variante <b>scheinbar</b> sehr vorteilhaft. Aber lohnt es sich wirklich?
+Durch die Entgeldumwandlung fehlen der deutschen Rentenversicherung Beiträge.
+
+
+<h2>Grundsätzliches</h2>
+Durchschnittliche Rentenanpassung (2000-2024) jährlich 2,0%.
+<br>
+Hinweis zur Berechnung: Die fehlenden Entgeltpunkte ergeben sich aus der Division des Beitrags zur betrieblichen Altersvorsorge durch das <a href="beitragsbemessungsgrenzen.html">durchschnittliche Jahresarbeitsentgelt</a>. Dieses ist in den letzten 10 Jahren im Mittel j&auml;hrlich um 2,8% gestiegen (statistischer Mittelwert) und in die Berechnung fest eingearbeitet. 
+
+<h2>Arbeitgeberzuschuss</h2>
+Wenn Sie in eine bAV-Versicherung investieren sparen Sie Ihren Sozialversicherungsanteil, aber auch der Arbeitgeber seinen Anteil zur Sozialversicherung. Nach dem Betriebsrentenstärkungsgesetz (BRSG) muß er deshalb 15% der Entgeltumwandlung zusätzlich in den Rentenvertrag einzahlen. Siehe <a href="https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Arbeitgeber-und-Steuerberater/summa-summarum/Lexikon/A/arbeitgeberzuschuss_bei_entgeltumwandlung.html"  target="_blank">Deutsche Rentenversicherung</a>
+<br>
+Mein Rechner hat die Möglichkeit den Arbeitgeberanteil an- oder abzuwählen. Damit sehen Sie auch die Auswirkungen auf die Rente.
+
+
+
+<h2>Beispielrechnung</h2>
+Wenn ein 30-j&auml;hriger lediger Arbeitnehmer mit 3000&nbsp;&euro; Bruttogehalt eine Gehaltsabtretung von 200 &euro; monatlich vereinbart, spart er den anteiligen Rentenversicherungsbeitrag von 18,60&nbsp;&euro;. 
+
+<br>
+Der Deutschen Rentenversicherung fehlen aber j&auml;hrlich 2400&nbsp;&euro; rentenversicherungspflichtiges Einkommen. Daraus resultiert bereits f&uuml;r das Jahr&nbsp;2025 (Durchschnittseinkommen 50.493&nbsp;&euro;) ein Verlust von 0,04753 Entgeltpunkten oder 1,94&nbsp;&euro; Rente.
+<br>
+Bei einer Rentenanpassungen von 2% pro Jahr <i>(Durchschnitt 2000-2024)</i> und der Annahme einer Erh&ouml;hung des f&uuml;r die Berechnung ma&szlig;geblichen Durchschnittseinkommen um ca. 2,8% pro Jahr ergeben sich 1,1340 fehlende Entgeltpunkte nach 37 Jahren. Daraus entsteht ein dauerhafter, monatlicher Rentenverlust von ca.&nbsp;96&nbsp;&euro;&nbsp;!
+<p>
+Der errechnete Rentenverlust kann nur ein Sch&auml;tzwert sein, da Durchschnittseinkommen und die j&auml;hrliche Rentenanpassung &uuml;ber einen grossen Zeitraum kaum zu kalkulieren sind und die Entgeltumwandlung in vielen F&auml;llen vertragsabh&auml;ngig an die Gehaltsentwicklung angepasst sein kann. Bei einer Anpassung an die Gehaltsentwicklung ist der Rentenverlust natürlich größer.
+
+
+
+<h2>Angebote von Versicherungen 2025</h2>
+Einzahlung 200&nbsp;&euro; monatlich über 37 Jahre!
+<br>
+Einzahlung bis Rentenbeginn: 88.800&nbsp;&euro;.
+
+<ul>
+<li>Allianz Rentenversicherung <i>&quot;KomfortDynamik, Garantieniveau 80%&quot;</i><br> 
+- lebenslang garantierte monatliche Rente <b>207&nbsp;&euro;</b><br>
+&nbsp;&nbsp;<i style="font-size:14px">(ab 103 Jahren sind Sie in der Gewinnzone ;-)</i>
+</li>
+
+<li>Allianz Rentenversicherung <i>&quot;angenommene Wertentwicklung 4%&quot;</i><br> 
+- lebenslang monatliche Rente <b>595&nbsp;&euro;</b><br>
+</li>
+</ul>
+
+Eine angenommenen jährlichen Wertentwicklung von 4% ergibt ein Endkapital von <b>200.333&nbsp;&euro;</b>.
+Wenn Sie 90 Jahre alt werden sollten, hat ihnen die Allianz <b>164220&nbsp;&euro;</b> als Rente gezahlt. Der Gewinn der Allianz nach ihrem Ableben ist <b>36.113&nbsp;&euro;</b>... nicht schlecht!
+<p>
+<div class="info" style="color:#C00;font-weight:bold">Lohnt sich eine betriebliche Altersvorsorge? Ja, aber nicht für Sie!</div>
+<p>
+
+
+
+
+<h2>Alternative Sparplan</h2>
+Der Gehaltsverzicht von monatlich 200&nbsp;&euro; in der Steuerklasse III ergibt 2025 einen Nettoaufwand von ca. 131&nbsp;&euro;. 
+<br>
+Ohne bAV st&uuml;nden folglich monatlich 131&nbsp;&euro; netto f&uuml;r eine konventionelle Geldanlage, z.B. Sparplan, zur Verf&uuml;gung. Nach 37 Jahren (dann ist der Beispielarbeitnehmer 67) und einem angenommenen Zinssatz von 1% ergibt sich dann mit Ber&uuml;cksichtigung der Abgeltungssteuer eine Nettoansparsumme von 70.345 &euro; auf dem Konto. 
+<br>
+Davon k&ouml;nnten bei gleichbleibender Verzinsung &uuml;ber 20 Jahre monatlich 323&nbsp;&euro; netto zur Lebensverbesserung entnommen werden. 
+<br>
+Der monatliche Rentenverlust von 96&nbsp;&euro; bei der Altersrente entf&auml;llt und der Arbeitnehmer h&auml;tte bis ins hohe Alter von 87 Jahren monatlich <b>419&nbsp;&euro;</b> mehr in der Kasse. 
+
+
+
+<h2>Alternative &quot;Schuhkarton&quot;</h2>
+
+Auch wenn Sie die 131&nbsp;&euro; monatlich in den Schuhkarton legen, haben Sie nach 37 Jahren 58.164&nbsp;&euro;. Sie können davon 20 Jahre lang monatlich  
+242&nbsp;&euro; entnehmen. Der Rentenverlust von 96&nbsp;&euro; entfällt und Sie haben monatlich <b>338&nbsp;&euro;</b> mehr &quot;garantierte Rente&quot; ... steuer- und sozialversicherungsfrei! 
+<p>
+<h2>Meine Empfehlung</h2>
+Vergessen Sie nicht bei langfristigen Planungen (Altersvorsorge) die <a href="inflationsrechner">Inflation</a>. Ihr Geld ist z.B. in 37 Jahren nur noch die Hälfte wert. Ein eigenes, schuldenfreies Haus bei Renteneintritt ist die <b>beste Altersvorsorge</b>!!
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

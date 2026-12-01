@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>MIETRECHNER | Wohnungsmiete berechnen</TITLE>
+<META NAME="description" CONTENT="Der Mietrechner berechnet wieviel Miete langfristig an den Vermieter gezahlt wird? Jährliche Mieterhöhungen können eingestellt werden">
+<META NAME="keywords" content="Mietrechner,Wohnungsmiete,Mieterhöhung, Berechnung">
+
+<META NAME="robots" content="index, follow">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/mietrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/*********************************************************************/
+function clear_ausgabe()
+{
+document.miet_rechner.mietkosten.value="";
+document.miet_rechner.letztemiete.value="";
+}
+/*********************************************************************/
+
+
+
+/*********************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/*********************************************************************/
+
+
+
+/*********************************************************************/
+function berechne()
+{
+miete=Math.round(auslesen(document.miet_rechner.miete.value));
+if (miete>5000)
+{
+alert("Die monatliche Miete ist zu hoch!\nKorrigieren Sie die Eingabe!\n\nSie wollen mieten und nicht kaufen ;-)");
+document.miet_rechner.miete.focus();
+return;
+}
+
+document.miet_rechner.miete.value=miete;
+
+
+
+steigerung=auslesen(document.miet_rechner.steigerung.value);
+if (steigerung>10)
+{
+alert("Geben Sie einen anderen Wert für die Mietsteigerung ein!\n\n\Über 10% pro Jahr ist unrealistisch!");
+document.miet_rechner.steigerung.focus();
+return;
+}
+steigerung=Math.round(steigerung*10)/10
+document.miet_rechner.steigerung.value=steigerung.toFixed(1);
+steigerung=steigerung/100;
+var intervall=parseFloat(document.miet_rechner.mietintervall.value);
+mietdauer=document.miet_rechner.mietdauer.selectedIndex+1;
+mietkosten=0;
+
+for (i=1;i<=mietdauer*12;i++)
+{
+mietkosten=mietkosten+miete;
+if (i%12==0){document.miet_rechner.letztemiete.value=miete.toFixed(0)+" "+String.fromCharCode(8364)+" ";}
+if (i%intervall==0)miete=miete+miete*steigerung;
+}
+
+
+document.miet_rechner.mietkosten.value=mietkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+/* Punkt in Komma wandeln */
+document.miet_rechner.steigerung.value=document.miet_rechner.steigerung.value.replace(".",",");
+}
+/*********************************************************************/
+
+// -->
+
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="miet_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Mietrechner, Langzeitbilanz</h1>
+<div id="kopftext">
+Der Mietrechner berechnet wieviel Miete langfristig an den Vermieter gezahlt wird? Jährliche Mieterhöhungen können eingestellt werden.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Mietrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Monatliche Miete&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="miete" value="600" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+Mieterhöhung<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input class="td1" type="text" name="steigerung" value="2,0" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+<select class="eingabe2" style="margin-top:4px" name="mietintervall" size="1" onChange="clear_ausgabe()">
+<option value="12" >jährlich&nbsp;</option>
+<option value="24" selected="selected">alle 2 Jahre&nbsp;</option>
+<option value="36">alle 3 Jahre&nbsp;</option>
+<option value="48">alle 4 Jahre&nbsp;</option>
+<option value="60">alle 5 Jahre&nbsp;</option>
+</select>
+<br><br>
+
+
+Mietdauer<br>
+<select class="eingabe" name="mietdauer" size="1" onChange="clear_ausgabe()">
+<option>1 Jahr&nbsp;</option>
+<option>2 Jahre&nbsp;</option>
+<option>3 Jahre&nbsp;</option>
+<option>4 Jahre&nbsp;</option>
+<option>5 Jahre&nbsp;</option>
+<option>6 Jahre&nbsp;</option>
+<option>7 Jahre&nbsp;</option>
+<option>8 Jahre&nbsp;</option>
+<option>9 Jahre&nbsp;</option>
+<option>10 Jahre&nbsp;</option>
+<option>11 Jahre&nbsp;</option>
+<option>12 Jahre&nbsp;</option>
+<option>13 Jahre&nbsp;</option>
+<option>14 Jahre&nbsp;</option>
+<option>15 Jahre&nbsp;</option>
+<option>16 Jahre&nbsp;</option>
+<option>17 Jahre&nbsp;</option>
+<option>18 Jahre&nbsp;</option>
+<option>19 Jahre&nbsp;</option>
+<option selected="selected">20 Jahre&nbsp;</option>
+<option>21 Jahre&nbsp;</option>
+<option>22 Jahre&nbsp;</option>
+<option>23 Jahre&nbsp;</option>
+<option>24 Jahre&nbsp;</option>
+<option>25 Jahre&nbsp;</option>
+<option>26 Jahre&nbsp;</option>
+<option>27 Jahre&nbsp;</option>
+<option>28 Jahre&nbsp;</option>
+<option>29 Jahre&nbsp;</option>
+<option>30 Jahre&nbsp;</option>
+<option>31 Jahre&nbsp;</option>
+<option>32 Jahre&nbsp;</option>
+<option>33 Jahre&nbsp;</option>
+<option>34 Jahre&nbsp;</option>
+<option>35 Jahre&nbsp;</option>
+<option>36 Jahre&nbsp;</option>
+<option>37 Jahre&nbsp;</option>
+<option>38 Jahre&nbsp;</option>
+<option>39 Jahre&nbsp;</option>
+<option>40 Jahre&nbsp;</option>
+<option>41 Jahre&nbsp;</option>
+<option>42 Jahre&nbsp;</option>
+<option>43 Jahre&nbsp;</option>
+<option>44 Jahre&nbsp;</option>
+<option>45 Jahre&nbsp;</option>
+<option>46 Jahre&nbsp;</option>
+<option>47 Jahre&nbsp;</option>
+<option>48 Jahre&nbsp;</option>
+<option>49 Jahre&nbsp;</option>
+<option>50 Jahre&nbsp;</option>
+
+
+
+</select><br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Letzte Monatsmiete<br>
+<input class="ausgabe" type="text" name="letztemiete" size="6" value="" readonly><br>
+Gesamtmiete<br>
+<input class="ausgabe_b" type="text" name="mietkosten" size="6" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grunds&auml;tzliches</h2>
+Wieviel Miete zahlen Sie im Laufe Ihres Lebens? Vermutlich bezahlen Sie eine Wohnung ... aber nicht Ihre!
+Nutzen Sie diesen Onlinerechner um festzustellen, welches Vermögen Sie im Laufe der Zeit an Ihren Vermieter überweisen werden. Tragen Sie Ihre aktuelle Miete in den Mietrechner ein und betätigen Sie die Taste "berechnen".
+<p>
+
+Jetzt wissen Sie welche Gesamtsumme Sie im Laufe der Zeit an Ihren Vermieter zahlen werden! 
+<br>
+Bedenken Sie dabei, da&szlig;  in Ihrer Miete Nebenkosten enthalten sind, die auch bei Wohneigentum anfallen w&uuml;rden. Wiederholen Sie die Rechnung deshalb mit der Kaltmiete und entscheiden Sie dann, ob sich der Kauf einer Immobilie lohnt oder ob Sie mit einer Mietwohnung wirtschaftlich besser gestellt sind. 
+<br>
+Der Erwerb von Eigentum ist langfristig gesehen in den meisten F&auml;llen lukrativer. Warum in fremde Taschen zahlen?
+<p>
+Wenn Sie eine Eigentumswohnung oder ein Haus erwerben wollen sollten Sie unbedingt meinen Rechner &quot;<a href="mieten-oder-kaufen.html">mieten&nbsp;oder&nbsp;kaufen</a>&quot; nutzen. Auf der Basis Ihrer Miete und eines eventuell monatlich frei verfügbaren Betrags wird der maximal Immobilienpreis ermittelt. Die Nebenkosten wie Grunderwerbsteuer, Notar- und Maklergebühren sind in die Kalkulation eingerechnet. Die Tilgung können Sie wählen und sehen sofort, wann die Immobilie bezahlt ist. Die Rechner kommunizieren miteinander, d.h. wenn Sie die Tilgung erhöhen sinkt zwar der mögliche Immobilienpreis weil Sie monatlich feste Kosten haben wollen, aber der Tilgungszeitraum ist geringer.
+<br>
+Mit diesem Hilfsmittel können Sie Überraschungen vermeiden. Eine Immobilie sollte bei Renteneintritt schuldenfrei sein!
+
+
+<h2>Entwicklung der Mieten</h2>
+Aus den Ver&ouml;ffentlichungen des Statistischen Bundesamtes l&auml;&szlig;t sich f&uuml;r 2019 eine Steigerung (Berlin) der Nettokaltmieten um 7,1% zum Jahr 2015 entnehmen. Bei der Entwicklung der Mietpreise gibt es allerdings deutliche regionale Unterschiede. In Baden-W&uuml;rttemberg, Bayern, Hessen und in Berlin steigen die Mieten seit langem an, w&auml;hrend in den &ouml;stlichen Fl&auml;chenl&auml;ndern die Nettokaltmieten in den letzten vier Jahren fast stabil geblieben sind.
+
+<h2>Wohneigentum statt Miete</h2>
+Rechnen Sie mit meinem <a href="hypothek.html">Hypothekenrechner</a> durch, ob die Belastung durch einen langfristigen Kredit für Sie tragbar ist. 
+Die Zinsen sind aktuell sehr günstig. Schließen Sie den Vertrag mit einem festen Zinssatz über einen langen Zeitraum ab. Wenn es möglich ist, wählen Sie einen Tilgungssatz, der den Kredit bis zum Eintritt Ihres Rentenalters komplett tilgt. 
+
+<h2>Welche Gesamtkosten fallen an?</h2>
+Der Kaufpreis einer Wohnung oder eines Hauses ist nur ein Teil der Kosten. Beim Erwerb einer Immobilie fallen auch noch Maklergebühren, Grunderwerbsteuer und Notargebühren an. Mein <a href="immobilienrechner.html">Immobilienrechner</a> listet sämtliche Kosten auf. Mit Ihrer aktuellen Kaltmiete und dem zusätzlich zur freien Verfügung stehendem Kapital können Sie einfach berechnen, wie viel Immobilie Sie sich leisten können. 
+
+
+<p>
+Bezahltes Wohneigentum ist im Alter die beste Basis für ein angenehmes Leben, auch wenn die <a href="rente schnell berechnen.html">Rente</a> in vielen Fällen nicht sehr üppig sein wird!
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

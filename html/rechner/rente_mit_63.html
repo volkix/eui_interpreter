@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rente mit 63, Abschlag – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Rente mit 63, Abschlag</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rrechner" id="rrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="gjahr1">Geburtsjahr</label>
+              <div class="fx-control">
+                <select name="gjahr1" id="gjahr1" onchange="clear_ergebnis()"><option value="1946">1946</option><option value="1947">1947</option><option value="1948">1948</option><option value="1949">1949</option><option value="1950">1950</option><option value="1951">1951</option><option value="1952">1952</option><option value="1953">1953</option><option value="1954">1954</option><option value="1955">1955</option><option value="1956" selected>1956</option><option value="1957">1957</option><option value="1958">1958</option><option value="1959">1959</option><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="ab 1964">ab 1964</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="b45" id="b45" value="" onclick="clear_ergebnis()">
+                <span>45 RV-Beitragsjahre</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rjahr1">Regelaltersrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rjahr1" id="rjahr1" value="" readonly>
+                
+              </div>
+            </div>
+<div id="45ja" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rjahr2">Abschlagfreie Rente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rjahr2" id="rjahr2" value="63 Jahren" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="45nein" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a63">Abschlag Rente mit 63</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a63" id="a63" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a64">Abschlag Rente mit 64</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a64" id="a64" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a65">Abschlag Rente mit 65</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a65" id="a65" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a66">Abschlag Rente mit 66</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a66" id="a66" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+verrentung=new Array(
+"63 Jahre",
+"63 Jahre",
+"63 Jahre",
+"63 Jahre",
+"63 Jahre","63 Jahre","63 Jahre","63 Jahre und 2 Monate","63 Jahre und 4 Monate","63 Jahre und 6 Monate","63 Jahre und 8 Monate","63 Jahre und 10 Monate","64 Jahre","64 Jahre und 2 Monate","64 Jahre und 4 Monate","64 Jahre und 6 Monate","64 Jahre und 8 Monate","64 Jahre und 10 Monate","65 Jahre");
+
+regelgrenze=new Array("65 Jahre","65 Jahre und 1 Monat","65 Jahre und 2 Monate","65 Jahre und 3 Monate","65 Jahre und 4 Monate","65 Jahre und 5 Monate","65 Jahre und 6 Monate","65 Jahre und 7 Monate","65 Jahre und 8 Monate","65 Jahre und 9 Monate","65 Jahre und 10 Monate","65 Jahre und 11 Monate","66 Jahre","66 Jahre und 2 Monate","66 Jahre und 4 Monate","66 Jahre und 6 Monate","66 Jahre und 8 Monate","66 Jahre und 10 Monate",
+"67 Jahre");
+
+abschlag63=new Array(
+"7,2 %",
+"7,5 %",
+"7,8 %",
+"8,1 %",
+"8,4 %",
+"8,7 %",
+"9,0 %",
+"9,3 %",
+"9,6 %",
+"9,9 %",
+"10,2 %",
+"10,5 %",
+"10,8 %",
+"11,4 %",
+"12,0 %",
+"12,6 %",
+"13,2 %",
+"13,8 %",
+"14,4 %");
+
+abschlag64=new Array(
+"3,6 %",
+"3,9 %",
+"4,2 %",
+"4,5 %",
+"4,8 %",
+"5,1 %",
+"5,4 %",
+"5,7 %",
+"6,0 %",
+"6,3 %",
+"6,6 %",
+"6,9 %",
+"7,2 %",
+"7,8 %",
+"8,4 %",
+"9,0 %",
+"9,6 %",
+"10,2 %",
+"10,8 %");
+
+abschlag65=new Array(
+"--- ",
+"0,3 %",
+"0,6 %",
+"0,9 %",
+"1,2 %",
+"1,5 %",
+"1,8 %",
+"2,1 %",
+"2,4 %",
+"2,7 %",
+"3,0 %",
+"3,3 %",
+"3,6 %",
+"4,2 %",
+"4,8 %",
+"5,4 %",
+"6,0 %",
+"6,6 %",
+"7,2 %");
+
+abschlag66=new Array(
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"--- ",
+"0,6 %",
+"1,2 %",
+"1,8 %",
+"2,4 %",
+"3,0 %",
+"3,6 %");
+
+function clear_ergebnis()
+{
+document.rrechner.rjahr1.value="";
+document.rrechner.rjahr2.value="";
+document.rrechner.a63.value="";
+document.rrechner.a64.value="";
+document.rrechner.a65.value="";
+document.rrechner.a66.value="";
+
+if (document.rrechner.b45.checked)
+{
+document.getElementById("45ja").style.display="";
+document.getElementById("45nein").style.display="none";
+}
+else
+{
+document.getElementById("45ja").style.display="none";
+document.getElementById("45nein").style.display="";
+}
+}
+
+function berechne()
+{
+document.rrechner.rjahr1.value=regelgrenze[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a63.value=abschlag63[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a64.value=abschlag64[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a65.value=abschlag65[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.a66.value=abschlag66[document.rrechner.gjahr1.selectedIndex];
+document.rrechner.rjahr2.value=verrentung[document.rrechner.gjahr1.selectedIndex];
+}
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rrechner", calcId: "rente_mit_63", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

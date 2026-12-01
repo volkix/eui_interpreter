@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KINDERZUSCHLAGRECHNER | Anspruch schnell berechnen</title>
+<META name="robots" content="index, follow">
+<meta name="description" content="Kinderzuschlagrechner: Berechnen Sie schnell und einfach Ihren Anspruch auf nur einer Seite! Alternative zu Bürgergeld?">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="author" CONTENT="Euphorix">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="expires" content="0">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/kinderzuschlagrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<style type="text/css">
+<!--
+-->
+</style>
+
+
+<script type="text/javascript" async src="parameter.js"></script>
+<script type="text/javascript">
+<!--
+
+var detailflag="false";
+
+var kinderzahl=0;
+satz = new Array();
+
+allein=new Array(0,0.77,0.63,0.53,0.46,0.40,0.36,0.33,0.30)
+eltern=new Array(0,0.83,0.71,0.62,0.55,0.50,0.45,0.41,0.35)
+
+var alleinerziehend=0;
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+
+/******************************************************************/
+
+function clear_ergebnis()
+{
+
+for(i=16;i<=19;i++)document.kizu.elements[i].value="";
+for(i=21;i<=31;i++)document.kizu.elements[i].value="";
+
+if (document.kizu.partner.checked==true)document.getElementById("mit_partner").style.display="";else document.getElementById("mit_partner").style.display="none";
+}
+
+
+/******************************************************************/
+
+function kinder_einstellen()
+{
+
+for(i=1;i<=8;i++)document.getElementById(i).style.display="none";
+for(i=1;i<=document.kizu.kinder.selectedIndex+1;i++){document.getElementById(i).style.display="block";}
+
+document.kizu.kind1.selectedIndex=0;
+document.kizu.kind2.selectedIndex=0;
+document.kizu.kind3.selectedIndex=0;
+document.kizu.kind4.selectedIndex=0;
+document.kizu.kind5.selectedIndex=0;
+document.kizu.kind6.selectedIndex=0;
+document.kizu.kind7.selectedIndex=0;
+document.kizu.kind8.selectedIndex=0;
+
+clear_ergebnis();
+
+}
+/******************************************************************/
+
+function regelsatz_ermitteln(a)
+{
+if(a<=24)rsatz=regelsatz18;
+if(a<=17)rsatz=regelsatz14_17;
+if(a<=13)rsatz=regelsatz6_13;
+if(a<=5)rsatz=regelsatz0_5;
+if(a<=0)rsatz=0;
+return rsatz;
+}
+
+
+
+/******************************************************************/
+function berechne()
+{
+
+grundfreibetrag=100;
+wohngeld=auslesen(document.kizu.wohngeld.value); document.kizu.wohngeld.value=wohngeld;
+
+a_einkommen=0;freibetrag_antragsteller=0;
+netto_antragsteller=auslesen(document.kizu.nettoeinkommen_a.value);document.kizu.nettoeinkommen_a.value=netto_antragsteller.toFixed(0);
+
+netto_f=netto_antragsteller;
+if (netto_antragsteller>1500)netto_f=1500;
+
+if (netto_antragsteller>0)
+{
+
+
+if (netto_f<=538)freibetrag_antragsteller=100+(netto_f-100)*0.2;
+if (netto_f<=1000)freibetrag_antragsteller=184+(netto_f-538)*0.3
+if (netto_f>1000)freibetrag_antragsteller=328+(netto_f-1000)*0.1;
+
+
+a_einkommen=Math.round(netto_antragsteller-freibetrag_antragsteller);
+}
+
+
+if (netto_antragsteller<=0)freibetrag_antragsteller=0;
+
+
+p_einkommen=0;freibetrag_partner=0;
+
+if (document.kizu.partner.checked==false)document.kizu.nettoeinkommen_p.value=0;
+netto_partner=auslesen(document.kizu.nettoeinkommen_p.value);document.kizu.nettoeinkommen_p.value=netto_partner.toFixed(0);
+
+netto_f=netto_partner;
+if (netto_partner>1500)netto_f=1500;
+
+if (netto_partner>0)
+{
+if (netto_f<=520)freibetrag_partner=100+(netto_f-100)*0.2;
+if (netto_f<=1000)freibetrag_partner=184+(netto_f-520)*0.3
+if (netto_f>1000)freibetrag_partner=328+(netto_f-1000)*0.1;
+p_einkommen=Math.round(netto_partner-freibetrag_partner);
+}
+
+if (netto_partner<=0)freibetrag_partner=0;
+
+
+einkommen=a_einkommen+p_einkommen;
+document.kizu.einkommen.value=einkommen+" "+String.fromCharCode(8364)+" ";
+
+unterkunft=Math.round(auslesen(document.kizu.unterkunft.value));document.kizu.unterkunft.value=unterkunft.toFixed(0);
+
+/******************* Anfang Bedarf Kinder *********************************/
+
+azk=document.kizu.kinder.selectedIndex+1;
+bedarf_kinder=0
+
+z=0;
+a=document.kizu.kind1.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind2.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind3.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind4.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind5.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind6.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind7.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind8.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+if ((8-z)!=azk)
+{
+alert("Geben Sie das Alter bei allen Kindern an!")
+return
+}
+
+
+/* Alleinerziehend Mehrbedar Kinder*/
+mb=0;
+if (azk==3)mb=0.36;
+if (azk==4)mb=0.48;
+if (azk>=5)mb=0.6;
+if (azk==1 && document.kizu.kind1.selectedIndex<=7)mb=0.36;
+if (azk==1 && document.kizu.kind1.selectedIndex>7)mb=0.12;
+if (azk==2)
+{
+if (document.kizu.kind1.selectedIndex<=16 && document.kizu.kind2.selectedIndex<=16)mb=0.36;
+if (document.kizu.kind1.selectedIndex>16 && document.kizu.kind2.selectedIndex>16)mb=0.24;
+if (document.kizu.kind1.selectedIndex>7 && document.kizu.kind2.selectedIndex>16)mb=0.24;
+if (document.kizu.kind1.selectedIndex>16 && document.kizu.kind2.selectedIndex>7)mb=0.24;
+
+}
+
+/******************* Ende Bedarf Kinder *********************************/
+
+
+if (document.kizu.schwanger.checked==true)
+bedarf_schwanger=Math.round(0.17*regelsatz1);
+else
+bedarf_schwanger=0;
+document.kizu.bedarf_schwanger.value=bedarf_schwanger+" "+String.fromCharCode(8364)+" ";
+
+if (document.kizu.partner.checked==true) 
+{
+bedarf_antragsteller=regelsatz2;
+document.kizu.bedarf_antragsteller.value=bedarf_antragsteller.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+bedarf_partner=regelsatz2;
+document.kizu.bedarf_partner.value=bedarf_partner.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.kizu.mehrbedarf_alleinerziehend.value=0+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+bedarf_antragsteller=regelsatz1;
+document.kizu.bedarf_antragsteller.value=bedarf_antragsteller.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+bedarf_partner=0;
+document.kizu.bedarf_partner.value=bedarf_partner+" "+String.fromCharCode(8364)+" ";
+
+alleinerziehend=Math.round(mb*regelsatz1);
+document.kizu.mehrbedarf_alleinerziehend.value=alleinerziehend.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+
+kinderzuschlag=kinderzuschlag_max*(document.kizu.kinder.selectedIndex+1);
+document.kizu.max_kinderzuschlag.value=kinderzuschlag+" "+String.fromCharCode(8364)+" ";
+
+
+
+n=document.kizu.kinder.selectedIndex+1;
+if (document.kizu.partner.checked==true) anteil=eltern[n];else anteil=allein[n]
+anteil_unterkunft=Math.round(unterkunft*anteil);
+document.kizu.anteil_unterkunft_p.value=Math.round(anteil*100)+" % ";
+document.kizu.anteil_unterkunft.value=anteil_unterkunft+" "+String.fromCharCode(8364)+" ";
+
+sbg_bedarf_eltern=bedarf_antragsteller+bedarf_partner+bedarf_schwanger+alleinerziehend+anteil_unterkunft;
+document.kizu.sbg_bedarf_eltern.value=sbg_bedarf_eltern+" "+String.fromCharCode(8364)+" ";
+
+
+anrechnung=Math.round((a_einkommen+p_einkommen-sbg_bedarf_eltern)*0.45);
+if (anrechnung<0)anrechnung=0;
+document.kizu.anrechnungsbetrag.value=anrechnung+" "+String.fromCharCode(8364)+" ";
+
+auszahlungsbetrag=kinderzuschlag-anrechnung;
+if (auszahlungsbetrag<0)auszahlungsbetrag=0;
+document.kizu.auszahlungsbetrag.value=auszahlungsbetrag+" "+String.fromCharCode(8364)+" ";
+document.kizu.auszahlungsbetrag_2.value=auszahlungsbetrag+" "+String.fromCharCode(8364)+" ";
+
+bedarf_bg=bedarf_kinder+bedarf_antragsteller+bedarf_partner+alleinerziehend+unterkunft;
+document.kizu.bedarf_bg.value=bedarf_bg+" "+String.fromCharCode(8364)+" ";
+
+einkommen_mk=einkommen+azk*250+wohngeld;
+document.kizu.einkommen_mk.value=einkommen_mk+" "+String.fromCharCode(8364)+" ";
+
+bedarf_u=bedarf_bg-einkommen_mk;//-auszahlungsbetrag;
+if (bedarf_u<=0)bedarf_u=0;
+document.kizu.bedarf_u.value=bedarf_u+" "+String.fromCharCode(8364)+" ";
+
+if (bedarf_u>auszahlungsbetrag+100)
+{
+document.kizu.auszahlungsbetrag.value="--- ";
+document.getElementById("ungedeckt").style.display="";
+}
+else
+document.getElementById("ungedeckt").style.display="none";
+
+
+
+document.kizu.dat0.value=aktuelles_jahr;
+document.kizu.dat1.value=regelsatz1+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat2.value=regelsatz2+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat3.value=regelsatz0_5+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat4.value=regelsatz6_13+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat5.value=regelsatz14_17+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat6.value=regelsatz18+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat7.value=kinderzuschlag_max+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.kizu.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.kizu.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="kizu" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Kinderzuschlag, Rechner</h1>
+<div id="kopftext">
+Kinderzuschlagrechner: Berechnen Sie schnell und einfach Ihren Anspruch auf nur einer Seite! Alternative zu Bürgergeld?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kinderzuschlag <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<br>
+
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<table width="100%"><tr>
+<td class="checkborder">Bedarfgemeinschaft mit Partner</td>
+<td class="checkborder" align="right"><input name="partner" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Schwangerschaft ab 12. Woche</td>
+<td class="checkborder" align="right"><input name="schwanger" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br><br>
+Kinder im Haushalt<br>
+<select class="eingabe" name="kinder" size="1" onChange="kinder_einstellen()">
+<option >1&nbsp;</option><option selected="selected">2&nbsp;</option><option>3&nbsp;</option><option>4&nbsp;</option><option>5&nbsp;</option><option>6&nbsp;</option><option>7&nbsp;</option><option>8&nbsp;</option>
+</select>
+
+<div id="1">
+<select class="eingabe" name="kind1" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 1.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11" selected="selected">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+
+</div>
+
+
+<div id="2">
+<select class="eingabe" name="kind2" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 2.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13" selected="selected">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+
+</div>
+
+<div id="3" style="display:none">
+<select class="eingabe" name="kind3" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 3.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+</div>
+
+
+<div id="4" style="display:none">
+<select class="eingabe" name="kind4" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 4.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+
+</div>
+
+<div id="5" style="display:none">
+<select class="eingabe" name="kind5" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 5.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+
+</div>
+
+
+<div id="6" style="display:none">
+<select class="eingabe" name="kind6" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 6.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+</div>
+
+
+<div id="7" style="display:none">
+<select class="eingabe" name="kind7" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 7.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+</div>
+
+
+<div id="8" style="display:none">
+<select class="eingabe" name="kind8" size="1" onChange="clear_ergebnis()">
+<option value="0">Alter 8.Kind?&nbsp;</option><option value="2">bis 1 Jahr&nbsp;</option><option value="3">2 Jahre&nbsp;</option><option value="4">3 Jahre&nbsp;</option><option value="5">4 Jahre&nbsp;</option><option value="6">5 Jahre&nbsp;</option><option value="7">6 Jahre&nbsp;</option><option value="8">7 Jahre&nbsp;</option><option value="9">8 Jahre&nbsp;</option><option value="10">9 Jahre&nbsp;</option><option value="11">10 Jahre&nbsp;</option><option value="12">11 Jahre&nbsp;</option><option value="13">12 Jahre&nbsp;</option><option value="14">13 Jahre&nbsp;</option><option value="15">14 Jahre&nbsp;</option><option value="16">15 Jahre&nbsp;</option><option value="17">16 Jahre&nbsp;</option><option value="18">17 Jahre&nbsp;</option><option value="19">18 Jahre&nbsp;</option><option value="20">19 Jahre&nbsp;</option><option value="21">20 Jahre&nbsp;</option><option value="22">21 Jahre&nbsp;</option><option value="23">22 Jahre&nbsp;</option><option value="24">23 Jahre&nbsp;</option><option value="25">24 Jahre&nbsp;</option>
+</select>
+</div>
+
+<br><br>
+
+Nettoeinkommen Antragsteller<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="nettoeinkommen_a" value="2000" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<div id="mit_partner">
+Nettoeinkommen Partner<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="nettoeinkommen_p" value="0" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+Unterkunft und Heizung<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="unterkunft" value="600" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Wohngeld<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="wohngeld" value="0" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<br>
+<div class="berechnen">
+<!--select class="eingabe" name="zeitraum" size="1" style="font-weight:bold">
+<option >bis 30.Juni 2023&nbsp;</option><option selected="selected">ab 1.Juli 2023&nbsp;</option>
+</select-->
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>	
+
+<center><i style="font-size:15px">Eigenes Einkommen der Kinder ist nicht berücksichtigt!</i></center>
+<br>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+
+
+Bedarf<br>
+<input class="ausgabe" type="text" name="bedarf_bg" value=""  readonly><br>
+Anrechenbares Einkommen<br><span style="font-size:13px">(mit Kindergeld und Wohngeld)</span><br>
+<input class="ausgabe" type="text" name="einkommen_mk" value=""  readonly><br>
+Bedarf, ungedeckt<br>
+<input class="ausgabe" type="text" name="bedarf_u" value=""  readonly><br>
+Kinderzuschlag<br>
+<input class="ausgabe_b" type="text" name="auszahlungsbetrag" value=""  readonly><br>
+
+<div id="ungedeckt" style="border:solid 1px #CCC;border-radius:6px;padding:10px;display:none;color:#900;font-style:italic">
+Kein Kinderzuschlag, weil damit nicht der Bedarf gedeckt wird. Sie müssen Bürgergeld beantragen.
+</div>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail1" style="display:none">
+<p>
+Regelbedarf Antragsteller&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_antragsteller" value="" readonly><br>
+Regelbedarf Partner&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_partner" value=""  readonly><br>
+Mehrbedarf bei Alleinerziehenden&nbsp;<br>
+<input class="ausgabe" type="text" name="mehrbedarf_alleinerziehend" value=""  readonly><br>
+Mehrbedarf Schwangerschaft&nbsp;<br>
+<input class="ausgabe" type="text" name="bedarf_schwanger" value=""  readonly><br>
+Kostenanteil Unterkunft&nbsp;<br>
+<input class="ausgabe2" type="text" name="anteil_unterkunft_p" value=""  readonly>
+<input class="ausgabe2" type="text" name="anteil_unterkunft" value=""  readonly><br>
+Elternbedarf&nbsp;<br>
+<input class="ausgabe" type="text" name="sbg_bedarf_eltern" value=""  readonly><br>
+Anrechenbares Einkommen<br>
+<input class="ausgabe" type="text" name="einkommen" value=""  readonly><br>
+<p><br>
+<b>Nebenrechnung</b><br>
+<br>
+Maximaler Kinderzuschlag<br>
+<input class="ausgabe" type="text" name="max_kinderzuschlag" value=""  readonly><br>
+- Anrechnung<br>
+<span style="font-size:12px">(Anrechenbares Einkommen-Elternbedarf) x 45%</span><br>
+<input class="ausgabe" type="text" name="anrechnungsbetrag" value=""  readonly><br>
+Möglicher Kinderzuschlag<br>
+<input class="ausgabe" type="text" name="auszahlungsbetrag_2" value=""  readonly><br>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Den  Kinderzuschlag können Familien  mit  kleinen  Einkommen erhalten. Die Eltern haben einen Anspruch auf einen Kindergeldzuschlag wenn Ihr Einkommen für die eigene Lebensführung ausreichend ist, aber für den Familienunterhalt nicht reicht oder nur etwas höher ist. Einkommen und Vermögen können den Zuschlag reduzieren. Berechnen Sie schnell und einfach Ihren Anspruch auf nur einer Seite. Der Kinderzuschlag wird für 6 Monate bewilligt. 
+<br>
+Ab 2025 ist der maximale Kinderzuschlag <b>297&nbsp;&euro;</b> pro Kind.
+
+<br>
+Grundbedingung: Bruttoeinkommen der Eltern mindestens 900&nbsp;&euro;. Alleinerzieher 600&nbsp;&euro;! 
+
+
+
+
+
+<h2>Anrechenbares Nettoeinkommen</h2>
+Das anrechenbare Nettoeinkommen ist nicht das Nettoeinkommen aus der Gehaltsabrechnung! Es wird nach dem <a href="https://www.gesetze-im-internet.de/sgb_2/__11b.html" target=_"blank">SGB&nbsp;II&nbsp;&sect;11b</a> ermittelt.
+
+
+<h2>Freibeträge Einkommen</h2>
+
+Grundfreibetrag von 100&nbsp;&euro;<br>
+Für den Einkommensteil zwischen 101&nbsp;&euro; und 556&nbsp;&euro;: Freibetrag 20 %.<br>
+Für den Einkommensteil zwischen 557&nbsp;&euro; und 1.000&nbsp;&euro;: Freibetrag 30 %.<br>
+Für den Einkommensteil zwischen 1.001&nbsp;&euro; und 1.200&nbsp;&euro; (Alleinerziehende 1.500&nbsp;&euro;): Freibetrag 10 %<br>
+
+<div class="rahmendaten">
+<h2>Regels&auml;tze SGB II <input class="jahr" type="text" name="dat0" size="5" value="" readonly></h2>
+
+Alleinstehend: <input  type="text" name="dat1" class="ausgabe_nl" value="" size="5" readonly><br>
+Paare je Partner: <input  type="text" name="dat2" class="ausgabe_nl" value="" size="5" readonly><br>
+Kinder bis unter 6 Jahren: <input  type="text" name="dat3" class="ausgabe_nl" value="" size="5" readonly><br>
+Kinder 6 bis unter 14 Jahren: <input  type="text" name="dat4" class="ausgabe_nl" value="" size="5" readonly><br>
+Kinder 14 bis unter 18 Jahren: <input  type="text" name="dat5" class="ausgabe_nl" value="" size="5" readonly><br>
+Kinder ab 18 Jahren: <input  type="text" name="dat6" class="ausgabe_nl" value="" size="5" readonly><br>
+Maximaler Kinderzuschlag pro Kind: <input  type="text" name="dat7" class="ausgabe_nl" value="" size="5" readonly><br>
+
+</div>
+
+
+
+
+
+<h2>Wie wird der Kinderzuschlag berechnet?</h2>
+Die Berechnung des Kinderzuschlags ist relativ komplex. Mit der Grundeinstellung des Rechners und unterschiedlichen Einkommen sollte das Berechnungsverfahren verständlich sein.
+<br>
+Einstellung: Bedarfgemeinschaft mit Partner, Unterkunft mit Heizung 600&nbsp;&euro;, zwei Kinder 10 und 12 Jahre. Der Bedarf ist 2.392&nbsp;&euro;. Der mögliche Kinderzuschlag ist 297&nbsp;&euro; pro Kind, der maximale Kinderzuschlag ist folglich 584&nbsp;&euro;.
+<br>
+Der entscheidenden Wert ist der  ungedeckte Bedarf, das ist die Differenz von anrechenbaren Einkommen und Bedarf.
+<br>
+Variieren Sie das Einkommen!
+<p>
+<ul  style="list-style-type: number">
+<li>Nettoeinkommen 2.500&nbsp;&euro;
+<br>
+<i>Das anrechenbare Einkommen ist 2.622&nbsp;&euro;. Der ungedeckte Bedarf ist 0&nbsp;&euro;.
+Der mögliche Kinderzuschlag, siehe Nebenrechnung, ist 276&nbsp;&euro;.</i><br><br>
+</li><li>
+Nettoeinkommen 2.000&nbsp;&euro;
+<br>
+<i>Das anrechenbare Einkommen ist 2.122&nbsp;&euro;. Der ungedeckte Bedarf ist 270&nbsp;&euro;.
+Der mögliche Kinderzuschlag, siehe Nebenrechnung, ist 501&nbsp;&euro;.</i><br><br>
+</li><li>
+Nettoeinkommen 1.500&nbsp;&euro;
+<br>
+<i>Das anrechenbare Einkommen ist 1.622&nbsp;&euro;. Der ungedeckte Bedarf ist 770&nbsp;&euro;.
+Es gibt keinen Kinderzuschlag weil 584&nbsp;&euro; den ungedeckten Bedarf nicht kompensiert. Bürgergeld!</i>
+</li></ul>
+
+
+
+
+
+
+
+
+
+
+<h2>Grundsätzliches</h2>
+Der Kinderzuschlag wird von der Familienkasse mit dem Kindergeld gezahlt. Die Zahlung ist an Bedingungen gebunden.
+<ul>
+<li>Sie erhalten Kindergeld für Ihr Kind.</li>
+<li>Das Bruttoeinkommen von Eltern muss mindestens 900&nbsp;&euro; betragen. Für Alleinerzieher gilt der untere Grenzwert&nbsp;600&nbsp;&euro;. </li>
+<li>Mit dem Einkommen (anrechenbares Netto, Kindergeld und dem Kinderzuschlag muss der Gesamtbedarf der Familie gedeckt sein.</li>
+<li>Alleinerziehenden wird ein Mehrbedarf angerechnet. Dieser Mehrbedarf ist abhängig von der Anzahl und dem Alter der Kinder. Er beträgt 12% bis 60% vom Regelbedarf.</li>
+</ul>
+Wenn auch mit einem Kinderzuschlag der Gesamtbedarf nicht gedeckt wird, entfällt der Kinderzuschlag und Sie müssen Bürgergeld beantragen!
+
+<h2>Unterkunftskosten</h2>
+Unterkunftskosten sind nicht nur die Warmmiete, sondern auch:
+<ul>
+<li>bei Eigentümern die Hypothekenzinsen und die Grundsteuer,</li>
+<li>die Kosten für Wasser, Abwasser und Brennstoffe,</li>
+<li>die Gebühren für die Müllentsorgung ...</li>
+<li>und die Kosten für Heizungswartung und Schornsteinfeger.</li>
+</ul>
+
+
+<h2>Minderung des Kinderzuschlags</h2>
+Wenn das berücksichtigte <b>Nettoeinkommen</b> höher ist als der <b>Gesamtbedarf der Eltern</b>, wird der Kinderzuschlag um einen <b>Anrechnungsbetrag</b> (45% des Differenzbetrages) gekürzt.
+<br>
+Der Gesamtbedarf der Eltern besteht aus dem Regelbedarf der Eltern und dem Wohnkostenanteil. Der Wohnkostenanteil wird mit einem Prozentsatz errechnet, der von der Anzahl der Kinder und dem Familienstatus, alleinstehend oder verpartnert, abhängig ist.  
+
+
+<h2>Anteilige Wohnkosten</h2>
+<a href="https://www.arbeitsagentur.de/datei/fw-bkgg_ba013284.pdf" target="_blank">Arbeitsagentur</a> (Seite 27), Auszug:
+<br>
+
+Zur Feststellung des Gesamtbedarfs der Eltern sind die Bedarfe für  Unterkunft  und  Heizung  in  dem  Verhältnis  aufzuteilen,  das sich aus dem Bericht der Bundesregierung über die Höhe des Existenzminimums von Erwachsenen und Kindern festgestellten entsprechenden  Bedarfen  für  Alleinstehende,  Ehepaare,  Lebenspartnerschaften und Kinder ergibt.
+<p>
+
+<b>Wohnanteil</b>, Mietkostenanteil<br>
+<table class="tabelle"><tr>
+<th>Kinder</th><th>Alleinstehend</th><th>Elternpaar</th></tr><tr>
+<td>1</td><td>77%</td><td>83%</td></tr><tr>
+<td>2</td><td>63%</td><td>71%</td></tr><tr>
+<td>3</td><td>53%</td><td>62%</td></tr><tr>
+<td>4</td><td>46%</td><td>55%</td></tr><tr>
+<td>5</td><td>40%</td><td>50%</td></tr><tr>
+<td>6</td><td>36%</td><td>45%</td></tr><tr>
+<td>7</td><td>33%</td><td>41%</td></tr><tr>
+<td>8</td><td>30%</td><td>35%</td></tr>
+</table>
+
+
+<h2>Einkommen von Kindern</h2>
+Das Einkommen von Kindern reduziert auch den Kinderzuschlag. 45% des Einkommen werden vom jeweiligen Kinderzuschlagsanspruch abgezogen.
+Wenn ein Kind also mehr als 411&nbsp;&euro; netto verdient, haben die Eltern keinen Anspruch mehr auf den Zuschlag. Das gilt allerdings nur für dieses Kind, die anderen sind davon nicht beeinflusst! 
+<br>
+Eigenes Einkommen der Kinder wir in meinem Rechner nicht berücksichtigt!
+
+
+
+<h2>Kleiner Kinderzuschlag ... lohnt sich der Aufwand? </h2>
+Er lohnt sich immer! Auch wenn der Kinderzuschlag nur gering ist, haben Sie finanzielle Vorteile. Wer einen Kinderzuschuss bekommt, hat einen Anspruch auf das Bildungs-und Teilhabepaket.<br>
+Zu den Leistungen aus Bildung und Teilhabe zählen:
+
+<ul>
+<li>eintägige Schul- und Kitaausflüge (tatsächliche Kosten)</li>
+<li>mehrtägige Klassen- und Kitafahrten (tatsächliche Kosten)</li>
+<li>persönlicher Schulbedarf (150&nbsp;&euro; je Schuljahr)</li>
+<li>die Beförderung von Schülerinnen und Schülern zur Schule (tatsächliche Kosten)</li>
+<li>Lernförderung (tatsächliche Kosten)</li>
+<li>die Teilnahme an einer gemeinschaftlichen Mittagsverpflegung in Schule oder Kita (tatsächliche Kosten)</li>
+<li>die Teilnahme am sozialen und kulturellen Leben in der Gemeinschaft (15&nbsp;&euro; monatlich)</li>
+</ul>
+
+Die Kostenübernahme durch das Bildungs-und Teilhabepaket bei einer Beanspruchung des Kinderzuschlags kann zu einer erheblichen Ersparnis führen!
+<p>
+
+Den Antrag auf Kinderzuschlag können Sie hier direkt online erstellen.<br> 
+<a href="https://con.arbeitsagentur.de/prod/kiz/ui/start" target=_"blank">Kinderzuschlag beantragen</a> Bundesargentur für Arbeit.
+<br>
+Der Kinderzuschlag ist eine Leistung für Familien mit kleinem Einkommen. Den Kinderzuschlag können Eltern nur bekommen, wenn sie genug für sich selbst verdienen, aber das Einkommen nicht oder nur knapp für Ihre gesamte Familie reicht.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+</body>
+</html>
+

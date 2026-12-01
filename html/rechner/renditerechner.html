@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renditerechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Renditerechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kn">Endvermögen</label>
+              <div class="fx-control">
+                <input type="text" name="kn" id="kn" value="100000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="100000" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="k0">Startkapital</label>
+              <div class="fx-control">
+                <input type="text" name="k0" id="k0" value="10000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="10000" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="r">Monatliche Sparrate</label>
+              <div class="fx-control">
+                <input type="text" name="r" id="r" value="200" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="200" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahre">Anlagedauer</label>
+              <div class="fx-control">
+                <select name="jahre" id="jahre" onchange="clear_ausgabe()"><option value="1 Jahr">1 Jahr</option><option value="2 Jahre">2 Jahre</option><option value="3 Jahre">3 Jahre</option><option value="4 Jahre">4 Jahre</option><option value="5 Jahre">5 Jahre</option><option value="6 Jahre">6 Jahre</option><option value="7 Jahre">7 Jahre</option><option value="8 Jahre">8 Jahre</option><option value="9 Jahre">9 Jahre</option><option value="10 Jahre">10 Jahre</option><option value="11 Jahre">11 Jahre</option><option value="12 Jahre">12 Jahre</option><option value="13 Jahre">13 Jahre</option><option value="14 Jahre">14 Jahre</option><option value="15 Jahre">15 Jahre</option><option value="16 Jahre">16 Jahre</option><option value="17 Jahre">17 Jahre</option><option value="18 Jahre">18 Jahre</option><option value="19 Jahre">19 Jahre</option><option value="20 Jahre" selected>20 Jahre</option><option value="21 Jahre">21 Jahre</option><option value="22 Jahre">22 Jahre</option><option value="23 Jahre">23 Jahre</option><option value="24 Jahre">24 Jahre</option><option value="25 Jahre">25 Jahre</option><option value="26 Jahre">26 Jahre</option><option value="27 Jahre">27 Jahre</option><option value="28 Jahre">28 Jahre</option><option value="29 Jahre">29 Jahre</option><option value="30 Jahre">30 Jahre</option><option value="31 Jahre">31 Jahre</option><option value="32 Jahre">32 Jahre</option><option value="33 Jahre">33 Jahre</option><option value="34 Jahre">34 Jahre</option><option value="35 Jahre">35 Jahre</option><option value="36 Jahre">36 Jahre</option><option value="37 Jahre">37 Jahre</option><option value="38 Jahre">38 Jahre</option><option value="39 Jahre">39 Jahre</option><option value="40 Jahre">40 Jahre</option><option value="41 Jahre">41 Jahre</option><option value="42 Jahre">42 Jahre</option><option value="43 Jahre">43 Jahre</option><option value="44 Jahre">44 Jahre</option><option value="45 Jahre">45 Jahre</option><option value="46 Jahre">46 Jahre</option><option value="47 Jahre">47 Jahre</option><option value="48 Jahre">48 Jahre</option><option value="49 Jahre">49 Jahre</option><option value="50 Jahre">50 Jahre</option><option value="51 Jahre">51 Jahre</option><option value="52 Jahre">52 Jahre</option><option value="53 Jahre">53 Jahre</option><option value="54 Jahre">54 Jahre</option><option value="55 Jahre">55 Jahre</option><option value="56 Jahre">56 Jahre</option><option value="57 Jahre">57 Jahre</option><option value="58 Jahre">58 Jahre</option><option value="59 Jahre">59 Jahre</option><option value="60 Jahre">60 Jahre</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="invest">Einzahlungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="invest" id="invest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ertrag">Ertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ertrag" id="ertrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rendite">Rendite</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rendite" id="rendite" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+// 
+
+/*---------------------------------------------------------------*/
+
+
+
+/*---------------------------------------------------------------*/
+function clear_ausgabe()
+{
+document.rechner.rendite.value="";
+document.rechner.invest.value="";
+document.rechner.ertrag.value="";
+}
+
+
+
+/*---------------------------------------------------------------*/
+function berechne()
+{
+var kn=auslesen(document.rechner.kn.value);document.rechner.kn.value=kn+" "+String.fromCharCode(8364)+" ";
+var k0=auslesen(document.rechner.k0.value);document.rechner.k0.value=k0+" "+String.fromCharCode(8364)+" ";
+var ke=k0;
+var r=auslesen(document.rechner.r.value);document.rechner.r.value=r+" "+String.fromCharCode(8364)+" ";
+var n=document.rechner.jahre.selectedIndex+1;
+var saldo=0;
+
+if ((k0+r)<1)
+{
+alert("Anfangskapital oder monatliche Zahlung müssen >0 sein!"+"\n"+"Korrigieren Sie die Eingaben.");
+return
+}
+
+
+if (r==0)
+{
+p=0;
+
+do
+{
+q=1+p;
+x=k0*Math.pow(q,n);
+p=p+0.000001;
+}
+while (x<kn)
+p=100*p;
+}
+
+else
+
+{
+n=n*12;
+p=0.01;
+while (saldo<kn){
+q=1+p/100;
+k0=auslesen(document.rechner.k0.value);
+
+for (i=1;i<=n;++i)
+{
+var saldo=k0*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+k0=saldo;
+}
+p=p+0.01;
+}
+}
+
+invest=ke+n*r;
+ertrag=kn-(ke+n*r);
+
+
+if (ertrag<0)
+{
+ertrag=0;
+rendite=0;
+p=0;
+}
+document.rechner.invest.value=invest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ertrag.value=ertrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rendite.value=p.toFixed(2)+" % ";
+
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.rechner, 7).value=safeFormElem(document.rechner, 7).value.replace(".",",");
+}
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "renditerechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

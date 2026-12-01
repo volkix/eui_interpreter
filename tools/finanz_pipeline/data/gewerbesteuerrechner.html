@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>GEWERBESTEUER-RECHNER | Gewerbesteuer online berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnung der Gewerbeertragssteuer bei Kapitalgesellschaften oder Personengesellschaften">
+<meta name="author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/gewerbesteuerrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var kapital=1;
+var personen=0;
+var GewE=0;
+var GewSt=0;
+var zve=0;
+var steuer=0;
+var split=1;
+var detailflag="false";
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/********************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gwst_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gwst_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+function clear_ergebnis()
+{
+document.gwst_rechner.elements[6].value="";
+for (i=8;i<=17;i++)document.gwst_rechner.elements[i].value="";
+
+if (document.gwst_rechner.rechtsform.selectedIndex>1)document.getElementById("einkommensteuerdetail").style.display="none";else document.getElementById("einkommensteuerdetail").style.display="";
+
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function berechne()
+{
+MZ=0.035;
+gwe=auslesen(document.gwst_rechner.gewerbeertrag.value);
+document.gwst_rechner.gewerbeertrag.value=gwe;
+document.gwst_rechner.gewerbeertrag2.value=gwe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+hzb=auslesen(document.gwst_rechner.hinzubetrag.value);
+document.gwst_rechner.hinzubetrag.value=hzb;
+document.gwst_rechner.hinzubetrag2.value=hzb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kzb=auslesen(document.gwst_rechner.kuerzungsbetrag.value);
+if (kzb>(gwe+hzb))
+{
+alert("Der Kürzungsbetrag ist zu hoch!");
+gwst_rechner.kuerzungsbetrag.focus();
+return;
+}
+document.gwst_rechner.kuerzungsbetrag.value=kzb;
+document.gwst_rechner.kuerzungsbetrag2.value=kzb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.gwst_rechner.rechtsform.selectedIndex==0)FB=24500;
+if (document.gwst_rechner.rechtsform.selectedIndex==1)FB=24500;
+if (document.gwst_rechner.rechtsform.selectedIndex==2)FB=0;
+if (document.gwst_rechner.rechtsform.selectedIndex==3)FB=5000;
+document.gwst_rechner.freibetrag.value=FB.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+hs=auslesen(document.gwst_rechner.hebesatz.value);
+document.gwst_rechner.hebesatz.value=hs;
+document.gwst_rechner.hebesatz2.value=hs+" % ";
+vgw=gwe+hzb-kzb-FB;if (vgw<0)vgw=0;
+document.gwst_rechner.vgw.value=vgw.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* auf volle 100 Euro abrunden */
+agw=100*Math.floor(vgw/100);
+document.gwst_rechner.agw.value=agw.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.gwst_rechner.gstm.value=(MZ*100).toFixed(1)+" % ";
+stmb=Math.floor(agw*MZ);if (stmb<0)stmb=0;
+document.gwst_rechner.stmb.value=stmb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+gwst=stmb*hs/100;
+document.gwst_rechner.gwst.value=gwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.gwst_rechner.gwst2.value=gwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=19;i++)document.gwst_rechner[i].value=document.gwst_rechner[i].value.replace(".",",");
+}
+/********************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="gwst_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Gewerbesteuer, Steuer f&uuml;r Unternehmen</h1>
+<div id="kopftext">
+Berechnung der Gewerbeertragssteuer bei Kapitalgesellschaften oder Personengesellschaften.
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Gewerbesteuer-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+<b>Rechtsform</b><br>
+<select class="eingabe" style="font-weight:bold;" name="rechtsform" onChange="clear_ergebnis()"><option>Einzelunternehmen&nbsp;</option><option>Personengesellschaft&nbsp;</option><option>Kapitalgesellschaft&nbsp;</option><option>Rechtsf&auml;higer Verein&nbsp;</option></select><br>
+Gewerbeertrag&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="gewerbeertrag" value="70000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Hinzurechnungsbetrag&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="hinzubetrag" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+K&uuml;rzungsbetrag&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kuerzungsbetrag" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Hebesatz&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="hebesatz" value="320" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>		
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Gewerbesteuer<br>
+<input class="ausgabe_b" name="gwst" value="" readonly><br>
+
+
+
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+
+<div id="detail" style="display:none;">
+Gewerbeertrag <br>
+<input class="ausgabe" name="gewerbeertrag2" value="" readonly><br>
++ Hinzurechnungsbetrag <br>
+<input class="ausgabe" name="hinzubetrag2" value="" readonly><br>
+- K&uuml;rzungsbetrag<br>
+<input class="ausgabe" name="kuerzungsbetrag2" value="" readonly><br>
+- Freibetrag <br>
+<input class="ausgabe" name="freibetrag" value="" readonly><br>
+= Verbleibender Gewerbeertrag <br>
+<input class="ausgabe" name="vgw" value="" readonly><br>
+Abgerundeter Gewerbeertrag <br>
+<input class="ausgabe" name="agw" value="" readonly><br>
+&#215; Gewerbesteuer-Messzahl<br>
+<input class="ausgabe" name="gstm" value="" readonly><br>
+= Steuermessbetrag<br>
+<input class="ausgabe" name="stmb" value="" readonly><br>
+&#215; Hebesatz<br>
+<input class="ausgabe" name="hebesatz2" value="" readonly><br>
+= Gewerbesteuer<br>
+<input class="ausgabe" name="gwst2" value="" readonly><br>
+</div>
+
+</div><!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div><!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grundsätzliches</h2>
+Der Gewerbesteuerrechner berechnet die ertragsabhängige Gewerbesteuer bei Personengesellschaften und Kapitalgesellschaften. Maßgeblich ist dabei der Hebesatz der Stadt oder Gemeinde und die Rechtsform des Unternehmens.
+<p>
+Besteuert werden gewerbliche Unternehmen im Sinne des Einkommensteuerrechts, also gewerblich tätige Einzelunternehmen und Personengesellschaften. Freiberufliche oder andere nichtgewerbliche selbständige Tätigkeiten unterliegen nicht der Gewerbesteuer.
+<br>
+Eine Kapitalgesellschaft unterliegt immer der Gewerbesteuer.
+<br>
+Land- und Forstwirtschaftliche Betriebe werden nur besteuert, wenn sie im Handelsregister eingetragen sind oder der Umsatz, der mit gewerblichen Dienstleistungen erzielt wird, 5.000&nbsp;&euro; übersteigt. Einzelunternehmen und Personengesellschaften haben einen Freibetrag von 24.500&nbsp;&euro;. Rechtsfähige Vereine haben einen Freibetrag von 5.000&nbsp;&euro;.
+
+
+<p>
+Die Gewerbesteuer wird auf den Ertrag eines Betriebes erhoben. Sie flie&szlig;t den Gemeinden zu und ist deren Haupteinnahmequelle. Der Anrechnungsfaktor der Gewerbesteuer auf die Einkommensteuer betr&auml;gt das 4-fache des Gewerbesteuer-Messbetrags, d.h bis zu einem Hebesatz von 380% ist die Gewerbesteuer faktisch keine finanzielle Belastung (&sect;35 EStG). Wenn der Hebesatz &uuml;ber diesem Grenzwert liegt, wird die effektive Steuerbelastung ausgewiesen. 
+<p>
+Die Gewinne aus Kapitalgesellschaften werden faktisch mehrfach besteuert. Zunächst werden diese Gewinne mit 15% K&ouml;rperschaftssteuer belegt und dann die Aussch&uuml;ttung an die Anteilseigner mit der Einkommensteuer!
+Werden Anteile im Privatverm&ouml;gen eines Anlegers gehalten, unterliegt diese Dividende der Abgeltungsteuer.
+Ist der Anteilseigner selber ein Personenunternehmen, ist 60% des Gewinnanteils mit dem normalen Steuersatz zu versteuern. (Teileink&uuml;nfteverfahren seit 2009)
+
+<h2>Hebesatz</h2>
+Das Recht zur Festlegung des Hebesatzes ist den Gemeinden grundgesetzlich garantiert. Seit 2004 betr&auml;gt der Hebesatz mindestens 200%, es sei denn die Gemeinde setzt einen h&ouml;heren Hebesatz fest. Meistens sind die Hebes&auml;tze von Großst&auml;dten h&ouml;her als im Umland (Hamburg hat einen Hebesatz von 470%, die meisten Gemeinden im Umland liegen zwischen 300% und 400%).
+
+<h2>Hinzurechnungen</h2>
+Der Gewinn aus Gewerbebetrieb ist um die Hinzurechnungen zu erh&ouml;hen. Dazu geh&ouml;ren folgende Finanzierungsaufwendungen: Entgelte für Dauerschulden, Renten und dauernde Lasten, Gewinnanteile des stillen Gesellschafters, die H&auml;lfte der Miet- und Pachtzinsen. Nach Abzug eines Freibetrags von 200.000&nbsp;&euro; ist ein Viertel dieser Aufwendungen dem Gewinn zuzurechnen. Bei Kleinunternehmen hat die Hinzurechnung faktisch keine Relevanz.
+
+<h2>K&uuml;rzungen</h2>
+Der Gewinn aus Gewerbebetrieb ist um die K&uuml;rzungen zu mindern. Dazu geh&ouml;ren: Anteile des Einheitswertes des zum Betriebsverm&ouml;gen geh&ouml;renden Grundbesitz, Gewinnanteile an einer Personengesellschaft, Gewinnanteile an einer Kapitalgesellschaft, Miet- oder Pachtzinsen, Spenden . 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

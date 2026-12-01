@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>KLIMAPAKET | Verbraucherkosten Rechner</TITLE>
+<META NAME="description" CONTENT="Das Klimapaket wird für den Verbraucher sehr teuer. Die Preise für Benzin, Diesel, Heizöl und Gas steigen jedes Jahr.">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/klimapaket_kosten.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script type="text/javascript" src="parameter.js"></script>
+
+
+<script TYPE="text/javascript" language="JavaScript">
+
+var zp;
+
+
+/******************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=7;i++)document.rechner[i].value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+berechne2()
+
+var t=225;
+v=auslesen(document.rechner.verbrauch.value);
+document.rechner.verbrauch.value=v.toFixed(1);
+
+jf=Math.round(auslesen(document.rechner.kmjahr.value));
+document.rechner.kmjahr.value=jf
+
+
+zp=parseFloat(document.rechner.jahr.value);
+document.rechner.zp.value=zp+" "+String.fromCharCode(8364)+" / Tonne CO"+String.fromCharCode(8322); 
+
+
+if (document.rechner.kraftstoff.selectedIndex==0)ml=2.33*zp/10;
+else 
+ml=2.65*zp/10;
+
+ml=ml+ml*0.19;
+document.rechner.ml.value=ml.toFixed(2)+" Ct / Liter";
+
+mt=ml*v*jf/10000;
+document.rechner.mt.value=mt.toFixed(2)+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+for (i=2;i<=7;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+
+/******************************************************************/
+
+</script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/******************************************************************/
+function clear_ausgabe2()
+{
+for (i=13;i<=14;i++)document.rechner[i].value="";
+
+if (document.rechner.heizart.selectedIndex==0)
+{
+
+
+document.getElementById("gas").style.display="block";
+document.getElementById("oel").style.display="none";
+}
+else
+{
+document.getElementById("gas").style.display="none";
+document.getElementById("oel").style.display="block";
+}
+
+
+
+}
+/******************************************************************/
+
+
+/******************************************************************/
+function berechne2()
+{
+emmisionsfaktor_gas=0.22;
+emmisionsfaktor_oel=2.8;
+
+verbrauch_gas=auslesen(document.rechner.verbrauch_g.value);document.rechner.verbrauch_g.value=verbrauch_gas.toFixed(0);
+verbrauch_oel=auslesen(document.rechner.verbrauch_o.value);document.rechner.verbrauch_o.value=verbrauch_oel.toFixed(0);
+
+if (document.rechner.heizart.selectedIndex==0)
+{
+verbrauch=verbrauch_gas;
+faktor=emmisionsfaktor_gas
+}
+else
+{
+verbrauch=verbrauch_oel;
+faktor=emmisionsfaktor_oel
+}
+
+menge=verbrauch*faktor;
+document.rechner.menge.value=menge.toFixed(0)+" kg ";
+
+
+mk=parseFloat(document.rechner.jahr2.value);
+mehrkosten=verbrauch*faktor*mk/1000;
+document.rechner.mehrkosten.value=mehrkosten.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Nach der Berechnung Punkt in Komma wandeln */
+
+document.rechner[13].value=document.rechner[13].value.replace(".",",");
+document.rechner[14].value=document.rechner[14].value.replace(".",",");
+
+
+}
+
+
+// -->
+</script>
+
+
+</HEAD>
+
+<body onLoad="berechne()">
+<form action="" name="rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Klimapaket, Kosten für Verbraucher</h1>
+<div id="kopftext">
+Mit dem Klimapaket wird das Fahren mit dem Auto und das Heizen mit Öl oder Gas teurer, obwohl in Deutschland die Preise für Energie im EU-Vergleich bereits &quot;Spitze&quot; sind.
+Die höheren Energiekosten sollen durch sinkende Strompreise für alle Haushalte teilweise kompensiert werden. Wer glaubt das?
+<br>
+Es gibt auch vom Mainstream abweichende Beurteilungen von Wissenschaftlern zur Klimathematik.
+<br>
+Umweltschutz ist eine gute Sache ... <a href="klimahysterie.html"><b>Klimahysterie</b></a> ist nicht zielführend!
+</div>
+
+<h2>Autokosten</h2>
+<div class="rechner_container">
+<div class="rechner_kopftext">CO<sub>2</sub>-Zuschlag</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Jahr<br>
+<select class="eingabe" name="jahr" size="1"  onChange="clear_ausgabe()">
+<option value="25">2021&nbsp;</option>
+<option value="30">2022&nbsp;</option>
+<option value="35">2023&nbsp;</option>
+<option value="45">2024&nbsp;</option>
+<option value="55">2025&nbsp;</option>
+<option value="65" selected="selected">2026&nbsp;</option>
+</select><br>
+Kraftstoff<br>
+<select class="eingabe" name="kraftstoff" size="1"  onChange="clear_ausgabe()">
+<option value="">Benzin&nbsp;</option>
+<option value="">Diesel&nbsp;</option>
+</select><br>
+Verbrauch
+<table class="tt"><tr><td><input class="td1" type="tel" name="verbrauch" value="9" onClick="clear_ausgabe()"></td><td class="td2">Liter/100km</td></tr></table>
+
+Jahresfahrleistung
+<table class="tt"><tr><td><input class="td1" type="tel" name="kmjahr" value="20000" onClick="clear_ausgabe()"></td><td class="td2">km</td></tr></table>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen"><br>
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Zertifikatpreis<br>
+<input class="ausgabe" type="text" name="zp" value="" readonly><br>
+Mehrkosten<br>
+<input class="ausgabe" type="text" name="ml" value="" readonly><br>
+Mehrkosten pro Jahr<br>
+<input class="ausgabe_b" type="text" name="mt" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<!--div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div-->
+
+<div id="text">
+
+<p>
+<h2>Heizkosten</h2>
+<div class="rechner_container">
+<div class="rechner_kopftext">CO<sub>2</sub>-Zuschlag</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Jahr<br>
+<select class="eingabe" name="jahr2" size="1"  onChange="clear_ausgabe2()">
+<option value="25">2021&nbsp;</option>
+<option value="30">2022&nbsp;</option>
+<option value="35">2023&nbsp;</option>
+<option value="45">2024&nbsp;</option>
+<option value="55">2025&nbsp;</option>
+<option value="65" selected="selected">2026&nbsp;</option>
+</select><br>
+
+
+
+Heizung mit<br>
+<select class="eingabe" name="heizart" size="1"  onChange="clear_ausgabe2()">
+<option value="">Gas&nbsp;</option>
+<option value="">Heizöl&nbsp;</option>
+</select><br>
+
+<div id="gas">
+Jahresverbrauch
+<table class="tt"><tr><td><input class="td1" type="tel" name="verbrauch_g" value="10000" onClick="clear_ausgabe2()"></td><td class="td2">kWh</td></tr></table>
+</div>
+
+<div id="oel" style="display:none">
+Jahresverbrauch
+<table class="tt"><tr><td><input class="td1" type="tel" name="verbrauch_o" value="2000" onClick="clear_ausgabe2()"></td><td class="td2">l</td></tr></table>
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne2()" value="berechnen"><br>
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+CO<sub style="font-size:15px;">2</sub>-Ausstoss&nbsp;/&nbsp;Jahr<br>
+<input class="ausgabe" type="text" name="menge" value="" readonly><br><br>
+
+Mehrkosten pro Jahr<br>
+<input class="ausgabe_b" type="text" name="mehrkosten" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<h2>Grundsätzlich</h2>
+Wegen der CO<sub style="font-size:15px;">2</sub>-Bepreisung steigen die Kraftstoffpreise jedes Jahr 
+<br>
+Ohne die "grünen" Abgaben würde sich der Verkaufspreis von Benzin oder Diesel halbieren. <a href="abgabenbelastung-benzin-diesel.html">Hier nachrechnen</a>!
+
+<p>
+
+
+Deutschland hat in Europa bereits die höchsten Energiekosten. Diese neue Erhöhung trifft die Geringverdiener und Rentner besonders. Die Empfehlung , man sollte sich eine umweltfreundlichere Heizung einbauen lassen, um die CO<sub style="font-size:15px;">2</sub>-Abgabe zu minimieren, zeigt die Entfernung der politisch Verantwortlichen von der Realität.
+<br>
+Ein Volksvertreter im Bundestag mit monatlich 11.227&nbsp;&euro; Grundgehalt, der diesen Beschluss abgesegnet hat, kann es sicherlich, ein Rentner mit 800&nbsp;&euro; muss die Heizleistung im Winter reduzieren und sich in eine Wolldecke hüllen! 
+<p>
+<div class="info">
+Die Mehrwertsteuer, also fast ein Fünftel der zusätzlichen Belastung wandert direkt in die Staatskasse und kann beliebig ver(sch)wendet werden ... der Finanzminister freut sich.
+</div>
+
+<h2>CO<sub style="font-size:15px;">2</sub>-Preis pro Tonne</h2>
+
+
+
+<table class="tabelle"><tr>
+<th>&nbsp;Jahr&nbsp;</th><th>&nbsp;Abgabe&nbsp;</th></tr><tr>
+<td>2021</td><td align="center">25&nbsp;&euro;</td></tr><tr>
+<td>2022</td><td align="center">30&nbsp;&euro;</td></tr><tr>
+<td>2023</td><td align="center">35&nbsp;&euro;</td></tr><tr>
+<td>2024</td><td align="center">45&nbsp;&euro;</td></tr><tr>
+<td>2025</td><td align="center">55&nbsp;&euro;</td></tr><tr>
+<td>2026</td><td align="center">65&nbsp;&euro;</td></tr><tr>
+</table>
+
+
+
+<h2>Alternative Energie</h2>
+
+Hersteller und Installateure von Wärmepumpen und Solaranlagen sind aktuell in "Goldgräberstimmung".
+<br>
+Aber rechnet sich eine Umstellung für den Bürger wirklich? Ich habe da meine Zweifel.
+Rechnen Sie mit Ihren Verbrauchsdaten nach. 
+<ul>
+<li><a href="solarrechner.html">Solaranlage</a></li>
+<li><a href="waermepumpe.html">Wärmepumpe</a></li>
+</ul>
+Welche Kosten haben Sie und wann amortisiert sich die Investition.
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

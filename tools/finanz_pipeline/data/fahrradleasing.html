@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>FAHRRAD-LEASING | Fahrrad, Dienstrad, E-Bike, Entgeldumwandlung</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Ein E-Bike ist eine schöne Sache, aber teuer. Fahrrad leasen, Entgeldumwandlung hilft!">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/fahrradleasing.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script type="text/javascript" src="jahressteuer.js"></script>
+
+
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+/* Werte aus Parameterdatei */
+var ARBGRENZ=rv_grenzwert;		
+		
+var KPGRENZ=kv_grenzwert;
+var RV=rv_satz;	
+var PV=pv_satz;	
+var PV23=0;
+var ALV=av_satz;
+var KV=kv_satz;	
+var KVZ=kvz_satz;
+var KINDFREI=kinderfreibetrag;
+/****************************/
+
+
+var KFB=0;
+var ZKF;
+var GWV=0;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+
+var SOLZ=0;
+var STEUER=0;
+var JBRUTTO=0;
+var PVS=0;
+
+
+
+var detailflag="false";
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=20;i<=24;i++)document.grechner[i].value="";
+for (i=27;i<=60;i++)document.grechner[i].value="";
+
+
+
+
+
+
+if (document.grechner.kv.checked==false)
+{
+document.getElementById("zusatzbeitrag").style.display="none";
+}
+else 
+{
+document.getElementById("zusatzbeitrag").style.display="block";
+}
+
+}
+/***************************************************************************/
+
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/********************************************************************************/
+
+/********************************************************************************/
+function steuerrechnung()
+{
+
+
+/*  Pflegeversicherung ab 1.7.2023   Beitragssatz nach der Kinderzahl differenziert */
+if (document.grechner.anzahl_kinder.value==0)PV=4.8;
+if (document.grechner.anzahl_kinder.value==1)PV=3.6;
+if (document.grechner.anzahl_kinder.value==2)PV=3.1;
+if (document.grechner.anzahl_kinder.value==3)PV=2.6;
+if (document.grechner.anzahl_kinder.value==4)PV=2.1;
+if (document.grechner.anzahl_kinder.value>=5)PV=1.6;
+
+
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO,KVFLAG,RVFLAG);
+
+ZVE = JBRUTTO-ZTABFB-VORSORGEFREI;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+/* Soli; Steuer mit Kinderfreibetrag */
+ZVE=ZVE-KFB;
+JAHRESSTEUER()
+
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+
+
+JBRUTTO_KV=JBRUTTO;if (JBRUTTO_KV>KPGRENZ)JBRUTTO_KV=KPGRENZ;
+JBRUTTO_RV=JBRUTTO;if (JBRUTTO_RV>ARBGRENZ)JBRUTTO_RV=ARBGRENZ;
+
+/* Sonderfall für Sachsen Erhöhte Pflegeversicherung um 1%*/
+if (document.grechner.bundesland.selectedIndex==13)PVS=0.5;else PVS=0;
+
+
+if (KISTFLAG==1)KIRCHENSTEUER=Math.floor(100*STEUER*KISTEU)/100;else KIRCHENSTEUER=0;
+if (KVFLAG==1)KRANKENVERSICHERUNG=JBRUTTO_KV*(KVZ/2+KV/2)/1200;else KRANKENVERSICHERUNG=0;
+if (RVFLAG==1)RENTENVERSICHERUNG=JBRUTTO_RV*RV/1200/2;else RENTENVERSICHERUNG=0;
+if (RVFLAG==1)ARBEITSLOSENVERSICHERUNG=JBRUTTO_RV*ALV/1200/2;else ARBEITSLOSENVERSICHERUNG=0;
+
+/* Kinderlos und unter 23 Jahre kein PV-Zusatzbeitrag */
+//if ((document.grechner.anzahl_kinder.selectedIndex==0)&&(document.grechner.alter.selectedIndex<=7))PVZSATZ=0;
+
+
+if (KVFLAG==1)PFLEGEVERSICHERUNG=JBRUTTO_KV*(PV/2+PVS)/1200;else PFLEGEVERSICHERUNG=0;
+
+
+NETTO=JBRUTTO/12-STEUER-SOLZ-KIRCHENSTEUER-KRANKENVERSICHERUNG-RENTENVERSICHERUNG-ARBEITSLOSENVERSICHERUNG-PFLEGEVERSICHERUNG;
+
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+KVZ=eval(document.grechner.kvz.value);
+kvz_satz=KVZ;
+
+if (parseFloat(document.grechner.anzahl_kinder.value)>0)PVZSATZ=0;
+
+kaufpreis=Math.round(auslesen(document.grechner.kaufpreis.value));document.grechner.kaufpreis.value=kaufpreis;
+
+if (kaufpreis<600)
+{
+document.grechner.kaufpreis.value=document.grechner.kaufpreis.value.replace(".",",");
+
+alert("Der Kaufpreis sollte nicht kleiner als 600 Euro sein!\nKorrigieren Sie die Eingabe!");
+document.grechner.kaufpreis.focus();
+return 
+}
+
+kaufpreis36=kaufpreis*document.grechner.p_rest.value;
+document.grechner.kaufpreis36.value=kaufpreis36.toFixed(0)+" "+String.fromCharCode(8364)+" übernehmen";
+
+SV=auslesen(document.grechner.service.value);document.grechner.service.value=SV.toFixed(2);
+if (document.grechner.an_service.checked==true)SV=0;
+document.grechner.service_m.value=SV.toFixed(2)+" "+String.fromCharCode(8364);
+
+var GWV=Math.floor(kaufpreis/400);
+document.grechner.GWV_m.value=GWV.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.GWV_m2.value=GWV.toFixed(2)+" "+String.fromCharCode(8364);
+
+if (document.grechner.vorsteuer.checked==true)vorst=1;else vorst=1.19;
+
+
+versicherung=auslesen(document.grechner.versicherung.value);document.grechner.versicherung.value=versicherung.toFixed(2);
+versicherung=versicherung/100;
+
+if (document.grechner.an_vers.checked==false)VS=kaufpreis*versicherung/12;else VS=0;
+document.grechner.versicherung_m.value=VS.toFixed(2)+" "+String.fromCharCode(8364);
+
+leasingrate=vorst*kaufpreis/36;
+leasingrate=Math.round(100*leasingrate)/100;
+
+
+/**********************************************************************************/
+
+leasingzinssatz=auslesen(document.grechner.leasingzinssatz.value);document.grechner.leasingzinssatz.value=leasingzinssatz.toFixed(2);
+n=36;
+p=leasingzinssatz/100;
+leasingrate=kaufpreis*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-3));
+if(p == "0")leasingrate=kaufpreis/n+VS;
+
+
+document.grechner.lohnumwandlung.value=(leasingrate+VS+SV).toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.leasingrate_m.value=leasingrate.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+BRUTTO1=auslesen(document.grechner.lohn.value);
+document.grechner.lohn.value=BRUTTO1.toFixed(2);
+document.grechner.lohn1.value=BRUTTO1.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.lohn2.value=BRUTTO1.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+BRUTTO2=BRUTTO1-leasingrate-SV-VS;
+BRUTTO2=BRUTTO2+GWV;
+document.grechner.brutto_besteuerung1.value=BRUTTO1.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.brutto_besteuerung2.value=BRUTTO2.toFixed(2)+" "+String.fromCharCode(8364);
+
+/*
+ZKF=(document.grechner.anzahl_kinder.value);
+if (ZKF==0)PV23=pvz_satz;else PV23=0;
+*/
+
+STKL=document.grechner.selectstkl.selectedIndex + 1;
+
+if ((document.grechner.kifrei.selectedIndex==0)&&(STKL==2))
+	{
+	alert("Steuerklassse II nur mit Kinderfreibetrag!");
+	document.grechner.kifrei.focus();
+	return;
+	}
+
+if (document.grechner.kist.checked==true)KISTFLAG=1;else KISTFLAG=0;
+if (document.grechner.rv.checked==true)RVFLAG=1;else RVFLAG=0;
+if (document.grechner.kv.checked==true)KVFLAG=1;else KVFLAG=0;
+
+BULAND=document.grechner.bundesland.selectedIndex + 1;
+switch(BULAND)
+	{
+	case 1:KISTEU=0.08;break; /* Baden-Württemberg */
+	case 2:KISTEU=0.08;break; /* Bayern */
+	case 3:KISTEU=0.09;break; /* Berlin-West */
+	case 4:KISTEU=0.09;break; /* Berlin-Ost */	
+	case 5:KISTEU=0.09;break; /* Brandenburg */
+	case 6:KISTEU=0.09;break; /* Bremen */
+	case 7:KISTEU=0.09;break; /* Hamburg */
+	case 8:KISTEU=0.09;break; /* Hessen */
+	case 9:KISTEU=0.09;break; /* Mecklemburg-Vorp. */
+	case 10:KISTEU=0.09;break; /* Niedersachsen */
+	case 11:KISTEU=0.09;break; /* Nordrhein-Westfalen */
+	case 12:KISTEU=0.09;break; /* Rheinland-Pfalz */
+	case 13:KISTEU=0.09;break; /* Saarland */
+	case 14:KISTEU=0.09;break; /* Sachsen */
+	case 15:KISTEU=0.09;break; /* Sachsen-Anhalt */
+	case 16:KISTEU=0.09;break; /* Schleswig-Holstein */
+	case 17:KISTEU=0.09;break; /* Thüringen */
+}
+
+if (KISTFLAG==false)KISTEU=0;
+
+/* Steuerberechnung ohne Radleasing, BRUTTO1 */ 
+JBRUTTO=12*(BRUTTO1);
+steuerrechnung(JBRUTTO)
+NETTO1=NETTO;
+document.grechner.netto_ov.value=NETTO1.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.lohnst1.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.soli1.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.kirchensteuer1.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.krankenversicherung1.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.pflegeversicherung1.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.rentenversicherung1.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.arbeitslosenversicherung1.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.steuer1.value=(STEUER+SOLZ+KIRCHENSTEUER).toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.sozialabgaben1.value=(KRANKENVERSICHERUNG+PFLEGEVERSICHERUNG+RENTENVERSICHERUNG+ARBEITSLOSENVERSICHERUNG).toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.auszahlung1.value=(NETTO1).toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Steuerberechnung mit Radleasing, BRUTTO2 */
+JBRUTTO=12*(BRUTTO2);
+steuerrechnung(JBRUTTO)
+NETTO2=NETTO;
+document.grechner.netto_mv.value=NETTO.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.lohnst2.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.soli2.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.kirchensteuer2.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.krankenversicherung2.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.pflegeversicherung2.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.rentenversicherung2.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.arbeitslosenversicherung2.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.steuer2.value=(STEUER+SOLZ+KIRCHENSTEUER).toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.sozialabgaben2.value=(KRANKENVERSICHERUNG+PFLEGEVERSICHERUNG+RENTENVERSICHERUNG+ARBEITSLOSENVERSICHERUNG).toFixed(2)+" "+String.fromCharCode(8364);
+document.grechner.auszahlung2.value=(NETTO2-GWV).toFixed(2)+" "+String.fromCharCode(8364);
+
+nettoaufwand=parseFloat(document.grechner.auszahlung1.value)-parseFloat(document.grechner.auszahlung2.value);
+document.grechner.nettobelastung.value=nettoaufwand.toFixed(2)+" "+String.fromCharCode(8364);
+
+nettoaufwand36=nettoaufwand*36;
+document.grechner.nettoaufwand36.value=nettoaufwand36.toFixed(2)+" "+String.fromCharCode(8364);
+
+/* Rentenverlust */
+verzicht=(BRUTTO1-BRUTTO2).toFixed(2);
+m_grenzwert=rv_grenzwert/12;
+if (BRUTTO2>=m_grenzwert)verzicht=0;
+
+verlust=(rentenwert*36*verzicht/rv_durchschnitt).toFixed(2);
+document.grechner.dat3.value=verlust+" "+String.fromCharCode(8364);
+
+
+/*Sozialabgaben Ersparnis Arbeitgeber*/
+
+DIFF_BRUTTO=BRUTTO1-BRUTTO2;
+if (document.grechner.rv.checked==true)prv=0.093+0.012;else prv=0;
+if (document.grechner.kv.checked==true)krv=0.073+kvz_satz/200;else krv=0;
+ag_ersparnis=DIFF_BRUTTO*(prv+krv)
+document.grechner.agsoz.value=ag_ersparnis.toFixed(2)+" "+String.fromCharCode(8364);
+
+/*Direktkauf inklusive Versicherung und Service*/
+dv=parseFloat(document.grechner.versicherung.value)/100;
+ds=parseFloat(document.grechner.service.value);
+
+direktkauf=kaufpreis+kaufpreis*dv*3+ds*36;
+
+
+document.grechner.direktkauf36.value=direktkauf.toFixed(2)+" "+String.fromCharCode(8364);
+
+ersparnis36=direktkauf-nettoaufwand36;
+document.grechner.ersparnis36.value=ersparnis36.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+
+for (i=0;i<=3;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+document.grechner[8].value=document.grechner[8].value.replace(".",",");
+for (i=19;i<=60;i++)document.grechner[i].value=document.grechner[i].value.replace(".",",");
+}
+/********************************************************************************/
+
+
+/************************************************************************/
+function modus(m)
+{
+if (m==1)
+	{
+	document.getElementById("rw1").style.display="none";
+	document.getElementById("rw2").style.display="none";
+	document.getElementById("einfach").style.display="none";
+	document.getElementById("erweitert").style.display="";
+	}
+	else
+	{
+	document.getElementById("rw1").style.display="block";
+	document.getElementById("rw2").style.display="block";
+	document.getElementById("einfach").style.display="";
+	document.getElementById("erweitert").style.display="none";
+	}
+
+}
+/************************************************************************/
+
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+// -->
+</script>
+
+</head>
+<body onLoad="berechne()">
+<form name="grechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Fahrradleasing, Lohnumwandlung</h1>
+<div id="kopftext">
+Ein E-Bike ist eine schöne Sache, aber teuer. Fahrrad leasen, Entgeldumwandlung hilft!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+
+<div class="rechner_kopftext">Fahrradleasing</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihre Eingabe</div>
+
+Kaufpreis des Fahrrads (inkl. MwSt) <br>
+<table class="tt"><tr><td><input type="tel" class="td1" style="font-weight:bold" name="kaufpreis" value="2000" onclick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+
+<div id="rw2" style="display:none">
+<p style="background:#DDD;font-weight:bold;padding:8px">
+Leasingdaten
+</p>
+Leasingzinssatz<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="leasingzinssatz" value="3" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+Versicherung<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="versicherung" value="3" onClick="clear_ergebnis()"></td><td class="td2">%</td></tr></table>
+Monatliche Servicekosten<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="service" value="6" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<table width="100%"><tr>
+<td class="checkborder">Arbeitgeber vorsteuerabzugsberechtigt</td>
+<td class="checkborder" align="right"><input name="vorsteuer" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr>
+<td class="checkborder">Arbeitgeber trägt die Versicherung</td>
+<td class="checkborder" align="right"><input name="an_vers" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr>
+<td class="checkborder">Arbeitgeber übernimmt die Servicekosten </td>
+<td class="checkborder" align="right"><input name="an_service" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+<br>
+<p>
+
+Übernahmepreis nach Leasingzeitraum<br>
+<select class="eingabe" name="p_rest" onChange="clear_ergebnis()">
+<option value="0.0">Kostenfreie Überlassung&nbsp;</option>
+<option value="0.1">10% vom Kaufpreis&nbsp;</option>
+<option value="0.15">15% vom Kaufpreis&nbsp;</option>
+<option value="0.2" selected="selected">20% vom Kaufpreis&nbsp;</option>
+<option value="0.25">25% vom Kaufpreis&nbsp;</option>
+<option value="0.3">30% vom Kaufpreis&nbsp;</option>
+</select>
+</div>
+
+<p style="background:#DDD;font-weight:bold;padding:8px">
+Einkommen
+</p>
+
+Bruttomonatsgehalt<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="lohn" value="3000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Kinderfreibeträge<br>
+<select class="eingabe" name="kifrei" size="1" onChange="clear_ergebnis()">
+<option value="0" selected="selected">---&nbsp;</option><option value="0.5">0,5&nbsp;</option><option value="1">1,0&nbsp;</option><option value="1.5">1,5&nbsp;</option><option value="2">2,0&nbsp;</option><option value="2.5">2,5&nbsp;</option><option value="3">3,0&nbsp;</option><option value="3.5">3,5&nbsp;</option><option value="4">4,0&nbsp;</option><option value="4.5">4,5&nbsp;</option><option value="5">5,0&nbsp;</option><option value="5.5">5,5&nbsp;</option><option value="6">6,0&nbsp;</option>
+</select>
+
+Steuerklasse<br>
+<select class="eingabe" name="selectstkl" size="1" onChange="clear_ergebnis()"><option value="1">I&nbsp;</option><option value="2">II&nbsp;</option><option value="3">III&nbsp;</option><option value="4">IV&nbsp;</option><option value="5">V&nbsp;</option><option value="6">VI&nbsp;</option>
+</select>
+<p>
+
+<div id="rw1" style="display:none">
+
+Kinder
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ergebnis()"> 
+<option value="0">nein&nbsp;</option>
+<option value="1">ja&nbsp;</option>
+<optgroup label="Kinder unter 25 Jahre" id="kinder25">
+<option value="1">1&nbsp;</option> 
+<option value="2">2&nbsp;</option> 
+<option value="3">3&nbsp;</option> 
+<option value="4">4&nbsp;</option>  
+<option value="5">5 oder mehr&nbsp;</option>  
+</optgroup>
+</select>
+
+Bundesland<br>
+<select class="eingabe"  name="bundesland" size="1" onchange="clear_ergebnis()">
+<option value="01">Baden-W&uuml;rttemberg&nbsp;</option> <option value="02">Bayern&nbsp;</option> <option value="03">Berlin-West&nbsp;</option> <option value="04">Berlin-Ost&nbsp;</option> <option value="05">Brandenburg&nbsp;</option> <option value="06">Bremen&nbsp;</option> <option value="07">Hamburg&nbsp;</option> <option value="08">Hessen&nbsp;</option> <option value="09">Mecklenburg-Vorpom.&nbsp;</option> <option value="10">Niedersachsen&nbsp;</option> <option value="11">Nordrhein-Westfalen&nbsp;</option> <option value="12">Rheinland-Pfalz&nbsp;</option> <option value="13">Saarland&nbsp;</option> <option value="14">Sachsen&nbsp;</option> <option value="15">Sachsen-Anhalt&nbsp;</option> <option value="16">Schleswig-Holstein&nbsp;</option> <option value="17">Th&uuml;ringen&nbsp;</option> 
+</select>
+
+
+<table width="100%"><tr>
+<td class="checkborder">Kirchensteuer</td>
+<td class="checkborder" align="right"><input name="kist" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Rentenversicherung</td>
+<td class="checkborder" align="right"><input name="rv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr><tr>
+<td class="checkborder">Krankenversicherung (gesetzlich)</td>
+<td class="checkborder" align="right"><input name="kv" style="align:right" class="checkbox" checked type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+<br>
+
+
+<div id="zusatzbeitrag">
+KV-Zusatzbeitrag<br>
+<select class="eingabe" name="kvz" size="1" onChange="clear_ergebnis()">
+<option value="0">----&nbsp;</option>
+
+<option value="2.0">2,0%&nbsp;</option>
+<option value="2.1">2,1%&nbsp;</option><option value="2.2">2,2%&nbsp;</option><option value="2.3">2,3%&nbsp;</option><option value="2.4">2,4%&nbsp;</option><option value="2.5" selected="selected">2,5%&nbsp;</option><option value="2.6">2,6%&nbsp;</option><option value="2.7">2,7%&nbsp;</option><option value="2.8">2,8%&nbsp;</option><option value="2.9">2,9%&nbsp;</option><option value="3.0">3,0%&nbsp;</option><option value="3.1">3,1%&nbsp;</option><option value="3.2">3,2%&nbsp;</option><option value="3.3">3,3%&nbsp;</option><option value="3.4">3,4%&nbsp;</option><option value="3.5">3,5%&nbsp;</option><option value="3.6">3,6%&nbsp;</option><option value="3.7">3,7%&nbsp;</option><option value="3.8">3,8%&nbsp;</option><option value="3.9">3,9%&nbsp;</option><option value="4,0">4,0%&nbsp;</option>
+</select>
+
+</div>
+</div>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+<input id="einfach" class="button" style="display:none;background:#DDD;color:#000;font-weight:normal"  type="button" onclick="modus(1)" value="Einfacher Modus">
+<input id="erweitert" class="button"  style="background:#DDD;color:#000;font-weight:normal" type="button" onclick="modus(2)" value="Erweiterter Modus">
+
+</div>	
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Monatliche Lohnumwandlung<br>
+<input class="ausgabe" name="lohnumwandlung" readonly><br>
+Monatlicher Nettoaufwand<br>
+<input class="ausgabe" name="nettobelastung" readonly><br>
+
+<p style="background:#DDD;font-weight:bold;padding:8px">
+Bilanz nach 36 Monaten
+</p>
+Direktkauf mit Versicherung und Service<br>
+<input class="ausgabe" name="direktkauf36" readonly><br>
+Leasing Nettoaufwand<br>
+<input class="ausgabe" name="nettoaufwand36" readonly><br>
+Relative Ersparnis<br>
+<input class="ausgabe_b" name="ersparnis36" readonly><br>
+
+<p style="font-size:14px">
+Nach 36 Monaten können Sie das geleaste Fahrrad zurückgeben und einen neuen Leasingvertrag abschliessen oder das Rad zu dem vertraglich vereinbarten Restwert von<input type="text" style="border:none;font-size:14px;background:#F6F6F6" name="kaufpreis36" value="" size="14" readonly>
+</p>
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none">
+<table border="0" width="100%" cellpadding="0px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;padding:6px;">Ohne<br>Gehaltsumwandlung</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Mit<br>Gehaltsumwandlung</td></tr></table>
+<br>
+<b>Bruttomonatsgehalt</b><br>
+<input class="ausgabe2" name="lohn2" readonly>
+<input class="ausgabe2" name="lohn1" readonly><br>
+
+- Leasingrate<br>
+<input class="ausgabe" name="leasingrate_m" readonly><br>
+- Versicherung<br>
+<input class="ausgabe" name="versicherung_m" readonly><br>
+- Service<br>
+<input class="ausgabe" name="service_m" readonly><br>
++ Geldwerter Vorteil<br>
+<input class="ausgabe" name="GWV_m" readonly>
+
+<b>Besteuerungsgrundlage</b><br>
+<input class="ausgabe2" type="text" name="brutto_besteuerung1" value="" readonly><input class="ausgabe2" type="text" name="brutto_besteuerung2" value="" readonly>
+Lohnsteuer<br>
+<input class="ausgabe2" type="text" name="lohnst1" value="" readonly><input class="ausgabe2" type="text" name="lohnst2" value="" readonly><br>
+Solidarit&auml;tszuschlag<br>
+<input class="ausgabe2" type="text" name="soli1" value="" readonly><input class="ausgabe2" type="text" name="soli2" value="" readonly><br>
+Kirchensteuer<br>
+<input class="ausgabe2" type="text" name="kirchensteuer1" value="" readonly><input class="ausgabe2" type="text" name="kirchensteuer2" value="" readonly><br>
+<b>Steuer</b><br>
+<input class="ausgabe2" type="text" name="steuer1" value="" readonly><input class="ausgabe2" type="text" name="steuer2" value="" readonly><br>
+
+<div id="krank_pflege">
+Krankenversicherung<br>
+<input class="ausgabe2" type="text" name="krankenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="krankenversicherung2" value="" readonly><br>
+Pflegeversicherung<br>
+<input class="ausgabe2" type="text" name="pflegeversicherung1" value="" readonly><input class="ausgabe2" type="text" name="pflegeversicherung2" value="" readonly><br>
+</div>
+
+
+Rentenversicherung<br>
+<input class="ausgabe2" type="text" name="rentenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="rentenversicherung2" value="" readonly><br>
+Arbeitslosenversicherung<br>
+<input class="ausgabe2" type="text" name="arbeitslosenversicherung1" value="" readonly><input class="ausgabe2" type="text" name="arbeitslosenversicherung2" value="" readonly><br>
+<b>Sozialgaben</b><br>
+<input class="ausgabe2" type="text" name="sozialabgaben1" value="" readonly><input class="ausgabe2" type="text" name="sozialabgaben2" value="" readonly><br>
+Netto<br>
+<input class="ausgabe2" type="text" name="netto_ov" value="" readonly><input class="ausgabe2" type="text" name="netto_mv" value="" readonly>
+<br>
+- Geldwerter Vorteil<br>
+<input class="ausgabe2" name="GWV_o2"  readonly><input class="ausgabe2" name="GWV_m2" readonly>
+Auszahlungsbetrag<br>
+<input class="ausgabe2_b" type="text" name="auszahlung1" value="" readonly><input class="ausgabe2_b" type="text" name="auszahlung2" value="" readonly>
+<p>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Leasing von Fahrrädern oder Elektro-Bikes ist aktuell für Arbeitgeber und Arbeitnehmer eine interessante Variante zur Steuerersparnis. Der Arbeitgeber least für Sie das Fahrrad (Dienstrad) und Sie nutzen es dienstlich und privat.<br>
+Beim Leasing sind der <a href="geldwerter vorteil.html">geldwerte Vorteil</a>, die Leasingrate und eventuelle Serviceleistungen oder Versicherungen steuerrelevant.
+In der Bilanz haben Sie eine erhebliche Ersparnis im Vergleich zum Kauf. Fragen Sie Ihren Arbeitgeber nach dieser Möglichkeit.
+<br>
+Tragen Sie Ihre Daten in den Rechner ein.
+<p>
+
+
+Viele Arbeitnehmer nutzen betriebliche Leasing-Angebote nicht nur für das Auto, sondern auch neuerdings für ein Fahrrad. E-Bikes sind relativ teuer und ein Leasing mit Unterstützung des Arbeitgebers reduziert den Aufwand. Eine Entgeldumwandlung hat Vorteile für Arbeitnehmer und Arbeitgeber.
+<br>
+Der Arbeitgeber hat eine Ersparnis der Sozialabgaben von:<input type="text" class="ausgabe_nl" name="agsoz" value="" size="5" readonly> Vielleicht übernimmt er die Versicherungskosten ;-)
+<p>
+Leasingverträge laufen in der Regel über 36 Monate. In die Leasingrate kann auch eine Verzinsung, abhängig von Anbieter, eingerechnet sein. Wenn Sie ohne Zinsen (Zinssatz 0%) rechnen ist die Leasingrate Kaufpreis&nbsp;/&nbsp;36.
+<p>
+
+Die Politik hat die Zeichen der Zeit erkannt und fördert Dienstfahrräder, die mit Gehaltsumwandlung genutzt werden. Bei Fahrrädern, die der Arbeitgeber ab dem 1. Januar 2019 dem Arbeitnehmer per Gehaltsumwandlung überlassen hat, muss der geldwerte Vorteil nur mit 0,25% des UVP des Fahrrads versteuern werden. D.h. bei einem E-Bike für 2000&nbsp;&euro; sind nur 5&nbsp;&euro; zu versteuern.
+
+
+
+<h2>Vorsteuerabzug</h2>
+Zum Vorsteuerabzug sind Unternehmer berechtigt, die nicht der Kleinunternehmerregelung unterliegen und Einnahmen und Ausgaben mit Mehrwertsteuer tätigen.
+
+
+<h2>Versicherung, Service</h2>
+Ein geleastes Fahrzeug ist nicht Ihr Eigentum, Sie haben nur ein Nutzungsrecht. Folglich sollte es versichert sein, weil Sie bei einem Verlust oder einer Beschädigung haftbar sind. Eine Versicherung kostet etwa 3,5% vom Wert und wird automatisch berechnet.
+<br>
+Wenn der Arbeitgeber die Versicherungskosten übernimmt, müssen Sie &quot;Arbeitnehmer versichert das Fahrrad&quot; abwählen.
+<p>
+Wenn Sie einen Servicevertrag abgeschlossen haben tragen Sie die monatlichen Kosten in das entsprechende Feld ein.
+
+
+
+
+<h2>Rentenverlust bei Fahrradleasing über Arbeitgeber?</h2>
+Ein Nutzer meiner Seiten fragte mich, ob bei einem Bruttolohn von 3.000&nbsp;&euro; und einem 2.000&nbsp;&euro; Dienstrad (3 Jahre Leasing) ein Rentenverlust von 1,50&nbsp;&euro; entstehen kann. Interessante Frage ... stimmt das?
+<br>
+Beim Dienstradleasing verzichtet man auf einen Teil des Gehalts. Das hat zur Folge, dass auch über 3 Leasingjahre weniger Rentenbeitrag gezahlt wird. Weniger Einzahlung heißt auch weniger Rente, aber wieviel?
+<p>
+Rentenverlust = Rentenwert x 36 x Gehaltsverzicht / RV Durchschnittseinkommen
+<br>
+Ihr dauerhafter monatlicher Rentenverlust:<input class="ausgabe_nl" style="font-weight:bold" type="text" name="dat3" value="" size="10" readonly>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

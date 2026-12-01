@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>VORZEITIGE RENTE | Rentenabschlag</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Die Rentenregelung mit 67 hat bei Renteneintritt mit 63 erhebliche Verluste durch Rentenabschlag und fehlende Einzahlungen. Teilrente ist eine Alternative.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/rentenverlust.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!---
+
+monatsname=new Array("xx","Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember");
+
+var z;
+var rjahr;
+var monate=0;
+var zmonat=1;
+var tflag=0;
+var rw=0;;
+var rp=0;;
+var rente67;
+var gjahr=0;
+var aj=0;
+var detailflag="false";
+
+/********************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function clear_ergebnis()
+{
+for (i=10;i<=20;i++)document.rv_rechner[i].value="";
+
+monate=0;
+verlust1=0;
+verlust2=0;
+
+
+}
+/********************************************************************************/
+
+/********************************************************************************/
+function zaehler(x)
+{
+
+/*Taste wieder aktivieren nach Sperrung wg. Überschreitung der 63 */
+//document.rv_rechner.bl.disabled=false;
+
+monate=monate+x;
+
+if (monate<0){monate=0;return}
+if (monate>48){monate=48;return}
+document.rv_rechner.vorzeitig.value=monate+" Monate ";
+if (monate==1)document.rv_rechner.vorzeitig.value=monate+" Monat ";
+
+
+verlust=monate*0.3;
+
+if ((document.rv_rechner.b45.checked==true)&&(monate<=24))verlust=0;
+
+document.rv_rechner.verlust.value=verlust.toFixed(1)+" %";
+
+
+if (monate>=0)
+{
+z=z-x;
+if (z==0){z=12;rjahr=rjahr-1;}
+if (z==13){z=1;rjahr=rjahr+1;}
+}
+document.rv_rechner.vmonat.value="Altersrente ab "+monatsname[z]+" "+rjahr;
+
+
+/*
+gm=parseFloat(document.rv_rechner.gmonat.value)
+gj=parseFloat(document.rv_rechner.gjahr.value)
+am=z-gm;
+*/
+
+/* Vorzeitiger Ruhestand frühestens mit dem 63. Geburtstag! */
+/* Taste sperren wg. Überschreitung der 63 */
+
+if (rjahr==(gjahr+63) && gmonat==z)document.rv_rechner.bl.disabled=true;
+
+verlust1=monate*rw*rp;
+document.rv_rechner.verlust1.value=verlust1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+rente1=rente67-verlust1;
+document.rv_rechner.rente1.value=rente1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+verlust2=rente1*verlust/100;
+document.rv_rechner.verlust2.value=verlust2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+rente2=rente1-rente1*verlust/100;
+document.rv_rechner.rente2.value=rente2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+verlust4=rente67-rente2;
+document.rv_rechner.verlust4.value=verlust4.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+verlust5=verlust4*12;
+document.rv_rechner.verlust5.value=verlust5.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=27;i++)document.rv_rechner[i].value=document.rv_rechner[i].value.replace(".",",");
+}
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+clear_ergebnis();
+
+document.rv_rechner.vorzeitig.value="---";
+document.getElementById("vz").style.display="";
+
+document.rv_rechner.verlust1.value="0.00"+" "+String.fromCharCode(8364)+" ";;
+document.rv_rechner.verlust2.value="0.00"+" "+String.fromCharCode(8364)+" ";;
+document.rv_rechner.verlust4.value="0.00"+" "+String.fromCharCode(8364)+" ";;
+document.rv_rechner.verlust5.value="0.00"+" "+String.fromCharCode(8364)+" ";;
+
+
+document.rv_rechner.bl.disabled=false;
+document.rv_rechner.br.disabled=false;
+
+var zmonat=0;
+var zjahr=0;
+
+rjahr=0;
+gjahr=eval(document.rv_rechner.gjahr.value);
+gmonat=eval(document.rv_rechner.gmonat.value);
+
+//monate=0;
+
+if (gjahr==1959){zmonat=2;zjahr=1;} 
+if (gjahr==1960){zmonat=4;zjahr=1;} 
+if (gjahr==1961){zmonat=6;zjahr=1;} 
+if (gjahr==1962){zmonat=8;zjahr=1;} 
+if (gjahr==1963){zmonat=10;zjahr=1;} 
+if (gjahr>=1964){zmonat=0;zjahr=2;}   
+                                                           
+rmonat=gmonat+zmonat;
+
+
+if (rmonat>12)
+{
+rmonat=rmonat-12;
+zjahr=zjahr+1;
+}
+
+z=rmonat;
+rjahr=gjahr+65+zjahr;
+document.rv_rechner.rmonat.value="Regelaltersrente ab "+monatsname[rmonat]+" "+rjahr;;
+
+
+rw=rentenwert/12;
+rvgrenz=rv_grenzwert/12;
+rvschnitt=rv_durchschnitt/12;
+
+
+rvbrutto=auslesen(document.rv_rechner.gehalt.value);document.rv_rechner.gehalt.value=rvbrutto;
+
+arente=auslesen(document.rv_rechner.arente.value);document.rv_rechner.arente.value=arente;
+if (arente<=0)
+{
+alert("Tragen Sie ihre Rentenanwartschaft ein!");
+document.rv_rechner.arente.focus();
+return;
+}
+zeit=12*(rjahr-aktuelles_jahr)+rmonat-1;
+
+
+if (rvbrutto>rvgrenz)rvbrutto=rvgrenz;
+rp=Math.round(1000*rvbrutto/rvschnitt)/1000;
+rente2=rw*rp*zeit;
+
+rente67=arente+rente2;
+document.rv_rechner.rente67.value=rente67.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rv_rechner.rente2.value=rente67.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rv_rechner.rente1.value=rente67.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rv_rechner.vmonat.value="Altersrente ab "+monatsname[z]+" "+rjahr;
+
+document.rv_rechner.dat0.value=aktuelles_jahr;
+//document.rv_rechner.jahr.value="("+aktuelles_jahr+")";
+
+
+document.rv_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.rv_rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rv_rechner.dat3.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+for (i=10;i<=26;i++)document.rv_rechner[i].value=document.rv_rechner[i].value.replace(".",",");
+document.rv_rechner[26].value=document.rv_rechner[26].value.replace(".",",");
+
+
+}
+/********************************************************************************/
+
+
+// -->
+</script>
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rv_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Vorzeitige Rente, Verluste</h1>
+<div id="kopftext">
+Die Rentenregelung mit 67 hat bei Renteneintritt mit 63 erhebliche Verluste durch Rentenabschlag und fehlende Einzahlungen. Teilrente ist eine Alternative.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Rentenabschlag, Rentenverlust</div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Geburtsdaten<br>
+<select class="eingabe2" name="gmonat" size="1"   onchange="clear_ergebnis()">
+<option value="1">Januar&nbsp;</option>
+<option value="2">Februar&nbsp;</option>
+<option value="3">M&auml;rz&nbsp;</option>
+<option value="4">April&nbsp;</option>
+<option value="5">Mai&nbsp;</option>
+<option value="6">Juni&nbsp;</option>
+<option value="7">Juli&nbsp;</option>
+<option value="8">August&nbsp;</option>
+<option value="9">September&nbsp;</option>
+<option value="10">Oktober&nbsp;</option>
+<option value="11">November&nbsp;</option>
+<option value="12">Dezember&nbsp;</option>
+</select>
+<select class="eingabe2" name="gjahr" size="1" onchange="clear_ergebnis()">
+
+<option value="1959">1959&nbsp;</option>
+<option value="1960">1960&nbsp;</option>
+<option value="1961">1961&nbsp;</option>
+<option value="1962">1962&nbsp;</option>
+<option value="1963">1963&nbsp;</option>
+<option value="1964">1964&nbsp;</option>
+<option value="1965" selected="selected">1965&nbsp;</option>
+<option value="1966">1966&nbsp;</option>
+<option value="1967">1967&nbsp;</option>
+<option value="1968">1968&nbsp;</option>
+<option value="1969">1969&nbsp;</option>
+
+<option value="1970">1970&nbsp;</option>
+<option value="1971">1971&nbsp;</option>
+<option value="1972">1972&nbsp;</option>
+<option value="1973">1973&nbsp;</option>
+<option value="1974">1974&nbsp;</option>
+<option value="1975">1975&nbsp;</option>
+<option value="1976">1976&nbsp;</option>
+<option value="1977">1977&nbsp;</option>
+<option value="1978">1978&nbsp;</option>
+<option value="1979">1979&nbsp;</option>
+<option value="1980">1980&nbsp;</option>
+
+<option value="1981">1981&nbsp;</option>
+<option value="1982">1982&nbsp;</option>
+<option value="1983">1983&nbsp;</option>
+<option value="1984">1984&nbsp;</option>
+<option value="1985">1985&nbsp;</option>
+<option value="1986">1986&nbsp;</option>
+<option value="1987">1987&nbsp;</option>
+<option value="1988">1988&nbsp;</option>
+<option value="1989">1989&nbsp;</option>
+<option value="1990">1990&nbsp;</option>
+
+
+
+
+</select>
+
+
+Aktuelles Monatsgehalt (brutto)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="gehalt" value="3000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Rentenanwartschaft aktuell <!--input class="ausgabe_nl" style="color:#000;font-size:15px" type="text" name="jahr" value="" readonly-->
+<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="arente" value="1200" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+<br>
+<table width="100%"><tr>
+<td class="checkborder">45 Beitragsjahre in der DRV</td>
+<td class="checkborder" align="right"><input name="b45" style="align:right" class="checkbox" type="checkbox" onclick="clear_ergebnis()"></td>
+</tr></table>
+
+
+<div class="berechnen">
+<input class="button"  style="text-transform:none;"  type="button" value="Regelaltersrente berechnen" onClick="berechne()">
+
+<div id="vz" style="display:none;background:transparent;padding:6px;">
+<span style="font-size:13px;line-height:13px">Vorzeitige Verrentung wählen</span><br>
+<input class="button" style="width:10%;height:30px" name="bl" type="button" value="<<" onClick="zaehler(1)">
+<input name="vorzeitig" style="width:25%;height:33px;text-align:center;border:solid 1px #CCC;border-radius:4px;margin:6px" readonly>
+<input class="button" style="width:10%;height:30px" name="br" type="button" value=">>" onClick="zaehler(-1)">
+</div>
+</div>
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+<input class="ausgabe_nl" style="width:100%;" type="text" name="rmonat" readonly><br>
+<input class="ausgabe" type="text" name="rente67" value="" readonly><br>
+
+Verlust durch fehlende Einzahlungen<br>
+<input class="ausgabe" type="text" name="verlust1" value="" readonly><br>
+Zwischensumme<br>
+<input class="ausgabe" type="text" name="rente1" value="" readonly><br>
+Abschlag<br>
+<input class="ausgabe2" type="text" name="verlust" value="" readonly>
+<input class="ausgabe2" type="text" name="verlust2" value="" readonly><br>
+
+<input class="ausgabe_nl" style="width:100%;" type="text" name="vmonat" value="" readonly><br>
+<input class="ausgabe_b" type="text" name="rente2" value="" readonly><br>
+<p>
+Rentenverlust<br>
+<input class="ausgabe" style="font-weight:bold" type="text" name="verlust4" value="" readonly><br>
+<p><br>
+Verlust jährlich<br>
+<input class="ausgabe" type="text" name="verlust5" value="" readonly><br>
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="15" readonly><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="15" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat3" value="" size="15" readonly>
+</div>
+
+<h2>Grundsätzliches</h2>
+Die Regelaltersgrenze f&uuml;r den Renteneintritt wird bis 2029 schrittweise auf 67 Jahre angehoben. Wer auch zuk&uuml;nftig ab dem vollendeten 63.&nbsp;Lebensjahr die vorgezogene Altersrente f&uuml;r langj&auml;hrig Versicherte in Anspruch nehmen will (Voraussetzung: 35 Versicherungsjahre), muss mit h&ouml;heren Rentenverlusten als bisher rechnen. 
+<p>
+Dass bei einer vorzeitigen Verrentung Abschläge (0,3% pro Monat) entstehen ist allgemein bekannt, aber wie hoch sind die Verluste wegen fehlender Einzahlungen in die Rentenversicherung?
+<br>
+Wenn Sie auch bei einer vorzeitigen Verrentung 45 Beitragsjahre in der Deutschen Rentenversicherung hatten <i>(wählbar im Rechner)</i>, können Sie zwei Jahre vorher ohne Abschlag in Renten gehen.
+<p>
+F&uuml;r die Berechnung sollte die Renteninformation vorliegen, den Sie j&auml;hrlich von der Deutschen Rentenversicherung bekommen.
+Der Renteninformation können Sie die aktuelle Rentenanwartschaft entnehmen. Auf der Basis dieses Wertes erfolgt eine Hochrechnung auf die Regelaltersrente.
+
+
+
+<h2>Anhebung des Rentenalters</h2>
+Ab 2012 wurde das Renteneintrittsalter stufenweise  von 65 Jahren auf 67 Jahre angehoben. Man kann allerdings ab 63 Jahren mit Abschlägen in Rente gehe. Wer 4 Jahre früher geht muss einen Rentenabschlag von 14,4% hinnehmen, dazu kommen noch die fehlenden Einzahlungen!
+<p>
+
+
+Geburtsjahr und Altersgrenze
+<p>
+
+<table style="border:solid 1px #CCC; padding:5px; border-radius:6px"  <tr><td>
+1946: <b>65 Jahre</b><br>
+1947: +1 Monat<br>
+1948: +2 Monate<br>
+1949: +3 Monate<br>
+1950: +4 Monate<br>
+1951: +5 Monate<br>
+1952: +6 Monate<br>
+1953: +7 Monate<br>
+1954: +8 Monate<br>
+1955: +9 Monate<br>
+1956: +10 Monate<br>
+1957: +11 Monate<br>
+</td><td valign="top">
+1958: <b>66 Jahre</b><br>
+1959: +2 Monate<br>
+1960: +2 Monate<br>
+1961: +2 Monate<br>
+1962: +2 Monate<br>
+1963: +2 Monate<br>
+ab 1964: <b>67 Jahre</b>
+</td></tr></table
+<p>
+                                                         
+<h2>Ausnahmen und Vertrauensschutz</h2>
+<ul>
+<li>Die Mindestaltersgrenze f&uuml;r die Altersrente wegen <b>Arbeitslosigkeit</b> oder nach <b>Altersteil­zeitarbeit</b> wurde bereits von 60 auf 63 Jahre stufenweise angehoben. Wer ab Dezember 1948 geboren ist, kann mit Abschl&auml;gen fr&uuml;­hestens mit 63 Jahren in Rente gehen.<br><br></li>
+<li>Die Altersrente f&uuml;r <b>Frauen</b> kann mit Abschl&auml;gen mit 60 Jahren in Anspruch genommen werden. Allerdings gilt diese Regelung nur f&uuml;r bis 1952 geborene Versicherte.<br><br></li>
+<li>Die Altersrente f&uuml;r <b>langj&auml;hrig Versicherte</b> kann mit Abschl&auml;gen ab dem 63. Geburtstag beginnen.<br><br></li>
+
+<li>Altersrente f&uuml;r <b>schwerbehinderte Menschen</b>: Für eine vorzeitige Rente ohne Abzüge erhöht sich die Altersgrenze schrittweise.
+Jahrgänge 1952 bis 1963 von 63 Jahre auf 65 Jahre. Für spätere Jahrgänge gilt 65 Jahre.<br>
+Die Altersgrenze für eine vorzeitige Rente mit Abschlägen steigt entsprechend von 60 Jahren auf 62 Jahre. Ein maximaler Abschlag (3&nbsp;Jahre&nbsp;früher) ist dann 10,8%.
+</li>
+</ul>
+<p>
+Die Verluste bei <b>vorzeitiger Verrentung</b> k&ouml;nnen erheblich sein. Wenn Sie also fr&uuml;her gehen wollen, sollten Sie privat vorsorgen. Nutzen Sie rechtzeitig die M&ouml;glichkeiten staatlicher F&ouml;rderma&szlig;nahmen zur Eigensicherung.
+
+<h2>Hinzuverdienst vor der Regelaltersgrenze</h2>
+Bis zum 31.&nbsp;Dezember&nbsp;2022 war der Hinzuverdienst begrenzt. Bei einer Überschreitung einer Grenze wurde die Rente gekürzt.
+Ab dem 1.&nbsp;Januar&nbsp;2023 können Altersrenten unabhängig von der Höhe des Hinzuverdienstes in voller Höhe bezogen werden. Die Hinzuverdienstgrenze für vorgezogene Altersrenten wurde aufgehoben.
+
+<h2>Alternative vorzeitige Rente: Teilrente</h2>
+Eine <a href="teilrente.html" style="font-weight:bold">Teilrente</a> ermöglicht einen flexiblen Übergang in den Ruhestand, indem sie Abschläge reduziert und steuerliche Freibeträge sichert, während man weiterarbeitet und neue Rentenansprüche erwirbt. Dieses Modell der Deutschen Rentenversicherung bietet vor allem für Menschen Vorteile, die flexibel in den Ruhestand gleiten oder nebenbei weiterarbeiten möchten.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

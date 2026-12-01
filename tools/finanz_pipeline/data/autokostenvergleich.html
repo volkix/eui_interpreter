@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>AUTOKOSTENVERGLEICH | Autokostenrechner | Elektroauto</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Lohnt sich der Kauf eines Neuwagens? Was kostet ein Auto im Monat? Diesel, Benzin und Elektro vergleichen">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META NAME="Content-Language" CONTENT="de">
+<!--META http-equiv="content-type" content="text/html; charset=utf-8"-->
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/autokostenvergleich.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var st_benzin=6.75;
+var st_diesel=15.44;
+var x=0;
+var y=0;
+var restwert_a=0;
+var restwert_b=0;
+var verlust=0;
+var detailflag="false";
+
+/****************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/****************************************************************************/
+
+
+/****************************************************************************/
+function clear_ergebnis()
+{
+
+if (document.av_rechner.art_A.selectedIndex==2)
+{
+document.getElementById("ve1").style.display="";
+document.getElementById("vb1").style.display="none";
+}
+else
+{
+document.getElementById("ve1").style.display="none";
+document.getElementById("vb1").style.display=""
+}
+
+
+if (document.av_rechner.art_B.selectedIndex==2)
+{
+document.getElementById("ve2").style.display="";
+document.getElementById("vb2").style.display="none";
+}
+else
+{
+document.getElementById("ve2").style.display="none";
+document.getElementById("vb2").style.display=""
+}
+
+
+if (document.av_rechner.art_A.selectedIndex==2)
+{
+document.getElementById("pe1").style.display="";
+document.getElementById("pb1").style.display="none";
+}
+else
+{
+document.getElementById("pe1").style.display="none";
+document.getElementById("pb1").style.display=""
+}
+
+
+if (document.av_rechner.art_B.selectedIndex==2)
+{
+document.getElementById("pe2").style.display="";
+document.getElementById("pb2").style.display="none";
+}
+else
+{
+document.getElementById("pe2").style.display="none";
+document.getElementById("pb2").style.display=""
+}
+
+for (i=21;i<=22;i++)document.av_rechner[i].value="";
+for (i=24;i<=33;i++)document.av_rechner[i].value="";
+
+document.av_rechner.fa.value=document.av_rechner.art_A.value;
+document.av_rechner.fb.value=document.av_rechner.art_B.value;
+
+}
+/****************************************************************************/
+
+
+
+/****************************************************************************/
+function berechne()
+{
+fahrleistung=Math.round(auslesen(document.av_rechner.jfl.value));document.av_rechner.jfl.value=fahrleistung.toFixed(0);
+
+if (fahrleistung<100) 
+{
+alert("Sie brauchen kein Auto! Mindestens 100km eintragen");
+return;
+}
+
+nz=parseFloat(document.av_rechner.zeitraum.value);
+
+wert_a=Math.round(auslesen(document.av_rechner.preis_a.value));document.av_rechner.preis_a.value=wert_a.toFixed(0);
+wert_b=Math.round(auslesen(document.av_rechner.preis_b.value));document.av_rechner.preis_b.value=wert_b.toFixed(0);
+rabatt_a=Math.round(auslesen(document.av_rechner.rabatt_a.value));document.av_rechner.rabatt_a.value=rabatt_a.toFixed(0);
+rabatt_b=Math.round(auslesen(document.av_rechner.rabatt_b.value));document.av_rechner.rabatt_b.value=rabatt_b.toFixed(0);
+
+if (document.av_rechner.wartung.checked)wt=0.02;else wt=0;
+wartung_a=Math.round(wert_a*wt*nz);document.av_rechner.wartung_a.value=wartung_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+wartung_b=Math.round(wert_b*wt*nz);document.av_rechner.wartung_b.value=wartung_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+restwert_a=wert_a;restwert_b=wert_b;
+
+verlust=parseFloat(document.av_rechner.wertverlust.value);
+
+for (i=1;i<=nz;i++)
+{
+restwert_a=restwert_a-restwert_a*verlust;
+restwert_b=restwert_b-restwert_b*verlust;
+}
+restwert_a=Math.round(restwert_a);
+restwert_b=Math.round(restwert_b);
+
+if (document.av_rechner.art_A.selectedIndex==0)
+{
+benzinpreis_a=auslesen(document.av_rechner.sprit_a.value);document.av_rechner.sprit_a.value=benzinpreis_a.toFixed(2);
+benzinverbrauch_a=auslesen(document.av_rechner.verbrauch_a.value);document.av_rechner.verbrauch_a.value=benzinverbrauch_a.toFixed(1);
+if (benzinverbrauch_a<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_a=benzinpreis_a*benzinverbrauch_a*fahrleistung/100;
+}
+else
+{
+strompreis_a=auslesen(document.av_rechner.kwh_a.value);document.av_rechner.kwh_a.value=strompreis_a.toFixed(2);
+stromverbrauch_a=auslesen(document.av_rechner.kw_a.value);document.av_rechner.kw_a.value=stromverbrauch_a.toFixed(1);
+if (stromverbrauch_a<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_a=strompreis_a/100*stromverbrauch_a*fahrleistung/100;
+}
+
+if (document.av_rechner.art_B.selectedIndex==0)
+{
+benzinpreis_b=auslesen(document.av_rechner.sprit_b.value);document.av_rechner.sprit_b.value=benzinpreis_b.toFixed(2);
+benzinverbrauch_b=auslesen(document.av_rechner.verbrauch_b.value);document.av_rechner.verbrauch_b.value=benzinverbrauch_b.toFixed(1);
+if (benzinverbrauch_b<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_b=benzinpreis_b*benzinverbrauch_b*fahrleistung/100;
+}
+else
+{
+strompreis_b=auslesen(document.av_rechner.kwh_b.value);document.av_rechner.kwh_b.value=strompreis_b.toFixed(2);
+stromverbrauch_b=auslesen(document.av_rechner.kw_b.value);document.av_rechner.kw_b.value=stromverbrauch_b.toFixed(1);
+if (stromverbrauch_b<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_b=strompreis_b/100*stromverbrauch_b*fahrleistung/100;
+}
+
+knjahr_a=Math.round(nz*kosten_a);document.av_rechner.knjahr_a.value=knjahr_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+knjahr_b=Math.round(nz*kosten_b);document.av_rechner.knjahr_b.value=knjahr_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.restwert_a.value=restwert_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.restwert_b.value=restwert_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.gesamt_a.value=(wert_a+knjahr_a+wartung_a-restwert_a).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.gesamt_b.value=(wert_b-rabatt_b+knjahr_b+wartung_b-restwert_b).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kkm_a=parseFloat(document.av_rechner.gesamt_a.value)/(nz*fahrleistung);
+document.av_rechner.kkm_a.value=kkm_a.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+kkm_b=parseFloat(document.av_rechner.gesamt_b.value)/(nz*fahrleistung);
+document.av_rechner.kkm_b.value=kkm_b.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.kpm_a.value=(parseFloat(document.av_rechner.gesamt_a.value)/nz/12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.kpm_b.value=(parseFloat(document.av_rechner.gesamt_b.value)/nz/12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Punkt in Komma wandeln */
+
+for (i=10;i<=17;i++)document.av_rechner[i].value=document.av_rechner[i].value.replace(".",",");
+
+
+document.av_rechner[30].value=document.av_rechner[30].value.replace(".",",");
+document.av_rechner[31].value=document.av_rechner[31].value.replace(".",",");
+
+}
+/****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.av_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.av_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="av_rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Betriebskosten, lohnt sich ein Elektroauto?</h1>
+Lohnt sich der Kauf eines Neuwagens? Was kostet ein Auto im Monat? Diesel, Benzin und Elektro vergleichen
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Autokostenvergleich</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"><!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Jahresfahrleistung<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="jfl" value="15000" onclick="clear_ergebnis()"></td><td class="td2">km</td></tr></table>
+<br>
+Nutzungszeitraum<br>
+<select class="eingabe" name="zeitraum" size="1" onclick="clear_ergebnis()">
+<option value="1">1 Jahr&nbsp;</option>
+<option value="2">2 Jahre&nbsp;</option>
+<option value="3">3 Jahre&nbsp;</option>
+<option value="4">4 Jahre&nbsp;</option>
+<option value="5" selected="selected">5 Jahre&nbsp;</option>
+<option value="6">6 Jahre&nbsp;</option>
+<option value="7">7 Jahre&nbsp;</option>
+<option value="8">8 Jahre&nbsp;</option>
+<option value="9">9 Jahre&nbsp;</option>
+<option value="10">10 Jahre&nbsp;</option>
+<option value="11">11 Jahre&nbsp;</option>
+<option value="12">12 Jahre&nbsp;</option>
+</select><br>
+Mittlerer Wertverlust<br>
+<select class="eingabe" name="wertverlust" size="1" onclick="clear_ergebnis()">
+<option value="0">keiner&nbsp;</option>
+<option value="0.16">16% pro Jahr&nbsp;</option>
+<option value="0.18" selected="selected">18% pro Jahr&nbsp;</option>
+<option value="0.20">20% pro Jahr&nbsp;</option>
+<option value="1">Totalschaden&nbsp;</option>
+</select>
+
+<table width="100%"><tr>
+<td class="checkborder">J&auml;hrliche Wartungskosten 2%</td>
+<td class="checkborder" align="right"><input name="wartung" style="align:right" class="checkbox"  type="checkbox" onclick="clear_ergebnis()"></td></tr></table>
+<br>
+<br>
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Fahrzeug A</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Fahrzeug B</td></tr></table>
+<br>
+Motor<br>
+<select class="eingabe2" name="art_A" size="1"   onClick="clear_ergebnis()"><option value="Benzin">Benzin&nbsp;</option><option value="Diesel">Diesel&nbsp;</option><option value="Elektro">Elektro&nbsp;</option></select>
+<select class="eingabe2" name="art_B" size="1"   onClick="clear_ergebnis()"><option>Benzin&nbsp;</option><option>Diesel&nbsp;</option><option selected="selected">Elektro&nbsp;</option></select><br>
+Kaufpreis<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="preis_a" value="24000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+<table class="tt2"><tr><td><input type="tel" class="td1" name="preis_b" value="36000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+Rabatt, Umweltbonus<br>
+<table class="tt2" style="float:left;margin-right:3px;"><tr><td><input type="tel" class="td1" name="rabatt_a" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table> 
+<table class="tt2"><tr><td><input type="tel" class="td1" name="rabatt_b" value="0" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<br>
+
+Verbrauch pro 100km<br>
+<table><tr>
+<td><table  id="vb1" style="width:100%" class="tt2"><tr><td><input type="tel" class="td1" name="verbrauch_a" value="8,0" onClick="clear_ergebnis()"></td><td class="td2">Liter</td></tr></table>
+<table id="ve1"  style="width:100%;display:none;" class="tt2"><tr><td><input type="tel" class="td1" name="kw_a" value="20" onClick="clear_ergebnis()"></td><td class="td2">kWh</td></tr></table> 
+</td>
+<td><table  id="vb2" style="width:100%;display:none;" class="tt2"><tr><td><input type="tel" class="td1" name="verbrauch_b" value="8,0" onClick="clear_ergebnis()"></td><td class="td2">Liter</td></tr></table>
+<table  id="ve2"  style="width:100%;" class="tt2"><tr><td><input type="tel" class="td1" name="kw_b" value="20" onClick="clear_ergebnis()"></td><td class="td2">kWh</td></tr></table></td>
+</tr></table>
+
+
+Preis<br>
+<table><tr>
+<td>
+<table  id="pb1"  style="width:100%" class="tt2"><tr><td><input type="tel" class="td1" name="sprit_a" value="1,90" onClick="clear_ergebnis()"></td><td class="td2">&euro;&nbsp;/&nbsp;Liter</td></tr></table> 
+<table  id="pe1"  style="width:100%;display:none;" class="tt2"><tr><td><input type="tel" class="td1" name="kwh_a" value="54" onClick="clear_ergebnis()"></td><td class="td2">Ct&nbsp;/&nbsp;kWh</td></tr></table></td><td>
+<table   id="pb2" style="width:100%;display:none;" class="tt2"><tr><td><input type="tel" class="td1" name="sprit_b" value="1,90" onClick="clear_ergebnis()"></td><td class="td2">&euro;&nbsp;/&nbsp;Liter</td></tr></table>
+<table  id="pe2"  style="width:100%;" class="tt2"><tr><td><input type="tel" class="td1" name="kwh_b" value="50" onClick="clear_ergebnis()"></td><td class="td2">Ct&nbsp;/&nbsp;kWh</td></tr></table></td></tr></table>
+<br>
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"><!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">Fahrzeug A<br><input name="fa" style="border:none;text-align:center;background:transparent;"  size="6" value="Benzin"></td>
+<td style="text-align:center;font-size:16px;background:#DDD;">Fahrzeug B<br><input name="fb" style="border:none;text-align:center;background:transparent;" size="6" value="Elektro"></td></tr></table>
+<br>
+Monatskosten<br>
+<input class="ausgabe2_b" type="text" name="kpm_a" value="" readonly>
+<input class="ausgabe2_b" type="text" name="kpm_b" value="" readonly><br>
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+
+<div id="detail" style="display:none">
+<b>Kostenbilanz im Nutzungszeitraum</b>
+<p><br>
+
+Energiekosten<br>
+<input class="ausgabe2" type="text" name="knjahr_a" value="" readonly>
+<input class="ausgabe2" type="text" name="knjahr_b" value="" readonly><br>
+Wartungskosten<br>
+<input class="ausgabe2" type="text" name="wartung_a" value="" readonly>
+<input class="ausgabe2" type="text" name="wartung_b" value="" readonly><br>
+Gesamtkosten (mit Rabatt und Bonus)<br>
+<input class="ausgabe2" type="text" name="gesamt_a" value="" readonly>
+<input class="ausgabe2" type="text" name="gesamt_b" value="" readonly><br>
+<nbr>
+Kilometerkosten<br>
+<input class="ausgabe2" type="text" name="kkm_a" value="" readonly>
+<input class="ausgabe2" type="text" name="kkm_b" value="" readonly><br>
+<p><br>
+Restwert nach Nutzungszeitraum<br>
+<input class="ausgabe2" type="text" name="restwert_a" value="" readonly>
+<input class="ausgabe2" type="text" name="restwert_b" value="" readonly><br>
+
+</div> <!-- Detailende--> 
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<h2>Grunds&auml;tzlich</h2>
+Welche Kosten verursacht der Kauf eines Autos? Der Anschaffungspreis ist die eine Seite, aber wie hoch sind die laufenden Kosten? Unterschiede bei Treibstoff und Verbrauch (Diesel, Benzin, Strom) sind die eine Seite, aber die j&auml;hrliche Fahrleistung und der Wertverlust sind entscheidend f&uuml;r die Kosten pro gefahrenen Kilometer. Rechnet sich ein Elektroauto?
+
+
+
+<h2>Steuern und Versicherung</h2>
+Steuern und Versicherung sind bei den absoluten Kosten eine nicht zu vernachl&auml;ssigende Belastung.
+Wenn Sie aber nicht gerade einen Porsche Carrera mit einen VW Polo vergleichen, haben diese Kosten keine entscheidende Relevanz. Sie sind nur interessant bei der Bewertung der absoluten Kosten. 
+<br>
+Versicherungsbeitr&auml;ge sind nicht nur vom Fahrzeugtyp, sondern in erster Linie auch vom Schadensfreiheitsrabatt und Besonderheiten (Garagenplatz, mehrere Fahrer, Alter des Fahrers etc) abh&auml;ngig. 
+<br>
+Steuern sind von Schadstoffnormen und Baujahr abh&auml;ngig. Wichtig zu wissen: Elektofahrzeuge sind &uuml;ber einen l&auml;ngeren Zeitraum aktuell von der Steuer befreit.
+<br>
+Die Ermittlung der Steuerlast jedes Fahrzeugs und die personenbezogenen Versicherungsbeitr&auml;ge sind aufwendig. Die Eingabem&ouml;glichkeit w&uuml;rde den Rechner komplexer und un&uuml;bersichtlicher machen. 
+<p>
+Entscheidend f&uuml;r die Wirtschaftlichkeit (Monatskosten) sind die Fahrleistungen, der Wertverlust und die Kosten f&uuml;r den Treibstoff.
+
+
+<h2>Kaufpr&auml;mie f&uuml;r E-Autos (2026)</h2>
+Elektroautos sind generell teurer  als Autos mit Verbrennungsmotor. Die politisch Verantwortlichen schaffen Anreize f&uuml;r den Wechsel mit Boni aus Steuermitteln (<i> ... das Geld fehlt dann woanders</i>).
+<br>
+Die H&ouml;he der Kaufpr&auml;mie h&auml;ngt von Ihrem zu <b>versteuernden Haushaltsjahreseinkommen</b> und der Anzahl Ihrer minderj&auml;hrigen <b>Kinder</b> ab.
+<p>
+<table class="tabelle">
+<tr><th>z.v. Einkommen</th><th>0 K</th><th>1 K</th><th>2++ K</th></tr>
+<tr><td>bis 45.000&euro;</td><td>5.000&euro;</td><td>5.500&euro;</td><td>6.000&euro;</td></tr>
+<tr><td>45.001 bis 60.000&euro;</td><td>4.000&euro;</td><td>4.500&euro;</td><td>5.000&euro;</td></tr>
+<tr><td>60.001 bis 80.000&euro;</td><td>3.000&euro;</td><td>3.500&euro;</td><td>4.000&euro;</td></tr>
+<tr><td>80.001 bis 85.000&euro;</td><td>-</td><td>3.500&euro;</td><td>4.000&euro;</td></tr>
+<tr><td>85.001 bis 90.000&euro;</td><td>-</td><td>-</td><td>4.000&euro;</td></tr>
+</table>
+
+
+<h2>Wartung</h2>
+Die Kosten f&uuml;r Wartung k&ouml;nnen in der Rechnung pauschal mit j&auml;hrlich 2% des Anschaffungspreises ber&uuml;cksichtigt werden.
+Dieser Wert ist ausreichend genau, wenn Sie den Wagen in einer Vertragswerkstatt inspizieren und warten lassen. 
+
+<h2>Wertverlust</h2>
+Der Wertverlust ist als mittlerer Wert ausgewiesen. Im ersten Jahr sind mehr als 20% Wertverlust fast die Normalit&auml;t. Bei der Berechnung der Monatskosten ist der Wertverlust eine wichtige Gr&ouml;&szlig;e. Wenn Sie z.B ein 20.000&nbsp;&euro; Auto nach zwei Jahren gegen die Wand fahren (Totalschaden), h&auml;tten Sie ohne Betriebskosten schon 20.000&nbsp;&euro; / 24 = 833&nbsp;&euro; monatliche Kosten!
+
+<p>
+Vor einer Kaufentscheidung sollten Sie bedenken, da&szlig; der Kauf eines Neuwagens wirtschaftlicher Unsinn ist. Ein erstklassiger Jahreswagen mit nur einer geringen Kilometerleistung ist meines Erachtens die bessere Wahl. Die Anfangsprobleme sind beseitigt und Sie sparen ca. 20% bei der Anschaffung. 
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
+

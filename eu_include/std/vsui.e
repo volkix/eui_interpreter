@@ -202,6 +202,7 @@ function get_client_bridge_js()
     return `<script type="module">
 import { e, _, n } from "/lib2/ldom.js";
 import * as ui from "/lib2/ui.js";
+import { vsnuminput } from "/lib2/components/vsnuminput.js";
 import vsevent from "/lib2/vsevent.js";
 import vsnumber from "/lib2/vsnumber.js";
 
@@ -209,6 +210,7 @@ window._vs_e = e;
 window._vs__ = _;
 window._vs_n = n;
 window._vs_ui = ui;
+window._vs_numinput = vsnuminput;
 window._vs_vsevent = vsevent;
 window._vs_number = vsnumber;
 
@@ -1091,8 +1093,9 @@ public function numinput(sequence id, object value = 0, object nk_or_options = 2
         val_str = value
     end if
 
-    sequence html = sprintf("<input id=\"%s\" class=\"vs-input vs-number\" type=\"%s\" data-vs-type=\"vsnuminput\" data-nk=\"%d\" value=\"%s\"",
-                            {id, itype, nk, escape_html(val_str)})
+    sequence imode = iff(nk = 0, "numeric", "decimal")
+    sequence html = sprintf("<input id=\"%s\" class=\"vs-input vs-number\" type=\"%s\" inputmode=\"%s\" data-vs-type=\"vsnuminput\" data-nk=\"%d\" value=\"%s\"",
+                            {id, itype, imode, nk, escape_html(val_str)})
     if length(ph) > 0 then html &= sprintf(" placeholder=\"%s\"", {escape_html(ph)}) end if
     if length(style) > 0 then html &= sprintf(" style=\"%s\"", {style}) end if
     if length(min_val) > 0 then html &= sprintf(" min=\"%s\"", {min_val}) end if

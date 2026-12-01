@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Witwenrente - Deutsche Rentenversicherung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Witwenrente - Deutsche Rentenversicherung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="wrechner" id="wrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="gw" id="gw" value="" checked onclick="clear_ausgabe()">
+                <span>Große Witwenrente</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="es" id="es" value="" checked onclick="clear_ausgabe()">
+                <span>Eheschließung vor 2002</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="geburtstag" id="geburtstag" value="" checked onclick="clear_ausgabe()">
+                <span>Geburt eines Partners vor 1962</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rente">Rentenanspruch des Verstorbenen</label>
+              <div class="fx-control">
+                <input type="text" name="rente" id="rente" value="2000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectKinder">Waisenberechtigte Kinder</label>
+              <div class="fx-control">
+                <select name="selectKinder" id="selectKinder" onchange="clear_ausgabe()"><option value="0">-</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hbrutto">Einkommen des Hinterbliebenen Arbeitseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="hbrutto" id="hbrutto" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hrente">Altersrente</label>
+              <div class="fx-control">
+                <input type="text" name="hrente" id="hrente" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hbrente">Betriebsrente</label>
+              <div class="fx-control">
+                <input type="text" name="hbrente" id="hbrente" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="w_rente1">Witwenrente vor der Anrechnung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="w_rente1" id="w_rente1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="v_netto2">- anzurechnendes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="v_netto2" id="v_netto2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="w_rente2">Witwenrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="w_rente2" id="w_rente2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="v_netto">Pauschalnetto des Hinterbliebenen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="v_netto" id="v_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="v_frei">- Summe aller Freibeträge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="v_frei" id="v_frei" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vertrauensschutz">= Relevantes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vertrauensschutz" id="vertrauensschutz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="v_netto_frei">V netto frei</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="v_netto_frei" id="v_netto_frei" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat10">Freibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat10" id="dat10" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat11">Kinderfreibetrag pro Kind</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat11" id="dat11" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var freibetrag=Math.round(100*rentenwert*26.4)/100;
+var kinderfreibetrag=Math.round(100*rentenwert*5.6)/100
+
+
+var vertrauensschutz=0;
+
+
+
+/*****************************************************************************/
+function clear_ausgabe()
+{
+for (i=9;i<=15;i++)document.wrechner.elements[i].value="";
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+vnetto=0;
+
+vrente=auslesen(document.wrechner.rente.value);document.wrechner.rente.value=vrente;
+
+hbrutto=auslesen(document.wrechner.hbrutto.value);document.wrechner.hbrutto.value=hbrutto;
+hrente=auslesen(document.wrechner.hrente.value);document.wrechner.hrente.value=hrente;
+hbrente=auslesen(document.wrechner.hbrente.value);document.wrechner.hbrente.value=hbrente;
+
+if (document.wrechner.es.checked==true && document.wrechner.geburtstag.checked==true)vertrauensschutz=1;else vertrauensschutz=0;
+if (vertrauensschutz==1)document.wrechner.vertrauensschutz.value="(Vertrauensschutz!)";else document.wrechner.vertrauensschutz.value="";
+
+
+/*  Hinterbliebener */
+einnahmen=hbrutto+hrente+hbrente;
+if (vertrauensschutz==1){hbrente=0;};
+
+
+vnetto=hbrutto*0.6+hrente*0.86+hbrente*0.77;
+document.wrechner.v_netto.value=vnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vfrei=freibetrag+eval(document.wrechner.selectKinder.value)*kinderfreibetrag;
+if (einnahmen<=0)vfrei=0;
+
+
+document.wrechner.v_frei.value=vfrei.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vnettofrei=vnetto-vfrei;
+if (vnettofrei<=0)vnettofrei=0;
+
+document.wrechner.v_netto_frei.value=vnettofrei.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vnetto2=.4*vnettofrei;
+
+document.wrechner.v_netto2.value=vnetto2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Grosse Witwenrente ja - nein */
+if (document.wrechner.gw.checked==true) 
+{
+wr_satz=0.55;wrente1=0.6*vrente; 
+if (vertrauensschutz==0) wrente1=0.55*vrente; 
+}
+else 
+{
+wr_satz=0.25;wrente1=0.25*vrente
+}
+
+
+document.wrechner.w_rente1.value=wrente1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+wrente2=wrente1-vnetto2;
+
+if (wrente2<=0)wrente2=0;
+document.wrechner.w_rente2.value=(wrente2).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.wrechner.dat0.value=aktuelles_jahr;
+document.wrechner.dat1.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364);
+document.wrechner.dat10.value=freibetrag.toFixed(2)+" "+String.fromCharCode(8364);
+document.wrechner.dat11.value=kinderfreibetrag.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+for (i=9;i<=19;i++)safeFormElem(document.wrechner, i).value=safeFormElem(document.wrechner, i).value.replace(".",",");
+}
+/*****************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "wrechner", calcId: "witwenrente", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

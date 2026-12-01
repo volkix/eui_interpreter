@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>PFLEGEGELDRECHNER | Pflegegrade, Pflegestufen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Monatlichen Pflegegeldanspruch bei häuslicher Pflege berechnen! Was kostet eine Tagespflege?">
+<meta name="Keywords" content="Pflegegeld, Sachleistung, Pflegestufe, Pflegegeld, Betreutes Wohnen, Kurzzeitpflege, Pflegeantrag,  Kurzzeitpflege, Pflege, Pflegedienste">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/pflegegeld.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var pgeld17=new Array(0,347,599,800,990);
+var pgeld22=new Array(131,796,1497,1859,2999);
+var p_teilstat=new Array(0,721,1357,1685,2085);
+var p_vollstat=new Array(0,805,1319,1855,2096);
+
+var grad=1;
+var pflegegeld=0;
+var pflegesachleistung=0;
+var sachleistung=0;
+var glossarflag=false;
+var detailflag="false";
+var anspruch22=0;
+
+/******************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return wert
+}
+/******************************************************************************/
+
+
+function clear_ergebnis()
+{
+for (i=4;i<=6;i++)document.rechner[i].value="";
+for (i=8;i<=11;i++)document.rechner[i].value="";
+
+
+
+
+anspruch22=pgeld22[document.rechner.pflegegrad.selectedIndex];
+document.rechner.anspruch.value="Anspruch max. "+anspruch22.toFixed(0)+" "+String.fromCharCode(8364);
+}
+/******************************************************************************/
+
+
+/******************************************************************************/
+function berechne()
+{
+clear_ergebnis()
+
+grad=document.rechner.pflegegrad.selectedIndex;
+pflegegeld=pgeld17[grad];
+sachleistung=p_teilstat[grad];
+sachleistung2=p_vollstat[grad];
+
+grad=grad+1;
+document.rechner.b_pflegegeld.value=pflegegeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.sachleistung.value=sachleistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.sachleistung2.value=sachleistung2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+rechnung=auslesen(document.rechner.rechnung.value);
+if (rechnung<0)rechnung=0; 
+
+
+if (rechnung>anspruch22)
+{
+clear_ergebnis()
+alert("Der Rechnungsbetrag darf "+anspruch22+String.fromCharCode(8364)+" nicht überschreiten!");
+document.rechner.rechnung.focus();
+return;
+}
+
+
+document.rechner.rechnung.value=rechnung.toFixed(2);
+document.rechner.pflegekosten.value=rechnung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sachleistung=anspruch22;
+
+verbrauch=1-(sachleistung-rechnung)/sachleistung;
+verbrauch=verbrauch.toFixed(4);
+
+
+
+if (verbrauch>1)verbrauch=1;
+document.rechner.verbrauch.value=(verbrauch*100).toFixed(2)+" %";
+document.rechner.anteil.value=(verbrauch*100).toFixed(2)+" %";
+
+anspruch=pflegegeld*(1-verbrauch);
+if (grad==1)anspruch=0;
+document.rechner.pflegegeldanspruch.value=anspruch.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+document.rechner[1].value=document.rechner[1].value.replace(".",",");
+for (i=4;i<=11;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+
+
+/******************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Pflegegeldrechner</h1>
+<div id="kopftext">
+Monatlichen Pflegegeldanspruch bei häuslicher Pflege berechnen! Was kostet eine Tagespflege?
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Pflegegeldrechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">	
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Pflegebed&uuml;rftigkeit <br>
+<select id="test" class="eingabe" name="pflegegrad" size="1" onClick="clear_ergebnis()">
+<option value=0>Pflegegrad 1&nbsp;</option>
+<option value=1>Pflegegrad 2&nbsp;</option>
+<option value=2 selected="selected">Pflegegrad 3&nbsp;</option>
+<option value=3>Pflegegrad 4&nbsp;</option>
+<option value=4>Pflegegrad 5&nbsp;</option>
+</select><br>
+
+<br>
+Rechnungsbetrag ambulanter&nbsp;Pflegedienst<br>
+<table class="tt" style="margin-bottom:2px"><tr><td><input class="td1" name="rechnung" value="" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+<p>
+<input name="anspruch" value="" style="width:100%;border:none;background:transparent">
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+Ihr Pflegegeldanspruch<br>
+<input class="ausgabe_b" name="pflegegeldanspruch" value="" readonly><br>
+Anspruch teilstationäre Pflege<br>
+<input class="ausgabe" name="sachleistung" value="" readonly>
+<br>
+Anspruch vollstationäre Pflege<br>
+<input class="ausgabe" name="sachleistung2" value="" readonly>
+
+
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+</p>
+
+<div id="detail" style="display:none">
+Ambulanter Pflegedienst<br>
+<input class="ausgabe"  name="pflegekosten" value="" readonly><br>
+Sachleistungsverbrauch des Pflegedienstes<br>
+<input class="ausgabe" name="verbrauch" value="" readonly><br>
+
+Maximales Pflegegeld bei Eigenleistung<br>
+<input class="ausgabe" name="b_pflegegeld" value="" readonly><br>
+Pflegegeldkürzung<br>
+<input class="ausgabe" name="anteil" value="" readonly><br>
+<p>
+
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+
+<h2>Grundsätzliches</h2>
+Ein Anspruch auf Pflegegeld entsteht, wenn ein Pflegebed&uuml;rftiger in h&auml;uslicher Umgebung von seinen Angeh&ouml;rigen oder anderen Personen, die der Bed&uuml;rftige selbst bestimmen kann, gepflegt wird. Die H&ouml;he des Betrags richtet sich nach den Pflegegraden. Das Geld erh&auml;lt der Pflegebed&uuml;rftige, der nach seinem Ermessen das Geld an den Pflegenden als Anerkennung seiner Leistung weitergeben kann. 
+
+
+
+
+<h2>Wie hoch ist das Pflegegeld?</h2>
+
+Pflegegeld häusliche Pflege
+<ul>
+<li>Pflegegrad 1: 0&nbsp;&euro;</li>
+<li>Pflegegrad 2: 347&nbsp;&euro;</li>
+<li>Pflegegrad 3: 599&nbsp;</li>
+<li>Pflegegrad 4: 800&nbsp;&euro;</li>
+<li>Pflegegrad 5: 990&nbsp;&euro;</li>
+</ul>
+
+Kostenübernahme<br> 
+teilstationäre Pflege&nbsp;|&nbsp;vollstationäre Pflege
+
+<ul>
+<li>Pflegegrad 1: 0&nbsp;&euro;&nbsp;|&nbsp;131&nbsp;&euro;</li>
+<li>Pflegegrad 2: 721&nbsp;&euro;&nbsp;|&nbsp;805&nbsp;&euro;</li>
+<li>Pflegegrad 3: 1.357&nbsp;&euro;&nbsp;|&nbsp;1.319&nbsp;&euro;</li>
+<li>Pflegegrad 4: 1.685&nbsp;&euro;&nbsp;|&nbsp;1.855&nbsp;&euro;</li>
+<li>Pflegegrad 5: 2.085&nbsp;&euro;&nbsp;|&nbsp;2.096&nbsp;&euro;</li>
+</ul>
+
+<p>
+Beim <b>Pflegegrad 1</b> erhält man <b>kein Pflegegeld</b>, allerdings besteht ein Anspruch auf monatlich 131&nbsp;&euro; für Betreuungs- und Entlastungsleistungen.
+<p>
+
+Ab dem Pflegegrad 2 hat der Pflegebedürftigte einen Sachleistungsanspruch und einen Pflegegeldanspruch. Der Rechnungsbetrag <i>(vom ambulanten Pflegedienst)</i> ist eine Sachleistung. 
+<br>
+Das Pflegegeld ist abhängig vom Grad der Sachleistungsnutzung. Ist die Sachleistung z.B. 20% vom Sachleistungsanspruch,  reduziert sich das Pflegegeld auf 80% vom Pflegegeldanspruch. Wird keine Sachleistung in Anspruch genommen wird das Pflegegeld folglich zu 100% ausgezahlt.
+
+
+<h2>Pflegebed&uuml;rftigkeit, Module</h2>
+Es werden unterschiedliche Module mit Punkten bewertet.
+<ul>
+<li>Modul 1: Mobilit&auml;t</li>
+<li>Modul 2: Kognitive und kommunikative F&auml;higkeiten
+<li>Modul 3: Verhaltensweisen und psychische Problemlagen</li>
+<li>Modul 4: Selbstversorgung</li> 
+<li>Modul 5: Bew&auml;ltigung von Belastungen durch Krankheit und Therapie</li>
+<li>Modul 6: Alltagsgestaltung und soziale Kontakte</li>
+</ul>
+Die Module gehen mit einer prozentualen Gewichtung (Modul 1 10%, Modul 2 und 3 h&ouml;herer Wert mit 15%, Modul 4 40%,  Modul 5 20%, Modul 6 15%) in die Gesamtbewertung ein. Aus dieser Gesamtpunktzahl ergibt sich der Pflegegrad.
+
+
+<h2>Pflegegrad, Einordnung</h2>
+<ul>
+<li>Pflegegrad 1: geringe Beeintr&auml;chtigung der Selbstst&auml;ndigkeit (ab 12,5 bis unter 27 Punkte)</li>
+<li>Pflegegrad 2: erhebliche Beeintr&auml;chtigung der Selbstst&auml;ndigkeit (ab 27 bis unter 47,5 Punkte)</li>
+<li>Pflegegrad 3: schwere Beeintr&auml;chtigung der Selbstst&auml;ndigkeit (ab 47,5 bis unter 70 Punkte)</li>
+<li>Pflegegrad 4: schwerste Beeintr&auml;chtigung der Selbstst&auml;ndigkeit (ab 70 bis unter 90 Punkte)</li>
+<li>Pflegegrad 5: schwerste Beeintr&auml;chtigung der Selbstst&auml;ndigkeit mit besonderen Anforderungen an die pflegerische Versorgung (ab 90 bis unter 100 Punkte)</li>
+</ul>
+
+
+<h2>Hinweise und Leistungsbeschreibung</h2>
+Wenn Sie h&auml;usliche Pflege durch Angeh&ouml;rige <b>und</b> die Inanspruchnahme von professioneller (kostenpflichtiger) Hilfe <b>kombinieren</b>, reduziert sich das Pflegegeld prozentual. 
+<br>
+Beispiel: Sie nutzen bei Pflegegrad 2 eine Dienstleistung, die mit 200&nbsp;&euro; in Rechnung gestellt wird. Das sind 25,13% von der m&ouml;glichen maximalen Sachleistung (796&nbsp;&euro;). Die m&ouml;gliche Geldleistung von 347&nbsp;&euro; wird um 25,13% gek&uuml;rzt und Sie erhalten nur 259&nbsp;&euro; Pflegegeld!  
+<p>
+Auch wenn die Pflege selbst organisiert ist, muss turnusm&auml;&szlig;ig eine Fachkraft zur Beurteilung hinzugezogen werden. Die Fachkraft ber&auml;t den pflegenden Familienangeh&ouml;rigen und gibt auch praktische Tips und Hinweise.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

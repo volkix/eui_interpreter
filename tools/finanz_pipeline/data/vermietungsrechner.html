@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<TITLE>VERMIETUNGSRECHNER | Vermietung berechnen</TITLE>
+<META NAME="description" CONTENT="Immobilie als Geldanlage oder Steuersparmodell? Entscheidend sind die Lage, die Wertsteigerung, sichere Mieter und günstiger Preis des Objektes!">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/vermietungsrechner.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+var detailflag="false";
+
+/******************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=0;i<=9;i++)document.irechner[i].value="";
+clear_ausgabe();
+}
+/******************************************************************/
+
+
+/*****************************************************************/
+function clear_ausgabe()
+{
+
+for (i=12;i<=13;i++)document.irechner[i].value="";
+for (i=15;i<=33;i++)document.irechner[i].value="";
+
+
+}
+/*****************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.irechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.irechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/*****************************************************************/
+
+
+
+/*****************************************************************/
+function rechner()
+{
+
+hauskosten=Math.round(auslesen(document.irechner.hauskosten.value));document.irechner.hauskosten.value=hauskosten;
+grundkosten=Math.round(auslesen(document.irechner.grundkosten.value));document.irechner.grundkosten.value=grundkosten;
+z=auslesen(document.irechner.zinssatz.value);document.irechner.zinssatz.value=z;
+t=auslesen(document.irechner.tilgung.value);document.irechner.tilgung.value=t;
+wk=Math.round(auslesen(document.irechner.werbungskosten.value));document.irechner.werbungskosten.value=wk;
+akosten=Math.round(auslesen(document.irechner.anschaffungskosten.value));document.irechner.anschaffungskosten.value=akosten;
+hkosten=Math.round(auslesen(document.irechner.herstellungskosten.value));document.irechner.herstellungskosten.value=hkosten;
+
+document.irechner.objektkosten.value=(hauskosten+grundkosten+akosten+hkosten)+" "+String.fromCharCode(8364)+" ";
+
+
+eigenkapital=Math.round(auslesen(document.irechner.eigenkapital.value));
+if (eigenkapital>(hauskosten+grundkosten+akosten+hkosten))
+{
+alert("Eigenkapital kann nicht höher als der Objektpreis sein!\nDer Wert wird begrenzt");
+eigenkapital=hauskosten+grundkosten;
+}
+document.irechner.eigenkapital.value=eigenkapital;
+
+
+kaltmiete=Math.round(auslesen(document.irechner.kaltmiete.value));document.irechner.kaltmiete.value=kaltmiete;
+
+steuersatz=Math.round(auslesen(document.irechner.steuersatz.value));
+if (steuersatz>42){alert("Steuersatz wird auf 42% begrenzt");steuersatz=42};
+document.irechner.steuersatz.value=steuersatz;
+
+darlehen=hauskosten+grundkosten+akosten+hkosten-eigenkapital;
+document.irechner.darlehen.value=darlehen+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Berechnung Einnahmen / Ausgaben */
+
+kreditkosten=Math.round(darlehen*(t+z)/100);
+document.irechner.kreditkosten.value=kreditkosten+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.irechner.ausgaben.value=wk+" "+String.fromCharCode(8364)+" ";
+
+ausgaben=kreditkosten+wk;
+einnahmen=12*kaltmiete;
+document.irechner.einnahmen.value=einnahmen+" "+String.fromCharCode(8364)+" ";
+document.irechner.einnahmen_st_1.value=einnahmen+" "+String.fromCharCode(8364)+" ";
+
+
+ea=einnahmen-ausgaben;
+if (ea<0)document.irechner.ea_text.value="Verlust";else  document.irechner.ea_text.value="Ertrag";
+document.irechner.ea.value=Math.abs(ea)+" "+String.fromCharCode(8364)+" ";
+
+a_satz=document.irechner.a_satz.value;
+document.irechner.werbungskosten_st_1.value=wk+" "+String.fromCharCode(8364)+" ";
+abschreibung=Math.round((hauskosten+akosten+hkosten)*a_satz);
+document.irechner.abschreibung_1.value=abschreibung+" "+String.fromCharCode(8364)+" ";
+
+
+/* Zinsen 1. Jahr */
+zinsen_1=Math.round(darlehen*z/100);
+document.irechner.zinsen_1.value=zinsen_1+" "+String.fromCharCode(8364)+" ";
+
+zve_1=einnahmen-wk-abschreibung-zinsen_1;
+document.irechner.zve_1.value=zve_1+" "+String.fromCharCode(8364)+" ";
+
+steuer_1=Math.round(zve_1*steuersatz/100);
+if (steuer_1>0)document.irechner.steuer_1.style.color='red';else document.irechner.steuer_1.style.color='green';
+document.irechner.steuer_1.value=Math.abs(steuer_1)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Zinsen 10. Jahr */
+var saldo=darlehen;
+rate=saldo*(z+t)/1200;
+zinssumme=0;
+
+for (i=1;i<=120;i++)
+{
+	zinssumme=zinssumme+saldo*z/1200;
+	tilgung=rate-saldo*z/1200;
+	saldo=saldo-tilgung;
+}
+
+/*
+if (eigenkapital<darlehen)
+if (saldo<=0 && zinsjahr==1){alert("Der Kredit ist bereits vor Ablauf von 10 Jahren getilgt!");return}
+*/
+
+zinsen_10=Math.round(saldo*z/100);
+document.irechner.zinsen_10.value=zinsen_10+" "+String.fromCharCode(8364)+" ";
+
+zve_10=einnahmen-wk-abschreibung-zinsen_10;
+document.irechner.zve_10.value=zve_10+" "+String.fromCharCode(8364)+" ";
+
+steuer_10=Math.round(zve_10*steuersatz/100);
+if (steuer_10>0)document.irechner.steuer_10.style.color='red';else document.irechner.steuer_10.style.color='green';
+document.irechner.steuer_10.value=Math.abs(steuer_10)+" "+String.fromCharCode(8364)+" ";
+
+aufwand_1=Math.round(ea-steuer_1);
+if (aufwand_1<0)
+{
+document.irechner.kosten_1.style.color='red';
+document.irechner.kosten_1.value=Math.abs(aufwand_1)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.irechner.kosten_1.style.color='green';
+document.irechner.kosten_1.value=aufwand_1+" "+String.fromCharCode(8364)+" ";
+}
+
+
+aufwand_10=Math.round(ea-steuer_10);
+if (aufwand_10<0)
+{
+document.irechner.kosten_10.style.color='red';
+document.irechner.kosten_10.value=Math.abs(aufwand_10)+" "+String.fromCharCode(8364)+" ";
+}
+else 
+{
+document.irechner.kosten_10.style.color='green';
+document.irechner.kosten_10.value=aufwand_10+" "+String.fromCharCode(8364)+" ";
+}
+
+
+
+
+/* Punkt in Komma wandeln */
+
+document.irechner[5].value=document.irechner[5].value.replace(".",",");
+document.irechner[6].value=document.irechner[6].value.replace(".",",");
+}
+/*****************************************************************/
+
+// -->
+</script>
+
+</head>
+
+
+<body onload="rechner(1)">
+<form name="irechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Vermietungsrechner, Immobilie</h1>
+<div id="kopftext">
+Immobilie als Geldanlage oder Steuersparmodell? Entscheidend sind die Lage, die Wertsteigerung, sichere Mieter und günstiger Preis des Objektes!
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Vermietungsrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben <a href="javascript:clear_eingabe();">l&ouml;schen</a></div>
+Haus- oder Wohnungskosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel"  name="hauskosten" value="246000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Grundst&uuml;ckskosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="grundkosten" value="168000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Herstellungskosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="herstellungskosten" value="49000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Anschaffungskosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="anschaffungskosten" value="37000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Eigenkapital<br>
+<table class="tt"><tr><td><input class="td1" type="tel"  name="eigenkapital" value="180000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Darlehen Zinssatz<br>
+<table class="tt"><tr><td><input class="td1" type="text"  name="zinssatz" value="2.15" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+Darlehen Tilgungssatz<br>
+<table class="tt"><tr><td><input class="td1" type="text"  name="tilgung" value="1.75" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+Kaltmiete<br>
+<table class="tt"><tr><td><input class="td1" type="tel"  name="kaltmiete" value="1200" onClick="clear_ausgabe()"></td><td class="td2">&euro;&nbsp;/&nbsp;Monat</td></tr></table>
+Werbungskosten<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="werbungskosten" value="2000" onClick="clear_ausgabe()"></td><td class="td2">&euro;&nbsp;/&nbsp;Jahr</td></tr></table>
+Eigener Spitzensteuersatz<br>
+<table class="tt"><tr><td><input class="td1" type="text"  name="steuersatz" value="32" onClick="clear_ausgabe()"></td><td class="td2">%</td></tr></table>
+Gebäudefertigstellung, steuerliche Abschreibung<br>
+<select class="eingabe" name="a_satz" size="1" onChange="clear_ausgabe()">
+<option value="0.030">ab 2023 - 3,0%&nbsp;</option>
+<option value="0.020">ab 1925 - 2,0%&nbsp;</option>
+<option value="0.025">Altbauten - 2,5%&nbsp;</option>
+</select>
+<br>
+
+<div class="berechnen" style="margin-top:0px;">
+<input class="button" type="button" onclick="rechner()" value="Berechnen">
+
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis, grün positiv, rot negativ</div>
+<br>
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%">Bilanz 1.Jahr</td>
+<td>Bilanz 10.Jahr</td></tr></table>
+
+<input class="ausgabe2_b" type="text" name="kosten_1" value="" readonly>
+<input class="ausgabe2_b" type="text" name="kosten_10" value="" readonly><br
+
+<p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none;">
+
+Objektkosten<br>
+<input class="ausgabe" type="tel"  name="objektkosten" value="" readonly><br>
+Darlehen<br>
+<input class="ausgabe" type="tel"  name="darlehen" value="" readonly>
+<p><br>
+
+<b style="font-size:18px">Einnahmen, Ausgaben</b>
+<p>
+Jahresmieteinnahmen<br>
+<input class="ausgabe" type="text"  name="einnahmen"  value="" readonly><br>
+Kreditkosten<br>
+<input class="ausgabe" type="text"  name="kreditkosten"  value="" readonly><br>
+Werbungskosten<br>
+<input class="ausgabe" type="text"  name="ausgaben" value="" readonly><br>
+
+<input type="text" name="ea_text" style="border:none;background:transparent" readonly><br>
+ <input class="ausgabe_b" type="text"  name="ea" value="" readonly><br>
+<br><br>
+
+Einnahmen<br>
+<input class="ausgabe" type="text"  name="einnahmen_st_1"  value="" readonly><br>
+Werbungskosten<br>
+<input class="ausgabe" type="text"  name="werbungskosten_st_1" value="" readonly><br>
+Abschreibung<br>
+<input class="ausgabe" type="text"  name="abschreibung_1" value="" readonly><br>
+
+
+<table border="0" width="100%"><tr><td width="50%" style="font-size:18px;font-weight:bold;text-align:center">1.Jahr</td>
+<td style="font-size:18px;font-weight:bold;text-align:center">10.Jahr</td></tr></table>
+<p>
+
+Zinsen<br>
+<input class="ausgabe2" type="text"  name="zinsen_1" value="" readonly>
+<input class="ausgabe2" type="text"  name="zinsen_10" value="" readonly><br>
+
+
+ZVE<br>
+<input class="ausgabe2" stype="text"  name="zve_1" value="" readonly>
+<input class="ausgabe2" stype="text"  name="zve_10" value="" readonly><br>
+
+Einkommensteuer<br>
+<input class="ausgabe2_b" type="text"  name="steuer_1" value="" readonly>
+<input class="ausgabe2_b" type="text"  name="steuer_10" value="" readonly><br>
+
+<br>
+</div>
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzliches</h2>
+Sie wollen eine Immobilie als Geldanlage verwenden und vermieten! F&uuml;r diese Entscheidung sollten grunds&auml;tzliche Dinge beachtet werden!
+<br>
+Die Lage der Immobilie ist der wichtigste Faktor f&uuml;r eine Kaufentscheidung. Wenn der Wert der Immobilie sich nicht positiv entwickelt, sollten Sie Ihr Geld besser anders investieren!<br>
+Der Rechner ermittelt den Ertrag oder Verlust im 1.Jahr und im 10.Jahr. Wenn Sie die Immobilie mit einer Hypothek finanziert haben wird die Bilanz im 10.Jahr negativer sein, weil die steuerlich absetzbaren  Kreditzinsen mit jedem Jahr geringer werden.<br>
+
+
+
+
+
+<h2>Immobilie verkaufen</h2> 
+Bei einer Investition in diesem Marktbereich ist die <b>10-Jahresfrist</b>, nach der die Gewinne bei einer Ver&auml;u&szlig;erung nicht zu versteuern sind, die entscheidende Zeitmarke! Nicht umsonst finden Sie stetig Angebote von Eigentumswohnungen, die nach dieser Frist verkauft werden, weil der Eigent&uuml;mer den Gewinn mitgenommen hat.
+<br>
+Sie k&ouml;nnen die steuerlichen Vorteile der Abschreibung des Objekts und der Kreditzinsen mitnehmen. Bedenken Sie aber, dass bei einer konstanten Rate f&uuml;r das Darlehen der Zinsanteil j&auml;hrlich geringer wird! Der Rechner unterscheidet deshalb eine Bilanzierung f&uuml;r das 1.&nbsp;Jahr und das 10.&nbsp;Jahr!
+
+<h2>Immobilie, eigene Kinder</h2> 
+Der Kauf einer Immobilie kann auch interessant sein, wenn Ihre <b>Kinder einziehen</b>. Die Miete darf aber nicht unter 70% der orts&uuml;blichen Miete liegen, wenn Sie nicht das Finanzamt provozieren wollen! Wenn die Immobilie aus eigenen Mitteln finanziert wird haben Sie steuerliche Vorteile. Bei einer Finanzierung mit einer Hypothek kann es sich eventuell nicht lohnen! Rechnen Sie nach.
+
+<h2>Mieteinnahmen, Sozialversicherung</h2> 
+Mieteinnahmen können sozialversicherungspflichtig sein! Abh&auml;ngig von dem pers&ouml;nlichen Versicherungsstatus (freiwillig krankenversichert)
+k&ouml;nnen die vollen(!) Beitr&auml;ge (ca.18%) f&uuml;r Krankenversicherung und Pflegeversicherung f&auml;llig werden.
+
+<h2>Steuerliche Abschreibung</h2>
+
+Steuerliche Abschreibung bei einer fremdgenutzten Immobile:
+3% bei Gebäudefertigstellung nach dem 31.12.2023.
+2% bei Gebäudefertigstellung, nach 31.12.1924 bis zum 31.12.2023.
+2,5% bei Gebäudefertigstellung vor dem 1.1.1925.
+
+
+
+<ul>
+<li>Hauskosten (ohne Grundst&uuml;ck), Garage, K&uuml;che</li>
+<li>Herstellungskosten: Hausanschlusskosten, Zuleitung Entw&auml;sserung, Zufahrten, Hecken, (Garten)</li>
+<li>Anschaffungskosten: Notarkosten, Grunderwerbsteuer, Maklerprovision, Kanalanschlu&szlig;geb&uuml;hr</li>
+</ul>
+
+Weitere Abschreibungen in voller Summe:
+<ul>
+<li>Zinskostenanteil ... <b>verringert sich</b> von Jahr zu Jahr</li>
+<li>Werbungskosten: M&uuml;llabfuhr, Grundschuldeintragung, Hausverwaltung, Versicherungspr&auml;mien, Gartenpflege, Sch&ouml;nheitsreparaturen<br>
+(Die Nebenkosten, siehe <a href="http://www.gesetze-im-internet.de/betrkv" target="_blank">Betriebskostenverordnung</a>,  werden meistens direkt vom Mieter gezahlt)</li>
+</ul>
+
+<p>
+Im Rechner werden Ihre Kosten, die Einnahmen und der Steuervorteil verrechnet und als <b>Ertrag- oder Verlust pro Jahr</b> ausgegeben.
+<p>
+
+<h2>Hausgeld, Instandsetzungsrücklage</h2>
+
+Bei einer Eigentumswohnung zahlt der Eigent&uuml;mer mit dem monatlichen Hausgeld  eine Instandhaltungsr&uuml;cklage, die nicht auf den Mieter umgelegt werden darf. Aus dieser R&uuml;ckstellung werden z.B. eine Heizungserneuerung oder andere Hausreparaturen finanziert. Die Kosten sind <b>erst dann steuerlich absetzbar</b>, wenn die Investition erfolgt.
+
+<p>
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

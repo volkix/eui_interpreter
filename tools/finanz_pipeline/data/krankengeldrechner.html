@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KRANKENGELDRECHNER | Krankengeld berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Sie wollen wissen wieviel Krankengeld Sie erhalten. Berechnen Sie hier ihr Krankengeld schnell und einfach.">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/krankengeldrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script type="text/javascript" src="parameter.js"></script>
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+var pvz=0;
+var pvz_satz;
+var pb=0.7;
+var pn=0.9;
+var pa=1;
+var detailflag="false";
+
+/******************************************************************************************/
+function clear_ausgabe()
+{
+for (i=6;i<=7;i++)document.rechner[i].value="";
+for (i=9;i<=21;i++)document.rechner[i].value="";
+for (i=22;i<=26;i++)document.rechner[i].value="";
+}
+/******************************************************************************************/
+
+
+
+/******************************************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+/******************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/******************************************************************************************/
+function berechne()
+{
+brutto=auslesen(document.rechner.brutto.value);document.rechner.brutto.value=brutto;
+netto=auslesen(document.rechner.netto.value);document.rechner.netto.value=netto;
+if (netto>brutto)
+{
+alert("Netto kannn nicht größer als Brutto sein! Korrigieren Sie die Eingaben!");
+return;
+}
+
+
+if (document.rechner.alter.selectedIndex==0)pvz_satz=0.6; else pvz_satz=0;
+
+
+hinzu=auslesen(document.rechner.hinzu.value);document.rechner.hinzu.value=hinzu;
+
+pv_satz=pv_satz/2;
+if (document.rechner.anzahl_kinder.value==0)pv_satz=1.8;
+if (document.rechner.anzahl_kinder.value==1)pv_satz=1.8;
+if (document.rechner.anzahl_kinder.value==2)pv_satz=1.45;
+if (document.rechner.anzahl_kinder.value==3)pv_satz=1.2;
+if (document.rechner.anzahl_kinder.value==4)pv_satz=0.95;
+if (document.rechner.anzahl_kinder.value>=5)pv_satz=0.7;
+
+
+if (document.rechner.anzahl_kinder.value>0)pvz_satz=0
+
+/*kumuliertes Brutto*/
+kbrutto=((brutto+hinzu/12)).toFixed(2);
+/* Deckelung auf 2xrv_bezugsgroesse_abl */
+
+if (kbrutto>rv_grenzwert/12)kbrutto=rv_grenzwert/12;
+f=(brutto+hinzu/12)/brutto;
+/*kumuliertes Netto*/
+knetto=(netto*f).toFixed(2);
+
+tbrutto=(brutto/30+hinzu/360).toFixed(2);
+document.rechner.m_kumb.value=kbrutto+" "+String.fromCharCode(8364)
+document.rechner.t_kumb.value=tbrutto+" "+String.fromCharCode(8364)
+
+document.rechner.m_kumn.value=knetto+" "+String.fromCharCode(8364)+" ";
+tnetto=(knetto/30).toFixed(2)
+document.rechner.t_kumn.value=tnetto+" "+String.fromCharCode(8364)+" ";
+
+
+tagbrutto=brutto/30;
+/* Begrenzung auf Bemessungsgrenze */
+if (tagbrutto>kv_grenzwert/360)tagbrutto=kv_grenzwert/360;
+tagnetto=netto/30;
+hinzubrutto=hinzu/360;
+if (hinzubrutto>(kv_grenzwert/360-tagbrutto))hinzubrutto=(kv_grenzwert/360-tagbrutto);
+hinzunetto=hinzubrutto*tagnetto/tagbrutto;
+
+
+
+regelentgelt=Math.min(0.7*(tagbrutto+hinzubrutto),0.9*(tagnetto+hinzunetto));
+regelentgelt_pv=0.8*(tagbrutto+hinzubrutto);
+
+/* Begrenzung auf des Tagesnetto, Problem bei Einmalzahlungen */
+if (regelentgelt>tagnetto)regelentgelt=tagnetto;
+
+document.rechner.t_be.value=regelentgelt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.rechner.m_be.value=(regelentgelt*30).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+trv=Math.round(regelentgelt*rv_satz/2)/100;
+tav=Math.round(regelentgelt*av_satz/2)/100;
+tpv=Math.round(regelentgelt*pv_satz)/100;
+
+/* Der Zusatzbeitrag zur PV wird von 80% des Bruttoeinkommens gerechnet und nicht Krankengeldbrutto !! */
+tpvz=0.8* tbrutto*pvz_satz/100;
+
+
+tsoz=trv+tav+tpv+tpvz;
+msoz=tsoz*30
+
+
+document.rechner.t_rv.value=trv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.m_rv.value=(trv*30).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.t_av.value=tav.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.m_av.value=(tav*30).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.t_pv.value=(tpv+tpvz).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.m_pv.value=((tpv+tpvz)*30).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.t_kg.value=(regelentgelt-tsoz).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.m_kg.value=(30*(regelentgelt-tsoz)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.dat1.value=(kv_grenzwert/12).toFixed(2)+" "+String.fromCharCode(8364);
+document.rechner.dat4.value=rv_grenzwert/12+" "+String.fromCharCode(8364);
+
+document.rechner.dat0.value=aktuelles_jahr;
+document.rechner.dat2.value=pv_satz.toFixed(3)+"%";
+document.rechner.dat3.value=pvz_satz.toFixed(2)+"%";
+
+
+/* Punkt in Komma wandeln */
+
+for (i=5;i<=26;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+
+}
+
+/******************************************************************************************/
+
+// -->
+</script>
+
+</head>
+
+<body onload="berechne()">
+<form name="rechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Krankengeld, Regelleistung</h1>
+<div id="kopftext">
+Sie wollen wissen wieviel Krankengeld Sie erhalten. Berechnen Sie hier ihr Krankengeld schnell und einfach.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Krankengeld-Rechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+Regelm&auml;&szlig;iges Bruttoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="brutto" value="3000" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Nettoeinkommen&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="netto" value="2300" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+Beitragspflichtige Einmalzahlungen&nbsp;<br>
+(Weihnachtsgeld, Urlaubsgeld)<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="hinzu" value="0" onClick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+
+
+Kinder<br>
+<select class="eingabe" name="anzahl_kinder" size="1" onChange="clear_ausgabe()"> 
+<option value="0">nein&nbsp;</option>
+<option value="1">ja&nbsp;</option>
+
+<optgroup label="Kinder unter 25 Jahre" id="kinder25">
+<option value="1">1 Kind&nbsp;</option> 
+<option value="2">2 Kinder&nbsp;</option> 
+<option value="3">3 Kinder&nbsp;</option> 
+<option value="4">4 Kinder&nbsp;</option>  
+<option value="5">5 oder mehr Kinder&nbsp;</option>  
+</optgroup>
+</select>
+
+
+Sie sind 24 Jahre oder älter?
+<select class="eingabe" name="alter" size="1" onChange="clear_ausgabe()">
+<option>Ja&nbsp;</option>
+<option>Nein&nbsp;</option>
+</select>
+
+
+
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" value="berechnen">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+
+<!--p>
+<input type="button" class="button" id="detailbutton" name="detail" value="Detailergebnisse anzeigen!" onclick="detail_anzeigen()">
+
+<div id="detail" style="display:none"-->
+
+
+
+<table border="0" width="100%" cellpadding="6px"><tr><td width="50%"  style="text-align:center;font-size:16px;background:#DDD;">pro Monat</td>
+<td style="text-align:center;font-size:16px;background:#DDD;">pro Tag</td></tr></table>
+<br>
+
+<div style="display:none">
+Kumuliertes Bruttoeinkommen<br>
+<input class="ausgabe2" type="text" name="m_kumb" value="" readonly>
+<input class="ausgabe2" type="text" name="t_kumb" value="" readonly><br>
+Kumuliertes Nettoeinkommen<br>
+<input class="ausgabe2" type="text" name="m_kumn" value="" readonly>
+<input class="ausgabe2" type="text" name="t_kumn" value="" readonly><br>
+</div>
+
+
+Brutto-Krankengeld<br>
+<input class="ausgabe2" type="text" name="m_be" value="" readonly>
+<input class="ausgabe2" type="text" name="t_be" value="" readonly><br>
+Rentenversicherung<br>
+<input class="ausgabe2" type="text" name="m_rv" value="" readonly>
+<input class="ausgabe2" type="text" name="t_rv" value="" readonly><br>
+Arbeitslosenversicherung<br>
+<input class="ausgabe2" type="text" name="m_av" value="" readonly>
+<input class="ausgabe2" type="text" name="t_av" value="" readonly>
+Pflegeversicherung<br>
+<input class="ausgabe2" type="text" name="m_pv" value="" readonly>
+<input class="ausgabe2" type="text" name="t_pv" value="" readonly><br>
+
+Netto-Krankengeld<br>
+<input class="ausgabe2_b" type="text" name="m_kg" value="" readonly  style="float:left;margin-right:3px;">
+<input class="ausgabe2_b" type="text" name="t_kg" value="" readonly><br>
+
+
+
+
+
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+<div id="text">
+
+<div class="rahmendaten">
+<h2>Rahmendaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Bemessungsgrenze Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat4" value="" size="14" readonly><br>
+Bemessungsgrenze Kranken- und Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="14" readonly><br>
+Pflegeversicherung Arbeitnehmer: <input class="ausgabe_nl" type="text" name="dat2" value="" size="14" readonly><br>
+Zusatzbeitrag Pflegeversicherung: <input class="ausgabe_nl" type="text" name="dat3" value="" size="14" readonly><br>
+Das Krankengeld unterliegt dem <a href="progressionsrechner.html">Progressionsvorbehalt</a>!
+
+</div>
+
+
+<i>Kinderlose Mitglieder der sozialen Pflegeversicherung m&uuml;ssen einen h&ouml;heren Beitragssatz (Zusatzbeitrag) zahlen, wenn sie nach 1940 geboren und &uuml;ber 23 Jahre alt sind.</i>
+<p>
+
+<h2>Grundsetzlich</h2>
+Krankengeld ist eine Regelleistung der gesetzlichen Krankenversicherung bei Arbeitsunf&auml;higkeit. Wenn im Krankheitsfall die Entgeltfortzahlung des Arbeitgebers eingestellt wird (meistens nach 6 Wochen), bekommen Sie Krankengeld. Berechnen Sie mit dem Krankengeldrechner die Höhe (Regelleistung) bei Arbeitsunf&auml;higkeit durch Krankheit. Die Leistungen werden netto gezahlt, unterliegen aber dem <a href="progressionsrechner.html">Progressionsvorbehalt</a>.
+Tragen Sie Ihr  monatliches Brutto- und Nettoeinkommen und eventuell die Summe der Einmalzahlungen in den Rechner ein und bet&auml;tigen Sie die Taste &quot;berechnen&quot;.
+
+
+
+
+<h2>Höhe des Krankengeldes</h2>
+Die Anspruchsh&ouml;he auf Krankengeld bestimmt sich nach &sect; <i>47 SGB V</i>. 
+<ul>
+<li>Regelentgelt ist 70% des letzten Bruttoeinkommens</li>
+<li>H&ouml;chstens 90% des Nettoeinkommens</li>
+<li>Mit Einmalzahlungen darf das Regelentgelt das Nettoeinkommen nicht &uuml;berschreiten</li>
+</ul>
+<p>
+
+
+<h2>Krankengeld und Sozialversicherungen</h2>
+Das Krankengeld ist grunds&auml;tzlich beitragspflichtig zur Renten-, Arbeitslosen- und Pflegeversicherung. Die Beitr&auml;ge werden direkt von der Krankenkasse einbehalten und an die entsprechenden Versicherungstr&auml;ger abgef&uuml;hrt. In der Krankenversicherung besteht w&auml;hrend des Bezuges von Krankengeld Beitragsfreiheit. 
+
+
+<h2>Dauer der Zahlung <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+Krankengeld wird ohne zeitliche Beschr&auml;nkung geleistet, wegen derselben Krankheit jedoch l&auml;ngstens f&uuml;r 78 Wochen (also 546 Kalendertage) innerhalb einer Blockfrist von 3 Jahren. Tritt w&auml;hrend der Arbeitsunf&auml;higkeit eine weitere Krankheit hinzu, wird die Leistungsdauer nicht verl&auml;ngert.
+<p>
+Die Dauer verk&uuml;rzt sich um die Tage, an denen der Anspruch geruht hat. Ein solches Ruhen des Anspruchs kann zum Beispiel aufgrund der Entgeltfortzahlung durch den Arbeitgeber vorliegen. Arbeitnehmer erhalten somit in der Regel w&auml;hrend der ersten 6 Wochen der Arbeitsunf&auml;higkeit Entgeltfortzahlung durch ihren Arbeitgeber und anschlie&szlig;end 72 Wochen Krankengeld. Das Krankengeld wird bei andauernder Arbeitsunf&auml;higkeit auch nach der Beendigung des Arbeitsverh&auml;ltnisses weitergezahlt, wenn die Arbeitsunf&auml;higkeit im Zeitpunkt der Beendigung bereits bestanden hat.
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

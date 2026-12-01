@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>MINDESTLOHNRECHNER | Mindestlohn online berechnen</title>
+<META NAME="description" CONTENT="Mindestlohn und Rentenerwartung aus Stundenlohn und Wochenarbeitszeit berechnen">
+<META NAME="author" CONTENT="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="robots" content="index, follow">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<link rel="canonical" href="https://euphorix.org/finanz/mindestlohnrechner.html">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+
+
+
+<script type="text/javascript" async src="parameter.js"></script>
+<script TYPE="text/javascript" language="JavaScript">
+<!-- 
+
+monatslohn=0;
+
+/*---------------------------------------------------------------*/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+
+
+/*---------------------------------------------------------------*/
+function clear_ausgabe()
+{
+document.rechner.monatslohn2.value="";
+document.rechner.stundenlohn2.value="";
+document.rechner.bruttorente.value="";
+document.rechner.abweichung.value="";
+
+if (document.rechner.berechnungsart.selectedIndex==0)
+{
+document.getElementById("me").style.display="none";
+document.getElementById("se").style.display="";
+document.getElementById("ma").style.display="";
+document.getElementById("sa").style.display="none";
+}
+else
+{
+document.getElementById("me").style.display="";
+document.getElementById("se").style.display="none";
+document.getElementById("sa").style.display="";
+document.getElementById("ma").style.display="none";
+}
+
+}
+
+/*---------------------------------------------------------------*/
+function berechne()
+{
+var t=Math.round(auslesen(document.rechner.jahre.value));
+if (t>50)t=50;document.rechner.jahre.value=t;
+
+var stl=auslesen(document.rechner.stundenlohn1.value);document.rechner.stundenlohn1.value=stl.toFixed(2);
+var mgh=auslesen(document.rechner.monatslohn1.value);document.rechner.monatslohn1.value=mgh.toFixed(2);
+var std=auslesen(document.rechner.arbeitsstunden.value);
+if (std>60)
+{
+alert("Geben Sie einen Wert bis 60 Stunden ein!");
+document.rechner.arbeitsstunden.focus();
+return
+}
+document.rechner.arbeitsstunden.value=std;
+
+
+
+
+if (document.rechner.berechnungsart.selectedIndex==0)
+{
+monatslohn=std*13/12*4*stl;
+document.rechner.monatslohn2.value=monatslohn.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+sollwert=std*13/12*4*mindestlohn;
+abweichung=monatslohn-sollwert;
+document.rechner.abweichung.value=abweichung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+if (abweichung>0)document.rechner.abweichung.value="+"+abweichung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+stundenlohn=Math.round(100*mgh/4/std*12/13)/100;
+monatslohn=mgh;
+document.rechner.stundenlohn2.value=stundenlohn.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+sollwert=mindestlohn;
+abweichung=stundenlohn-sollwert;
+document.rechner.abweichung.value=abweichung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+if (abweichung>0)document.rechner.abweichung.value="+"+abweichung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+}
+
+
+if (monatslohn>rv_grenzwert/12)monatslohn=rv_grenzwert/12;
+r=t*monatslohn*12*rentenwert/rv_durchschnitt;
+document.rechner.bruttorente.value=r.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.dat0.value=aktuelles_jahr;
+document.rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+document.rechner.dat4.value=mindestlohn.toFixed(2)+" "+String.fromCharCode(8364);
+
+
+/* Punkt in Komma wandeln */
+for (i=1;i<=15;i++)document.rechner[i].value=document.rechner[i].value.replace(".",",");
+}
+
+// -->
+</script>
+
+</HEAD>
+
+<body onload="berechne()">
+<form action="" name="rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Gesetzlicher Mindestlohn</h1>
+<div id="kopftext">
+</div>
+
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Mindestlohn-Rechner <script type="text/javascript" src="jahr.js"></script></div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Was wollen Sie berechnen?<br>
+<select class="eingabe" name="berechnungsart" size="1"  onChange="clear_ausgabe()">
+<option>Monatslohn&nbsp;</option><option>Stundenlohn&nbsp;</option></select><br>
+
+<div id="me" style="display:none">
+Monatslohn<br>
+<table class="tt"><tr><td><input class="td1" type="text" name="monatslohn1" value="1976" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+<div id="se">
+Stundenlohn <br>
+<table class="tt"><tr><td><input class="td1" type="text" name="stundenlohn1" value="13,90" onclick="clear_ausgabe()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+Arbeitszeit pro Woche<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="arbeitsstunden" value="38" onclick="clear_ausgabe()"></td><td class="td2">Stunden</td></tr></table>
+Besch&auml;ftigungszeitraum<br>
+<table class="tt"><tr><td><input class="td1" type="tel" name="jahre" value="45" onclick="clear_ausgabe()"></td><td class="td2">Jahre</td></tr></table>
+
+<div class="berechnen">	
+<input class="button" type="button" onclick="berechne()" style="width:100%" value="berechnen">
+</div>
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+<div id="ma">
+Ihr Monatslohn<br>
+<input class="ausgabe_b" type="text" name="monatslohn2" value="" readonly><br>
+</div>
+<div id="sa" style="display:none">
+Ihr Stundenlohn<br>
+<input class="ausgabe_b" type="text" name="stundenlohn2" value="" readonly><br>
+</div>
+Abweichung vom Mindestlohn<br>
+<input class="ausgabe" type="text" name="abweichung" value="" readonly><br>
+<br>
+Rentenerwartung (brutto)<br>
+<input class="ausgabe" type="text" name="bruttorente" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+
+<div id="text">
+
+
+
+<h2>Grundsätzliches</h2>
+In Niedriglohnbereichen werden Arbeitsvertr&auml;ge auf Stundenlohnbasis abgeschlossen. Ab 2027 gilt in Deutschland ein gesetzlicher Mindestlohn von 14,60&nbsp;&euro; (bisher 13,90&nbsp;&euro;) je Zeitstunde. 
+<br>
+Klingt gut und ist auch notwendig, aber wer bezahlt es? Nicht die Arbeitgeber, sondern letztlich der Kunde an der Supermarktkasse oder beim Friseur! D.h. die Inflationsrate steigt!
+<p>
+Der Mindestlohnrechner berechnet Ihr Monatslohn aus Stundenlohn und monatlicher Arbeitszeit oder den Stundenlohn aus dem Monatslohn. Die wichtige Rentenerwartung im Besch&auml;ftigungszeitraum wird auch angezeigt.
+
+<h2>Basisdaten <input class="jahr" type="text" name="dat0" value="" size="5" readonly></h2>
+Gesetzlicher Mindestlohn: <input class="ausgabe_nl" type="text" name="dat4" value="" size="10" readonly><br>
+Bemessungsgrenze der <nobr>Rentenversicherung: <input class="ausgabe_nl" type="text" name="dat1" value="" size="10" readonly></nobr><br>
+Durchschnittseinkommen: <input class="ausgabe_nl" type="text" name="dat2" value="" size="10" readonly><br>
+Rentenwert: <input class="ausgabe_nl" type="text" name="dat3" value="" size="10" readonly><br>
+
+
+
+<p>
+
+Mit dem Mindestlohnrechner k&ouml;nnen Sie den Mindestlohn berechnen.
+Der Online-Rechner ermittelt auch den Rentenanspruch aus dem eingegebenen Zeitraum.
+Die Rente ist z.Zt. erst steuerpflichtig ab ca. 1100&nbsp;&euro; (verheiratet doppelter Betrag). F&uuml;r den Niedriglohnbereich hat die Einkommensteuer keine Relevanz!
+
+
+<h2>Geschichte und Grunds&auml;tzliches</h2>
+Seit dem 1. Januar 2015 gilt ein allgemeiner gesetzlicher Mindestlohn f&uuml;r Arbeitnehmer nach dem Gesetz zur Regelung eines allgemeinen Mindestlohns (Mindestlohngesetz MiLoG). 2017 betrug der Mindestlohn 8,84&nbsp;&euro;. In verschiedenen Branchen gibt es bereits Mindestl&ouml;hne, die von dieser neuen Regelung nicht betroffen sind, sofern sie h&ouml;her sind.
+Anspruch auf den Mindestlohn haben nicht nur Arbeitnehmer, sondern auch Praktikanten.
+
+
+<p>
+<table class="tabelle"><tr>
+<th>G&uuml;ltig ab</th><th>Mindestlohn&nbsp;&nbsp;</th></tr><tr>
+<td style="text-align:right">1. Januar 2015</td><td>8,50&nbsp;&euro;</td></tr><tr>
+<td style="text-align:right">1. Januar 2017</td><td>8,84&nbsp;&euro;</td></td></tr><tr>
+<td style="text-align:right">1. Januar 2019</td><td>9,19&nbsp;&euro;</td></tr><tr>
+<td style="text-align:right">1. Januar 2020</td><td>9,35&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2021</td><td>9,50&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Juli 2021</td><td>9,60&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2022</td><td>9,82&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Juli 2022</td><td>10,45&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Oktober 2022</td><td>12,00&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2024</td><td>12,41&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2025</td><td>12,82&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2026</td><td>13,90&nbsp;&euro;</td></tr>
+<td style="text-align:right">1. Januar 2027</td><td>14,60&nbsp;&euro;</td></tr>
+
+</table>
+
+
+<h2>Anspruchsberechtigte <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+&quot;<i>
+Nach dem Mindestlohngesetz hat jeder vollj&auml;hrige Arbeitnehmer einen unabdingbaren Anspruch auf Zahlung eines Arbeitsentgelts mindestens in H&ouml;he des Mindestlohns durch den Arbeitgeber.
+Der allgemeine Mindestlohn verdr&auml;ngt nicht Branchenmindestl&ouml;hne, soweit diese h&ouml;her als der allgemeine Mindestlohn sind.
+Anspruch auf den Mindestlohn haben auch Praktikanten, die eingestellt werden, um berufliche Fertigkeiten, Kenntnisse, F&auml;higkeiten oder berufliche Erfahrungen zu erwerben, ohne dass es sich um eine Berufsausbildung im Sinne des Berufsbildungsgesetzes (BBiG) handelt.
+</i>&quot;
+
+
+<h2>Nicht Anspruchsberechtigte <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+&quot;<i>
+Die Regelung, dass Praktikanten Anspruch auf den Mindestlohn haben, gilt nicht f&uuml;r
+<ul>
+    <li>Sch&uuml;ler oder Studenten, die das Praktikum im Rahmen ihrer Schulausbildung oder ihres Studiums absolvieren</li>
+    <li>bis zu drei Monate dauernde Orientierungspraktika f&uuml;r eine Berufsausbildung oder f&uuml;r die Aufnahme eines Studiums</li>
+    <li>von der Arbeitsagentur gef&ouml;rderte Ma&szlig;nahmen zum Erwerb einer Einstiegsqualifikation.</li>
+</ul>
+
+Keinen Anspruch auf den Mindestlohn haben Auszubildende und ehrenamtlich T&auml;tige sowie Volont&auml;re und Journalistensch&uuml;ler in Medienunternehmen, wenn das Volontariat auf eine praktische Ausbildung abzielt, welche mit der Berufsausbildung im Sinne des Berufsbildungsgesetzes vergleichbar ist.
+<br>
+Arbeitnehmer, die unmittelbar vor Beginn der Besch&auml;ftigung l&auml;nger als ein Jahr arbeitslos waren, k&ouml;nnen w&auml;hrend der ersten sechs Monate der Besch&auml;ftigung noch keinen Mindestlohn verlangen.
+<br>
+Keinen Anspruch auf den Mindestlohn haben auch Untersuchungs- oder Strafgefangene, die innerhalb von Haftanstalten arbeiten. 
+</i>&quot;
+
+
+<h2>Auszug Mindestlöhne in Europa 2024</h2>
+
+
+<table class="tabelle" cellpadding="2" cellspacing="0"><tr>
+<th>Land</th><th>Stundenlohn</th>
+</tr><tr>
+<td>Luxemburg</td><td>14,86&nbsp;&euro;</td>
+</tr><tr style="font-weight:bold">
+<td>Deutschland</td><td>12,41&nbsp;&euro;</td>
+</tr><tr>
+<td>Frankreich</td><td>11,65&nbsp;&euro;</td>
+</tr><tr>
+<td>Großbritannien</td><td>11,31&nbsp;&euro;</td>
+</tr><tr>
+<td>Slowenien</td><td>7,25&nbsp;&euro;</td>
+</tr><tr>
+<td>Spanien</td><td>6,87&nbsp;&euro;</td>
+</tr><tr>
+<td>Polen</td><td>6,10&nbsp;&euro;</td>
+</tr><tr>
+<td>Griechenland</td><td>4,51&nbsp;&euro;</td>
+</tr><tr>
+<td>Rumänien</td><td>3,99&nbsp;&euro;</td>
+</tr><tr>
+<td>Ukraine</td><td>1,20&nbsp;&euro;</td>
+</tr></table>
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>

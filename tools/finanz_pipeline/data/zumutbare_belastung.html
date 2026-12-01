@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>ZUMUTBARE BELASTUNG | außergewöhnliche Kosten berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Haben Sie Ihre individuelle zumutbare Belastung &uuml;berschritten? Rechnen Sie nach!">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<META name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="canonical" href="https://euphorix.org/finanz/zumutbare_belastung.html">
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!--
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+document.zb_rechner[3].value="";
+}
+/******************************************************************/
+
+/******************************************************************/
+function berechne()
+{
+var brutto=auslesen(document.zb_rechner.brutto.value);
+document.zb_rechner.brutto.value=brutto;
+
+
+
+
+if (document.zb_rechner.kinder.selectedIndex==0)
+	{
+	if (brutto<=15340)zb=brutto*0.05;
+	if (brutto>15340)zb=15340*0.05+(brutto-15340)*0.06;
+	if (brutto>51130)zb=15340*0.05+(51130-15340)*0.06+(brutto-51130)*0.07;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==1)
+	{
+	if (brutto<=15340)zb=brutto*0.04;
+	if (brutto>15340)zb=15340*0.04+(brutto-15340)*0.05;
+	if (brutto>51130)zb=15340*0.04+(51130-15340)*0.05+(brutto-51130)*0.06;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==2)
+	{
+	if (brutto<=15340)zb=brutto*0.02;
+	if (brutto>15340)zb=15340*0.02+(brutto-15340)*0.03;
+	if (brutto>51130)zb=15340*0.02+(51130-15340)*0.03+(brutto-51130)*0.04;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==3)
+	{
+	if (brutto<=15340)zb=brutto*0.01;
+	if (brutto>15340)zb=15340*0.01+(brutto-15340)*0.01;
+	if (brutto>51130)zb=15340*0.01+(51130-15340)*0.01+(brutto-51130)*0.02;
+	}
+
+
+
+
+document.zb_rechner.z_belastung.value=zb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+document.zb_rechner[3].value=document.zb_rechner[3].value.replace(".",",");
+
+}
+/******************************************************************/
+
+// -->
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form action="" name="zb_rechner">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+<h1 class="titel">Zumutbare Belastung</h1>
+<div id="kopftext">
+Haben Sie Ihre individuelle zumutbare Belastung überschritten? Rechnen Sie nach!
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Zumutbare Belastung</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Gesamtbetrag der Eink&uuml;nfte&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="brutto" value="24000" onclick="clear_ergebnis();"></td><td class="td2">&euro;</td></tr></table>
+
+Familienstatus<br>
+<select  class="eingabe" name="kinder" size="1" onChange="clear_ergebnis()"> 
+<option>ledig, keine Kinder&nbsp;</option> 
+<option>verheiratet, keine Kinder&nbsp;</option> 
+<option>1 - 2 Kinder&nbsp;</option> 
+<option>3 oder mehr Kinder&nbsp;</option> 
+</select>
+<br>
+
+
+<div class="berechnen">
+<input class="button" type="button" value="berechnen" onClick="berechne()">
+</div>
+
+</div> <!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+Zumutbare Belastung<br>
+<input class="ausgabe_b" name="z_belastung" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div>
+</div> <!-- Ende Rechner -->
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Zumutbare Belastung und außergewöhnliche Kosten berechnen</h2>
+Die zumutbare Belastung ermittelt sich aus dem Bruttoeinkommen und dem Familienstatus. Das Einkommen ist in drei Stufen (bis 15.340&nbsp;&euro;, 15.341&nbsp;&euro; bis 51.130&nbsp;&euro; und &uuml;ber 51.130&nbsp;&euro;) aufgeteilt. Die Steuers&auml;tze sind f&uuml;r jeden Einkommensbereich und Status (Anzahl der Kinder, Grundtarif oder Splittingtarif) unterschiedlich. Bei Kinderlosen wird die Besteuerung nach Grundtarif und Splittingtarif unterschieden. Wenn Kinder vorhanden sind, ist diese Unterscheidung obsolet.
+<p>
+
+Die Tabelle mit den Prozentbetr&auml;gen finden Sie im Einkommensteuergesetz <a href="http://www.gesetze-im-internet.de/estg/__33.html" target="_blank">&sect;&nbsp;33</a>.
+<p>
+Beispiel:<br>
+Sie haben 1 Kind und 24.000&nbsp;&euro; Einkommen. F&uuml;r die Gleitsichtbrille waren 1000&nbsp;&euro; Eigenleistung erforderlich. Die zumutbare Belastung errechnet sich wie folgt:
+<p> 
+
+15.340&nbsp;&euro; x 2% = 306,80&nbsp;&euro;<br>
+24.000&nbsp;&euro; - 15.340&nbsp;&euro; = 8660&nbsp;&euro;<br>
+8660&nbsp;&euro; x 3% = 259,80&nbsp;&euro;<br>
+306,80&nbsp;&euro; + 259,80&nbsp;&euro; = <b>566,60&nbsp;&euro;</b>
+<p>
+Als außergewöhnliche Belastung k&ouml;nnen Sie <b>433,40&nbsp;&euro;</b> in der Steuererkl&auml;rung geltend machen. 
+
+<h2>Au&szlig;ergew&ouml;hnliche Belastung  <span style="font-weight:normal">(Auszug Wikipedia)</span></h2>
+Die außergewöhnliche Belastung (agB) ist in §§ 33 ff. des deutschen Einkommensteuergesetzes geregelt. Der Gesetzgeber will mit der steuermindernden Berücksichtigung außergewöhnlicher Belastungen unzumutbare Härten bei der Einkommensteuer vermeiden. Erwachsen einem Steuerpflichtigen zwangsläufig größere Aufwendungen als der überwiegenden Mehrzahl der Steuerpflichtigen gleicher Einkommensverhältnisse, gleicher Vermögensverhältnisse und gleichen Familienstands (außergewöhnliche Belastung), wird auf Antrag die Einkommensteuer dadurch ermäßigt, dass der Teil der Aufwendungen, der die dem Steuerpflichtigen zumutbare Belastung übersteigt, vom Gesamtbetrag der Einkünfte abgezogen wird. Aufwendungen erwachsen zwangsläufig, wenn man sich ihnen aus rechtlichen, tatsächlichen oder sittlichen Gründen nicht entziehen kann und soweit die Aufwendungen den Umständen nach notwendig sind und einen angemessenen Betrag nicht übersteigen. 
+
+<br>
+<span class="stichworte"> außergewöhnliche belastung steuer, was kann man steuerlich absetzen</span>
+
+
+
+<div id="feld_unten">
+	<script type="text/javascript" src="feld_unten_21.js"></script>
+</div>
+
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div>
+</form>
+
+<p><br>
+</body>
+</html>

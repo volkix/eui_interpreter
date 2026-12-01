@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Altersteilzeit für Bundesbeamte. Nettogehalt berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Altersteilzeit für Bundesbeamte. Nettogehalt berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="berechnungsbasis">Berechnungsbasis</label>
+              <div class="fx-control">
+                <select name="berechnungsbasis" id="berechnungsbasis" onchange="clear_ergebnis()"><option value="Bundestabelle A">Bundestabelle A</option><option value="Manuelle Eingabe">Manuelle Eingabe</option></select>
+              </div>
+            </div>
+<div id="manuell" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="brutto_m">Grundgehalt</label>
+              <div class="fx-control">
+                <input type="text" name="brutto_m" id="brutto_m" value="4000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="4000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="gruppe_a" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="gruppeA">Besoldungsgruppe Stufe</label>
+              <div class="fx-control">
+                <select name="gruppeA" id="gruppeA" onchange="clear_ergebnis()"><option value="3">A 3</option><option value="4">A 4</option><option value="5">A 5</option><option value="6">A 6</option><option value="7">A 7</option><option value="8" selected>A 8</option><option value="9">A 9</option><option value="10">A 10</option><option value="11">A 11</option><option value="12">A 12</option><option value="13">A 13</option><option value="14">A 14</option><option value="15">A 15</option><option value="16">A 16</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="stufe">Stufe</label>
+              <div class="fx-control">
+                <select name="stufe" id="stufe" onchange="clear_ergebnis()"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option></select>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="status">Familienstand</label>
+              <div class="fx-control">
+                <select name="status" id="status" onchange="clear_ergebnis()"><option value="ledig">ledig</option><option value="verheiratet">verheiratet</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="amtszulage">Stellen- und Amtszulage</label>
+              <div class="fx-control">
+                <input type="text" name="amtszulage" id="amtszulage" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectstkl">Lohnsteuerklasse</label>
+              <div class="fx-control">
+                <select name="selectstkl" id="selectstkl" onchange="clear_ergebnis()"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kirchensteuer">Kirchensteuer</label>
+              <div class="fx-control">
+                <select name="kirchensteuer" id="kirchensteuer" onchange="clear_ergebnis()"><option value="0" selected>keine</option><option value="0.08">8%</option><option value="0.09">9%</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vollzeitbrutto">Vollzeitbrutto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vollzeitbrutto" id="vollzeitbrutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vollzeitnetto">Vollzeitnetto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vollzeitnetto" id="vollzeitnetto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="monatsbrutto">Teilzeitbrutto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="monatsbrutto" id="monatsbrutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="auszahlung">Teilzeitnetto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="auszahlung" id="auszahlung" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundgehalt">Grundgehalt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundgehalt" id="grundgehalt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="famz_a">Familienschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="famz_a" id="famz_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="amtszulage1">Stellen- und Amtszulage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="amtszulage1" id="amtszulage1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="lohnsteuer">Lohnsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="lohnsteuer" id="lohnsteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli">Soli</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli" id="soli" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kist">Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kist" id="kist" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto">Gesetzliches Netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto" id="netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufstockung">ATZ Aufstockung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufstockung" id="aufstockung" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var ARBGRENZ;
+var STKL;
+var PV23=0;
+var SOLZ=0;
+var STEUER=0;
+var JBRUTTO=0;
+var KFB=0;
+var detailflag="false";
+
+
+/* Bund ab 1.4.2022 http://oeffentlicher-dienst.info/ */
+/*
+var A3  =new Array(0,2370.74,2424.23,2477.74,2520.81,2563.87,2606.95,2650.03,2693.09);
+var A4  =new Array(0,2420.35,2484.28,2548.22,2599.12,2650.03,2700.93,2751.81,2798.82);
+var A5  =new Array(0,2438.59,2518.20,2582.14,2644.81,2707.47,2771.42,2834.04,2895.40);
+var A6  =new Array(0,2490.79,2583.48,2677.42,2749.20,2823.61,2895.40,2974.99,3044.17);
+var A7  =new Array(0,2614.79,2697.03,2805.37,2916.26,3024.59,3134.23,3216.46,3298.67);
+var A8  =new Array(0,2766.18,2865.38,3005.00,3145.99,3286.92,3384.81,3483.99,3581.88);
+var A9  =new Array(0,2985.43,3083.32,3237.34,3393.94,3547.92,3652.61,3761.51,3867.71);
+var A10  =new Array(0,3195.55,3329.98,3524.46,3719.80,3918.78,4057.26,4195.70,4334.22);
+var A11  =new Array(0,3652.61,3858.28,4062.62,4268.31,4409.46,4550.62,4691.78,4832.97);
+var A12  =new Array(0,3916.11,4159.44,4404.10,4647.41,4816.81,4983.50,5151.55,5322.29);
+var A13  =new Array(0,4592.31,4820.84,5048.02,5276.57,5433.86,5592.51,5749.77,5904.36);
+var A14  =new Array(0,4722.70,5017.10,5312.87,5607.27,5810.26,6014.63,6217.60,6421.96);
+var A15  =new Array(0,5772.62,6038.82,6241.80,6444.82,6647.81,6849.46,7051.12,7251.40);
+var A16  =new Array(0,6368.18,6677.40,6911.29,7145.22,7377.79,7613.07,7846.97,8078.22);
+*/
+
+/* Bund ab 1.3.2024 */
+/*
+var A3  =new Array(0,2706.99,2763.31,2819.66,2865.01,2910.36,2955.72,3001.08,3046.42);
+var A4  =new Array(0,2759.23,2826.55,2893.88,2947.47,3001.08,3054.68,3108.26,3157.76);
+var A5  =new Array(0,2778.44,2862.26,2929.59,2995.58,3061.57,3128.91,3194.84,3259.46);
+var A6  =new Array(0,2833.40,2931.00,3029.92,3105.51,3183.86,3259.46,3343.26,3416.11);
+var A7  =new Array(0,2963.97,3050.57,3164.65,3281.42,3395.49,3510.94,3597.53,3684.10);
+var A8  =new Array(0,3123.39,3227.85,3374.87,3523.33,3671.73,3774.80,3879.24,3982.32);
+var A9  =new Array(0,3354.26,3457.34,3619.52,3784.42,3946.56,4056.80,4171.47,4283.30);
+var A10  =new Array(0,3575.51,3717.07,3921.86,4127.55,4337.08,4482.89,4628.67,4774.53);
+var A11  =new Array(0,4056.80,4273.37,4488.54,4705.13,4853.76,5002.40,5151.04,5299.72);
+var A12  =new Array(0,4334.26,4590.49,4848.12,5104.32,5282.70,5458.23,5635.18,5814.97);
+var A13  =new Array(0,5046.30,5286.94,5526.17,5766.83,5932.45,6099.51,6265.11,6427.89);
+var A14  =new Array(0,5183.60,5493.61,5805.05,6115.06,6328.80,6544.01,6757.73,6972.92);
+var A15  =new Array(0,6289.17,6569.48,6783.22,6997.00,7210.74,7423.08,7635.43,7846.32);
+var A16  =new Array(0,6916.29,7241.90,7488.19,7734.52,7979.41,8227.16,8473.46,8716.97);
+*/
+
+
+/* Bund ab 1.4.2025  Prognose*/
+
+var A3  =new Array(0,2816.99,2873.31,2929.66,2975.01,3020.36,3065.72,3111.08,3156.42);
+var A4  =new Array(0,2869.23,2936.55,3003.88,3057.47,3111.08,3164.68,3218.26,3267.76);
+var A5  =new Array(0,2888.44,2972.26,3039.59,3105.58,3171.57,3238.91,3304.84,3369.46);
+var A6  =new Array(0,2943.40,3041.00,3139.92,3215.51,3293.86,3369.46,3453.26,3526.11);
+var A7  =new Array(0,3073.97,3160.57,3274.65,3391.42,3505.49,3620.94,3707.53,3794.62);
+var A8  =new Array(0,3233.39,3337.85,3484.87,3633.33,3781.88,3888.04,3995.62,4101.79);
+var A9  =new Array(0,3464.26,3567.34,3729.52,3897.95,4064.96,4178.50,4296.61,4411.80);
+var A10  =new Array(0,3685.51,3828.58,4039.52,4251.38,4467.19,4617.38,4767.53,4917.77);
+var A11  =new Array(0,4178.50,4401.57,4623.20,4846.28,4999.37,5152.47,5305.57,5458.71);
+var A12  =new Array(0,4464.29,4728.20,4993.56,5257.45,5441.18,5621.98,5804.24,5989.42);
+var A13  =new Array(0,5197.69,5445.55,5691.96,5939.83,6110.42,6282.50,6453.06,6620.73);
+var A14  =new Array(0,5339.11,5658.42,5979.20,6298.51,6518.66,6740.33,6960.46,7182.11);
+var A15  =new Array(0,6477.85,6766.56,6986.72,7206.91,7427.06,7645.77,7864.49,8081.71);
+var A16  =new Array(0,7123.78,7459.16,7712.84,7966.56,8218.79,8473.97,8727.66,8978.48);
+
+
+
+
+
+
+/*********************************************************************************************/
+
+/*********************************************************************************************/
+
+
+/*********************************************************************************************/
+
+function clear_ergebnis()
+{
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+document.getElementById("manuell").style.display="none";
+document.getElementById("gruppe_a").style.display="";
+}
+else
+{
+document.getElementById("manuell").style.display="";
+document.getElementById("gruppe_a").style.display="none";
+}
+
+for (i=9;i<=12;i++)safeFormElem(document.rechner, i).value="";
+for (i=14;i<=21;i++)safeFormElem(document.rechner, i).value="";
+
+}
+/*********************************************************************************************/
+
+
+/*********************************************************************************************/
+function berechne()
+{
+berechne_tz(1)
+vnetto=auslesen(document.rechner.netto.value);
+document.rechner.vollzeitnetto.value=vnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+vbrutto=auslesen(document.rechner.monatsbrutto.value);
+document.rechner.vollzeitbrutto.value=vbrutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+berechne_tz(0.5)
+//aufstockung=0.83*vnetto-netto;
+aufstockung=0.2*monatsbrutto;
+
+document.rechner.aufstockung.value=aufstockung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.auszahlung.value=(netto+aufstockung).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.rechner, 5).value=safeFormElem(document.rechner, 5).value.replace(".",",");
+for (i=9;i<=21;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+}
+
+/*********************************************************************************************/
+function berechne_tz(tzfaktor)
+{
+
+
+amtszulage=auslesen(document.rechner.amtszulage.value);
+document.rechner.amtszulage.value=amtszulage.toFixed(2);
+
+
+amtszulage=amtszulage*tzfaktor;
+document.rechner.amtszulage1.value=amtszulage.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+grundgehalt_m=auslesen(document.rechner.brutto_m.value);document.rechner.brutto_m.value=grundgehalt_m;
+
+if (document.rechner.berechnungsbasis.selectedIndex==0)
+{
+	switch( auslesen(document.rechner.gruppeA.value))
+		{
+		case 2: grundgehalt=A2[auslesen(document.rechner.stufe.value)] ;break;
+		case 3: grundgehalt=A3[auslesen(document.rechner.stufe.value)] ;break;
+		case 4: grundgehalt=A4[auslesen(document.rechner.stufe.value)] ;break;
+		case 5: grundgehalt=A5[auslesen(document.rechner.stufe.value)];break;
+		case 6: grundgehalt=A6[auslesen(document.rechner.stufe.value)];break;
+ 		case 7: grundgehalt=A7[auslesen(document.rechner.stufe.value)] ;break;
+		case 8: grundgehalt=A8[auslesen(document.rechner.stufe.value)] ;break;
+		case 9: grundgehalt=A9[auslesen(document.rechner.stufe.value)];break;
+		case 10: grundgehalt=A10[auslesen(document.rechner.stufe.value)]; break;
+		case 11: grundgehalt=A11[auslesen(document.rechner.stufe.value)] ;break;
+		case 12: grundgehalt=A12[auslesen(document.rechner.stufe.value)] ;break;
+		case 13: grundgehalt=A13[auslesen(document.rechner.stufe.value)] ;break;
+		case 14: grundgehalt=A14[auslesen(document.rechner.stufe.value)] ;break;
+		case 15: grundgehalt=A15[auslesen(document.rechner.stufe.value)] ;break;
+		case 16: grundgehalt=A16[auslesen(document.rechner.stufe.value)] ;break;
+		}
+}
+else grundgehalt=grundgehalt_m;
+
+
+grundgehalt=grundgehalt*tzfaktor;
+document.rechner.grundgehalt.value=grundgehalt.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.rechner.status.selectedIndex==0)famz=0;
+if (document.rechner.status.selectedIndex==1)famz=151.16;
+
+
+famz=famz*tzfaktor;
+document.rechner.famz_a.value=famz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+monatsbrutto=grundgehalt+famz+amtszulage;
+document.rechner.monatsbrutto.value=monatsbrutto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+ZKF=0;
+STKL=document.rechner.selectstkl.selectedIndex +1;
+BULAND=4;
+HFB=0;
+
+if (STKL==1)VSP=1900;
+if (STKL==2){VSP=1900;}
+if (STKL==3)VSP=3000;
+if (STKL==4)VSP=1900;
+
+JBRUTTO=12*monatsbrutto;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+
+/* Steuer */
+ZVE = JBRUTTO-1036-VSP-HFB;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+document.rechner.lohnsteuer.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Kirchensteuer */
+
+kist=STEUER*auslesen(document.rechner.kirchensteuer.value);
+kist=Math.floor(100*kist)/100;
+document.rechner.kist.value=kist.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Steuer für Soli (mit Kinderfreibetrag) */
+ZVE = JBRUTTO-1036-VSP-KFB-HFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+SOLZ=Math.floor(100*SOLZ)/100;
+document.rechner.soli.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+netto=monatsbrutto-STEUER-SOLZ-kist;
+document.rechner.netto.value=netto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+}
+/*********************************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "altersteilzeit_beamte", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

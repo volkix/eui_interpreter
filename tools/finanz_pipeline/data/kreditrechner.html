@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>KREDITRECHNER, Kredit einfach berechnen</title>
+<META NAME="robots" content="index, follow">
+<meta name="description" content="Berechnung von Krediten und Raten, ein einfacher Kreditrechner f&uuml;r Ratenkredite. ">
+<meta name="keywords" content="Kreditrechner,Ratenkredit,Kreditzinsen,Annuitätendarlehen,Berechnung">
+<meta name="Author" content="Euphorix">
+
+<meta http-equiv="expires" content="0">
+<meta http-equiv="cache-control" content="no-cache">
+<meta http-equiv="pragma" content="no-cache">
+
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="canonical" href="https://euphorix.org/finanz/kreditrechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+<link rel="icon" type="image/ico" href="favicon.ico">
+
+<script TYPE="text/javascript" language="JavaScript">
+
+
+var p=0;
+var n=0;
+var s=0;
+var z=0;
+
+/******************************************************************/
+function clear_ergebnis()
+{
+
+if (document.krechner.art.selectedIndex==0)
+{
+document.getElementById("zins_eingabe").style.display="";
+document.getElementById("rate_ausgabe").style.display="";
+document.getElementById("rate_eingabe").style.display="none";
+document.getElementById("zins_ausgabe").style.display="none";
+}
+else
+{
+document.getElementById("zins_eingabe").style.display="none";
+document.getElementById("rate_ausgabe").style.display="none";
+document.getElementById("rate_eingabe").style.display="";
+document.getElementById("zins_ausgabe").style.display="";
+}
+
+
+
+for (i=7;i<=10;i++)document.krechner[i].value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.abs(wert);
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+s=Math.round(auslesen(document.krechner.kredit.value));document.krechner.kredit.value=s;
+
+n=Math.round(auslesen(document.krechner.zeitraum.value));document.krechner.zeitraum.value=n.toFixed(0);
+if(n =="0"){alert("Eingabefehler! Die Laufzeit kann nicht 0 Monate sein.");document.krechner.zeitraum.focus();return;}
+
+p=auslesen(document.krechner.zinssatz.value);document.krechner.zinssatz.value=p.toFixed(2);
+
+p=p/100;
+q=1+p/12;
+
+
+
+/*
+if (rate2>(2*s/n))
+{
+alert("Mit der Rate hätten Sie einen Zinssatz von 50%. Korrigieren Sie den Wert!")
+return
+}
+*/
+
+if (document.krechner.art.selectedIndex==0)
+	{
+		if (document.krechner.zart.selectedIndex==0)
+		{
+			/* Sparkassenformel nominal */
+			if (p>0)rate=s*Math.pow(q,n)*(q-1)/(Math.pow(q,n)-1);else rate=s/n;
+		}
+		else
+		{
+			/* Effektivformel */
+			if (p>0)rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));else rate=s/n;
+		}
+
+
+
+
+		document.krechner.rate.value=rate.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		x=n*rate-s
+		if (x<0)x=0;
+		document.krechner.gesamtaufwand.value=(s+x).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		document.krechner.zinsaufwand.value=x.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+	}
+	else
+	{
+
+	rate2=auslesen(document.krechner.rate2.value);
+	if (rate2<s/n)
+	{
+	alert("Mit der eingegebenen Rate können Sie den Kredit nicht in "+n+" Monaten tilgen.\nEs wird die kleinste monatliche Rate (zinslos, nur Tilgung) eingetragen")	
+	rate2=s/n;
+	document.krechner.rate2.value=rate2.toFixed(2);
+	}
+		x=n*rate2-s
+		if (x<0)x=0;
+		document.krechner.gesamtaufwand.value=(s+x).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+		document.krechner.zinsaufwand.value=x.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+		var p=0;
+
+		do
+			{
+			p=p+0.00001;
+			rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));
+			}
+
+		while (rate<rate2)
+
+		document.krechner.zinssatz2.value=(100*p).toFixed(2)+" % ";
+
+	}
+
+
+
+/* Punkt in Komma wandeln */
+
+document.krechner[3].value=document.krechner[3].value.replace(".",",");
+document.krechner[5].value=document.krechner[5].value.replace(".",",");
+for (i=6;i<=10;i++)document.krechner[i].value=document.krechner[i].value.replace(".",",");
+
+
+}
+/******************************************************************/
+
+
+</script>
+
+
+</head>
+
+<body onLoad="berechne()">
+<form name="krechner" action="">
+<script type="text/javascript" src="header.js"></script>
+<div id="container">
+
+<!--div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div-->
+
+<h1 class="titel">Kreditrechner für Ratenkredite</h1>
+<div id="kopftext">
+Mit dem Kreditrechner berechnen Sie die monatliche Rate, die Laufzeit und den gesamten Zinsaufwand.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Kreditrechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld">  <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+Was wollen Sie berechnen?<br>
+<select class="eingabe" style="font-weight:bold" name="art" size="1" onChange="clear_ergebnis()">
+<option>Monatliche Rate&nbsp;</option>
+<option>Zinssatz&nbsp;</option>
+</select>
+<br><br>
+
+Kreditbetrag<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="kredit" value="10000" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+
+Laufzeit&nbsp;<br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="zeitraum" value="48" onClick="clear_ergebnis()"></td><td class="td2">Monate</td></tr></table>
+
+<p><br>
+
+<div id="zins_eingabe">
+<b>Zinssatz</b>&nbsp;<br>
+<table class="tt"><tr><td><input class="td1" name="zinssatz" value="6,00" onClick="clear_ergebnis()"></td><td class="td2"><select name="zart" style="font-size:20px;border:none" size="1" onclick="clear_ergebnis()">
+<option value="0">% nominal&nbsp;&nbsp;</option>
+<option value="1" selected="selected">% effektiv&nbsp;&nbsp;</option></select> </td></tr></table>
+</div>
+
+<div id="rate_eingabe" style="display:none">
+<b>Monatliche Rate</b><br>
+<table class="tt"><tr><td><input type="tel" class="td1" name="rate2" value="" onClick="clear_ergebnis()"></td><td class="td2">&euro;</td></tr></table>
+</div>
+
+
+<div class="berechnen">
+<input class="button" type="button" onclick="berechne()" style="width:100%" value="berechnen"></a>
+</div>
+
+
+
+
+</div><!-- Ende Eingabefeld -->
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Gesamtaufwand&nbsp;<br>
+<input class="ausgabe" name="gesamtaufwand" value="" readonly><br>
+
+Zinsen&nbsp;<br>
+<input class="ausgabe" name="zinsaufwand" value="" readonly><br>
+
+<div id="rate_ausgabe">
+Monatliche Rate<br>
+<input name="rate"  class="ausgabe_b"  value="" readonly><br>
+</div>
+
+<div id="zins_ausgabe" style="display:none">
+Zinssatz (eff.)<br>
+<input class="ausgabe_b" name="zinssatz2" value="" readonly><br>
+</div>
+
+</div> <!-- Ende Ausgabefeld -->
+
+
+<div id="unten"></div>
+</div>
+</div> <!-- Ende Rechner -->
+
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<div id="text">
+
+<h2>Grundsätzlich</h2>
+Der Kreditrechner berechnet nach Eingabe von Kreditsumme, Zinssatz (effektiv, nominal) und Laufzeit die monatliche Rate und den gesamten Zinsaufwand. Bei einem Annuit&auml;tendarlehen ist die monatliche Rate bestehend aus Kreditzinsen und Tilgung immer konstant.
+<p>
+Optional kann auch aus einer vorgegebenen monatlichen Rate der Zinssatz ermittelt werden. Wenn der angegebene Zinssatz geringer ist, sind im Vertrag verdeckte Kosten enthalten (Bearbeitungsgebühr, Restschuldversicherung). Ein scheinbar günstiger Ratenkredit wird dadurch zu einer teuren Angelegenheit. Verlangen Sie Transparenz vom Anbieter!
+
+
+
+
+<h2>Bedingungen für die Gewährung eines Kredits</h2>
+Die Banken werden sich absichern bevor ein Kredit genehmigt wird. Grundsätzlich wird Ihre Kreditwürdigkeit geprüft. Bonität ist die Fähigkeit aufgenommene Schulden zurückzahlen zu können. Bei einer guten Bonität, d.h. hohes Einkommen und geringe finanzielle Verpflichtungen, erhalten Sie ein günstiges Zinsangebot. Bei einer schlechten Bonität sind sie eventuell nicht kreditwürdig.
+
+
+
+<h2>Ausgewiesener Zinssatz und realer Zinssatz</h2>
+Wenn Sie einen Kredit suchen, finden Sie häufig Angebote mit langen Laufzeiten und natürlich kleinen monatlichen Raten um potentielle Kunden zu locken. Mit meinem Rechner können Sie jetzt schnell den realen Zinssatz ermitteln und dann mit den Angeboten anderer Anbieter vergleichen. Häufig wird bei Autokrediten ein Zinssatz ausgewiesen, der nicht mit der monatlichen Rate übereinstimmt. Es werden Restschuldversicherungen eingearbeitet die nicht explizit ausgewiesen werden, aber Ihre monatliche Rate erhöhen. Diese Versicherung brauchen Sie nicht!
+
+<h2>Was ist ein Annuit&auml;tendarlehen</h2>
+Bei einem Annuit&auml;tendarlehen wird der Ratenkredit in gleichbleibenden Raten getilgt. Die Annuit&auml;t besteht aus einem Zins- und einem Tilgungsanteil (<i>Annuit&auml;t = Zinsrate + Tilgungsrate</i>) und wird periodisch in einem vereinbarten Zeitraum (<i>Kreditlaufzeit</i>) gezahlt. Da sich mit jeder Zahlung die zinspflichtige Schuld vermindert, verringert sich der Zinsanteil und der Tilgungsanteil steigt.
+
+
+<h2>Was bedeutet Effektiv- oder Nominalzins</h2>
+Mein <b>Kreditrechner</b> ermittelt die Raten in der Grundeinstellung Effektivzinssatz. Auch die Banken sind verpflichtet, diesen Effektivzinssatz anzugeben.
+F&uuml;r den Nominalzinssatz wird die sogenannte &quot;Sparkassenformel&quot; angewendet. Die Tabellenkalkulation Excel nutzt f&uuml;r diese Aufgabenstellung die finanzmathematische Formel &quot;RMZ&quot;.
+<p>
+Der von der Bank bisher &uuml;blicherweise angegebene Zinssatz ist eigentlich kein Jahreszinssatz, sondern das Zw&ouml;lffache eines &quot;effektiven Monatszinssatzes&quot;. Nach jedem Monat wird saldiert und neu gerechnet. Der Zinseszinseffekt tritt also bereits nach dem ersten Monat auf und dies f&uuml;hrt dazu, dass der effektive Jahreszinssatz immer h&ouml;her ist als der von der Bank (bisher) genannte Zinssatz.
+
+<h2>Restschuldversicherung</h2>
+Wenn im Angebot der Bank die Rate h&ouml;her ist als die errechnete Rate mit meinem Rechner, sollten Sie das &quot;kleingedruckte&quot; im Kreditvertrag lesen. Bei Kleinkrediten wird gerne mit einer Restschuld- oder Ratenschutzversicherung gearbeitet.
+<br>
+Diese Versicherung ist eine zus&auml;tzliche Einnahmequelle f&uuml;r Banken und bei kurzer Laufzeit absolut unn&ouml;tig.
+Die Versicherungspr&auml;mie wird als Einmalbetrag der Kreditsumme zugeschlagen.
+Die Kosten sind nicht im Effektivzins angegeben und  verschleiern die tats&auml;chliche Darlehensh&ouml;he! 
+<br>
+Aus einem Angebot mit 3% werden real schnell 4% und mehr!
+<br>
+Bestehen Sie darauf, dass die Restschuldversicherung gesondert ausgewiesen wird. Nur so k&ouml;nnen Sie Angebote verschiedener Anbieter vergleichen.
+
+<h2>Bonitätsabhängige Zinsen</h2>
+
+Nach der Preisangabenverordnung <a href="https://www.gesetze-im-internet.de/pangv/__6a.html" target=_blank">&sect;6a PAngV</a> m&uuml;ssen Kreditanbieter den Zinssatz ausweisen, den zwei Drittel Ihrer Kunden erhalten haben. Deshalb sollten Sie bei Kreditangeboten nicht den werbewirksamen kleinen Zinssatz (gross dargestellt), sondern den 2/3-Zinssatz (kleingedruckt) als real ansehen. Mit diesem 2/3-Zinssatz sollten Sie rechnen!
+<p>
+Rechnen Sie mit meinem Onlinerechner die Angebote  im Internet nach. Vergleichen Sie die Konditionen (Kreditzinsen)  mit den Angeboten verschiedener Banken oder bekannter Finanzportale.
+<p>
+
+
+
+
+<h2>Darauf sollten Sie achten</h2>
+Achten Sie auch auf verborgene Geb&uuml;hren beim Kredit! Banken sichern sich gerne mit einer Restschuldversicherung ab.
+<br>
+Informieren Sie sich rechtzeitig &uuml;ber die M&ouml;glichkeit einer vorzeitigen R&uuml;ckzahlung und eventuell entstehende Zusatzkosten. F&uuml;r einen Vergleich sollten Sie die monatlichen Raten nehmen und nicht nur den angegebenen Zinssatz. 
+<br>
+Seien Sie vorsichtig bei Formulierungen wie: <i>Kredit sofort, Kredit ohne Schufa, Sofortkredit f&uuml;r Arbeitslose, Kredit ohne Gehaltsnachweis, Ratenkauf ohne Schufa</i> ... Diese Kredite sind oft unseri&ouml;s und &uuml;berteuert!
+
+
+<h2>Kreditrechner Autofinanzierung</h2>
+Eine Autofinanzierung ist ein spezielles Thema. Ein Modell ist die Realisierung mit einer Anzahlung, monatlichen Raten und einer Schlußzahlung (Ballonfinanzierung). Diese Schlußrate können Sie dann begleichen und das Auto ist Ihr Eigentum. Eine andere Variante ist eine Rückkaufvereinbarung mit dem Händler. Sie besitzen in diesem Fall das Fahrzeug nicht, sondern zahlen nur für die Nutzungsdauer. Das Auto wird nach Ablauf der vereinbarten Zeit meistens problemlos zurückgegeben.
+<br>
+Mit meinem Rechner zur <a href="autofinanzierung.html">Autofinanzierung</a> können Sie alle Daten im Angebot prüfen und erleben keine Überraschung falls eine Restschuldversicherung eingebaut ist.
+
+
+
+<h2>Kreditrechner Immobilienfinanzierung</h2>
+Bei einer Immobilieninanzierung sollten Sie besonders aufmerksam sein. Für die Immobilienfinanzierung benötigen Sie einen Hypothekarvertrag der alle Formalitäten rechtlich regelt. Eine Hypothek hat in der Regel eine lange Laufzeit, besonders wenn Sie mit einem kleinen Zinssatz abschließen. Tilgungssatz, Laufzeit und Sonderzahlungen sind der entscheidende Faktor für die Gesamtkosten.
+<br>
+Mein <a href="hypothek.html">Hypothekenrechner</a> mit Tilgungsplan ist ein wirksames Tool und kann Ihre Entscheidung erleichtern. Wenn Sie unterschiedliche Angebote erhalten, sollten Sie unbedingt einen <a href="hypothekenvergleich.html">Hypothekenvergleich</a> machen! 
+
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+</body>
+</html>

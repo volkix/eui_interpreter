@@ -1,0 +1,274 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>RENDITERECHNER | Rendite berechnen | Online-Rechner</title>
+<META NAME="description" CONTENT="Garantiertes Kapital bei Rentenversicherern. Auszahlung bei Renteneintritt oder lieber lebenslange Rente?">
+<META NAME="author" CONTENT="Euphorix">
+<META http-equiv="expires" content="0">
+<META NAME="robots" content="index, follow">
+<META NAME="Content-Language" CONTENT="de">
+<META http-equiv="Content-Style-Type" content="text/css">
+<META http-equiv="Content-Script-Type" content="text/javascript">
+<META http-equiv="content-type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="icon" type="image/ico" href="favicon.ico">
+<link rel="canonical" href="https://euphorix.org/finanz/renditerechner.html">
+<link rel="stylesheet" type="text/css" href="style0720.css">
+
+<script TYPE="text/javascript" language="JavaScript">
+<!-- 
+
+/*---------------------------------------------------------------*/
+function auslesen(wert)
+{
+wert=wert.replace(/,/,".");
+wert=parseFloat(wert);
+if (isNaN(wert)) wert=0;
+return Math.round(Math.abs(wert));
+}
+
+
+/*---------------------------------------------------------------*/
+function clear_ausgabe()
+{
+document.rechner.rendite.value="";
+document.rechner.invest.value="";
+document.rechner.ertrag.value="";
+}
+
+
+
+/*---------------------------------------------------------------*/
+function berechne()
+{
+var kn=auslesen(document.rechner.kn.value);document.rechner.kn.value=kn+" "+String.fromCharCode(8364)+" ";
+var k0=auslesen(document.rechner.k0.value);document.rechner.k0.value=k0+" "+String.fromCharCode(8364)+" ";
+var ke=k0;
+var r=auslesen(document.rechner.r.value);document.rechner.r.value=r+" "+String.fromCharCode(8364)+" ";
+var n=document.rechner.jahre.selectedIndex+1;
+var saldo=0;
+
+if ((k0+r)<1)
+{
+alert("Anfangskapital oder monatliche Zahlung müssen >0 sein!"+"\n"+"Korrigieren Sie die Eingaben.");
+return
+}
+
+
+if (r==0)
+{
+p=0;
+
+do
+{
+q=1+p;
+x=k0*Math.pow(q,n);
+p=p+0.000001;
+}
+while (x<kn)
+p=100*p;
+}
+
+else
+
+{
+n=n*12;
+p=0.01;
+while (saldo<kn){
+q=1+p/100;
+k0=auslesen(document.rechner.k0.value);
+
+for (i=1;i<=n;++i)
+{
+var saldo=k0*Math.pow(q,1/12)+r*(12+13*p/200)*(Math.pow(q,1/12)-1)/(q-1);
+k0=saldo;
+}
+p=p+0.01;
+}
+}
+
+invest=ke+n*r;
+ertrag=kn-(ke+n*r);
+
+
+if (ertrag<0)
+{
+ertrag=0;
+rendite=0;
+p=0;
+}
+document.rechner.invest.value=invest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ertrag.value=ertrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rendite.value=p.toFixed(2)+" % ";
+
+
+/* Punkt in Komma wandeln */
+document.rechner[7].value=document.rechner[7].value.replace(".",",");
+}
+
+// -->
+</script>
+
+
+</HEAD>
+
+
+<body onload="berechne()">
+<form action="" name="rechner">
+
+<script type="text/javascript" src="header.js"></script>
+
+
+<div id="container">  <!-- Anfang Container -->
+
+<div id="feld_oben">
+	<script type="text/javascript" src="feld_oben_21.js"></script>
+</div>
+
+
+<h1 class="titel">Renditerechner</h1>
+<div id="kopftext">
+Der Rendite-Rechner zeigt Ihnen ob sich eine Anlage wirklich lohnt. Bewerten Sie Ihre Investition mit dem Renditerechner.
+</div>
+
+<div class="rechner_container"><!-- Anfang Rechner -->
+<div class="rechner_kopftext">Renditerechner</div>
+<div class="rechner">
+<div class="rechner_eingabefeld"> <!-- Anfang Eingabefeld -->
+<div class="ueberschrift">Ihre Angaben</div>
+
+
+Endvermögen<br>
+<input class="eingabe" type="tel" name="kn" value="100000" onclick="clear_ausgabe()"><br>
+
+Startkapital <br>
+<input class="eingabe" type="text" name="k0" value="10000" onclick="clear_ausgabe()"><br>
+Monatliche Sparrate <br>
+<input class="eingabe" type="text" name="r" value="200" onclick="clear_ausgabe()"><br>
+Anlagedauer<br>
+<select class="eingabe" name="jahre" onChange="clear_ausgabe()">
+<option>1 Jahr </option>
+<option>2 Jahre </option>
+<option>3 Jahre </option>
+<option>4 Jahre </option>
+<option>5 Jahre </option>
+<option>6 Jahre </option>
+<option>7 Jahre </option>
+<option>8 Jahre </option>
+<option>9 Jahre </option>
+<option>10 Jahre </option>
+
+<option>11 Jahre </option>
+<option>12 Jahre </option>
+<option>13 Jahre </option>
+<option>14 Jahre </option>
+<option>15 Jahre </option>
+<option>16 Jahre </option>
+<option>17 Jahre </option>
+<option>18 Jahre </option>
+<option>19 Jahre </option>
+<option selected>20 Jahre </option>
+
+<option>21 Jahre </option>
+<option>22 Jahre </option>
+<option>23 Jahre </option>
+<option>24 Jahre </option>
+<option>25 Jahre </option>
+<option>26 Jahre </option>
+<option>27 Jahre </option>
+<option>28 Jahre </option>
+<option>29 Jahre </option>
+<option>30 Jahre </option>
+
+<option>31 Jahre </option>
+<option>32 Jahre </option>
+<option>33 Jahre </option>
+<option>34 Jahre </option>
+<option>35 Jahre </option>
+<option>36 Jahre </option>
+<option>37 Jahre </option>
+<option>38 Jahre </option>
+<option>39 Jahre </option>
+<option>40 Jahre </option>
+
+<option>41 Jahre </option>
+<option>42 Jahre </option>
+<option>43 Jahre </option>
+<option>44 Jahre </option>
+<option>45 Jahre </option>
+<option>46 Jahre </option>
+<option>47 Jahre </option>
+<option>48 Jahre </option>
+<option>49 Jahre </option>
+<option>50 Jahre </option>
+
+<option>51 Jahre </option>
+<option>52 Jahre </option>
+<option>53 Jahre </option>
+<option>54 Jahre </option>
+<option>55 Jahre </option>
+<option>56 Jahre </option>
+<option>57 Jahre </option>
+<option>58 Jahre </option>
+<option>59 Jahre </option>
+<option>60 Jahre </option>
+</select><br>
+
+
+
+
+<div class="berechnen">	
+<input class="button" type="button" onclick="berechne()" value="berechnen"><br>
+</div>
+	
+</div> <!-- Ende Eingabefeld -->
+
+<div class="rechner_ausgabefeld"> <!-- Anfang Ausgabefeld -->
+<div class="ueberschrift">Ihr Ergebnis</div>
+
+Einzahlungen<br>
+<input class="ausgabe" type="text" name="invest" value="" readonly><br>
+Ertrag<br>
+<input class="ausgabe" type="text" name="ertrag" value="" readonly><br>
+
+
+Rendite<br>
+<input class="ausgabe_b" type="text" name="rendite" value="" readonly><br>
+
+</div> <!-- Ende Ausgabefeld -->
+
+<div id="unten"> <!-- Anfang Unten -->
+</div> <!-- Ende Unten -->
+</div> <!-- Ende Rechner -->
+</div>
+
+<div id="feld_zentral">
+	<script type="text/javascript" src="feld_zentral_21.js"></script>
+</div>
+
+
+<p>
+Vergleichen Sie  verschiedene Anlageformen, wie z.B. private Rentenversicherung oder Kapitallebensversicherung.
+Garantiertes Kapital bei Rentenversicherern. Auszahlung bei Renteneintritt oder lieber lebenslange Rente?
+
+<p>
+Die Rendite ist die j&auml;hrliche Zuwachsrate Ihrer Anlage in Prozent. Rentenversicherer z.B. weisen zum Renteneintritt ein garantiertes Endkapital und den nicht garantierten h&ouml;heren Betrag mit &Uuml;berschussbeteiligung aus. 
+Viele Versicherer, z.B. Allianz oder CosmosDirekt, stellen Ihnen den Bezug einer dauerhaften Rente oder die Auszahlung des angesparten Kapitals frei.
+<p>
+Sie wollen Ihr Geld in ETFs oder Fonds investieren und natürlich einen Gewinn erzielen. Vergleichen Sie Ihre Investition und den aktuellen Depotwert mit den Anlagejahren und ermitteln den prozentualen Gewinn. 
+<p>
+<div class="info">
+Wenn Sie bei langfristiger Nutzung die <a href="inflationsrechner.html">Inflationsrate</a> mit einbeziehen ist der Gewinn häufig nur marginal! 
+</div>
+<div id="fuss">
+	<script type="text/javascript" src="fussleiste.js"></script>
+</div>
+
+</div></div></div>
+</form>
+
+<p><br>
+
+</body>
+</html>
