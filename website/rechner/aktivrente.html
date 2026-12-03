@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivrente-Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Aktivrente-Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="grechner" id="grechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="lohn">Ihr Bruttolohn</label>
+              <div class="fx-control">
+                <input type="text" name="lohn" id="lohn" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectstkl">Ihre Steuerklasse</label>
+              <div class="fx-control">
+                <select name="selectstkl" id="selectstkl" onchange="clear_ausgabe()"><option value="1">I</option><option value="3">III</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anzahl_kinder">Kinder</label>
+              <div class="fx-control">
+                <select name="anzahl_kinder" id="anzahl_kinder" onchange="clear_ausgabe()"><option value="0">nein</option><option value="1">ja</option></optgroup></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kvz">GKV ... Zusatzbeitrag</label>
+              <div class="fx-control">
+                <input type="text" name="kvz" id="kvz" value="2,9" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,9" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kistja">Kirchensteuer</label>
+              <div class="fx-control">
+                <select name="kistja" id="kistja" onchange="clear_ausgabe()"><option value="0">nein</option><option value="8">8%</option><option value="9">9%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="arente">Berechnung</label>
+              <div class="fx-control">
+                <select name="arente" id="arente" onchange="clear_ausgabe()"><option value="0">ohne Aktivrente</option><option value="1" selected>mit Aktivrente</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="psteuab">Steuerbelastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="psteuab" id="psteuab" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sum_steuer">Sum steuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sum_steuer" id="sum_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="psozab">Sozialabgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="psozab" id="psozab" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sum_soz">Sum soz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sum_soz" id="sum_soz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto">Nettolohn</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto" id="netto" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Abzüge anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="lohnst">Lohnsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="lohnst" id="lohnst" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli">Solidaritätszuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli" id="soli" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kist">Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kist" id="kist" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat7">Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat7" id="dat7" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="krank">Krank</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="krank" id="krank" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat8">Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat8" id="dat8" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pfleg">Pfleg</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pfleg" id="pfleg" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat9">Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat9" id="dat9" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rent">Rent</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rent" id="rent" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat10">Arbeitslosenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat10" id="dat10" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="arblo">Arblo</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="arblo" id="arblo" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="berechnungsjahr">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="berechnungsjahr" id="berechnungsjahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Bemessungsgrenzen Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat11">Versicherungspflichtgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat11" id="dat11" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundfreibetrag">Grundfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundfreibetrag" id="grundfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+var kalenderjahr=2025;
+var gjahr=1960;
+
+var alter=30;
+var bl=true;
+var ZKF;
+var LZZ;
+var RV_FLAG=true;
+var ALV_FLAG=true;
+var KV_FLAG=true;
+var AGZ_FLAG=false;
+var agz=0;
+
+var KZTAB;
+var STKL=4;
+var LSTLZZ=0;
+var ST, SOLZLZZ;
+var HEY1=0;
+var HEY2=1;
+var ZTABFB=0;
+var KFB=0;
+var BK=0;
+
+var VS_JAHRESBRUTTO=0;
+var JAHRESBRUTTO=0;
+var ARBGRENZ;
+var KPGRENZ;
+
+var PVS=0.01; /*Sachsen Pflegeversicherung +1%*/
+var GLU; 
+
+var PFZ=true;
+var kindervorhanden;
+var grundfrei;
+var entlastungsfreibetrag;
+var ALV;
+var steuerjahr=2026;
+var aktivfrei=24000;
+
+var faktor=1;
+var tflag=false;
+var ANP=0;
+var BULAND=1;
+
+var brutto=0;
+
+var split=1;
+var PKVANTEIL=0;
+var PPVANTEIL=0;
+var jetzt=new Date();
+var aktuelles_jahr=jetzt.getFullYear();
+var jg=1960;
+
+var agzuschuss_kv=0;
+var f4=1; /*Faktor bei Steuerklasse 4 */
+var glossarflag=false;
+var AKVZ=0; /* Zusatzbeitrag KV ab 2015 */
+var geburtsjahr=1980;
+var detailflag="false";
+var PV_FLAG=0; 
+
+
+/************************************************************************/
+function berechnen()
+{
+kalenderjahr=2026;
+
+steuer2026();
+
+}
+
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+function steuer2026()
+{
+jahresanzeige=2026;
+steuerjahr=2026;
+entlastungsfreibetrag=4260; /*Freibetrag für das erste Kind*/
+
+ARBGRENZ=rv_grenzwert/12;
+KPGRENZ=5812.50;
+KVPFLICHT=77400;
+Kinderfreibetrag=9756;
+ANP=1230;
+GLU=520;
+
+/* Kenndaten aus */
+KVSATZAN=0.073;
+KVSATZAG=0.073+0.0125;
+PVSATZAN=0.018;
+PVSATZAG=0.018;
+PVZSATZ=0.006;
+RVSATZAN=0.093;
+RVSATZAG=0.093;
+AVSATZAN=0.013;
+AVSATZAG=0.013;
+W1STKL5=14071
+W2STKL5=34939;
+W3STKL5=222260;
+
+pfz_status();
+
+
+berechne();
+}
+
+/********************************************************************************/
+function pfz_status()
+{
+PVS=0;
+PFZ=true
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function clear_ausgabe()
+{
+for (i=7;i<=11;i++)safeFormElem(document.grechner, i).value="";
+for (i=13;i<=23;i++)safeFormElem(document.grechner, i).value="";
+
+PV_FLAG=1;
+}
+
+
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+var LSTJAHR;
+var MONATSBRUTTO;
+
+AKVZ=auslesen(document.grechner.kvz.value);
+document.grechner.kvz.value=AKVZ.toFixed(2);
+
+AKVZ=AKVZ/2;
+
+/* Aktivrente Freibetrag*/
+aktivfrei=24000;
+if (document.grechner.arente.selectedIndex==0)aktivfrei=0;
+
+
+
+/******************************************************/
+
+
+/********* Pflegeversicherung Anzahl Kinder ******************************/
+if (auslesen(document.grechner.anzahl_kinder.value)>0)PVZSATZ=0;
+
+if (document.grechner.anzahl_kinder.value==1)PVSATZAN=0.018;
+
+
+/* Kinderlos und unter 23 Jahre kein PV-Zusatzbeitrag */
+
+if ((document.grechner.anzahl_kinder.selectedIndex==0)&& (alter<23))PVZSATZ=0;
+
+/****************************************************************/
+
+
+/******************************************************/
+
+
+HEY1=0;
+
+
+MONATSBRUTTO=auslesen(document.grechner.lohn.value);
+
+brutto=MONATSBRUTTO;
+
+if (MONATSBRUTTO<=0)
+{
+alert("Sie haben kein Bruttoeinkommen eingegeben.\nEs wird ein Mindestbetrag von 10 Euro eingestellt");
+MONATSBRUTTO=10;
+}
+document.grechner.lohn.value=MONATSBRUTTO.toFixed(2);
+
+
+//MONATSBRUTTO=MONATSBRUTTO;
+
+MONATSBRUTTO=MONATSBRUTTO*100;/* mit Cent weiterrechnen */
+
+ZKF=0;
+LZZ=2;
+
+STKL=auslesen(document.grechner.selectstkl.value);
+
+if(document.grechner.kistja.selectedIndex==0)KISTEU=0;
+if(document.grechner.kistja.selectedIndex==1)KISTEU=0.08;
+if(document.grechner.kistja.selectedIndex==2)KISTEU=0.09;
+
+JAHRESBRUTTO = Math.floor((MONATSBRUTTO) * 12)/100; /*Steuerrelevant*/
+VS_JAHRESBRUTTO = Math.floor(MONATSBRUTTO * 12)/100; /*Vorsorgerelevant*/
+
+
+MZTABFB();
+MLSTJAHR();
+LSTJAHR=Math.floor(ST);  
+LSTLZZ=Math.floor(LSTJAHR*100/12);
+
+if (ZKF > 0) 
+	{
+	ZTABFB = ZTABFB + KFB;
+	MLSTJAHR();
+	MSOLZ(ST);
+	}
+	else
+		MSOLZ(LSTJAHR);
+
+soli=Math.floor(SOLZLZZ)/100;document.grechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+lohnsteuer=Math.floor(LSTLZZ)/100;document.grechner.lohnst.value=lohnsteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kirchensteuer=Math.floor(100*BK*KISTEU/100)/100;
+document.grechner.kist.value=kirchensteuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sozab();
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=9;i++)safeFormElem(document.grechner, i).value=safeFormElem(document.grechner, i).value.replace(".",",");
+for (i=10;i<=26;i++)safeFormElem(document.grechner, i).value=safeFormElem(document.grechner, i).value.replace(".",",");
+safeFormElem(document.grechner, 18).value=safeFormElem(document.grechner, 18).value.replace(".",",");
+safeFormElem(document.grechner, 28).value=safeFormElem(document.grechner, 28).value.replace(".",",");
+
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+/* Ermittlung der festen Tabellenfreibeträge (ohne Vorsorgepauschale) */
+function MZTABFB()
+{
+
+	var RB;
+	KZTAB = 1;SAP = 0;HFB = 0;
+
+	switch(STKL)
+	{
+	case 1:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 2:
+	HFB = entlastungsfreibetrag;SAP = 36;
+	KFB = ZKF * Kinderfreibetrag;
+	break;
+
+	case 3:
+	KZTAB = 2;SAP=36;KFB = ZKF * Kinderfreibetrag;
+	break;
+	case 4:
+	SAP = 36;KFB = ZKF * Kinderfreibetrag/ 2;	
+	
+	break;
+	case 5: 
+	KFB = 0;SAP=36;
+	break;
+	case 6:
+	ANP=0;KFB = 0;
+	break;
+}
+
+
+ZTABFB = HFB + ANP + SAP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function MLSTJAHR() /* Ermittlung der Jahreslohnsteuer */
+{
+var ZVE, VSP, x, rund;
+
+VSP=VS2010();
+ZVE = JAHRESBRUTTO - ZTABFB - VSP;
+
+	if (ZVE < 1)
+		{ZVE = 0;x = 0;}
+	else
+		{
+		rund = ZVE / KZTAB;
+		x=Math.floor(rund); 
+		HEY1=x;
+	}
+
+ST=steuerberechnung(x);
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function VS2010()
+{
+
+
+if (STKL==3)VSK=3000;else VSK=1900;
+VP1=VS_JAHRESBRUTTO;if (VP1>KPGRENZ*12)VP1=KPGRENZ*12;
+VP2=VS_JAHRESBRUTTO;if (VP2>ARBGRENZ*12)VP2=ARBGRENZ*12;
+
+
+x=VP1*((7.0+AKVZ+(PVSATZAN+PVZSATZ+PVS/2)*100)/100);
+y=VP1*0.12;if (y>VSK)y=VSK;
+
+/*krankenversichert*/
+VSP_1=Math.max(x,y)
+
+/* Beiträge zur Rentenversicherung sollen bereits ab 2023 vollständig steuerlich absetzbar sein */
+if (RV_FLAG==true)VSP_2=VP2*RVSATZAN;else VSP_2=0;
+
+
+
+/********************************************************************/
+/* ab dem 65. Lebensjahr ist ein Altersentlastungsbeitrag abziehbar */
+/********************************************************************/
+
+
+
+/* aufrunden */
+VSP=Math.ceil(VSP_1+VSP_2);
+
+return VSP;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+function UP56(zx)
+{
+var ST,ST1,ST2,x,mist,diff;
+
+
+	x = zx * 1.25;
+	ST=steuerberechnung(x); 
+	ST1 = ST;
+	x = zx * 0.75;
+	ST=steuerberechnung(x); 
+	ST2 = ST;
+	diff = (ST1 - ST2) * 2;
+
+	mist = Math.floor(zx * 0.14);
+
+if (mist > diff) 
+		ST = mist;
+	else
+		ST = diff;
+	return ST;
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function MSOLZ(JBMG)
+{
+var JW, SOLZFREI;
+var SOLZJ, SOLZMIN;
+
+if (steuerjahr==2026)
+{
+s1=20350; 
+s2=0.119
+}
+
+
+
+	SOLZFREI = s1 * KZTAB;
+
+	if (JBMG > SOLZFREI)
+	{
+	SOLZJ =Math.floor(JBMG * 5.5)/100;
+	SOLZMIN = (JBMG - SOLZFREI) * s2;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	JW = SOLZJ * 100; 
+
+	JW=Math.round(JW); 
+
+	SOLZLZZ=Math.floor(JW/12);
+	}
+	else SOLZLZZ = 0;
+
+	if (HEY2 > 0) 
+	{
+	JW = JBMG * 100;
+	BK=Math.floor(JW/12);
+	}
+	else BK = 0;
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+
+function steuerberechnung(x)
+{
+
+/*  2026 ***************************************/
+if (steuerjahr==2026)
+{
+
+
+grundfrei=12348;
+x=x-aktivfrei;
+
+
+
+
+if (x < grundfrei+1)ST = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+ST = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+ST=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+ST = x * 0.42 - 11135.63;
+
+else ST = x * 0.45 - 19470.38;
+return Math.floor(ST)}
+/******************************************************/
+
+
+}
+
+
+
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+function sozab()
+{
+var sum_steuer=0;
+
+var RVBRUTTO=0;
+var KVBRUTTO=0;
+
+var monatsnetto=0;
+brutto=auslesen(document.grechner.lohn.value);
+
+KVBRUTTO=brutto; if (brutto>KPGRENZ)KVBRUTTO=KPGRENZ;
+RVBRUTTO=brutto; if (brutto>ARBGRENZ)RVBRUTTO=ARBGRENZ;
+
+
+
+/* Arbeitnehmeranteil Rentenversicherung und Arbeitslosenversicherung */
+
+/*****************  Aktivrente RV und ALV **********************/
+rent=RVBRUTTO*RVSATZAN;
+if (document.grechner.arente.selectedIndex==1)rent=0;
+
+
+
+document.grechner.rent.value=rent.toFixed(2)+" "+String.fromCharCode(8364)+" "
+
+arblo=RVBRUTTO*AVSATZAN;
+if (document.grechner.arente.selectedIndex==1)arblo=0;
+
+
+document.grechner.arblo.value=arblo.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Arbeitnehmeranteil Krankenversicherung. KV runden, Zusatzbeitrag runden und erst dann addieren */
+if (KV_FLAG==true)gkv_beitrag=KVBRUTTO*(KVSATZAN+AKVZ/100);
+else gkv_beitrag=0;
+
+gkv_beitrag=Math.round(gkv_beitrag*100)/100;
+document.grechner.krank.value=gkv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Arbeitnehmeranteil Pflegeversicherung */
+if (KV_FLAG==true)gpv_beitrag=KVBRUTTO*(PVSATZAN+PVZSATZ+PVS/2)+0.001; else gpv_beitrag=0;
+gpv_beitrag=Math.round(gpv_beitrag*100)/100;
+document.grechner.pfleg.value=gpv_beitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+sum_steuer=lohnsteuer+soli+kirchensteuer;
+
+if (KV_FLAG==true)sum_soz=gkv_beitrag+gpv_beitrag+rent+arblo;
+else sum_soz=rent+arblo+PKVANTEIL-agzuschuss_kv;
+
+summezuschuss=agzuschuss_kv;
+
+/* brutto wieder herstellen*/
+brutto=auslesen(document.grechner.lohn.value);
+
+monatsnetto=Math.round((brutto-sum_steuer-sum_soz)*100)/100;
+
+if (KV_FLAG==true)auszahlung=monatsnetto;
+document.grechner.berechnungsjahr.value=jahresanzeige;
+
+/**********************************************************************************************/
+
+
+if (KV_FLAG==true)document.grechner.netto.value=monatsnetto.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+brutto=auslesen(document.grechner.lohn.value);
+psteuab=Math.round(1000*sum_steuer/brutto)/10;
+document.grechner.sum_steuer.value=sum_steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psteuab.value="("+psteuab+"%)"; 
+
+psozab=Math.round(1000*sum_soz/brutto)/10;
+
+
+document.grechner.sum_soz.value=sum_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.grechner.psozab.value="("+psozab+"%)";
+
+
+/* Eckdaten ausgeben */
+
+document.grechner.dat1.value=KPGRENZ*12+" "+String.fromCharCode(8364)+" oder "+KPGRENZ.toFixed(2)+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat2.value=ARBGRENZ*12+" "+String.fromCharCode(8364)+" oder "+ARBGRENZ+" "+String.fromCharCode(8364)+" / Monat";
+document.grechner.dat11.value=KVPFLICHT+" "+String.fromCharCode(8364)+" ";
+document.grechner.dat7.value="("+(100*(KVSATZAN)).toFixed(2)+"% + "+ (auslesen(document.grechner.kvz.value)/2).toFixed(2)+"%"+")";
+document.grechner.dat8.value="("+(100*(PVSATZAN+PVS/2+PVZSATZ)).toFixed(2)+"%)";
+
+
+document.grechner.dat9.value="("+(100*(RVSATZAN)).toFixed(2)+"%"+")";
+document.grechner.dat10.value="("+(100*(AVSATZAN)).toFixed(2)+"%"+")";
+document.grechner.grundfreibetrag.value=grundfrei+" "+String.fromCharCode(8364)+" ";
+
+}
+
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grechner.detailbutton.value="Abzüge ausblenden";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grechner.detailbutton.value="Abzüge anzeigen";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "grechner", calcId: "aktivrente", primaryFn: "berechnen" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steuerrechner, Einkommensteuer – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Steuerrechner, Einkommensteuer</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+<div id="voreinstellung" class="fx-cond-group">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="rente" id="rente" value="" checked onclick="clear_ergebnis()">
+                <span>Voreinstellungen Rentner</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="rente" id="rente_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="lohnersatz" id="lohnersatz" value="" checked onclick="clear_ergebnis()">
+                <span>ja Lohnersatzleistungen</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="lohnersatz" id="lohnersatz_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="gewerbe" id="gewerbe" value="" checked onclick="clear_ergebnis()">
+                <span>ja Gewerblich tätig</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="gewerbe" id="gewerbe_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="dienste" id="dienste" value="" checked onclick="clear_ergebnis()">
+                <span>ja Haushaltsnahe Dienstleistungen</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="dienste" id="dienste_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="partei" id="partei" value="" checked onclick="clear_ergebnis()">
+                <span>ja Parteienspende</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="partei" id="partei_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="zinsen" id="zinsen" value="" checked onclick="clear_ergebnis()">
+                <span>ja Zinserträge</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="zinsen" id="zinsen_2" value="" onclick="clear_ergebnis()">
+                <span>nein</span>
+              </label>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="splitting">löschen Status</label>
+              <div class="fx-control">
+                <select name="splitting" id="splitting" onchange="splitting_einaus()"><option value="2" selected>verheiratet</option><option value="1">ledig</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectKinderfrei">Kinder</label>
+              <div class="fx-control">
+                <select name="selectKinderfrei" id="selectKinderfrei" onchange="clear_ergebnis()"><option value="0">keine</option><option value="1">0,5</option><option value="2">1</option><option value="3">1,5</option><option value="4">2</option><option value="5">2,5</option><option value="6">3</option><option value="7">3,5</option><option value="8">4</option><option value="9">4,5</option><option value="10">5</option><option value="11">5,5</option><option value="12">6</option></select>
+              </div>
+            </div>
+<div id="allein1" class="fx-cond-group" style="display:none">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="eingabe_alleinerziehend" id="eingabe_alleinerziehend" value="" checked onclick="clear_ergebnis()">
+                <span>Entlastungsbetrag Alleinerziehende</span>
+              </label>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="kirche">Kirchensteuer</label>
+              <div class="fx-control">
+                <select name="kirche" id="kirche" onchange="clear_ergebnis()"><option value="0" selected>keine Kirchensteuer</option><option value="0.08">8% (BW, Bayern)</option><option value="0.09">9%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto1">Steuerzahler Ehepartner Jahresbruttoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="brutto1" id="brutto1" value="37382" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="37382" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p1">Brutto2</label>
+              <div class="fx-control">
+                <input type="text" name="brutto2" id="p1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="lohnersatz1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="lohnersatz1">Lohnersatzleistungen Info</label>
+              <div class="fx-control">
+                <input type="text" name="lohnersatz1" id="lohnersatz1" value="900" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="900" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p4">Lohnersatz2</label>
+              <div class="fx-control">
+                <input type="text" name="lohnersatz2" id="p4" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="rente1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="rente1">Jahresbruttorente (Pension)</label>
+              <div class="fx-control">
+                <input type="text" name="rente1" id="rente1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p3">Rente2</label>
+              <div class="fx-control">
+                <input type="text" name="rente2" id="p3" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rente1_frei">Rentenfreibetrag</label>
+              <div class="fx-control">
+                <input type="text" name="rente1_frei" id="rente1_frei" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p2">Rente2 frei</label>
+              <div class="fx-control">
+                <input type="text" name="rente2_frei" id="p2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="altersentlastung1">Altersentlastungbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="altersentlastung1" id="altersentlastung1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p13">Altersentlastung2</label>
+              <div class="fx-control">
+                <input type="text" name="altersentlastung2" id="p13" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="rente2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="versorgungsfreibetrag1">Versorgungsfreibetrag</label>
+              <div class="fx-control">
+                <input type="text" name="versorgungsfreibetrag1" id="versorgungsfreibetrag1" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p14">Versorgungsfreibetrag2</label>
+              <div class="fx-control">
+                <input type="text" name="versorgungsfreibetrag2" id="p14" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="werbung1">Werbungskosten</label>
+              <div class="fx-control">
+                <input type="text" name="werbung1" id="werbung1" value="1230" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1230" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p12">Werbung2</label>
+              <div class="fx-control">
+                <input type="text" name="werbung2" id="p12" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="getilgte_steuer1">Einbehaltene Steuer</label>
+              <div class="fx-control">
+                <input type="text" name="getilgte_steuer1" id="getilgte_steuer1" value="2018" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2018" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p5">Getilgte steuer2</label>
+              <div class="fx-control">
+                <input type="text" name="getilgte_steuer2" id="p5" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuer_voraus">Steuer-Vorauszahlung</label>
+              <div class="fx-control">
+                <input type="text" name="steuer_voraus" id="steuer_voraus" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="getilgter_soli1">Einbehaltener Soli</label>
+              <div class="fx-control">
+                <input type="text" name="getilgter_soli1" id="getilgter_soli1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p6">Getilgter soli2</label>
+              <div class="fx-control">
+                <input type="text" name="getilgter_soli2" id="p6" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="soli_voraus">Soli-Vorauszahlung</label>
+              <div class="fx-control">
+                <input type="text" name="soli_voraus" id="soli_voraus" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="kist_anzeige2" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="getilgte_kirchensteuer1">Einbehaltene Kirchensteuer</label>
+              <div class="fx-control">
+                <input type="text" name="getilgte_kirchensteuer1" id="getilgte_kirchensteuer1" value="150" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="150" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p7">Getilgte kirchensteuer2</label>
+              <div class="fx-control">
+                <input type="text" name="getilgte_kirchensteuer2" id="p7" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="krankenversicherung1">Geleistete Arbeitnehmerbeiträge Krankenversicherung</label>
+              <div class="fx-control">
+                <input type="text" name="krankenversicherung1" id="krankenversicherung1" value="2981" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2981" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p8">Krankenversicherung2</label>
+              <div class="fx-control">
+                <input type="text" name="krankenversicherung2" id="p8" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kg_anspruch1">Krankengeldanspruch</label>
+              <div class="fx-control">
+                <select name="kg_anspruch1" id="kg_anspruch1" onclick="clear_ergebnis()"><option value="ja">ja</option><option value="nein">nein</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p17">Kg anspruch2</label>
+              <div class="fx-control">
+                <select name="kg_anspruch2" id="p17" onclick="clear_ergebnis()"><option value="ja">ja</option><option value="nein">nein</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="pflegeversicherung1">Pflegeversicherung</label>
+              <div class="fx-control">
+                <input type="text" name="pflegeversicherung1" id="pflegeversicherung1" value="570" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="570" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p9">Pflegeversicherung2</label>
+              <div class="fx-control">
+                <input type="text" name="pflegeversicherung2" id="p9" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rentenversicherung1">Rentenversicherung</label>
+              <div class="fx-control">
+                <input type="text" name="rentenversicherung1" id="rentenversicherung1" value="3476" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3476" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p10">Rentenversicherung2</label>
+              <div class="fx-control">
+                <input type="text" name="rentenversicherung2" id="p10" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="arbeitslosenversicherung1">Arbeitslosenversicherung</label>
+              <div class="fx-control">
+                <input type="text" name="arbeitslosenversicherung1" id="arbeitslosenversicherung1" value="448" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="448" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p16">Arbeitslosenversicherung2</label>
+              <div class="fx-control">
+                <input type="text" name="arbeitslosenversicherung2" id="p16" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="basisrentenversicherung1">Basisrente (Rürup)</label>
+              <div class="fx-control">
+                <input type="text" name="basisrentenversicherung1" id="basisrentenversicherung1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="p11">Basisrentenversicherung2</label>
+              <div class="fx-control">
+                <input type="text" name="basisrentenversicherung2" id="p11" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="sonstige_sonderausgaben">Sonstige Sonderausgaben / Pauschbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="sonstige_sonderausgaben" id="sonstige_sonderausgaben" value="72" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="72" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="dienste1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="handwerker">Haushaltsnahe Dienstleistung</label>
+              <div class="fx-control">
+                <input type="text" name="handwerker" id="handwerker" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="zinsen1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kapitalertrag">Zinserträge</label>
+              <div class="fx-control">
+                <input type="text" name="kapitalertrag" id="kapitalertrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="gewerbe1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="gewerbeeinnahmen">Einkünfte aus Gewerbe</label>
+              <div class="fx-control">
+                <input type="text" name="gewerbeeinnahmen" id="gewerbeeinnahmen" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hebesatz">Hebesatz Gewerbesteuer</label>
+              <div class="fx-control">
+                <input type="text" name="hebesatz" id="hebesatz" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+</div>
+<div id="spende1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="parteienspende">Spende an Parteien</label>
+              <div class="fx-control">
+                <input type="text" name="parteienspende" id="parteienspende" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuerjahr">Berechnung für das Jahr</label>
+              <div class="fx-control">
+                <select name="steuerjahr" id="steuerjahr" onclick="clear_ergebnis()"><option value="2027">2027</option><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+              </div>
+            </div>
+<input type="hidden" name="renteneintritt" id="renteneintritt" value="">
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_steuerergebnis">Steuerergebnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_steuerergebnis" id="ausgabe_steuerergebnis" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail1" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_bruttoeinkommen">Einkünfte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_bruttoeinkommen" id="ausgabe_bruttoeinkommen" value="" readonly>
+                
+              </div>
+            </div>
+<div id="gp1" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kinderfreibetrag">- Kinderfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kinderfreibetrag" id="ausgabe_kinderfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_werbungskosten">- Werbungskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_werbungskosten" id="ausgabe_werbungskosten" value="" readonly>
+                
+              </div>
+            </div>
+<div id="rente3" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_rentenfreibetrag">- Rentenfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_rentenfreibetrag" id="ausgabe_rentenfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_versorgungsfreibetrag">- Versorgungsfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_versorgungsfreibetrag" id="ausgabe_versorgungsfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_altersentlastung">- Altersentlastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_altersentlastung" id="ausgabe_altersentlastung" value="" readonly>
+                
+              </div>
+            </div>
+<div id="allein2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_alleinerziehend">- Entlastungsbetrag Alleinerziehende</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_alleinerziehend" id="ausgabe_alleinerziehend" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_altersvorsorge">Sonderausgaben - Altersvorsorge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_altersvorsorge" id="ausgabe_altersvorsorge" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_gesundheitsvorsorge">- Sonstige Vorsorge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_gesundheitsvorsorge" id="ausgabe_gesundheitsvorsorge" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_sonderausgabenkirchensteuer">- Kirchensteuer (Anteil)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_sonderausgabenkirchensteuer" id="ausgabe_sonderausgabenkirchensteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_sonstige_sonderausgaben">- Sonstige Sonderausgaben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_sonstige_sonderausgaben" id="ausgabe_sonstige_sonderausgaben" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_zv_einkommen">Zu versteuerndes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_zv_einkommen" id="ausgabe_zv_einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuersatz_t">Tarifliche Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuersatz_t" id="steuersatz_t" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_einkommensteuer">Ausgabe einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_einkommensteuer" id="ausgabe_einkommensteuer" value="" readonly>
+                
+              </div>
+            </div>
+<div id="gp2" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kindergeld">+ Kindergeldverrechnung (Günstigerprüfung)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kindergeld" id="ausgabe_kindergeld" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="lohnersatz3" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_progressionsaufschlag">+ Progressionsaufschlag Lohnersatzleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_progressionsaufschlag" id="ausgabe_progressionsaufschlag" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="gewerbe2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_gewerbe">- Steuerermäßigung gewerbliche Einkünfte (§ 35 EStG)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_gewerbe" id="ausgabe_gewerbe" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="dienste2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_handwerker">- Ermäßigung Handwerkerleistungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_handwerker" id="ausgabe_handwerker" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="spende2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_parteienspende">- Ermäßigung Parteienspende</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_parteienspende" id="ausgabe_parteienspende" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuersatz_f">Festzusetzende Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuersatz_f" id="steuersatz_f" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_steuer_fest">Ausgabe steuer fest</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_steuer_fest" id="ausgabe_steuer_fest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_steuer_getilgt">Getilgt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_steuer_getilgt" id="ausgabe_steuer_getilgt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_steuer_bilanz">Bilanz Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_steuer_bilanz" id="ausgabe_steuer_bilanz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_solibemessung">Bemessungsgrundlage Solidaritätszuschlag / Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_solibemessung" id="ausgabe_solibemessung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_solifest">Festgesetzter Solidaritätszuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_solifest" id="ausgabe_solifest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_soli_getilgt">Getilgt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_soli_getilgt" id="ausgabe_soli_getilgt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_soli_bilanz">Bilanz Solidaritätszuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_soli_bilanz" id="ausgabe_soli_bilanz" value="" readonly>
+                
+              </div>
+            </div>
+<div id="kist_anzeige1" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kirchensteuer_fest">Festgesetzte Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kirchensteuer_fest" id="ausgabe_kirchensteuer_fest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kirchensteuer_getilgt">Getilgt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kirchensteuer_getilgt" id="ausgabe_kirchensteuer_getilgt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kirchensteuer_bilanz">Bilanz Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kirchensteuer_bilanz" id="ausgabe_kirchensteuer_bilanz" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="zinsen2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_kapitalertragsteuer">Erstattung Abgeltungsteuer u. Soli</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_kapitalertragsteuer" id="ausgabe_kapitalertragsteuer" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgabe_steuersatz_grenz">Grenzsteuersatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgabe_steuersatz_grenz" id="ausgabe_steuersatz_grenz" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test3">Nebenrechnungen im Hintergrund Einkommensteuer ohne Kinderfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test3" id="test3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test4">Einkommensteuer mit Kinderfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test4" id="test4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test5">Differenz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test5" id="test5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test6">Kindergeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test6" id="test6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test7">Günstigerprüfung, Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test7" id="test7" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test8">Steuersatz mit Lohnersatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test8" id="test8" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test9">Steuersatz ohne Lohnersatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test9" id="test9" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test1">Einkommensteuer auf Zinsertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test1" id="test1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test2">Abgeltungssteuer auf Zinsertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test2" id="test2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var kigeld2025=new Array(0,127.5,255,382.5,510,637.5,765,892.5,1020,1147.5,1275,1402.5,1530);
+var kigeld2026=new Array(0,129.5,259,388.5,518,647.5,777,906.5,1036,1165.5,1295,1424.5,1554);
+var kigeld2027=new Array(0,133.5,267,400.5,534,667.5,801,934.5,1068,1201.5,1335,1468.5,1602);
+
+
+var taste=new Array();
+var steuer=0;
+var zve=0;
+var steuerjahr=2027;
+var sparerpauschbetrag=850;
+
+var split=1;
+var steuerzahlung;
+var vorpausch;
+
+var krv=0;
+var pvk=0;
+var pvks=0;
+
+var region="west";
+
+
+
+var brutto1=0;
+var brutto2=0;
+var steuerbasis=0;
+var impressionen=0;
+var detailflag="false";
+
+
+/********************************************************************/
+function splitting_einaus()
+{
+
+split=auslesen(document.rechner.splitting.value);
+
+if (split==2)
+{
+document.getElementById("p1").disabled=false;
+document.getElementById("p2").disabled=false;
+document.getElementById("p3").disabled=false;
+document.getElementById("p4").disabled=false;
+document.getElementById("p5").disabled=false;
+document.getElementById("p6").disabled=false;
+document.getElementById("p7").disabled=false;
+document.getElementById("p8").disabled=false;
+document.getElementById("p9").disabled=false;
+document.getElementById("p10").disabled=false;
+document.getElementById("p11").disabled=false;
+document.getElementById("p12").disabled=false;
+document.getElementById("p13").disabled=false;
+document.getElementById("p14").disabled=false;
+document.getElementById("p16").disabled=false;
+document.getElementById("p17").disabled=false;
+
+
+
+document.getElementById("p1").style.color="maroon";
+document.getElementById("p2").style.color="maroon";
+document.getElementById("p3").style.color="maroon";
+document.getElementById("p4").style.color="maroon";
+document.getElementById("p5").style.color="maroon";
+document.getElementById("p6").style.color="maroon";
+document.getElementById("p7").style.color="maroon";
+document.getElementById("p8").style.color="maroon";
+document.getElementById("p9").style.color="maroon";
+document.getElementById("p10").style.color="maroon";
+document.getElementById("p11").style.color="maroon";
+document.getElementById("p12").style.color="maroon";
+document.getElementById("p13").style.color="maroon";
+document.getElementById("p14").style.color="maroon";
+document.getElementById("p16").style.color="maroon";
+document.getElementById("p17").style.color="maroon";
+
+
+}
+else 
+{
+
+document.getElementById("p1").disabled=true;
+document.getElementById("p2").disabled=true;
+document.getElementById("p3").disabled=true;
+document.getElementById("p4").disabled=true;
+document.getElementById("p5").disabled=true;
+document.getElementById("p6").disabled=true;
+document.getElementById("p7").disabled=true;
+document.getElementById("p8").disabled=true;
+document.getElementById("p9").disabled=true;
+document.getElementById("p10").disabled=true;
+document.getElementById("p11").disabled=true;
+document.getElementById("p12").disabled=true;
+document.getElementById("p13").disabled=true;
+document.getElementById("p14").disabled=true;
+document.getElementById("p16").disabled=true;
+document.getElementById("p17").disabled=true;
+
+
+
+document.getElementById("p1").style.color="#DDD";
+document.getElementById("p2").style.color="#DDD";
+document.getElementById("p3").style.color="#DDD";
+document.getElementById("p4").style.color="#DDD";
+document.getElementById("p5").style.color="#DDD";
+document.getElementById("p6").style.color="#DDD";
+document.getElementById("p7").style.color="#DDD";
+document.getElementById("p8").style.color="#DDD";
+document.getElementById("p9").style.color="#DDD";
+document.getElementById("p10").style.color="#DDD";
+document.getElementById("p11").style.color="#DDD";
+document.getElementById("p12").style.color="#DDD";
+document.getElementById("p13").style.color="#DDD";
+document.getElementById("p14").style.color="#DDD";
+document.getElementById("p16").style.color="#DDD";
+document.getElementById("p17").style.color="#DDD";
+
+
+}
+
+
+clear_ergebnis();
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+
+
+/********************************************************************/
+
+
+/********************************************************************/
+
+/* nur für Gewerbeeinnahmen */
+function auslesen2(wert)
+{
+wert=wert.replace(/,/,".");wert=parseFloat(wert);if (isNaN(wert)) wert=0;
+return Math.round(wert);
+}
+
+/********************************************************************/
+
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/********************************************************************/
+function clear_eingabe()
+{
+Check = confirm("Alle Eingaben und Ergebnisse werden gelöscht!");
+if(Check == false) return;
+
+for (i=16;i<=55;i++)document.rechner.elements[i].value="";
+
+clear_ergebnis();
+
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function clear_ergebnis()
+{
+
+
+document.rechner.elements[58].value="";
+for (i=60;i<=91;i++)document.rechner.elements[i].value="";
+
+
+
+if (document.rechner.selectKinderfrei.selectedIndex==0)
+{
+document.getElementById("gp1").style.display="none";
+document.getElementById("gp2").style.display="none";
+}
+else 
+{
+document.getElementById("gp1").style.display="";
+document.getElementById("gp2").style.display="";
+}
+
+
+
+if (document.rechner.kirche.selectedIndex==0)
+{
+document.getElementById("kist_anzeige1").style.display="none";
+document.getElementById("kist_anzeige2").style.display="none";
+}
+else 
+{
+document.getElementById("kist_anzeige1").style.display="";
+document.getElementById("kist_anzeige2").style.display="";
+}
+
+if (document.rechner.rente[1].checked==true)
+{
+document.getElementById("rente1").style.display="";
+document.getElementById("rente2").style.display="";
+document.getElementById("rente3").style.display="";
+}
+
+
+if (document.rechner.rente[0].checked==true) 
+{
+document.getElementById("rente1").style.display="none";
+document.getElementById("rente2").style.display="none";
+document.getElementById("rente3").style.display="none";
+document.rechner.rente1.value="0";
+document.rechner.rente2.value="0";
+document.rechner.rente1_frei.value="0";
+document.rechner.rente2_frei.value="0";
+}
+
+if (document.rechner.lohnersatz[1].checked==true)
+{
+document.getElementById("lohnersatz1").style.display="";
+}
+if (document.rechner.lohnersatz[0].checked==true)
+{
+document.getElementById("lohnersatz1").style.display="none";
+document.rechner.lohnersatz1.value="0";
+document.rechner.lohnersatz2.value="0";
+}
+
+if (document.rechner.gewerbe[1].checked==true)
+{
+document.getElementById("gewerbe1").style.display="";
+document.getElementById("gewerbe2").style.display="";
+}
+if (document.rechner.gewerbe[0].checked==true)
+{
+document.getElementById("gewerbe1").style.display="none";
+document.getElementById("gewerbe2").style.display="none";
+document.rechner.gewerbeeinnahmen.value="0";
+document.rechner.hebesatz.value="0";
+}
+
+if (document.rechner.dienste[1].checked==true)
+{
+document.getElementById("dienste1").style.display="";
+document.getElementById("dienste2").style.display="";
+}
+if (document.rechner.dienste[0].checked==true)
+{
+document.getElementById("dienste1").style.display="none";
+document.getElementById("dienste2").style.display="none";
+document.rechner.handwerker.value="0";
+}
+
+if (document.rechner.zinsen[1].checked==true)
+{
+document.getElementById("zinsen1").style.display="";
+document.getElementById("zinsen2").style.display="";
+}
+if (document.rechner.zinsen[0].checked==true)
+{
+document.getElementById("zinsen1").style.display="none";
+document.getElementById("zinsen2").style.display="none";
+document.rechner.kapitalertrag.value="0";
+}
+
+if (document.rechner.partei[1].checked==true)
+{
+document.getElementById("spende1").style.display="";
+document.getElementById("spende2").style.display="";
+}
+if (document.rechner.partei[0].checked==true)
+{
+document.getElementById("spende1").style.display="none";
+document.getElementById("spende2").style.display="none";
+document.rechner.parteienspende.value="0";
+}
+
+if ((document.rechner.splitting.selectedIndex==1)&&(document.rechner.selectKinderfrei.selectedIndex>0))
+{
+document.getElementById("allein1").style.display="";
+document.getElementById("allein2").style.display="";
+
+}
+else
+{
+document.getElementById("allein1").style.display="none";
+document.getElementById("allein2").style.display="none";
+}
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function berechnen()
+{
+
+steuerjahr=auslesen(document.rechner.steuerjahr.value);
+splitting_einaus();
+
+
+werbungskostenpauschbetrag=1230;
+if (steuerjahr>2026)werbungskostenpauschbetrag=1430;
+
+
+
+/* Bruttoeinkommen */
+	brutto1=auslesen(document.rechner.brutto1.value);
+	document.rechner.brutto1.value=brutto1;
+
+	brutto2=auslesen(document.rechner.brutto2.value);
+	document.rechner.brutto2.value=brutto2;
+	if (split==1)brutto2=0;
+
+
+
+/* Gewerbe Einnahmen */
+	gewerbeeinnahmen=auslesen2(document.rechner.gewerbeeinnahmen.value);
+	document.rechner.gewerbeeinnahmen.value=gewerbeeinnahmen;
+
+	
+
+/* Renten */
+	rente1=auslesen(document.rechner.rente1.value);
+	document.rechner.rente1.value=rente1;
+	rente2=auslesen(document.rechner.rente2.value);
+	document.rechner.rente2.value=rente2;
+	if (split==1){rente2=0;}
+	renten=rente1+rente2;
+
+	rente1_frei=auslesen(document.rechner.rente1_frei.value);
+	if (rente1_frei>rente1)
+		{	
+		alert("Rentenfreibetrag Steuerzahler zu hoch!");
+		document.rechner.rente1_frei.focus();		
+		return;
+		}
+
+	document.rechner.rente1_frei.value=rente1_frei;
+	rente2_frei=auslesen(document.rechner.rente2_frei.value);
+	if (rente2_frei>rente2)
+		{	
+		alert("Rentenfreibetrag Ehegatte zu hoch!");
+		document.rechner.rente2_frei.focus();		
+		return;
+		}
+
+	document.rechner.rente2_frei.value=rente2_frei;
+
+	if (split==1){rente2_frei=0;}
+	renten_frei=rente1_frei+rente2_frei;
+
+	document.rechner.ausgabe_rentenfreibetrag.value=renten_frei+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Lohnersatz */
+	lohnersatz1=auslesen(document.rechner.lohnersatz1.value);
+	document.rechner.lohnersatz1.value=lohnersatz1;
+
+	lohnersatz2=auslesen(document.rechner.lohnersatz2.value);
+	document.rechner.lohnersatz2.value=lohnersatz2;
+
+	if (split==1)lohnersatz2=0;
+	lohnersatz=lohnersatz1+lohnersatz2;
+
+	brutto=brutto1+brutto2+gewerbeeinnahmen+renten;	
+	document.rechner.ausgabe_bruttoeinkommen.value=brutto+" "+String.fromCharCode(8364)+" ";
+
+
+/* Werbungskosten */
+	werbung1=auslesen(document.rechner.werbung1.value);
+	document.rechner.werbung1.value=werbung1;
+
+	werbung2=auslesen(document.rechner.werbung2.value);
+	document.rechner.werbung2.value=werbung2;
+
+
+	if (split==1)werbung2=0;
+	werbungskosten=werbung1+werbung2;
+	document.rechner.ausgabe_werbungskosten.value=werbungskosten+" "+String.fromCharCode(8364)+" ";
+
+
+/* Entlastungsbetrag Alleinerziehende */
+	entlastungsbetrag=0;
+
+	if ((document.rechner.splitting.selectedIndex==1)&&(document.rechner.selectKinderfrei.selectedIndex>0))
+		{
+		eb=1908;
+		if (steuerjahr==2025)eb=4260;
+		if (steuerjahr==2026)eb=4260;
+		if (steuerjahr==2027)eb=4260;
+		if (document.rechner.selectKinderfrei.selectedIndex>=1)entlastungsbetrag=eb;
+		if (document.rechner.selectKinderfrei.selectedIndex>=3)entlastungsbetrag=eb+240;
+		if (document.rechner.selectKinderfrei.selectedIndex>=5)entlastungsbetrag=eb+480;
+		if (document.rechner.selectKinderfrei.selectedIndex>=7)entlastungsbetrag=eb+720;
+		if (document.rechner.selectKinderfrei.selectedIndex>=9)entlastungsbetrag=eb+960;
+		if (document.rechner.selectKinderfrei.selectedIndex>=11)entlastungsbetrag=eb+1200;
+		}
+	if (document.rechner.eingabe_alleinerziehend.checked==false)entlastungsbetrag=0;
+	document.rechner.ausgabe_alleinerziehend.value=entlastungsbetrag+" "+String.fromCharCode(8364)+" ";
+
+
+/* Altersentlastung */
+	altersentlastung1=auslesen(document.rechner.altersentlastung1.value);
+	document.rechner.altersentlastung1.value=altersentlastung1;
+
+	altersentlastung2=auslesen(document.rechner.altersentlastung2.value);
+	document.rechner.altersentlastung2.value=altersentlastung2;
+
+
+	if (split==1)altersentlastung2=0;
+	altersentlastung=altersentlastung1+altersentlastung2;
+	document.rechner.ausgabe_altersentlastung.value=altersentlastung+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Versorgungsfreibetrag */
+	versorgungsfreibetrag1=auslesen(document.rechner.versorgungsfreibetrag1.value);
+	document.rechner.versorgungsfreibetrag1.value=versorgungsfreibetrag1;
+	versorgungsfreibetrag2=auslesen(document.rechner.versorgungsfreibetrag2.value);
+	document.rechner.versorgungsfreibetrag2.value=versorgungsfreibetrag2;
+	if (split==1)versorgungsfreibetrag2=0;
+	versorgungsfreibetrag=versorgungsfreibetrag1+versorgungsfreibetrag2;
+	document.rechner.ausgabe_versorgungsfreibetrag.value=versorgungsfreibetrag+" "+String.fromCharCode(8364)+" ";
+
+/* Sonderausgabenpauschbetrag */
+	sonderausgabenpauschbetrag=split*36;
+
+
+/* Sonstige Sonderausgaben */
+
+	sonstige_sonderausgaben=auslesen(document.rechner.sonstige_sonderausgaben.value);
+	document.rechner.sonstige_sonderausgaben.value=sonstige_sonderausgaben;	
+	document.rechner.ausgabe_sonstige_sonderausgaben.value=sonstige_sonderausgaben+" "+String.fromCharCode(8364)+" ";	
+
+
+
+/* Kirchensteuer */
+
+	getilgte_kirchensteuer1=auslesen(document.rechner.getilgte_kirchensteuer1.value);
+	document.rechner.getilgte_kirchensteuer1.value=getilgte_kirchensteuer1;
+	getilgte_kirchensteuer2=auslesen(document.rechner.getilgte_kirchensteuer2.value);
+	document.rechner.getilgte_kirchensteuer2.value=getilgte_kirchensteuer2;
+	if (split==1)getilgte_kirchensteuer2=0;
+	kirchensteuer_getilgt=getilgte_kirchensteuer1+getilgte_kirchensteuer2;
+
+	if (document.rechner.kirche.selectedIndex==0)kirchensteuer_getilgt=0;
+	document.rechner.ausgabe_kirchensteuer_getilgt.value=kirchensteuer_getilgt+" "+String.fromCharCode(8364)+" ";
+
+	
+	sonderausgabenkirchensteuer=kirchensteuer_getilgt-sonderausgabenpauschbetrag;
+	if (sonderausgabenkirchensteuer<0)sonderausgabenkirchensteuer=0;
+	document.rechner.ausgabe_sonderausgabenkirchensteuer.value=sonderausgabenkirchensteuer+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Spende an Parteien */
+	parteienspende=auslesen(document.rechner.parteienspende.value);
+	document.rechner.parteienspende.value=parteienspende;	
+	steuerabzug_parteienspende=parteienspende/2;
+	document.rechner.ausgabe_parteienspende.value=steuerabzug_parteienspende+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Haushaltsnahe Leistungen, Steuerabzug Handwerker */
+	handwerker=auslesen(document.rechner.handwerker.value);
+	document.rechner.handwerker.value=handwerker;	
+	if (handwerker>28250)handwerker=28250;
+	steuerabzug_handwerker=Math.round(handwerker*0.2);
+	document.rechner.ausgabe_handwerker.value=steuerabzug_handwerker+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Hebesatz und  Gewerbesteuer */
+	hebesatz=auslesen(document.rechner.hebesatz.value);
+	document.rechner.hebesatz.value=hebesatz;
+
+	if (hebesatz>380)hebesatz=380;	
+
+	/* Gewerbeeinnahmen auf volle 100 &euro; abrunden */
+	gewerbeeinnahmen=100*Math.floor(gewerbeeinnahmen/100);
+	gewerbefreibetrag=24500;
+	gewerbesteuer=Math.floor((gewerbeeinnahmen-gewerbefreibetrag)*0.035)*hebesatz/100;
+	if (gewerbesteuer<=0)gewerbesteuer=0;
+	document.rechner.ausgabe_gewerbe.value=gewerbesteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/* Kapitalertrag */
+        kapitalertrag=auslesen(document.rechner.kapitalertrag.value);
+	document.rechner.kapitalertrag.value=kapitalertrag;	
+
+
+
+/*  Vorsorgeaufwendungen  */
+	rentenversicherung1=auslesen(document.rechner.rentenversicherung1.value);
+	document.rechner.rentenversicherung1.value=rentenversicherung1;
+	rentenversicherung2=auslesen(document.rechner.rentenversicherung2.value);
+	document.rechner.rentenversicherung2.value=rentenversicherung2;
+	if (split==1)rentenversicherung2=0;
+	rentenversicherung=rentenversicherung1+rentenversicherung2;
+
+	arbeitslosenversicherung1=auslesen(document.rechner.arbeitslosenversicherung1.value);
+	document.rechner.arbeitslosenversicherung1.value=arbeitslosenversicherung1;
+	arbeitslosenversicherung2=auslesen(document.rechner.arbeitslosenversicherung2.value);
+	document.rechner.arbeitslosenversicherung2.value=arbeitslosenversicherung2;
+	if (split==1)arbeitslosenversicherung2=0;
+	arbeitslosenversicherung=arbeitslosenversicherung1+arbeitslosenversicherung2;
+
+
+	krankenversicherung1=auslesen(document.rechner.krankenversicherung1.value);
+	document.rechner.krankenversicherung1.value=krankenversicherung1;
+//	if (rente1<1)krankenversicherung1=krankenversicherung1;
+
+
+	krankenversicherung2=auslesen(document.rechner.krankenversicherung2.value);
+	document.rechner.krankenversicherung2.value=krankenversicherung2;
+//	if (rente2<1)krankenversicherung2=krankenversicherung2;
+
+	if (split==1)krankenversicherung2=0;
+
+
+	if (document.rechner.kg_anspruch1.selectedIndex==0)krankenversicherung1=0.96*krankenversicherung1
+	if (document.rechner.kg_anspruch2.selectedIndex==0)krankenversicherung2=0.96*krankenversicherung2
+
+	krankenversicherung=krankenversicherung1+krankenversicherung2;
+
+
+/*	
+	krankengeld1=auslesen(document.rechner.krankengeld1.value);
+	document.rechner.krankengeld1.value=krankengeld1;
+	
+	krankengeld2=auslesen(document.rechner.krankengeld2.value);
+	document.rechner.krankengeld2.value=krankengeld2;
+
+	if (split==1)krankengeld2=0;
+	krankengeld=krankengeld1+krankengeld2;
+
+	kuerzungsbetrag=Math.floor(0.04*(krankenversicherung1-krankengeld1+krankenversicherung2-krankengeld2))
+*/
+
+
+
+	pflegeversicherung1=auslesen(document.rechner.pflegeversicherung1.value);
+	document.rechner.pflegeversicherung1.value=pflegeversicherung1;
+	pflegeversicherung2=auslesen(document.rechner.pflegeversicherung2.value);
+	document.rechner.pflegeversicherung2.value=pflegeversicherung2;
+	if (split==1)pflegeversicherung2=0;
+	pflegeversicherung=pflegeversicherung1+pflegeversicherung2;
+
+
+	basisrentenversicherung1=auslesen(document.rechner.basisrentenversicherung1.value);
+	document.rechner.basisrentenversicherung1.value=basisrentenversicherung1;
+
+	basisrentenversicherung2=auslesen(document.rechner.basisrentenversicherung2.value);
+	document.rechner.basisrentenversicherung2.value=basisrentenversicherung2;
+	if (split==1)basisrentenversicherung2=0;
+	basisrentenversicherung=basisrentenversicherung1+basisrentenversicherung2;
+
+
+	altersvorsorge=Math.ceil(((2*rentenversicherung+basisrentenversicherung)*(0.7+(steuerjahr-2010)*0.02))-rentenversicherung);
+	if (steuerjahr>=2023)altersvorsorge=Math.ceil((2*rentenversicherung+basisrentenversicherung)-rentenversicherung);
+	document.rechner.ausgabe_altersvorsorge.value=altersvorsorge+" "+String.fromCharCode(8364)+" ";
+
+/*Rundung wegen 4%*/
+krankenversicherung=Math.round(krankenversicherung)
+
+	if ((krankenversicherung+pflegeversicherung)<(split*1900))
+		{		
+		gesundheitsvorsorge=krankenversicherung+pflegeversicherung+arbeitslosenversicherung;
+		if (gesundheitsvorsorge>(split*1900))gesundheitsvorsorge=split*1900;
+		}
+		else
+		gesundheitsvorsorge=Math.ceil(krankenversicherung+pflegeversicherung);
+	document.rechner.ausgabe_gesundheitsvorsorge.value=gesundheitsvorsorge+" "+String.fromCharCode(8364)+" ";
+
+
+	vorsorge=sonstige_sonderausgaben+gesundheitsvorsorge+altersvorsorge+sonderausgabenkirchensteuer;
+
+
+/* Vorauszahlungen */
+
+	/* Einkommensteuer */	
+	getilgte_steuer1=auslesen(document.rechner.getilgte_steuer1.value);
+	document.rechner.getilgte_steuer1.value=getilgte_steuer1;	
+	getilgte_steuer2=auslesen(document.rechner.getilgte_steuer2.value);
+	document.rechner.getilgte_steuer2.value=getilgte_steuer2;
+	if (split==1)getilgte_steuer2=0;
+
+	steuer_voraus=auslesen(document.rechner.steuer_voraus.value);
+	document.rechner.steuer_voraus.value=steuer_voraus;
+
+	steuer_getilgt=getilgte_steuer1+getilgte_steuer2+steuer_voraus;
+	document.rechner.ausgabe_steuer_getilgt.value=steuer_getilgt+" "+String.fromCharCode(8364)+" ";
+
+
+
+	/* Solidaritätsbeitrag */	
+	getilgter_soli1=auslesen(document.rechner.getilgter_soli1.value);
+	document.rechner.getilgter_soli1.value=getilgter_soli1;
+	getilgter_soli2=auslesen(document.rechner.getilgter_soli2.value)
+	document.rechner.getilgter_soli2.value=getilgter_soli2;
+	if (split==1)getilgter_soli2=0;
+	soli_voraus=auslesen(document.rechner.soli_voraus.value);
+	document.rechner.soli_voraus.value=soli_voraus;
+
+
+	soli_getilgt=getilgter_soli1+getilgter_soli2+soli_voraus;
+	document.rechner.ausgabe_soli_getilgt.value=soli_getilgt+" "+String.fromCharCode(8364)+" ";
+
+
+
+	/* Kirchensteuer */
+/*
+	getilgte_kirchensteuer1=auslesen(document.rechner.getilgte_kirchensteuer1.value);
+	document.rechner.getilgte_kirchensteuer1.value=getilgte_kirchensteuer1;
+	getilgte_kirchensteuer2=auslesen(document.rechner.getilgte_kirchensteuer2.value);
+	document.rechner.getilgte_kirchensteuer2.value=getilgte_kirchensteuer2;
+	if (split==1)getilgte_kirchensteuer2=0;
+	kirchensteuer_getilgt=getilgte_kirchensteuer1+getilgte_kirchensteuer2;
+	document.rechner.ausgabe_kirchensteuer_getilgt.value=kirchensteuer_getilgt+" "+String.fromCharCode(8364)+" ";
+*/
+
+
+
+/* Kinderfreibetrag*/
+	if (steuerjahr==2025)kinderfreibetrag=auslesen(document.rechner.selectKinderfrei.value)*4800;
+	if (steuerjahr==2026)kinderfreibetrag=auslesen(document.rechner.selectKinderfrei.value)*4878;
+	if (steuerjahr==2027)kinderfreibetrag=auslesen(document.rechner.selectKinderfrei.value)*5028;
+
+	document.rechner.ausgabe_kinderfreibetrag.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Steuerberechnung ohne Kinderfreibetrag*/
+
+	steuermindernde_abgaben=werbungskosten+vorsorge+versorgungsfreibetrag+altersentlastung+renten_frei+entlastungsbetrag
+	zve=brutto-steuermindernde_abgaben;
+	zve=zve/split;
+	steuer_oki=Math.floor(split*steuerberechnung());
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test3.value=steuer_oki.toFixed(2);
+
+
+
+
+/* Steuerberechnung mit Kinderfreibetrag*/
+
+	zve=brutto-steuermindernde_abgaben-kinderfreibetrag;
+	zve=zve/split;
+	steuer_mki=Math.floor(split*steuerberechnung());
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test4.value=steuer_mki.toFixed(2);
+
+
+/* Differenz mit Kinderfreibetrag*/
+
+	steuerdiff=steuer_oki-steuer_mki;
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test5.value=steuerdiff.toFixed(2);
+
+
+
+	/* Lohnersatzleistung */
+	zve=brutto-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-entlastungsbetrag+lohnersatz;
+	zve=zve/split;
+	steuer_oki_lohnersatz=Math.floor(split*steuerberechnung());
+
+	/* Lohnersatzleistung */
+	zve=brutto-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-kinderfreibetrag-entlastungsbetrag+lohnersatz;
+	zve=zve/split;
+	steuer_mki_lohnersatz=Math.floor(split*steuerberechnung());
+
+
+
+
+/* Kindergeld*/
+	if (steuerjahr==2025)kindergeld=12*kigeld2025[auslesen(document.rechner.selectKinderfrei.value)];
+	if (steuerjahr==2026)kindergeld=12*kigeld2026[auslesen(document.rechner.selectKinderfrei.value)];
+	if (steuerjahr==2027)kindergeld=12*kigeld2027[auslesen(document.rechner.selectKinderfrei.value)];
+
+
+/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test6.value=(kindergeld).toFixed(2);
+
+
+
+/* Günstigerprüfung Kinderfreibeträge oder Kindergeld*/
+
+	if (kindergeld<steuerdiff)
+	{	
+		einkommensteuer=steuer_mki;
+		document.rechner.ausgabe_kinderfreibetrag.value=kinderfreibetrag+" "+String.fromCharCode(8364)+" ";	;
+		document.rechner.ausgabe_kindergeld.value=kindergeld+" "+String.fromCharCode(8364)+" ";
+		einkommensteuer_lohnersatz=steuer_mki_lohnersatz;
+
+	}	
+	else  
+	{
+		einkommensteuer=steuer_oki;
+		document.rechner.ausgabe_kinderfreibetrag.value=0+" "+String.fromCharCode(8364)+" ";	
+		document.rechner.ausgabe_kindergeld.value=0+" "+String.fromCharCode(8364)+" ";
+		einkommensteuer_lohnersatz=steuer_oki_lohnersatz;
+	}
+
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test7.value=einkommensteuer.toFixed(2);
+
+
+
+	ausgabe_zv_einkommen=brutto-auslesen(document.rechner.ausgabe_kinderfreibetrag.value)-werbungskosten-vorsorge-versorgungsfreibetrag-altersentlastung-renten_frei-entlastungsbetrag;
+
+
+
+	if (ausgabe_zv_einkommen<=0)ausgabe_zv_einkommen=0.001;
+
+	document.rechner.ausgabe_zv_einkommen.value=ausgabe_zv_einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.rechner.ausgabe_einkommensteuer.value=einkommensteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+	steuersatz_t=100*einkommensteuer/ausgabe_zv_einkommen;
+	document.rechner.steuersatz_t.value="("+steuersatz_t.toFixed(2)+" %)"
+
+
+	steuersatz_mit_lohnersatz=einkommensteuer_lohnersatz/(ausgabe_zv_einkommen+lohnersatz);
+	/*Testausgabe unterhalb des Rechners*/	
+	document.rechner.test8.value=(100*steuersatz_mit_lohnersatz).toFixed(3);
+
+	steuersatz_ohne_lohnersatz=einkommensteuer/ausgabe_zv_einkommen;
+	/*Testausgabe unterhalb des Rechners*/
+	document.rechner.test9.value=(100*steuersatz_ohne_lohnersatz).toFixed(3);
+
+
+
+	mehrbelastung_lohnersatz=Math.round(steuersatz_mit_lohnersatz*ausgabe_zv_einkommen-einkommensteuer);	
+	document.rechner.ausgabe_progressionsaufschlag.value=mehrbelastung_lohnersatz+" "+String.fromCharCode(8364)+" ";
+
+
+/*Festgesetzte Einkommensteuer*/
+
+	steuer_fest=einkommensteuer+mehrbelastung_lohnersatz-gewerbesteuer-steuerabzug_handwerker+auslesen(document.rechner.ausgabe_kindergeld.value)-steuerabzug_parteienspende;
+	document.rechner.ausgabe_steuer_fest.value=steuer_fest+" "+String.fromCharCode(8364)+" ";
+
+	steuersatz_f=100*steuer_fest/ausgabe_zv_einkommen;
+	document.rechner.steuersatz_f.value="("+steuersatz_f.toFixed(2)+" %)";
+	steuer_bilanz=steuer_getilgt-steuer_fest;
+	document.rechner.ausgabe_steuer_bilanz.value=steuer_bilanz+" "+String.fromCharCode(8364)+" ";
+
+
+/* Kirchensteuer und Soli ermitteln */
+
+	if (kindergeld<steuerdiff)steuerbasis=steuer_fest;
+		else
+			{
+			zve=brutto-steuermindernde_abgaben-kinderfreibetrag;
+			zve=zve/split;
+			steuerbasis=Math.floor(split*steuerberechnung()+mehrbelastung_lohnersatz-steuerabzug_handwerker-gewerbesteuer-steuerabzug_parteienspende);
+			}
+
+	if (steuerbasis<0)steuerbasis=0;
+	document.rechner.ausgabe_solibemessung.value=steuerbasis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	kistsatz=auslesen(document.rechner.kirche.value);
+	kirchensteuer=steuerbasis*kistsatz;
+	document.rechner.ausgabe_kirchensteuer_fest.value=kirchensteuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	kirchensteuer_bilanz=kirchensteuer_getilgt-kirchensteuer;
+	document.rechner.ausgabe_kirchensteuer_bilanz.value=kirchensteuer_bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+	solibeitrag=soli();
+
+	document.rechner.ausgabe_solifest.value=solibeitrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	document.rechner.ausgabe_steuer_bilanz.value=steuer_bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+	soli_bilanz=soli_getilgt-solibeitrag;
+	document.rechner.ausgabe_soli_bilanz.value=soli_bilanz+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Günstigerprüfung bei Kapitalerträgen */
+
+		kapitalertrag=kapitalertrag-sparerpauschbetrag*split;
+		if (kapitalertrag<0)kapitalertrag=0;
+
+		zve=ausgabe_zv_einkommen+kapitalertrag;
+		zve=zve/split;
+		steuer_k1=split*steuerberechnung(); /*mit KAP */
+
+		zve=ausgabe_zv_einkommen;
+		zve=zve/split;
+		steuer_k0=split*steuerberechnung(); /*ohne KAP */
+
+		steuer_diff=steuer_k1-steuer_k0;
+		/*
+		Testausgabe unterhalb des Rechners*/	
+		document.rechner.test1.value=Math.round(steuer_diff);
+
+
+		steuer_k2=Math.floor(kapitalertrag*0.26375);
+		/*
+		Testausgabe unterhalb des Rechners*/		
+		document.rechner.test2.value=steuer_k2.toFixed(0);
+
+		kap_diff=steuer_k2-steuer_diff;
+		if (kap_diff<0)kap_diff=0;
+		document.rechner.ausgabe_kapitalertragsteuer.value=kap_diff.toFixed(0)+" "+String.fromCharCode(8364)+" ";	
+
+
+/* Steuerergebnis */
+	steuerergebnis=Math.round(steuer_bilanz+soli_bilanz+kirchensteuer_bilanz+kap_diff);
+
+	if (steuerergebnis<0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="red";
+		document.rechner.ausgabe_steuerergebnis.value="Nachzahlung "+Math.abs(steuerergebnis).toFixed(0)+" "+String.fromCharCode(8364)+" ";	
+		}
+
+	if (steuerergebnis>0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="green";
+		document.rechner.ausgabe_steuerergebnis.value="Erstattung "+steuerergebnis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+		}
+
+
+		if (steuerergebnis==0)
+		{
+		document.rechner.ausgabe_steuerergebnis.style.color="gray";
+		document.rechner.ausgabe_steuerergebnis.value="ausgeglichen";
+		}
+
+
+/* Grenzsteuersatz */
+		zve=auslesen(document.rechner.ausgabe_zv_einkommen.value);
+		zve=zve/split;
+		steuer_a=split*steuerberechnung();
+		zve=auslesen(document.rechner.ausgabe_zv_einkommen.value)+10;
+		zve=zve/split;
+		steuer_b=split*steuerberechnung();
+		grenzsteuersatz=100*(steuer_b-steuer_a)/10
+		document.rechner.ausgabe_steuersatz_grenz.value=grenzsteuersatz.toFixed(2)+" % ";
+
+
+
+/* Punkt in Komma wandeln */
+
+document.rechner.ausgabe_steuersatz_grenz.value=document.rechner.ausgabe_steuersatz_grenz.value.replace(".",",");
+document.rechner.steuersatz_t.value=document.rechner.steuersatz_t.value.replace(".",",");
+document.rechner.steuersatz_f.value=document.rechner.steuersatz_f.value.replace(".",",");
+
+}
+/********************************************************************/
+
+
+
+
+/********************************************************************/
+function soli()
+{
+
+
+s1=18130; 
+s2=0.119
+
+
+	SOLZFREI = s1 * split;
+	if (steuerbasis > SOLZFREI)
+	{
+	SOLZJ =Math.floor(steuerbasis * 0.055);
+	SOLZMIN = (steuerbasis - SOLZFREI) *s2;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+	}
+	else
+	SOLZJ=0;
+	soli_soll=Math.round(SOLZJ);
+
+return soli_soll;
+
+}
+/********************************************************************/
+
+
+/********************************************************************/
+function steuerberechnung()
+{
+
+
+
+if (steuerjahr==2025)
+{
+sparerpauschbetrag=1000;
+x=Math.floor(zve);
+grundfrei=12096;
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfrei) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+}
+
+
+if (steuerjahr==2026)
+{
+sparerpauschbetrag=1000;
+grundfrei=12348;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+}
+
+if (steuerjahr==2027)
+{
+sparerpauschbetrag=1000;
+grundfrei=12564;
+x=Math.floor(zve);
+
+if (x < grundfrei+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfrei) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+}
+
+
+
+return steuer;
+}
+
+
+/********************************************************************/
+
+
+
+/************************************************************************/
+function message1()
+{
+alert("Die steuerliche Anrechnung des Beitrag wird bei Krankengeldanspruch um 4% gekürzt! Bei Rentnern ist der Beitrag ungekürzt abziehbar.");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message2()
+{
+alert("Sonderausgabenpauschbetrag von 36 Euro (72 Euro verh.) kann immer in Anspruch genommen werden! Kirchensteuer, Ausbildungsfreibetrag, Entlastungsbetrag Alleinerziehende, Unterhaltsleistungen, Steuerberatergebühren");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message3()
+{
+alert("Lohnersatzleistungern sind Arbeitslosengeld, Sonn-, Feiertags- und Nachtschichtzulage, Kurzarbeitergeld, Winterausfallgeld, Insolvenzgeld, Übergangsgeld, Leistungen nach dem Altersteilzeitgesetz, Elterngeld, Mutterschaftsgeld, Zuschuss zum Mutterschaftsgeld, Krankengeld der Krankenversicherung, Verletztengeld.\nDiese Nettozahlungen stehen unter Progressionsvorbehalt und erhöhen Ihre Steuerbelastung bei der Jahressteuerabrechnung.");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message4()
+{
+alert("Wenn Sie keine oder nur geringe Werbungskosten haben, tragen Sie hier den Werbungskostenfreibetrag von\n 1230 Euro ein (Rentner 102 Euro)");
+}
+/************************************************************************/
+
+/************************************************************************/
+function message5()
+{
+alert("Sonstige Sonderausgaben sind z.B. Entlastungsbetrag Alleinerziehende oder Ausbildungsfreibetrag.\nWenn Sie keine Sonderausgaben haben, können Sie aber den Freibetrag 36 Euro (ledig) oder 72 Euro (verh.) eintragen.");
+}
+/************************************************************************/
+
+
+
+
+
+////
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "steuer", primaryFn: "berechnen" });
+    });
+  </script>
+</body>
+</html>

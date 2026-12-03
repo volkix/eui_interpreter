@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steuerklassenrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Steuerklassenrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="stkrechner" id="stkrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto_1">Ehepartner 1 Ehepartner 2 Jahresbrutto</label>
+              <div class="fx-control">
+                <input type="text" name="brutto_1" id="brutto_1" value="30000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="30000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto_2">Brutto 2</label>
+              <div class="fx-control">
+                <input type="text" name="brutto_2" id="brutto_2" value="20000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="20000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kindfrei_1">Kinder</label>
+              <div class="fx-control">
+                <select name="kindfrei_1" id="kindfrei_1" onclick="clear_ergebnis()"><option value="nein">nein</option><option value="ja">ja</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kindfrei_2">Kindfrei 2</label>
+              <div class="fx-control">
+                <select name="kindfrei_2" id="kindfrei_2" onclick="clear_ergebnis()"><option value="nein">nein</option><option value="ja">ja</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+<div id="detail_2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer3_1">Ehepartner 1 Ehepartner 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer3_1" id="steuer3_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer5_2">Steuer5 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer5_2" id="steuer5_2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe35">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe35" id="summe35" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abrechnung35">Erstattung / Nachzahlung (negativ)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abrechnung35" id="abrechnung35" value="" readonly>
+                
+              </div>
+            </div>
+<div id="detail_3" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer5_1">Ehepartner 1 Ehepartner 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer5_1" id="steuer5_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer3_2">Steuer3 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer3_2" id="steuer3_2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe53">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe53" id="summe53" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abrechnung53">Erstattung / Nachzahlung (negativ)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abrechnung53" id="abrechnung53" value="" readonly>
+                
+              </div>
+            </div>
+<div id="detail_1" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer4_1">Ehepartner 1 Ehepartner 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer4_1" id="steuer4_1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer4_2">Steuer4 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer4_2" id="steuer4_2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe44">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe44" id="summe44" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abrechnung44">Erstattung / Nachzahlung (negativ)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abrechnung44" id="abrechnung44" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="faktor">Steuerklasse IV - IV mit Faktor</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="faktor" id="faktor" value="" readonly>
+                
+              </div>
+            </div>
+<div id="detail_4" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer4_1f">Ehepartner 1 Ehepartner 2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer4_1f" id="steuer4_1f" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer4_2f">Steuer4 2f</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer4_2f" id="steuer4_2f" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe44f">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe44f" id="summe44f" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abrechnung44f">Erstattung / Nachzahlung (negativ)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abrechnung44f" id="abrechnung44f" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="berechnungsjahr">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="berechnungsjahr" id="berechnungsjahr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Beitragsbemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Beitragsbemessungsgrenze Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+var detailflag="false";
+
+
+
+summe=new Array();
+summen_text=new Array();
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+var KV=kv_satz;
+var RV=rv_satz;
+var ALV=av_satz;
+var PV=pv_satz;
+var PV23=0;
+var KVZ=0;
+var SOLZ=0;
+var STEUER=0;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var JBRUTTO=0;
+var pauschal=true;
+var detailflag="false";
+
+var PVS=0;
+
+/************************************************************************/
+function clear_ergebnis()
+{
+for (i=7;i<=23;i++)safeFormElem(document.stkrechner, i).value="";
+}
+/************************************************************************/
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+
+/************************************************************************/
+function berechne()
+{
+brutto_1=auslesen(document.stkrechner.brutto_1.value);
+
+if (brutto_1<=0)
+{
+alert("Ehepartner 1: Der Bruttobetrag  muss größer Null sein")
+document.stkrechner.brutto_1.focus();
+return;
+}
+document.stkrechner.brutto_1.value=brutto_1;
+brutto_1=brutto_1;
+
+
+
+brutto_2=auslesen(document.stkrechner.brutto_2.value);
+if (brutto_2<=0)
+{
+alert("Ehepartner 2: Der Bruttobetrag  muss größer Null sein")
+document.stkrechner.brutto_2.focus();
+return;
+}
+document.stkrechner.brutto_2.value=brutto_2;
+brutto_2=brutto_2;
+
+
+/************************ Berechnung Gehalt A ********************************/
+
+summen_text[0]="Kombination 3/5";
+summen_text[1]="Kombination 5/3";
+summen_text[2]="Kombination 4/4";
+
+
+
+STKL=4;
+
+if (document.stkrechner.kindfrei_1.selectedIndex==1)PV23=0;else PV23=pvz_satz;
+
+
+
+
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+ZVE_1 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+STEUER_A=STEUER;
+document.stkrechner.steuer4_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+STKL=3;
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer3_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+
+STKL=5;
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer5_1.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+/************************ Berechnung Gehalt B ********************************/
+
+STKL=4;
+
+if (document.stkrechner.kindfrei_2.selectedIndex==1)PV23=0;else PV23=pvz_satz;
+
+
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+ZVE_2 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+STEUER_B=STEUER;
+document.stkrechner.steuer4_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+STKL=3;
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer3_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+STKL=5;
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER();
+STEUER=Math.round(ST);
+document.stkrechner.steuer5_2.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+
+summe[0]=auslesen(document.stkrechner.steuer4_1.value)+auslesen(document.stkrechner.steuer4_2.value);
+document.stkrechner.summe44.value=summe[0]+" "+String.fromCharCode(8364)+" ";
+summe[1]=auslesen(document.stkrechner.steuer3_1.value)+auslesen(document.stkrechner.steuer5_2.value);
+document.stkrechner.summe35.value=summe[1]+" "+String.fromCharCode(8364)+" ";
+summe[2]=auslesen(document.stkrechner.steuer5_1.value)+auslesen(document.stkrechner.steuer3_2.value);
+document.stkrechner.summe53.value=summe[2]+" "+String.fromCharCode(8364)+" ";
+
+
+STKL=4;
+ZVE=(ZVE_1+ZVE_2)/2;
+JAHRESSTEUER();
+STEUER=Math.round(2*ST);
+
+
+
+
+abrechnung44=summe[0]-STEUER;
+abrechnung35=summe[1]-STEUER;
+abrechnung53=summe[2]-STEUER;
+
+
+
+if (abrechnung44<0)document.stkrechner.abrechnung44.style.color="red";else document.stkrechner.abrechnung44.style.color="black";
+if (abrechnung35<0)document.stkrechner.abrechnung35.style.color="red";else document.stkrechner.abrechnung35.style.color="black";
+if (abrechnung53<0)document.stkrechner.abrechnung53.style.color="red";else document.stkrechner.abrechnung53.style.color="black";
+
+document.stkrechner.abrechnung44.value=abrechnung44+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.abrechnung35.value=abrechnung35+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.abrechnung53.value=abrechnung53+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+JBRUTTO=brutto_1;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+/* Steuer */
+ZVE1 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+
+
+JBRUTTO=brutto_2;
+TABELLEFREI=TABELLENFREIBETRAEGE();
+VORSORGEFREI=JVS(JBRUTTO,1,1);
+ZVE2 = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+
+
+ZVE=(ZVE1+ZVE2)/2;
+JAHRESSTEUER();
+STEUER=ST*2;
+
+
+/************************ Faktor ********************************/
+
+f=STEUER/summe[0];
+if (summe[0]==0)f=0;
+document.stkrechner.faktor.value=f.toFixed(3);
+document.stkrechner.faktor.value=document.stkrechner.faktor.value.replace(".",",");
+
+
+/************************ Berechnung mit Faktor ********************************/
+
+STKL=4;
+
+document.stkrechner.steuer4_1f.value=(STEUER_A*f).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.stkrechner.steuer4_2f.value=(STEUER_B*f).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.stkrechner.summe44f.value=(STEUER_A+STEUER_B)*f+" "+String.fromCharCode(8364)+" ";
+
+/*****************************************************************************************/
+
+
+
+ZVE=(ZVE_1+ZVE_2)/2;
+JAHRESSTEUER();
+STEUER=Math.round(2*ST);
+
+x=(STEUER_A+STEUER_B)*f;
+
+document.stkrechner.abrechnung44f.value=(STEUER-x)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.stkrechner.berechnungsjahr.value=STEUERJAHR;
+/* Eckdaten ausgeben */
+
+
+document.stkrechner.dat1.value=KPGRENZ+" "+String.fromCharCode(8364)+" / Jahr";
+document.stkrechner.dat2.value=ARBGRENZ+" "+String.fromCharCode(8364)+" / Jahr";
+
+}
+/************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail_1").style.display="block";
+document.getElementById("detail_2").style.display="block";
+document.getElementById("detail_3").style.display="block";
+document.getElementById("detail_4").style.display="block";
+document.stkrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail_1").style.display="none";
+document.getElementById("detail_2").style.display="none";
+document.getElementById("detail_3").style.display="none";
+document.getElementById("detail_4").style.display="none";
+document.stkrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "stkrechner", calcId: "steuerklassenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

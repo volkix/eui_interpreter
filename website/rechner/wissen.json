@@ -1,0 +1,3531 @@
+{
+  "version": "3.0",
+  "calculators": [
+    {
+      "id": "abfindungsrechner",
+      "filename": "abfindungsrechner.html",
+      "title": "Abfindungsrechner, Steuerbelastung",
+      "category": "Steuern & Abgaben",
+      "summary": "Steuerbelastung und Nettobetrag einer Entlassungsabfindung inkl. Fünftelregelung (§ 34 EStG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Rechtsgrundlage: Ermäßigte Besteuerung außerordentlicher Einkünfte nach § 34 EStG (Fünftelregelung)",
+            "Wirkprinzip: Rechnerische Verteilung auf 5 Jahre mildert die Einkommensteuerprogression",
+            "Sozialversicherung: Echte Entlassungsabfindungen sind beitragsfrei (kein Arbeitsentgelt)",
+            "Vergleichsansicht: Direkte Gegenüberstellung mit und ohne Abfindung (LSt, Soli, KiSt)",
+            "Orientierungswert bei betriebsbedingter Kündigung: ca. 0,5 Monatsgehälter pro Beschäftigungsjahr (§ 1a KSchG)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Abfindung, Jahresbrutto, Kirchensteuer, Ehegattensplitting",
+            "Ergebnisse: Abfindung, - Steuer, = Nettoabfindung, Jahresbrutto, = Jahresnetto, Lst oa, Soli oa, Kist oa",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "abgabenbelastung-benzin-diesel",
+      "filename": "abgabenbelastung-benzin-diesel.html",
+      "title": "Steuern auf Benzin und Diesel",
+      "category": "Steuern & Abgaben",
+      "summary": "Aufschlüsselung des Kraftstoffpreises in Warenwert, Energiesteuer, CO₂-Abgabe, Bevorratung und MwSt.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Energiesteuer: Fester Mengensteuersatz pro Liter (Benzin höher besteuert als Diesel)",
+            "CO₂-Abgabe (BEHG): Emissionsabhängiger Aufschlag pro Liter Kraftstoff",
+            "Erdölbevorratungsabgabe (EBV): Geringer Fixbetrag pro Liter zur Krisenvorsorge",
+            "Mehrwertsteuer (19 %): Wird auf den Gesamtbetrag inkl. Energiesteuer und CO₂-Preis erhoben",
+            "Ergebnis: Anteil staatlicher Abgaben in Euro und Prozent sowie reiner Produktpreis"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kraftstoff, Preis pro Liter, Kraftstoffmenge",
+            "Ergebnisse: Verkaufspreis, Mehrwertsteuer, Energiesteuer, CO 2 Steuer, Erdölbevorratungsabgabe, Der Staat kassiert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "abgeltungsteuer",
+      "filename": "abgeltungsteuer.html",
+      "title": "Abgeltungsteuer, Kapitalertragsteuer",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Kapitalertragsteuer auf Zinsen, Dividenden und Kursgewinne inkl. Soli, KiSt und Sparerpauschbetrag.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuersatz: 25 % Kapitalertragsteuer zzgl. 5,5 % Solidaritätszuschlag (26,375 % ohne KiSt)",
+            "Mit Kirchensteuer: Reduzierter Effektivsatz durch Sonderausgabenabzug (8 % → 27,82 %, 9 % → 27,99 %)",
+            "Sparerpauschbetrag: 1.000 € (Einzelveranlagung) bzw. 2.000 € (Zusammenveranlagung)",
+            "Günstigerprüfung: Bei persönlichem Grenzsteuersatz unter 25 % über Steuererklärung nutzbar",
+            "Nichtveranlagungsbescheinigung (NV): Befreit bei Einkommen unterhalb des Grundfreibetrags"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kapitaleinkünfte, Kirchensteuer, Sparerpauschbetrag, Fb2",
+            "Ergebnisse: Abgeltungsteuer, Solidaritätszuschlag, Kirchensteuer, Gesamtbelastung, Kapitalertrag nach Steuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "rente-steuer.html",
+          "label": "sollten Sie prüfen"
+        }
+      ]
+    },
+    {
+      "id": "abzinsungsrechner",
+      "filename": "abzinsungsrechner.html",
+      "title": "Abzinsungsrechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Ermittlung des heutigen Barwerts einer künftigen Einmalzahlung bei gegebenem Abzinsungssatz.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Formel: Barwert = Endwert / (1 + i)^n",
+            "Zweck: Bewertung zukünftiger Zahlungen, Rückstellungen oder Forderungen zum Stichtag",
+            "Einflussfaktoren: Zinssatz bzw. Kalkulationszins und Laufzeit in Jahren",
+            "Ergebnis: Abgezinster Gegenwartswert sowie rechnerischer Zinsabschlag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Freie Geldmittel (Investitionssumme), Anlagezeitraum, Garantierter Zinssatz",
+            "Ergebnisse: Anlagebetrag, Spekulationsbetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "afa-rechner",
+      "filename": "afa-rechner.html",
+      "title": "Abschreibungsrechner",
+      "category": "Steuern & Abgaben",
+      "summary": "Lineare Abschreibung (AfA) von Wirtschaftsgütern über die betriebsgewöhnliche Nutzungsdauer.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Methode: Gleichmäßige Verteilung der Anschaffungskosten über die Nutzungsdauer (§ 7 EStG)",
+            "Anschaffungsjahr: Zeitanteilige (pro-rata-temporis) Abschreibung ab Kaufmonat",
+            "GWG-Grenze: Geringwertige Wirtschaftsgüter bis 800 € netto sofort absetzbar",
+            "Ausgabe: Jährliche AfA-Tabelle mit Abschreibungsbetrag und Restbuchwert pro Jahr"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anschaffungszeitpunkt, Anschaffungsjahr, Anschaffungskosten, Akosten, Nutzungsdauer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "aktivrente",
+      "filename": "aktivrente.html",
+      "title": "Aktivrente-Rechner",
+      "category": "Rente & Vorsorge",
+      "summary": "Nettoberechnung für Weiterarbeit im Rentenalter unter Berücksichtigung steuerlicher Freibeträge.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Zielgruppe: Beschäftigte ab Erreichen der Regelaltersgrenze mit zusätzlichem Arbeitsentgelt",
+            "Steuerwirkung: Kombination aus Regel-Grundfreibetrag und steuerfreiem Hinzuverdienstanteil",
+            "Sozialabgaben: Geänderte Beitragspflichten in Renten- und Arbeitslosenversicherung im Alter",
+            "Ergebnis: Monatliche und jährliche Steuer-, Abgaben- und Nettoübersicht"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ihr Bruttolohn, Ihre Steuerklasse, Kinder, GKV ... Zusatzbeitrag, Kirchensteuer, Berechnung",
+            "Ergebnisse: Steuerbelastung, Sum steuer, Sozialabgaben, Sum soz, Nettolohn, Lohnsteuer, Solidaritätszuschlag, Kirchensteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "altersteilzeit_beamte",
+      "filename": "altersteilzeit_beamte.html",
+      "title": "Altersteilzeit für Bundesbeamte. Nettogehalt berechnen",
+      "category": "Gehalt & Arbeit",
+      "summary": "Nettobezüge und Aufstockungsbetrag für Bundesbeamte in der Altersteilzeit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Besoldungsbasis: Reduzierte Arbeitszeit (z. B. 50 %) plus steuerfreier Altersteilzeitzuschlag",
+            "Modelle: Teilzeitmodell (kontinuierlich) oder Blockmodell (Arbeits- und Freistellungsphase)",
+            "Progressionsvorbehalt: Steuerfreier Zuschlag erhöht den Steuersatz auf das übrige Einkommen",
+            "Ergebnis: Vergleich Vollzeit- vs. Altersteilzeit-Netto inkl. Familien- und Amtszulagen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Berechnungsbasis, Grundgehalt, Besoldungsgruppe Stufe, Stufe, Familienstand, Stellen- und Amtszulage, Lohnsteuerklasse, Kirchensteuer",
+            "Ergebnisse: Vollzeitbrutto, Vollzeitnetto, Teilzeitbrutto, Teilzeitnetto, Grundgehalt, Familienschlag, Stellen- und Amtszulage, Lohnsteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        },
+        {
+          "file": "pensionsrechner.html",
+          "label": "Pensionsrechner"
+        },
+        {
+          "file": "gehaltsrechner_beamte.html",
+          "label": "Besoldungsrechner"
+        }
+      ]
+    },
+    {
+      "id": "altersteilzeitrechner",
+      "filename": "altersteilzeitrechner.html",
+      "title": "Altersteilzeit, Nettogehalt berechnen",
+      "category": "Gehalt & Arbeit",
+      "summary": "Nettoeinkommen und Arbeitgeber-Aufstockung für Arbeitnehmer in Altersteilzeit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Mindestaufstockung (AltTZG): Mindestens 20 % des Regelarbeitsentgelts steuer- und SV-frei",
+            "Rentenaufstockung: Arbeitgeber zahlt zusätzliche RV-Beiträge auf Basis von mindestens 80 % des Regelarbeitsentgelts",
+            "Progressionsvorbehalt: Aufstockungsbetrag wirkt steuersatzerhöhend bei der Einkommensteuer",
+            "Ergebnis: Teilzeit-Netto, Aufstockungsbetrag, Gesamtauszahlung und Abgabenübersicht"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bruttomonatsgehalt (Vollzeit), Steuerklasse, Kinder, Bundesland, KV-Zusatzbeitragsatz, Aufstockung durch Arbeitgeber",
+            "Ergebnisse: Altersteilzeit (brutto), Netto, + Aufstockung, Nettolohn in der Altersteilzeit, Lohnsteuer, Solidaritätszuschlag, Kirchensteuer, Krankenversicherung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        },
+        {
+          "file": "altersteilzeit_beamte.html",
+          "label": "Altersteilzeit für Beamte"
+        },
+        {
+          "file": "zeitwertkonto.html",
+          "label": "Zeitwertkonto"
+        }
+      ]
+    },
+    {
+      "id": "altersvorsorgedepot",
+      "filename": "altersvorsorgedepot.html",
+      "title": "Altersvorsorgedepot-Rechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Vermögensentwicklung, staatliche Förderung und Auszahlung eines geförderten Altersvorsorgedepots.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Ansparphase: Kombination aus Eigenbeiträgen, prozentualer staatlicher Zulage und Wertentwicklung",
+            "Renditeeffekt: Zinseszins bei laufender Anlage in ETFs/Fonds ohne jährliche Vorabbesteuerung",
+            "Auszahlungsphase: Nachgelagerte Besteuerung der Auszahlungen im Ruhestand",
+            "Ergebnis: Endkapital, Eigenanteil, Förderanteil und geschätzte Zusatzrente"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ihr Alter, Monatliche Sparrate, Erwartete Rendite, Inflationsrate (Statista, Mittelwert 2,4%), Kinderzulage altersbedingt !, Kind 2, Kind 3, Kind 4",
+            "Ergebnisse: Sparzeitraum (67-Alter), Eigenbetrag / Jahr, + Förderung / Jahr, = Jahressumme, Jährliche Kinderzulage, Summe Einzahlungen, Sparguthaben mit 67 Jahren, - Wertverlust durch Inflation",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "arbeitslosengeld1",
+      "filename": "arbeitslosengeld1.html",
+      "title": "Arbeitslosengeld 1, ALG-Rechner",
+      "category": "Gehalt & Arbeit",
+      "summary": "Höhe des monatlichen und täglichen Arbeitslosengeldes I (SGB III) nach Steuerklasse und Kindern.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Leistungssatz: 60 % des pauschalierten Nettoentgelts (67 % mit mindestens einem Kind)",
+            "Bemessungsgrenze: Begrenzt auf die Beitragsbemessungsgrenze der Arbeitslosenversicherung",
+            "Bezugsdauer: 6 bis 12 Monate (ab 50 Jahren gestaffelt bis maximal 24 Monate)",
+            "Sperrzeit: Bis zu 12 Wochen bei Eigenkündigung ohne wichtigen Grund (§ 159 SGB III)",
+            "Steuer: ALG I ist steuerfrei, unterliegt jedoch dem Progressionsvorbehalt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatsbruttoeinkommen, Jährliche Einmalzahlung, Lohnsteuerklasse",
+            "Ergebnisse: Monatliches Arbeitslosengeld, Tägliches Bruttoentgelt, Lohnsteuer, Sozialversicherung, Nettoentgelt, Tägliches Arbeitlosengeld, Rahmendaten, Beitragsbemessungsgrenze",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "arbeitszeitrechner",
+      "filename": "arbeitszeitrechner.html",
+      "title": "Arbeitszeitrechner, Nettoarbeitszeit",
+      "category": "Gehalt & Arbeit",
+      "summary": "Ermittlung der täglichen Nettoarbeitszeit nach Abzug aller Pausen gemäß Arbeitszeitgesetz.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Gesetzliche Pausen (ArbZG): Mindestens 30 Min. ab > 6 Std. und 45 Min. ab > 9 Std. Arbeitszeit",
+            "Höchstarbeitszeit: Regulär 8 Std./Tag (Ausnahme bis 10 Std. mit Ausgleichszeitraum)",
+            "Ruhezeit: Mindestens 11 Stunden ununterbrochen zwischen zwei Arbeitstagen",
+            "Ausgabe: Brutto-Präsenzzeit, Pausen-Summe und exakte Nettoarbeitszeit"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Arbeitsbeginn, Beginn m, Uhr 1. Pause, Minuten 2. Pause, Minuten 3. Pause, Minuten Arbeitsende, Ende m",
+            "Ergebnisse: Arbeitzeit brutto, Pausenzeit, Arbeitzeit netto, Arbeitszeit netto sm",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "asylrechner",
+      "filename": "asylrechner.html",
+      "title": "Grundleistung Asyl",
+      "category": "Recht & Sonstiges",
+      "summary": "Grundleistungen nach dem Asylbewerberleistungsgesetz (AsylbLG) je Haushaltszusammensetzung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Leistungsbestandteile: Notwendiger Bedarf (Sach-/Geldleistung) + notwendiger persönlicher Bedarf",
+            "Bedarfsstufen: Staffelung nach Alleinstehenden, Paaren, Gemeinschaftsunterkunft und Altersgruppen der Kinder",
+            "Ausgabe: Monatliche und jährliche Gesamtleistung aufgeteilt in Bar- und Sachanteil"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: löschen Asylbewerbung, Anzahl Kinder im Alter 0-5 Jahre, Anzahl Kinder im Alter 6-13 Jahre, Anzahl Kinder im Alter 14-17 Jahre, Anzahl Kinder ab 18 Jahre",
+            "Ergebnisse: Monatliche Gesamtleistung, Monatliche Sachleistung, Monatliche Barleistung, Jährliche Gesamtleistung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "buergergeld.html",
+          "label": "SGB XII."
+        }
+      ]
+    },
+    {
+      "id": "autofinanzierung",
+      "filename": "autofinanzierung.html",
+      "title": "Autofinanzierung, Kredit oder Barzahlung",
+      "category": "Kredite & Finanzierung",
+      "summary": "Kostenvergleich zwischen Barzahlung (mit Rabatt), Ratenkredit und Ballon-/Drei-Wege-Finanzierung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Finanzierungsarten: Klassischer Ratenkredit vs. Schlussraten-Finanzierung (Ballonkredit)",
+            "Rabattvergleich: Barzahler-Rabatt bei externem Kredit oft günstiger als Händler-0-%-Finanzierung",
+            "Kennzahlen: Monatsrate, Zinskosten, Gesamtaufwand und effektiver Preisvorteil",
+            "Hinweis: Optionale Restschuldversicherungen erhöhen die effektiven Gesamtkosten deutlich"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Fahrzeugneupreis, Rabatt, Laufzeit, Effektiver Zinssatz, Anzahlung, Schlußrate",
+            "Ergebnisse: Gesamtaufwand, Monatsrate, Kaufpreis, Tilgungskredit, Monatlicher Kostenanteil Tilgungskredit, Monatliche Zinskosten der Schlußrate",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "autokostenvergleich.html",
+          "label": "Betriebskosten vergleichen"
+        }
+      ]
+    },
+    {
+      "id": "autokostenvergleich",
+      "filename": "autokostenvergleich.html",
+      "title": "Betriebskosten, lohnt sich ein Elektroauto?",
+      "category": "Gehalt & Arbeit",
+      "summary": "Betriebskosten- und Gesamtkostenvergleich zwischen Verbrenner (Benzin/Diesel) und Elektroauto.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Energievergleich: Kraftstoffverbrauch (l/100 km) gegen Stromverbrauch (kWh/100 km) und Ladepreis",
+            "Fixkosten: Kfz-Steuer (E-Autos zeitweise steuerbefreit), Versicherung und Wartungsaufwand",
+            "Anschaffung: Berücksichtigung von Kaufpreisdifferenz, Förderprämien und Haltedauer",
+            "Ausgabe: Kosten pro 100 km, Jahreskosten und Amortisationszeitpunkt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Jahresfahrleistung, Nutzungszeitraum, Mittlerer Wertverlust, Fahrzeug A Fahrzeug B Motor, Art B, Kaufpreis, Preis b, Rabatt, Umweltbonus",
+            "Ergebnisse: Fahrzeug A, Fahrzeug B, Monatskosten, Kpm b, Knjahr b, Wartungskosten, Wartung b, Gesamtkosten (mit Rabatt und Bonus)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "barwertrechner",
+      "filename": "barwertrechner.html",
+      "title": "Barwertrechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Heutiger Gegenwert (Barwert) eines zukünftigen Betrags unter Berücksichtigung von Inflation oder Zins.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Formel: Barwert = Zukunftswert / (1 + Zinssatz)^Jahre",
+            "Einsatz: Vergleich heutiger Kaufkraft mit zukünftigen Auszahlungen oder Lebensversicherungen",
+            "Parameter: Zielbetrag, Zeitraum in Jahren und erwarteter Zinssatz bzw. Inflationsrate"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Zukünftige Zahlung, Zeitraum, Jahr(e) Inflationsrate",
+            "Ergebnisse: Barwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "bav-rechner",
+      "filename": "bav-rechner.html",
+      "title": "Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen",
+      "category": "Rente & Vorsorge",
+      "summary": "Entgeltumwandlung in die betriebliche Altersvorsorge (bAV) mit Nettoaufwand und Rentenauswirkung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuer- & SV-Freiheit: Beiträge aus Brutto bis 4 % der BBG RV sozialabgabenfrei, bis 8 % steuerfrei",
+            "Arbeitgeberzuschuss: Gesetzlicher Pflichtzuschuss von mindestens 15 % bei SV-Ersparnis (§ 1a BetrAVG)",
+            "Auszahlungsphase: Nachgelagerte Besteuerung sowie volle KV-/PV-Beiträge oberhalb des KV-Freibetrags",
+            "Nebeneffekt: Geringere gesetzliche RV-Entgeltpunkte durch reduziertes SV-Brutto"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Eigener bAV-Beitrag, € / Monat Zeit bis zur Verrentung, Rentenanpassung",
+            "Ergebnisse: Fehlende Entgeltpunkte, Rentenwert bei Verrentung, Monatlich dauerhafter Rentenverlust, Rahmendaten, Bemessungsgrenze Rentenversicherung, Durchschnittseinkommen, Rentenwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "beitragsbemessungsgrenzen.html",
+          "label": "durchschnittliche Jahresarbeitsentgelt"
+        }
+      ]
+    },
+    {
+      "id": "beitragsbemessungsgrenzen",
+      "filename": "beitragsbemessungsgrenzen.html",
+      "title": "Bemessungsgrenzen, Durchschnittsentgelt",
+      "category": "Recht & Sonstiges",
+      "summary": "Übersicht aktueller Rechengrößen, Beitragsbemessungsgrenzen und Durchschnittsentgelte (2026).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Renten- & Arbeitslosenversicherung (BBG 2026): 101.400 €/Jahr (8.450 €/Monat, bundeseinheitlich)",
+            "Kranken- & Pflegeversicherung (BBG 2026): 69.750 €/Jahr (5.812,50 €/Monat)",
+            "Versicherungspflichtgrenze (JAEG 2026): 77.400 €/Jahr",
+            "Vorläufiges Durchschnittsentgelt RV (2026): 51.944 €/Jahr | Bezugsgröße: 47.460 €/Jahr"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "brutto-netto-rechner",
+      "filename": "brutto-netto-rechner.html",
+      "title": "Einfacher Brutto Netto Rechner",
+      "category": "Gehalt & Arbeit",
+      "summary": "Schnelle Berechnung von Nettogehalt, Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuerklassen I–VI: Berücksichtigung von Grundfreibetrag, Splitting und Entlastungsbetrag",
+            "Sozialversicherung (AN-Anteil): RV (9,3 %), AV (1,3 %), KV (7,3 % + halber Zusatzbeitrag), PV (inkl. Kinderstaffel)",
+            "Kirchensteuer: 8 % (BY/BW) oder 9 % (übrige Bundesländer), optional 0 %",
+            "Ergebnis: Monatliches und jährliches Netto sowie alle Einzelabzüge"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ihr Bruttolohn, Kinderfreibeträge, Ihre Steuerklasse, Kinder, Arbeitsplatz in, Zusatzbeitrag (GKV 14,6%), Abrechnungszeitraum",
+            "Ergebnisse: Steuerbelastung, Sum steuer, Sozialabgaben, Sum soz, Nettolohn, Lohnsteuer, Solidaritätszuschlag, Kirchensteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Gehaltsrechner"
+        },
+        {
+          "file": "steuerklassenrechner.html",
+          "label": "Steuerklassenrechner"
+        },
+        {
+          "file": "kindergeldrechner.html",
+          "label": "Kindergeld"
+        },
+        {
+          "file": "steuer.html",
+          "label": "Steuerrechner"
+        }
+      ]
+    },
+    {
+      "id": "buergergeld",
+      "filename": "buergergeld.html",
+      "title": "Bürgergeld, Anspruch berechnen",
+      "category": "Familie & Soziales",
+      "summary": "Anspruchsberechnung für Bürgergeld (SGB II) inkl. Regelbedarf, Mehrbedarf, Miete und Einkommensanrechnung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Regelsätze (2026): Alleinstehende 563 €, Partner 506 €, Kinder nach Alter (357 € / 390 € / 471 € / 451 €)",
+            "Kosten der Unterkunft (KdU): Angemessene Kaltmiete, Nebenkosten und Heizkosten",
+            "Mehrbedarfe: Zuschläge u. a. für Alleinerziehende, Schwangere oder dezentrale Warmwasserbereitung",
+            "Einkommensfreibeträge: 100 € Grundfreibetrag + gestaffelte prozentuale Erwerbstätigenfreibeträge"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Alter der Kinder, Kind, Ausgaben Kaltmiete und Nebenkosten, Heizkosten, Nettoeinkommen, Partner Brutto Partner Netto, Nettoeinkommen p, Kindergeld, Unterhalt",
+            "Ergebnisse: Bedarf, Angerechnetes Einkommen, Monatliches Bürgergeld, Gesamteinkommen mit Bürgergeld, Bedarf Antragsteller, Partner, Sozialgeld (Kinder), Unterkunft (Miete, Heizkosten)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "grundsicherungsgeld.html",
+          "label": "Grundsicherungsgeld"
+        },
+        {
+          "file": "zuzahlungsrechner.html",
+          "label": "Zuzahlungsrechner"
+        }
+      ]
+    },
+    {
+      "id": "dispokredit",
+      "filename": "dispokredit.html",
+      "title": "Dispokredit, Dispozinsen",
+      "category": "Kredite & Finanzierung",
+      "summary": "Tagesgenaue Zinskostenberechnung für Kontoüberziehungen (Dispositionskredit).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Zinsmethode: Deutsche kaufmännische Zinsmethode (30/360 Tage)",
+            "Formel: Zinsen = Überziehungsbetrag × Zinssatz × Tage / 36.000",
+            "Eigenschaften: Jederzeit verfügbar ohne feste Tilgung, jedoch typischerweise hohe Sollzinsen",
+            "Tipp: Bei längerfristigem Bedarf ist eine Umschuldung in einen Ratenkredit deutlich günstiger"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Überziehungbetrag, Kreditlinie (Dispokredit), Zinssatz für Dispokredit, Zinssatz für sonstige Überziehung, Überziehungsdauer",
+            "Ergebnisse: Überziehungszinsen",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "ehegattenunterhalt",
+      "filename": "ehegattenunterhalt.html",
+      "title": "Ehegattenunterhalt",
+      "category": "Familie & Soziales",
+      "summary": "Orientierungsberechnung zum Trennungs- und nachehelichen Ehegattenunterhalt nach bereinigtem Netto.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Berechnungsgrundlage: Bereinigtes Nettoeinkommen beider Ehepartner (abzgl. berufsbedingter Kosten & Kindesunterhalt)",
+            "Erwerbstätigenbonus: Typischerweise 1/10 (10 %) Abzug vom Erwerbseinkommen (je nach OLG-Leitlinien)",
+            "Halbteilungsgrundsatz: Differenzmethode (45 % / 50 % der Einkommensdifferenz)",
+            "Selbstbehalt: Gesetzlicher Eigenbedarf des Unterhaltspflichtigen (Erwerbstätige vs. Nichterwerbstätige)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Unterhaltspflichtiger , Nettoeinkommen, Anrechenbare Aufwendungen, Unterhaltsempfänger , Nettoeinkommen",
+            "Ergebnisse: Netto Unterhaltspflichtiger (anrechenbar), Netto Unterhaltsempfänger (anrechenbar), Unterhaltsleistung, Netto Unterhaltspflichtiger, Netto Unterhaltsempfänger, Rahmendaten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Nettoeinkommen"
+        }
+      ]
+    },
+    {
+      "id": "einkommensteuer",
+      "filename": "einkommensteuer.html",
+      "title": "Einkommensteuer, Steuerrechner",
+      "category": "Steuern & Abgaben",
+      "summary": "Berechnung der tariflichen Einkommensteuer (§ 32a EStG), Solidaritätszuschlag, Kirchensteuer und Steuersätze.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Grundfreibetrag (2026): 12.348 € (Grundtarif) bzw. 24.696 € (Splittingtarif)",
+            "Tarifzonen: Progressiver Verlauf von 14 % Eingangssteuersatz über 42 % Spitzensteuersatz bis 45 % Reichensteuer",
+            "Solidaritätszuschlag: 5,5 % der ESt erst ab Freigrenze von 20.350 € (Grundtarif) / 40.700 € (Splitting)",
+            "Kennzahlen: Durchschnittssteuersatz, Grenzsteuersatz, Gesamtsteuer und Netto-Einkommen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Zu versteuerndes Jahreseinkommen, Kirchensteuer, Ehegattensplitting, Steuerjahr",
+            "Ergebnisse: Einkommensteuer, Solidaritätsbeitrag, Kirchensteuer, Steuerbelastung gesamt, Durchschnittssteuersatz, Differenzsteuersatz, Rahmendaten, Grundfreibetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "pendlerpauschale.html",
+          "label": "Fahrtkosten zur Arbeit"
+        }
+      ]
+    },
+    {
+      "id": "elterngeldrechner",
+      "filename": "elterngeldrechner.html",
+      "title": "Elterngeldrechner, Anspruch berechnen",
+      "category": "Familie & Soziales",
+      "summary": "Berechnung von Basiselterngeld und ElterngeldPlus anhand des vorangehenden Nettoeinkommens.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Basiselterngeld: 300 € (Mindestbetrag) bis 1.800 € (Höchstbetrag), i. d. R. 65 %–67 % des Elterngeld-Nettos",
+            "ElterngeldPlus: Halber Monatsbetrag (150 €–900 €) bei doppelter Bezugsdauer; vorteilhaft bei Teilzeit",
+            "Bezugsdauer: Bis zu 14 Monate Basiselterngeld inkl. 2 Partnermonaten (plus Partnerschaftsbonus)",
+            "Zuschläge: Geschwisterbonus (+10 %, min. 75 €) und Mehrlingszuschlag (300 € je weiteres Kind)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Sie erwarten, Mittleres Monatsnetto, Hinzuverdienst in der Elternzeit",
+            "Ergebnisse: Basiselterngeld, Elterngeld Plus, Rahmendaten Zuschlag Geschwister, Zuschlag Mehrlingsgeburt",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        }
+      ]
+    },
+    {
+      "id": "elternunterhalt",
+      "filename": "elternunterhalt.html",
+      "title": "Elternunterhalt, Leistungspflicht",
+      "category": "Familie & Soziales",
+      "summary": "Prüfung der Unterhaltspflicht gegenüber pflegebedürftigen Eltern unter Berücksichtigung der 100.000-€-Grenze.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Angehörigen-Entlastungsgesetz: Unterhaltspflicht erst ab Jahresbruttoeinkommen > 100.000 € (pro Kind)",
+            "Einkommensbereinigung: Abzug von Steuern, Sozialabgaben, Altersvorsorge, Krediten und berufsbedingten Kosten",
+            "Selbstbehalt: Erhöhter Familienselbstbehalt des unterhaltspflichtigen Kindes und Ehepartners",
+            "Ergebnis: Leistungsfähigkeit und maximaler monatlicher Unterhaltsbeitrag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Einnahme1 p, Sonstige Einkünfte, Einnahme2 p, Abziehbare Aufwendungen, Aufwand1 p, Wohnvorteil, Wohnvorteil p, Warmmiete",
+            "Ergebnisse: Möglicher Unterhaltsanspruch, Ihr bereinigtes Einkommen, + bereinigtes Partnereinkommen, = bereinigtes Gesamteinkommen, - Familienselbstbehalt, - erhöhte Wohnkosten, = Zwischenergebnis, - Haushaltsersparnis 10%",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "unterhaltsrechner.html",
+          "label": "Familienunterhalt"
+        }
+      ]
+    },
+    {
+      "id": "entnahmeplan",
+      "filename": "entnahmeplan.html",
+      "title": "Entnahmeplan",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Auszahlungsdauer, monatliche Rente oder Restkapital eines verzinsten Kapital-Entnahmeplans.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Varianten: Kapitalverzehr über festen Zeitraum vs. Kapitalerhalt (ewige Rente aus Zinserträgen)",
+            "Parameter: Startkapital, Zinssatz, Entnahmerate, Laufzeit und optionale Abgeltungsteuer",
+            "Dynamik: Optionaler Inflations- oder Dynamikausgleich der Entnahmen",
+            "Ausgabe: Monatliche Auszahlung, Gesamtauszahlung, Zinsertrag und Restkapital"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Was wollen Sie berechnen?, Anlagevermögen, Zinssatz, Monatlicher Entnahmebetrag, Entnahmezeitraum, Steuersatz, Steuerfreibetrag",
+            "Ergebnisse: Entnahmezeitraum, Monatlicher Entnahmebetrag, Zinsertrag, Abgeltungsteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "erbschaftsteuer",
+      "filename": "erbschaftsteuer.html",
+      "title": "Erbschaftsteuer, Freibeträge",
+      "category": "Steuern & Abgaben",
+      "summary": "Berechnung der Erbschaft- und Schenkungsteuer nach Steuerklasse, Verwandtschaftsgrad und Freibeträgen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Persönliche Freibeträge (alle 10 Jahre): Ehepartner 500.000 €, Kinder 400.000 €, Enkel 200.000 €, übrige 20.000 €",
+            "Steuerklassen I–III: Steuersätze je nach Klasse und steuerpflichtigem Erwerb zwischen 7 % und 50 %",
+            "Nachlassverbindlichkeiten: Abzug von Schulden und Beerdigungskosten (Pauschale 15.000 €)",
+            "Immobilien: Steuerbefreiung für selbstgenutztes Familienheim unter gesetzlichen Bedingungen möglich"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Verwandtschaftsverhältnis zum Erblasser, Privatvermögen, Immobilie, Wert, Nachlassverbindlichkeiten",
+            "Ergebnisse: Wert des Erbes, - Nachlassverbindlichkeiten, - Persönlicher Freibetrag, - Versorgungsfreibetrag, - 10% der vermieteten Immobilie, = Steuerpflichtiger Erbanteil, Erbschaftsteuer, Erbschaftssteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "erbscheinrechner",
+      "filename": "erbscheinrechner.html",
+      "title": "Erbscheinrechner, Notar- und Gerichtskosten berechnen",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Notar- und Gerichtskosten für die Beantragung eines Erbscheins nach dem Gerichts- und Notarkostengesetz (GNotKG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Bemessungsgrundlage: Reinwert des Nachlasses (Vermögen abzgl. Nachlassschulden)",
+            "Gebührenstruktur: Zwei volle Gebühren (1,0 für eidesstattliche Versicherung + 1,0 für Erbscheinerteilung)",
+            "Kostenersparnis: Bei notariellem Testament oder Erbvertrag ist ein Erbschein meist entbehrlich",
+            "Ausgabe: Aufschlüsselung von Nachlassgericht, Notar, Auslagen und MwSt."
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Nachlasswert",
+            "Ergebnisse: Gebühr Erbschein, Eidesstattliche Versicherung, Summe",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "erwerbsminderungsrente",
+      "filename": "erwerbsminderungsrente.html",
+      "title": "Erwerbsminderung, Rente bei Erwerbsminderung",
+      "category": "Rente & Vorsorge",
+      "summary": "Abschätzung der gesetzlichen Rente bei voller oder teilweiser Erwerbsminderung inkl. Zurechnungszeit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Leistungsstufen: Volle EM-Rente (< 3 Std./Tag arbeitsfähig) bzw. halbe EM-Rente (3 bis < 6 Std./Tag)",
+            "Zurechnungszeit: Rechnerische Verlängerung der Beitragsjahre bis zur regulären Altersgrenze",
+            "Abschläge: 0,3 % pro Monat vor Referenzalter, gedeckelt auf maximal 10,8 %",
+            "Voraussetzung: Allgemeine Wartezeit von 5 Jahren sowie 3 Jahre Pflichtbeiträge in den letzten 5 Jahren"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Geburtsjahr, Alter bei Berufseintritt, Bisherige Entgeltpunkte, Erwerbseinschränkung",
+            "Ergebnisse: Erwerbsminderungsrente (brutto), Aktuelles Alter bei Renteneintritt, RV-Beitragszeiten, Abschlagfrei alter, Zurechnungszeit, Zurechnung, Entgeltpunkte in der Zurechnungszeit, Summe Entgeltpunkte",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "fahrradleasing",
+      "filename": "fahrradleasing.html",
+      "title": "Fahrradleasing, Lohnumwandlung",
+      "category": "Kredite & Finanzierung",
+      "summary": "Nettobelastung und Gesamtersparnis beim Dienstrad-Leasing per Gehaltsumwandlung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "0,25-%-Regel: Geldwerter Vorteil für private Nutzung beträgt monatlich 0,25 % der geviertelten UVP (gerundet)",
+            "Vorteil: Einsparung bei Lohnsteuer und Sozialabgaben gegenüber dem Privatkauf",
+            "Nebenwirkungen: Leicht reduzierte gesetzliche RV-Ansprüche durch geringeres SV-Brutto",
+            "Laufzeitende: Optionaler vergünstigter Kaufpreis (Restwert) nach typischerweise 36 Monaten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Leasingdaten Leasingzinssatz, Versicherung, Monatliche Servicekosten, Übernahmepreis nach Leasingzeitraum, Einkommen Bruttomonatsgehalt, Kinderfreibeträge, Steuerklasse, Kinder",
+            "Ergebnisse: Monatliche Lohnumwandlung, Monatlicher Nettoaufwand, Leasing Nettoaufwand, Relative Ersparnis, Lohn1, - Leasingrate, - Versicherung, - Service",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "geldwerter vorteil.html",
+          "label": "geldwerte Vorteil"
+        }
+      ]
+    },
+    {
+      "id": "firmenwagenrechner",
+      "filename": "firmenwagenrechner.html",
+      "title": "Firmenwagen, geldwerter Vorteil",
+      "category": "Gehalt & Arbeit",
+      "summary": "Geldwerter Vorteil und monatliche Nettokosten eines Dienstwagens nach 1-%-Methode (inkl. E-Auto-Förderung).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "1-%-Methode: 1 % des Bruttolistenpreises monatlich + 0,03 % pro Entfernungskilometer Wohnung–Arbeitsstätte",
+            "Elektrofahrzeuge: Reduzierung auf 0,25 % (bis Preisgrenze) bzw. 0,5 % (Plug-in-Hybride / teurere E-Autos)",
+            "Alternative: Einzelnachweis über ordnungsgemäßes Fahrtenbuch bei geringer Privatnutzung",
+            "Ausgabe: Monatlicher geldwerter Vorteil, zusätzliche Steuer-/SV-Belastung und Nettoauswirkung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bruttolistenpreis des PKW, PKW Antriebsart, Entfernung zur Arbeitsstätte, Ihr Spitzensteuersatz",
+            "Ergebnisse: Geldwerter Vorteil, Monatliche Kosten (Steuer), Jährliche Kosten (Steuer)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Gehaltsrechner"
+        }
+      ]
+    },
+    {
+      "id": "frugalisten-rechner",
+      "filename": "frugalisten-rechner.html",
+      "title": "Frugalismus, Auszeit vor Renteneintritt",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Benötigtes Kapital und Ansparzeit bis zur finanziellen Unabhängigkeit (FIRE / vorzeitige Auszeit).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kernparameter: Monatlicher Lebensbedarf, Sparquote, Rendite in Anspar- und Entnahmephase",
+            "4-%-Orientierung: Verhältnis von laufenden Ausgaben zu nachhaltiger Entnahmerate",
+            "Ausgabe: Zielvermögen, erforderliche Sparjahre und voraussichtlicher Zeitpunkt der Unabhängigkeit"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatliche Auszahlung in der Auszeit, Sparphase Rendite, Jahr(e), Auszeit Rendite",
+            "Ergebnisse: Notwendiges Kapital, Monatliche Sparrate",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "gehaltsrechner",
+      "filename": "gehaltsrechner.html",
+      "title": "Gehaltsrechner 2027, 2026, 2025",
+      "category": "Gehalt & Arbeit",
+      "summary": "Umfassende Brutto-Netto-Berechnung (2025/2026/2027) inkl. PKV, Firmenwagen, Kinderfreibetrag und Sonderzahlungen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuerjahre: Aktualisierte EStG-Tarife für 2025, 2026 und 2027",
+            "Krankenversicherung: Wahlweise GKV (mit individuellem Zusatzbeitrag) oder PKV (mit AG-Zuschuss)",
+            "Sonderfaktoren: Geldwerter Vorteil, Freibeträge, Einmalzahlungen/Bonus und Kinderzahl (PV-Staffel)",
+            "Ausgabe: Detaillierte Monats- und Jahresabrechnung inkl. Arbeitgeber-Gesamtkosten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ihr Bruttolohn, Geldwerter Vorteil, Betriebliche Altersvorsorge, Jährlicher Steuerfreibetrag, Kinderfreibeträge, Ihre Steuerklasse, Kinder, Faktor",
+            "Ergebnisse: Steuerbelastung, Sum steuer, Sozialabgaben, Sum soz, Nettolohn, Stundenlohn brutto / netto, Lohnsteuer, Solidaritätszuschlag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "steuerklassenrechner.html",
+          "label": "Steuerklassenrechner"
+        },
+        {
+          "file": "firmenwagenrechner.html",
+          "label": "Firmenwagens, Dienstwagens"
+        },
+        {
+          "file": "bav-rechner.html",
+          "label": "betriebliche Altersvorsorge"
+        },
+        {
+          "file": "kindergeldrechner.html",
+          "label": "Kindergeld"
+        },
+        {
+          "file": "steuer.html",
+          "label": "Steuerrechner"
+        }
+      ]
+    },
+    {
+      "id": "gehaltsrechner_beamte",
+      "filename": "gehaltsrechner_beamte.html",
+      "title": "Besoldung Bundesbeamte, Gehaltsrechner",
+      "category": "Gehalt & Arbeit",
+      "summary": "Netto-Besoldung für Bundesbeamte nach Besoldungsgruppen (A/B/W/R), Erfahrungsstufen und Familienzuschlag.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Besoldungstabelle: Grundgehalt nach Besoldungsgruppe und Erfahrungsstufe",
+            "Zulagen: Familienzuschlag (Stufe 1 / Kinder), Amts- und Stellenzulagen",
+            "Abzüge: Lohnsteuer, Soli und Kirchensteuer (keine gesetzliche RV/AV; PKV separat)",
+            "Ausgabe: Brutto- und Nettobesoldung pro Monat und Jahr"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Besoldungsgruppe Stufe, Stufe, Familienstand, Stellen- und Amtszulage, Lohnsteuerklasse, Kirchensteuer, Regelarbeitszeit, Teilzeit",
+            "Ergebnisse: Grundgehalt, Familienzuschlag, Stellen- und Amtszulage, Monatsbrutto, Lohnsteuer, Soli, Kirchensteuer, Nettogehalt",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "pensionsrechner.html",
+          "label": "Pensionsrechner"
+        },
+        {
+          "file": "altersteilzeit_beamte.html",
+          "label": "Altersteilzeit"
+        }
+      ]
+    },
+    {
+      "id": "gewerbesteuerrechner",
+      "filename": "gewerbesteuerrechner.html",
+      "title": "Gewerbesteuer, Steuer für Unternehmen",
+      "category": "Steuern & Abgaben",
+      "summary": "Gewerbesteuer für Einzelunternehmen, Personengesellschaften und Kapitalgesellschaften nach Gemeinde-Hebesatz.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuermesszahl: Einheitlich 3,5 % auf den abgerundeten Gewerbeertrag",
+            "Freibetrag: 24.500 € für Einzelunternehmen und Personengesellschaften (0 € für GmbH/UG/AG)",
+            "Hebesatz: Gemeindespezifischer Faktor (Mindesthebesatz 200 %, Großstädte oft 400 %–500 %)",
+            "ESt-Anrechnung: Anrechnung bis Faktor 4,0 des Steuermessbetrags auf die Einkommensteuer (§ 35 EStG)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Rechtsform, Gewerbeertrag, Hinzurechnungsbetrag, Kürzungsbetrag, Hebesatz",
+            "Ergebnisse: Gewerbesteuer, Gewerbeertrag, + Hinzurechnungsbetrag, - Kürzungsbetrag, - Freibetrag, = Verbleibender Gewerbeertrag, Abgerundeter Gewerbeertrag, &amp;#215; Gewerbesteuer-Messzahl",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "gleitzonenrechner",
+      "filename": "gleitzonenrechner.html",
+      "title": "Midijob, geringere Sozialabgaben in der Gleitzone",
+      "category": "Gehalt & Arbeit",
+      "summary": "Reduzierte Arbeitnehmer-Sozialabgaben im Übergangsbereich (Midijob zwischen Minijob-Grenze und 2.000 €).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Einkommenskorridor (2026): Oberhalb der Minijob-Grenze (603 €) bis 2.000 € Monatsbrutto",
+            "Beitragsentlastung: Gleitend ansteigender Arbeitnehmeranteil statt vollem Regelsatz",
+            "Rentenanspruch: Volle Entgeltpunkte auf Basis des tatsächlichen Bruttoentgelts",
+            "Ausgabe: AN-/AG-Sozialabgaben, Ersparnis gegenüber regulärer Beschäftigung und Nettolohn"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bruttomonatslohn, KV Zusatzbeitrag",
+            "Ergebnisse: mit Midijob ohne Midijob Krankenversicherung, Kv an2, KV-Zusatzbeitrag, Kvz an2, Pflegeversicherung, Pv an2, Rentenversicherung, Rv an2",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "minijob.html",
+          "label": "Minijob"
+        }
+      ]
+    },
+    {
+      "id": "grundbuch-notar-rechner",
+      "filename": "grundbuch-notar-rechner.html",
+      "title": "Grundbuch, Notarkosten",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Notar- und Grundbuchgebühren beim Immobilienkauf nach dem Gerichts- und Notarkostengesetz (GNotKG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Richtwert: Gesamtgebühren typischerweise ca. 1,5 % bis 2,0 % des Kaufpreises",
+            "Notarposten: Beurkundung Kaufvertrag, Vollzug, Betreuung, ggf. Grundschuldbestellung & Notaranderkonto",
+            "Grundbuchamt: Auflassungsvormerkung, Eigentumsumschreibung und Grundschuldeintragung",
+            "Ausgabe: Detaillierte Einzelposten inkl. Auslagenpauschale und 19 % Umsatzsteuer"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kaufpreis der Immobilie, Eingetragene Grundschuld",
+            "Ergebnisse: Gesamtkosten, Eintragung der Grundschuld, Eigentümerwechsel, Auflassungsvormerkung, Summe Grundbuch, Beurkundung des Kaufvertrags, Beurkundung der Grundschuld, Notarbestätigung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "grunderwerbsteuer",
+      "filename": "grunderwerbsteuer.html",
+      "title": "Grunderwerbsteuer nach Bundesländern",
+      "category": "Steuern & Abgaben",
+      "summary": "Grunderwerbsteuer beim Kauf von Grundstücken und Immobilien nach Bundesland.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuersätze nach Bundesland: Zwischen 3,5 % (Bayern) und 6,5 % (z. B. NRW, Brandenburg, Saarland, SH, Thüringen)",
+            "Bemessungsgrundlage: Notariell beurkundeter Kaufpreis (bewegliches Inventar ggf. herausrechenbar)",
+            "Fälligkeit: Einmalige Zahlung nach Kaufvertrag; Unbedenklichkeitsbescheinigung Voraussetzung für Grundbucheintrag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kaufpreis, Bundesland",
+            "Ergebnisse: Kaufpreis, Steuersatz, Grunderwerbsteuer, Gesamtkosten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "grundrente",
+      "filename": "grundrente.html",
+      "title": "Grundrente, Bruttojahreseinkommen",
+      "category": "Gehalt & Arbeit",
+      "summary": "Prüfung und Abschätzung des Grundrentenzuschlags anhand von Jahresbruttoeinkommen und Versicherungsjahren.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Mindestzeit: Mindestens 33 Jahre Grundrentenzeiten (voller Zuschlag ab 35 Jahren)",
+            "Entgeltpunkte-Bandbreite: Durchschnittlich 0,3 bis unter 0,8 EP/Jahr in den Grundrentenbewertungszeiten",
+            "Einkommensprüfung: Automatische Anrechnung von Einkommen oberhalb gesetzlicher Freibeträge (Single / Paar)",
+            "Ausgabe: Voraussichtlicher monatlicher Grundrentenzuschlag und Gesamtrechnung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Beitragspflichtiges Bruttoeinkommen, Erwerbstätigkeit, Kinderberücksichtigungszeit",
+            "Ergebnisse: Rente, Grundrente, Rente plus Grundrente, Monatliches Gesamteinkommen nach Verrentung, Rahmendaten, Durchschnittseinkommen, Rentenwert, Berechnungsbasis Ihre Entgeltpunkte pro Jahr",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "grundrente_entgeltpunkte.html",
+          "label": "genauen Grundrenten-Rechner"
+        }
+      ]
+    },
+    {
+      "id": "grundrente_entgeltpunkte",
+      "filename": "grundrente_entgeltpunkte.html",
+      "title": "Grundrente, Berechnungsbasis: Entgeltpunkte",
+      "category": "Rente & Vorsorge",
+      "summary": "Detailberechnung des Grundrentenzuschlags direkt auf Basis individueller Jahres-Entgeltpunkte.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Bewertungsbasis: Exakte Erfassung der jährlichen Entgeltpunkte (EP) je Versicherungsjahr",
+            "Aufwertung: Erhöhung des Durchschnitts auf bis zu 80 % (max. 0,8 EP), anschließend Kürzung um 12,5 %",
+            "Berücksichtigungszeiten: Kindererziehungs- und Pflegezeiten zählen zu den Grundrentenzeiten",
+            "Ausgabe: Zusätzliche Entgeltpunkte und monatlicher Brutto-/Netto-Zuschlag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Beitragsjahre, Entgeltpunkte, löschen Kindererziehungs- und Pflegezeiten, Rentenpunkte, 10, 11, 12, 13",
+            "Ergebnisse: Ihr Ergebnis, Rente Beitragszeit, Entgeltpunkte, Rente (brutto), Mittelwert, Grundrente (brutto), Rente plus Grundrente, Rahmendaten, Rentenwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "grundsicherung",
+      "filename": "grundsicherung.html",
+      "title": "Grundsicherung, Leistung",
+      "category": "Familie & Soziales",
+      "summary": "Anspruch auf Grundsicherung im Alter und bei voller Erwerbsminderung (SGB XII).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Bedarf: Regelbedarf + angemessene Kosten für Unterkunft und Heizung + ggf. Mehrbedarfe",
+            "Einkommensanrechnung: Alters-/EM-Renten, Zusatzrenten und sonstige Einkünfte (inkl. Freibetrag bei 33 Jahren Grundrentenzeiten)",
+            "Schonvermögen: Gesetzlicher Vermögensfreibetrag (10.000 € pro erwachsene Person)",
+            "Ausgabe: Monatlicher Aufstockungsbetrag und Gesamteinkommen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bedarfsgemeinschaft, Unterkunftskosten, Versicherungsbeiträge, Gesetzliche Bruttorente(n), Gesetzliche Nettorente(n), Privatrente(n), Erwerbseinkommen, Sonstige Einkünfte",
+            "Ergebnisse: Grundsicherung, Nettoeinkommen mit Grundsicherung, Regelbedarf, + Mehrbedarf, + Kosten für Unterkunft, + Warmwasser, + Versicherungen, = Bedarf",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "grundsicherungsgeld",
+      "filename": "grundsicherungsgeld.html",
+      "title": "Grundsicherungsgeld, Anspruch berechnen",
+      "category": "Familie & Soziales",
+      "summary": "Bedarfsermittlung und Einkommensanrechnung für Grundsicherungsgeld (SGB II) je Haushalt.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Bedarfsbestandteile: Regelsätze je Haushaltsmitglied, Unterkunftskosten, Heizung und Mehrbedarfe",
+            "Einkommen: Anrechnung von Erwerbseinkommen (abzgl. Freibeträge), Kindergeld und Unterhalt",
+            "Ausgabe: Gesamtbedarf, anrechenbares Einkommen und monatlicher Auszahlungsbetrag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Alter der Kinder, Kind, Ausgaben Kaltmiete und Nebenkosten, Heizkosten, Nettoeinkommen, Partner Brutto Partner Netto, Nettoeinkommen p, Kindergeld, Unterhalt",
+            "Ergebnisse: Bedarf, Angerechnetes Einkommen, Monatliches Grundsicherungsgeld, Gesamteinkommen mit Grundsicherungsgeld, Bedarf Antragsteller, Partner, Sozialgeld (Kinder), Unterkunft (Miete, Heizkosten)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "zuzahlungsrechner.html",
+          "label": "Zuzahlungsrechner"
+        }
+      ]
+    },
+    {
+      "id": "haushaltsnahe_dienstleistung",
+      "filename": "haushaltsnahe_dienstleistung.html",
+      "title": "Steuerbonus, Haushaltsnahe Dienstleistung",
+      "category": "Steuern & Abgaben",
+      "summary": "Direkter Einkommensteuerabzug für Minijob-Haushaltshilfen, Dienstleister und Handwerker (§ 35a EStG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Haushaltsnaher Minijob: 20 % der Kosten, maximal 510 € Steuerermäßigung pro Jahr",
+            "Haushaltsnahe Dienstleistungen: 20 % der Arbeitskosten, maximal 4.000 € pro Jahr",
+            "Handwerkerleistungen (Renovierung/Wartung): 20 % der Lohn- und Fahrtkosten, maximal 1.200 € pro Jahr",
+            "Voraussetzung: Rechnung und unbare Zahlung per Überweisung (keine Barzahlung)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Minijob, Dienstleister, Handwerker",
+            "Ergebnisse: Steuerbonus Minijob, Steuerbonus Dienstleister, Steuerbonus Handwerker, Steuerersparnis",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "haushaltsrechner",
+      "filename": "haushaltsrechner.html",
+      "title": "Haushaltsrechner",
+      "category": "Familie & Soziales",
+      "summary": "Monatliche Einnahmen-Ausgaben-Bilanz zur Ermittlung des frei verfügbaren Budgets.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Einnahmen: Nettogehälter, Kindergeld, Mieteinnahmen und weitere laufende Einkünfte",
+            "Ausgaben: Wohnen, Nebenkosten, Lebenshaltung, Mobilität, Versicherungen, Kredite und Rücklagen",
+            "Ergebnis: Gesamteinnahmen, Gesamtausgaben und monatlicher Überschuss bzw. Fehlbetrag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: löschen Nettoeinkommen, Zeitraum, Kapitalertrag, Sonstige Einnahmen, Leben: Lebenshaltung, priv. Krankenversicherungen, allg. Versicherungen, Wohnen: Miete",
+            "Ergebnisse: Monatliche Einnahmen, Monatliche Ausgaben, Monatsbilanz, Jahresbilanz, Leben, Wohnen, Medien, Autokosten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "hypothek",
+      "filename": "hypothek.html",
+      "title": "Hypothekenrechner, Tilgungsplan",
+      "category": "Kredite & Finanzierung",
+      "summary": "Baufinanzierungsrechner mit Monatsrate, Restschuld nach Zinsbindung und jährlichem Tilgungsplan.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Annuitätendarlehen: Konstante Monatsrate aus anfänglichem Sollzins plus Tilgungssatz",
+            "Zinsbindung: Exakte Berechnung der Restschuld zum Ende der Zinsbindungsfrist",
+            "Sondertilgungen: Optionale jährliche Extrazahlungen verkürzen Laufzeit und Zinskosten deutlich",
+            "Ausgabe: Monatsrate, Gesamtzins, Volltilgungsdauer und Jahres-Tilgungsplan"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Darlehen, Sollzinssatz pro Jahr, Anfangstilgung, Sollzinsbindung, Sondertilgung jahr, Sondertilgung, Tap jahr, Tilgunganpassung",
+            "Ergebnisse: Monatliche Rate, Monatliche Rate nach Tilgungsänderung, Jährliche Sondertilgung, Aufwand bis Zinsbindungsfrist, Restschuld nach Zinsbindungsfrist",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "hypothekenvergleich.html",
+          "label": "Rechner zum Hypothekenvergleich"
+        }
+      ]
+    },
+    {
+      "id": "hypothekenvergleich",
+      "filename": "hypothekenvergleich.html",
+      "title": "Hypotheken vergleichen",
+      "category": "Kredite & Finanzierung",
+      "summary": "Direkte Gegenüberstellung zweier Baufinanzierungsangebote nach Rate, Restschuld und Zinskosten.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Vergleichsparameter: Sollzins, anfängliche Tilgung, Zinsbindungsdauer und Sondertilgung",
+            "Kennzahlen: Monatliche Belastung, Restschuld am Ende der Bindung und Gesamtaufwand",
+            "Nutzen: Sofortige Sichtbarkeit der Zinsersparnis zwischen zwei Bankangeboten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Darlehen, Sollzinsbindung, Angebot A Angebot B Sollzinssatz pro Jahr, Zinssatz, Anfangstilgung, Tilgung, Jährliche Sondertilgung, Sondertilgung",
+            "Ergebnisse: Angebot A Angebot B Monatliche Rate, Monatslast, Jährliche Sondertilgung, Jstilgung, Restschuld nach Zinsbindungsfrist, Restschuld, Laufzeit ende, Aufwand",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "immobilienrechner",
+      "filename": "immobilienrechner.html",
+      "title": "Immobilien, Kostenberechnung",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Gesamtkosten- und Finanzierungskalkulation für den Kauf einer Immobilie inkl. aller Nebenkosten.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kaufnebenkosten: Grunderwerbsteuer (bundeslandabhängig), Notar, Grundbuch und Maklercourtage",
+            "Finanzierungsbedarf: Gesamtkosten abzgl. eingesetztem Eigenkapital",
+            "Laufende Rate: Monatliche Annuität aus Darlehen, Sollzins und anfänglicher Tilgung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatliche Miete, Monatlich frei verfügbar, Eigenkapital, Darlehenszinssatz Tilgungssatz, Tilgung, Notargebühren Maklerprovision, Makler, Grunderwerbssteuer",
+            "Ergebnisse: Max. Immobilienpreis, Notargebühren, Maklerprovision, Grunderwerbssteuer, Gesamtkosten, - Eigenkapital, = Darlehensbetrag, Monatliche Rate",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "grundbuch-notar-rechner.html",
+          "label": "Notar- und Grundbuchkosten"
+        },
+        {
+          "file": "grunderwerbsteuer.html",
+          "label": "Steuersatz"
+        }
+      ]
+    },
+    {
+      "id": "inflationsrechner",
+      "filename": "inflationsrechner.html",
+      "title": "Inflationsrechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Kaufkraftverlust von Geldvermögen und Preisentwicklung über wählbare Zeiträume.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kaufkraftformel: Reale Kaufkraft = Betrag / (1 + Inflationsrate)^Jahre",
+            "Preissteigerung: Künftiger Preis = Heutiger Preis × (1 + Inflationsrate)^Jahre",
+            "Vergleich: Optionaler Abgleich mit realer Verzinsung einer Geldanlage (Realzins)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: löschen Berechnungszeitraum, Jahr(e) Rentenerwartung, Inflationsrate, Jahr(e) Anlagekapital, Verzinsung",
+            "Ergebnisse: Zukünftige Kaufkraft, Kaufkraftverlust, Verlust, Barwert Geldvermögen, Barwert Anlagevermögen, Kaufkraft nach Berechnungszeitraum, Wertdifferenz",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "kalte-progression",
+      "filename": "kalte-progression.html",
+      "title": "Kalte Progression, Reallohnverlust",
+      "category": "Steuern & Abgaben",
+      "summary": "Auswirkung von Inflation und progressivem Steuertarif auf die reale Kaufkraft nach Gehaltserhöhung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Mechanismus: Nominale Lohnsteigerung zum Inflationsausgleich führt zu höherem Durchschnittssteuersatz",
+            "Effekt: Ohne Tarifanpassung sinkt trotz Gehaltsplus das reale Nettoeinkommen",
+            "Ausgabe: Nominale vs. reale Einkommensveränderung und rechnerischer Kaufkraftverlust"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Zu versteuerndes Jahreseinkommen, Künftiges Jahreseinkommen, Status",
+            "Ergebnisse: Jahresnetto bisher, Jahresnetto nachher, Steigerung Bruttoeinkommen, Steigerung Nettoeinkommen, Differenz, Jährlicher Realverlust, Rahmendaten, Grundfreibetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "kapitalanlage-immobilie",
+      "filename": "kapitalanlage-immobilie.html",
+      "title": "Immobilie als Kapitalanlage",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Rendite-, Cashflow- und Steuerabschätzung für eine vermietete Anlageimmobilie.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Erträge: Jahreskaltmiete und Brutto-/Nettomietrendite bezogen auf Gesamtinvestition",
+            "Aufwendungen: Zinsen, Tilgung, nicht umlagefähige Nebenkosten, Instandhaltungsrücklage und AfA",
+            "Risikofaktoren: Mietausfall, Zinsänderungsrisiko nach Bindungsende und Sanierungspflichten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Immobilienpreis, Kostenanteil Grundstück, Grunderwerbsteuer, Maklerprovision Notarkosten, Inotar, Wohnfläche Miete, Mpr, Spitzensteuersatz",
+            "Ergebnisse: Investition, Einnahmen nach Steuer, Rendite pro Jahr, Monatsmiete, Jahreseinnahmen, - Abschreibung, = Gewinn, Steuern auf Gewinn",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "kindergeldrechner",
+      "filename": "kindergeldrechner.html",
+      "title": "Kindergeldrechner, Familienbeihilfe",
+      "category": "Familie & Soziales",
+      "summary": "Monatliches und jährliches Kindergeld nach Anzahl der Kinder sowie Abgleich mit dem Kinderfreibetrag.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kindergeldsatz (2026): Einheitlich 259 € pro Monat und Kind",
+            "Altersgrenze: Grundsätzlich bis 18 Jahre (in Ausbildung/Studium bis 25 Jahre)",
+            "Günstigerprüfung: Finanzamt prüft automatisch, ob Kindergeld oder Kinderfreibetrag günstiger ist"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anzahl der Kinder",
+            "Ergebnisse: Monatliches Kindergeld, Jahressumme, Rahmendaten, Kinderfreibetrag, Kindergeld pro Kind",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "unterhaltsrechner.html",
+          "label": "Unterhalt"
+        },
+        {
+          "file": "kinderzuschlagrechner.html",
+          "label": "Kindergeldzuschlag"
+        }
+      ]
+    },
+    {
+      "id": "kinderzuschlagrechner",
+      "filename": "kinderzuschlagrechner.html",
+      "title": "Kinderzuschlag, Rechner",
+      "category": "Familie & Soziales",
+      "summary": "Anspruchsprüfung und Höhe des Kinderzuschlags (KiZ) für Familien mit kleinem bis mittlerem Einkommen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Höchstbetrag (2026): Bis zu 297 € pro Monat und Kind zusätzlich zum Kindergeld",
+            "Mindesteinkommen: 900 € Brutto (Paare) bzw. 600 € Brutto (Alleinerziehende)",
+            "Einkommensanrechnung: Elterneinkommen über dem eigenen SGB-II-Bedarf mindert den KiZ um 45 %",
+            "Zusatzvorteil: Berechtigt regelmäßig zu Leistungen für Bildung und Teilhabe (BuT)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kinder im Haushalt, Kind1, Kind2, Kind3, Kind4, Kind5, Kind6, Kind7",
+            "Ergebnisse: Bedarf, Bedarf, ungedeckt, Kinderzuschlag, Regelbedarf Antragsteller, Regelbedarf Partner, Mehrbedarf bei Alleinerziehenden, Mehrbedarf Schwangerschaft, Kostenanteil Unterkunft",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "kindesunterhalt",
+      "filename": "kindesunterhalt.html",
+      "title": "Kindesunterhalt",
+      "category": "Familie & Soziales",
+      "summary": "Unterhaltsberechnung nach Düsseldorfer Tabelle je Einkommensgruppe und Altersstufe der Kinder.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Altersstufen: 0–5 Jahre, 6–11 Jahre, 12–17 Jahre sowie volljährige Kinder ab 18 Jahre",
+            "Kindergeldanrechnung: Bei Minderjährigen wird hälftiges Kindergeld vom Tabellenbetrag abgezogen (Zahlbetrag)",
+            "Bedarfskontrollbetrag & Selbstbehalt: Schutz des notwendigen Eigenbedarfs des Unterhaltspflichtigen",
+            "Mangelfall: Anteilige Verteilung bei Unterschreiten des Selbstbehalts"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Unterhaltspflichtiger , Nettoeinkommen, Anrechenbare Aufwendungen, Unterhaltsempfänger , Nettoeinkommen, Kinder, Kind1, Kind2, Kind3, Kind4",
+            "Ergebnisse: Netto Unterhaltspflichtiger (anrechenbar), Netto Unterhaltsempfänger (anrechenbar), Unterhalt 1. Kind, Unterhalt 2. Kind, Unterhalt 3. Kind, Unterhalt 4. Kind, Unterhaltsleistung, Rahmendaten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Nettoeinkommen"
+        }
+      ]
+    },
+    {
+      "id": "klimahysterie",
+      "filename": "klimahysterie.html",
+      "title": "... Notstand oder Hysterie?",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Einordnung von CO₂-Kennzahlen und Energie-Vergleichswerten.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Inhalt: Gegenüberstellung von Emissions- und Verbrauchskennzahlen",
+            "Zweck: Veranschaulichung von Größenordnungen rund um Energieverbrauch und CO₂-Bilanz"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Ergebnisse: Ergebnis",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "klimapaket_kosten",
+      "filename": "klimapaket_kosten.html",
+      "title": "Klimapaket, Kosten für Verbraucher",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Jährliche Mehrkosten durch CO₂-Bepreisung bei Kraftstoff (Benzin/Diesel) und Heizenergie (Gas/Heizöl).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "CO₂-Preis (BEHG): Preis pro Tonne CO₂ schlägt sich direkt auf Liter/kWh-Preise nieder",
+            "Faktoren: Jahresfahrleistung, Verbrauch, Wohnfläche/Heizverbrauch und Energieträger",
+            "Ausgabe: Zusätzliche jährliche Belastung für Mobilität, Heizung und Summe"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Jahr, Kraftstoff, Verbrauch, Liter/100km Jahresfahrleistung, Jahr2, Heizung mit, Jahresverbrauch",
+            "Ergebnisse: Zertifikatpreis, Mehrkosten, Mehrkosten pro Jahr, CO 2 -Ausstoss / Jahr",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "krankengeldrechner",
+      "filename": "krankengeldrechner.html",
+      "title": "Krankengeld, Regelleistung",
+      "category": "Gehalt & Arbeit",
+      "summary": "Höhe des gesetzlichen Krankengeldes nach Ablauf der 6-wöchigen Entgeltfortzahlung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Höhe: 70 % des Bruttoarbeitsentgelts, maximal 90 % des Nettoentgelts (gedeckelt auf KV-BBG)",
+            "Abzüge: Arbeitnehmeranteile zu Renten-, Arbeitslosen- und Pflegeversicherung (KV beitragsfrei)",
+            "Bezugsdauer: Bis zu 78 Wochen innerhalb von 3 Jahren wegen derselben Krankheit",
+            "Steuer: Krankengeld ist steuerfrei, unterliegt jedoch dem Progressionsvorbehalt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Regelmäßiges Bruttoeinkommen, Nettoeinkommen, Kinder, Sie sind 24 Jahre oder älter?",
+            "Ergebnisse: pro Tag Kumuliertes Bruttoeinkommen, T kumb, Kumuliertes Nettoeinkommen, T kumn, Brutto-Krankengeld, T be, Rentenversicherung, T rv",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        }
+      ]
+    },
+    {
+      "id": "krankenversicherungsbeitrag",
+      "filename": "krankenversicherungsbeitrag.html",
+      "title": "Selbstständige, Beitrag freiwillig krankenversichert",
+      "category": "Gehalt & Arbeit",
+      "summary": "Monatlicher GKV- und Pflegeversicherungsbeitrag für Selbstständige und freiwillig Versicherte.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Beitragssatz: 14,6 % (mit Krankengeld) bzw. 14,0 % (ohne Krankengeld) zzgl. kassenindividuellem Zusatzbeitrag",
+            "Bemessungsgrenzen: Mindestbemessungsgrundlage bis max. Beitragsbemessungsgrenze KV (5.812,50 €/Monat)",
+            "Pflegeversicherung: Allgemeiner Satz inkl. Beitragszuschlag für Kinderlose bzw. Abschläge ab 2 Kindern"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: KV-Zusatzbeitrag, Kinder",
+            "Ergebnisse: Krankenversicherung, Zusatzbeitrag zur KV, Pflegeversicherung, Gesamtbeitrag, Rahmendaten Beitragsbemessungsgrenze, Fiktives monatliches Mindesteinkommen",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "kreditrechner",
+      "filename": "kreditrechner.html",
+      "title": "Kreditrechner für Ratenkredite",
+      "category": "Kredite & Finanzierung",
+      "summary": "Monatsrate, Zinskosten, Gesamtaufwand und Effektivzins für klassische Ratenkredite.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Annuität: Feste monatliche Rate aus sinkendem Zinsanteil und steigendem Tilgungsanteil",
+            "Zwei Modi: Berechnung der Rate aus Zinssatz oder umgekehrt des Effektivzinses aus vorgegebener Rate",
+            "Parameter: Kreditsumme, Laufzeit in Monaten und Nominal-/Effektivzins"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Was wollen Sie berechnen?, Kreditbetrag, Laufzeit, Zinssatz, Zart, Monatliche Rate",
+            "Ergebnisse: Gesamtaufwand, Zinsen, Monatliche Rate, Zinssatz (eff.)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "autofinanzierung.html",
+          "label": "Autofinanzierung"
+        },
+        {
+          "file": "hypothek.html",
+          "label": "Hypothekenrechner"
+        },
+        {
+          "file": "hypothekenvergleich.html",
+          "label": "Hypothekenvergleich"
+        }
+      ]
+    },
+    {
+      "id": "kurzarbeitergeld",
+      "filename": "kurzarbeitergeld.html",
+      "title": "Kurzarbeitergeld berechnen. Nettoeinkommen?",
+      "category": "Gehalt & Arbeit",
+      "summary": "Nettoeinkommen und Kurzarbeitergeld (KUG) bei vorübergehendem Arbeitsausfall.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Leistungssatz: 60 % der Nettoentgeltdifferenz (67 % mit mindestens einem Kind auf der Steuerkarte)",
+            "Berechnung: Soll-Netto abzgl. Ist-Netto ergibt die pauschalierten Ausfallbezüge",
+            "Steuer: KUG ist steuerfrei, unterliegt aber dem Progressionsvorbehalt (Pflicht zur Steuererklärung ab 410 €/Jahr)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Reguläres Brutto, Reduziertes Brutto, Steuerklasse",
+            "Ergebnisse: Reguläres Netto, Reduziertes Netto, Nettoverlust, Kurzarbeitergeld, Netto mit Kurzarbeitergeld, Rahmendaten, Bemessungsgrenze Rentenversicherung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        }
+      ]
+    },
+    {
+      "id": "leasingrechner",
+      "filename": "leasingrechner.html",
+      "title": "Leasingrechner, Leasingrate",
+      "category": "Kredite & Finanzierung",
+      "summary": "Monatliche Leasingrate und Gesamtkosten aus Kaufpreis, Anzahlung, Restwert, Laufzeit und Zinssatz.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kostenbestandteile: Wertverlust (Anschaffungspreis minus Restwert) plus Finanzierungskosten",
+            "Leasingfaktor: Verhältnis von Monatsrate zu Bruttolistenpreis als Vergleichskennzahl",
+            "Praxishinweis: Rückgabeprotokoll und Restwertrisiko (Kilometer- vs. Restwertleasing) beachten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anschaffungswert, Anzahlung, Laufzeit, Effektiver Zinssatz, Kalkulatorischer Restwert",
+            "Ergebnisse: Monatsrate, Zahlungen (Laufzeit), davon Zinsen, Gesamtkosten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "leibrente",
+      "filename": "leibrente.html",
+      "title": "Immobilie verrenten, Leibrente",
+      "category": "Rente & Vorsorge",
+      "summary": "Monatliche Immobilien-Leibrente (Verrentung) nach Immobilienwert, Alter, Geschlecht und Wohnrecht.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Prinzip: Eigentumsübertragung gegen lebenslanges Wohnrecht und monatliche Rentenzahlung",
+            "Bewertung: Verkehrswert abzgl. Barwert des Wohnrechts (Sterbetafel & Abzinsungsfaktor)",
+            "Steuer: Besteuerung nur mit dem altersabhängigen niedrigen Ertragsanteil (§ 22 EStG)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Alter Geschlecht, Geschlecht, Immobilienwert, Zinsfuß, Ortsübliche Kaltmiete, Weitere Kosten, Einmalzahlung",
+            "Ergebnisse: Monatliche Leibrente, Statistische (Rest)Lebenserwartung, Immobilienwert, - Einmalzahlung, = Kaufpreis, Barwert, Monatlicher Rentenbetrag, abz. Wohnwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "lohnkostenrechner",
+      "filename": "lohnkostenrechner.html",
+      "title": "Lohnkosten Arbeitgeber",
+      "category": "Gehalt & Arbeit",
+      "summary": "Gesamte Arbeitgeber-Lohnkosten inkl. AG-Sozialversicherungsanteilen und Umlagen U1, U2, Insolvenzgeld.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "AG-Sozialabgaben: Jeweils hälftiger Anteil an RV, AV, KV (inkl. Zusatzbeitrag) und PV",
+            "Umlagen: U1 (Entgeltfortzahlung Krankheit, bis 30 Mitarbeiter), U2 (Mutterschaft), Insolvenzgeldumlage",
+            "Ergebnis: Monatliche und jährliche Arbeitgeber-Gesamtkosten sowie Lohnnebenkosten-Quote"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Berechnungsbasis, Stundenlohn, Arbeitzeit, Brutto1, Arbeitsplatz in, KV-Zusatzbeitrag, Umlage U1 (Arbeitsunfähigkeit), Umlage U2 (Mutterschaft)",
+            "Ergebnisse: Lohnkosten / Monat, Lohnkosten / Jahr, AN Bruttolohn, AG Rentenversicherung, AG Arbeitslosenversicherung, AG Krankenversicherung, AG Pflegeversicherung, Umlage U1",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mehrere-einkommen",
+      "filename": "mehrere-einkommen.html",
+      "title": "Mehrere Einkommen",
+      "category": "Recht & Sonstiges",
+      "summary": "Steuerliche Gesamtauswirkung bei Zusammentreffen mehrerer Einkunftsarten (Lohn, Rente, Vermietung, Gewerbe).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Gesamtbetrag der Einkünfte: Addition aller steuerpflichtigen Einkünfte bestimmt das gemeinsame zvE",
+            "Progressionseffekt: Zusätzliche Einkünfte werden mit dem persönlichen Grenzsteuersatz belastet",
+            "Ausgabe: Gesamte Einkommensteuer, Soli, Kirchensteuer und Nettoeinkommen über alle Quellen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Zu versteuerndes Grundeinkommen, Zu versteuernde Nebeneinnahmen, Status, Kirchensteuer, Einbehaltene Steuern und Soli, Vorauszahlung Steuern und Soli, Abrechnungszeitraum",
+            "Ergebnisse: Gesamteinkommen, Steuern, Soli, Kirchensteuer, Gesamteinkommen nach Steuer, Bilanz text, Bilanz, Grundeinkommen Nebeneinnahmen Steuern",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mehrwertsteuerrechner",
+      "filename": "mehrwertsteuerrechner.html",
+      "title": "Mehrwertsteuer einfach berechnen",
+      "category": "Steuern & Abgaben",
+      "summary": "Bidirektionale Umrechnung zwischen Nettobetrag, Umsatzsteuer (19 % / 7 % / frei) und Bruttobetrag.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steuersätze: Regelsteuersatz 19 %, ermäßigter Satz 7 % sowie beliebiger eigener Prozentsatz",
+            "Richtungen: Netto → Brutto, Brutto → Netto oder Berechnung direkt aus dem Steuerbetrag",
+            "Formeln: Brutto = Netto × (1 + Satz) | Netto = Brutto / (1 + Satz)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: MwSt-Satz, Fsatz, Nettobetrag, + Mehrwertsteuer, = Bruttobetrag",
+            "Ergebnisse: Ergebnis",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mieten-oder-kaufen",
+      "filename": "mieten-oder-kaufen.html",
+      "title": "Mieten oder kaufen, Rechner",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Langfristiger Vermögensvergleich zwischen Immobilienkauf (Kredit + Nebenkosten) und Mieten mit Geldanlage.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Käuferseite: Kaufpreis, Nebenkosten, Darlehenszins, Tilgung, Instandhaltung und Wertentwicklung",
+            "Mieterseite: Kaltmiete, jährliche Mietsteigerung und Rendite des alternativ angelegten Eigenkapitals",
+            "Ergebnis: Gegenüberstellung des Endvermögens nach Ablauf des Betrachtungszeitraums"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatliche Kaltmiete, Mieterhöhung, Intervall, Mietdauer, Monatlich frei verfügbar, Darlehenszinssatz, Tilgungssatz 1% +, Eigenkapital",
+            "Ergebnisse: Letzte Monatsmiete, Mietsumme, Übertrag Mietersparnis, Maximaler Immobilienpreis, + Nebenkosten (12%), Gesamtkosten, - Eigenkapital, = Darlehensbetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mietrechner",
+      "filename": "mietrechner.html",
+      "title": "Mietrechner, Langzeitbilanz",
+      "category": "Recht & Sonstiges",
+      "summary": "Langzeit-Mietkostenbilanz über mehrere Jahre unter Berücksichtigung jährlicher Mietsteigerungen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Parameter: Aktuelle Kaltmiete, jährliche Steigerungsrate (%) und Betrachtungsdauer",
+            "Ausgabe: Endmiete am Ende der Laufzeit und kumulierte Gesamtausgaben für Miete"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatliche Miete, Mieterhöhung, Mietintervall, Mietdauer",
+            "Ergebnisse: Letzte Monatsmiete, Gesamtmiete",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "mieten-oder-kaufen.html",
+          "label": "mieten oder kaufen"
+        },
+        {
+          "file": "hypothek.html",
+          "label": "Hypothekenrechner"
+        },
+        {
+          "file": "immobilienrechner.html",
+          "label": "Immobilienrechner"
+        },
+        {
+          "file": "rente schnell berechnen.html",
+          "label": "Rente"
+        }
+      ]
+    },
+    {
+      "id": "mindestlohnrechner",
+      "filename": "mindestlohnrechner.html",
+      "title": "Gesetzlicher Mindestlohn",
+      "category": "Gehalt & Arbeit",
+      "summary": "Monatsbrutto, Jahresgehalt und Stundenlohn auf Basis des gesetzlichen Mindestlohns.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Gesetzlicher Mindestlohn (2026): 13,90 € brutto pro Arbeitsstunde",
+            "Monatsformel: Stundenlohn × Wochenstunden × 13 / 3 (entspricht Faktor 4,333 Wochen/Monat)",
+            "Ausgabe: Monatliches und jährliches Brutto sowie Vergleich zur regulären Arbeitszeit"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Was wollen Sie berechnen?, Monatslohn, Stundenlohn, Arbeitszeit pro Woche, Beschäftigungszeitraum",
+            "Ergebnisse: Ihr Monatslohn, Ihr Stundenlohn, Abweichung vom Mindestlohn, Rentenerwartung (brutto), Basisdaten, Gesetzlicher Mindestlohn, Bemessungsgrenze der Rentenversicherung, Durchschnittseinkommen",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "minijob",
+      "filename": "minijob.html",
+      "title": "Minijob, Nebenjob",
+      "category": "Recht & Sonstiges",
+      "summary": "Abgaben für Arbeitgeber und Arbeitnehmer sowie Nettoauszahlung bei geringfügiger Beschäftigung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Verdienstgrenze (2026): Dynamisch an den Mindestlohn gekoppelt (603 €/Monat)",
+            "Arbeitnehmer: Steuer- und sozialversicherungsfrei; optionaler RV-Eigenanteil (3,6 %) mit Befreiungsmöglichkeit",
+            "Arbeitgeber-Pauschalen: 13 % KV, 15 % RV, 2 % Pauschsteuer plus Umlagen (Privathaushalt ermäßigt)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bruttolohn, € / Monat Beschäftigung",
+            "Ergebnisse: Arbeitnehmer Rentenversicherung, An rv, Nettolohn, Arbeitgeber Lohnkosten, Rentenversicherung, Ag rv, Krankenversicherung, Ag kv",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "muetterrente",
+      "filename": "muetterrente.html",
+      "title": "Mütterrente, Zusatzrente",
+      "category": "Rente & Vorsorge",
+      "summary": "Zusätzliche Rentenansprüche durch Kindererziehungszeiten für vor und ab 1992 geborene Kinder.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Entgeltpunkte: Bis zu 2,5 EP (vor 1992 geboren) bzw. 3,0 EP (ab 1992 geboren) je Kind",
+            "Bewertung: Multiplikation der zusätzlichen Entgeltpunkte mit dem aktuellen Rentenwert (2026: 42,52 €)",
+            "Ausgabe: Monatlicher Brutto-Zuschlag zur gesetzlichen Altersrente"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Kinder vor 1992 geboren, Kinder ab 1992 geboren",
+            "Ergebnisse: Rentenanspruch, Rahmendaten, Rentenwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "mutterschaftsgeld",
+      "filename": "mutterschaftsgeld.html",
+      "title": "Mutterschaftsgeld, steuerfrei",
+      "category": "Steuern & Abgaben",
+      "summary": "Höhe des Mutterschaftsgeldes von Krankenkasse und Arbeitgeber während der gesetzlichen Schutzfristen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Schutzfristen: 6 Wochen vor und 8 Wochen nach der Entbindung (12 Wochen bei Früh-/Mehrlingsgeburten)",
+            "Aufteilung: Bis zu 13 €/Tag von der GKV + Arbeitgeberzuschuss bis zum durchschnittlichen Netto der letzten 3 Monate",
+            "Steuer & SV: Steuer- und beitragsfrei; unterliegt dem Progressionsvorbehalt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatsnettolohn, Krankenversicherung",
+            "Ergebnisse: Netto bisher, Einmalige Zahlung BVA, Krankenkassenanteil, + Arbeitgeberzuschuss, = Mutterschaftsgeld",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        }
+      ]
+    },
+    {
+      "id": "nebenkosten",
+      "filename": "nebenkosten.html",
+      "title": "Nebenkosten Immobilienkauf",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Übersicht aller Kaufnebenkosten beim Erwerb einer Immobilie (Grunderwerbsteuer, Notar, Grundbuch, Makler).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Grunderwerbsteuer: 3,5 % bis 6,5 % je nach Bundesland",
+            "Notar & Grundbuch: Ca. 1,5 % bis 2,0 % des Kaufpreises",
+            "Maklerprovision: Gesetzliche Teilung (häufig je ca. 3,57 % inkl. MwSt. für Käufer und Verkäufer)",
+            "Ausgabe: Einzelposten, Summe der Kaufnebenkosten und Gesamtkaufpreis"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bundesland, Kaufpreis, Notarkosten, Grundbucheintrag, Maklerprovision",
+            "Ergebnisse: Nebenkosten, Kaufpreis, + Grunderwerbsteuer, Steuer, + Notarkosten, + Maklerprovision, = Summe",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "grunderwerbsteuer.html",
+          "label": "Grunderwerbsteuer"
+        },
+        {
+          "file": "grundbuch-notar-rechner.html",
+          "label": "Notarkostenrechner"
+        }
+      ]
+    },
+    {
+      "id": "niessbrauchrechner",
+      "filename": "niessbrauchrechner.html",
+      "title": "Immobilie, Nießbrauch, Schenkungssteuer",
+      "category": "Steuern & Abgaben",
+      "summary": "Kapitalwert eines lebenslangen Nießbrauchrechts zur Minderung der Schenkungsteuer bei Immobilienübertragung.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Prinzip: Eigentumsübertragung unter Vorbehalt der laufenden Nutzungen/Mieteinnahmen (Nießbrauch)",
+            "Bewertung: Jahreswert der Nutzung × alters- und geschlechtsabhängiger Kapitalisierungsfaktor (BMF-Tabelle)",
+            "Steuervorteil: Kapitalwert mindert die steuerpflichtige Bemessungsgrundlage der Schenkung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Alter Geschlecht, Geschlecht, Immobilienwert, Ortsübliche Kaltmiete",
+            "Ergebnisse: Statistische (Rest)Lebenserwartung, Jahresmiete, x Barwert (Multiplikator), = Kapitalwert des Nießbrauchs, Steuerlich relevanter Immobilienwert, Notar Gebühr, Pauschale, Mehrwertsteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "erbschaftsteuer.html",
+          "label": "Schenkungssteuer"
+        }
+      ]
+    },
+    {
+      "id": "pendlerpauschale",
+      "filename": "pendlerpauschale.html",
+      "title": "Pendlerpauschale, Kilometergeld",
+      "category": "Steuern & Abgaben",
+      "summary": "Steuerlich absetzbare Entfernungspauschale für Fahrten zwischen Wohnung und erster Tätigkeitsstätte.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Satz (2026): 0,38 € pro vollem Entfernungskilometer (einfache Wegstrecke)",
+            "Verkehrsmittelunabhängig: Gilt für Pkw, ÖPNV, Fahrrad und Fußweg (Höchstbetrag 4.500 € ohne eigenen Pkw)",
+            "Wirkung: Werbungskostenabzug erst steuerwirksam oberhalb des Arbeitnehmer-Pauschbetrags (1.230 €)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Arbeitsweg, Arbeitstage",
+            "Ergebnisse: Pendlerpauschale, Rahmendaten Pendlerpauschale, pro Kilometer Werbungskostenpauschale",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "pensionsrechner",
+      "filename": "pensionsrechner.html",
+      "title": "Pensionsrechner, Besoldungsgruppen A und B",
+      "category": "Rente & Vorsorge",
+      "summary": "Voraussichtliche Beamtenpension nach ruhegehaltfähigen Dienstjahren, Besoldungsgruppe und Abschlägen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Ruhegehaltssatz: 1,79375 % pro Dienstjahr, gedeckelt auf maximal 71,75 % (nach 40 Dienstjahren)",
+            "Abschläge: 0,3 % pro Monat vorzeitigen Ruhestands (3,6 %/Jahr, max. 14,4 % bzw. 10,8 % bei Dienstunfähigkeit)",
+            "Ausgabe: Brutto- und Nettopension nach Lohnsteuer, Soli und Kirchensteuer"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Berechnungsbasis, Besoldungsgruppe Stufe, Stufe, Besoldungsgruppe, Stellen- und Amtszulage, Geburtsjahr, Familienstand, Beginn der ruhegehaltfähigen Dienstzeit",
+            "Ergebnisse: Regelaltersgrenze, Grundgehalt, Ruhegehalt, brutto, neben dem Ruhegehalt gezahlt!, Stellen- und Amtszulage, Ruhegehaltfähige Dienstzeit, Zurechnungszeit, Ruhegehaltfähige Dienstbezüge",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner_beamte.html",
+          "label": "Besoldungsrechner"
+        },
+        {
+          "file": "altersteilzeit_beamte.html",
+          "label": "Altersteilzeit"
+        }
+      ]
+    },
+    {
+      "id": "pfaendungsrechner",
+      "filename": "pfaendungsrechner.html",
+      "title": "Pfändungsrechner",
+      "category": "Familie & Soziales",
+      "summary": "Pfändbarer Anteil des Arbeitseinkommens nach aktueller Pfändungstabelle (§ 850c ZPO).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Pfändungsfreigrenze: Gesetzlicher Grundfreibetrag für Alleinstehende steigt mit jeder unterhaltsberechtigten Person",
+            "Staffelung: Oberhalb der Freigrenze bleibt ein Anteil unpfändbar; oberhalb der Obergrenze voll pfändbar",
+            "Ausgabe: Pfändbarer Betrag und verbleibendes unpfändbares Nettoeinkommen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Monatliches Nettoeinkommen, Unterhaltsberechtigte Personen",
+            "Ergebnisse: Freibetrag, Anteilig unpfändbar, Unpfändbares Einkommen, Pfändbarer Anteil, Bereinigtes Nettoeinkommen, Pfändbar (vollständig), = Pfändungsbasis, Pfändbar (anteilig)",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "pflegegeld",
+      "filename": "pflegegeld.html",
+      "title": "Pflegegeldrechner",
+      "category": "Familie & Soziales",
+      "summary": "Leistungen der sozialen Pflegeversicherung nach Pflegegrad (Pflegegeld, Pflegesachleistung, Kombinationsleistung).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Pflegegrade 1–5: Einstufung nach 6 Begutachtungsmodulen (Mobilität, Kognition, Selbstversorgung u. a.)",
+            "Pflegegeld (häusliche Pflege durch Angehörige): Gestaffelt von Pflegegrad 2 bis Pflegegrad 5",
+            "Kombinationsleistung: Anteilige Verrechnung von ambulantem Pflegedienst und verbleibendem Pflegegeld"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Pflegebedürftigkeit, Rechnungsbetrag ambulanter Pflegedienst, Anspruch",
+            "Ergebnisse: Ihr Pflegegeldanspruch, Anspruch teilstationäre Pflege, Anspruch vollstationäre Pflege, Ambulanter Pflegedienst, Sachleistungsverbrauch des Pflegedienstes, Maximales Pflegegeld bei Eigenleistung, Pflegegeldkürzung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "progressionsrechner",
+      "filename": "progressionsrechner.html",
+      "title": "Progressionsrechner, Steuermehrbelastung berechnen",
+      "category": "Steuern & Abgaben",
+      "summary": "Zusätzliche Einkommensteuer durch steuerfreie Lohnersatzleistungen im Progressionsvorbehalt (§ 32b EStG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Betroffene Leistungen: ALG I, Kurzarbeitergeld, Kranken-, Eltern-, Mutterschafts- und Übergangsgeld",
+            "Mechanismus: Leistungen bleiben selbst steuerfrei, erhöhen aber den Steuersatz auf das reguläre zvE",
+            "Ausgabe: Besonderer Steuersatz, reguläre Steuer und resultierende Steuermehrbelastung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Steuerjahr, Jährliche Lohnersatzleistung, Zu versteuerndes Jahreseinkommen, Kirchensteuer",
+            "Ergebnisse: Steuermehrbelastung, Jahreseinkommen+ Lohnersatzleistung (fiktiv), Einkommensteuer auf fiktives Einkommen, Progressionssteuersatz",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "renditerechner",
+      "filename": "renditerechner.html",
+      "title": "Renditerechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Jährliche Effektivrendite (CAGR) einer Geldanlage aus Startkapital, Endkapital und Laufzeit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Formel: Rendite p. a. = (Endkapital / Startkapital)^(1 / Jahre) - 1",
+            "Einsatz: Vergleich von Aktien, ETFs, Immobilien oder Festgeld über beliebige Zeiträume",
+            "Ausgabe: Jährliche Durchschnittsrendite in Prozent sowie absoluter Wertzuwachs"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Endvermögen, Startkapital, Monatliche Sparrate, Anlagedauer",
+            "Ergebnisse: Einzahlungen, Ertrag, Rendite",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rente-steuer",
+      "filename": "rente-steuer.html",
+      "title": "Rente, Einkommensteuer?",
+      "category": "Steuern & Abgaben",
+      "summary": "Schnellprüfung, ob und in welcher Höhe auf eine gesetzliche Rente Einkommensteuer anfällt.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Steueranteil: Abhängig vom Jahr des Rentenbeginns (dauerhaft festgeschriebener persönlicher Rentenfreibetrag)",
+            "Grundfreibetrag (2026): 12.348 € (Single) bzw. 24.696 € (Ehepaar)",
+            "Abzüge: Beiträge zur KVdR und Pflegeversicherung mindern das zu versteuernde Einkommen"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Familienstand, Verrentung im Jahr, Aktuelle Bruttorente, Partner: Verrentung im Jahr, Partner: Aktuelle Bruttorente, Einkünfte aus Vermietung, Einkünfte aus Nebentätigkeit, Ihr Geburtsjahr",
+            "Ergebnisse: (Jahreswerte) Zu zahlende Einkommensteuer, Bruttorente(n), + Weitere Einnahmen, - Rentenfreibetrag, - Altersentlastungsbetrag, - Vorsorgeaufwendungen, - Werbungskostenpauschale, - Sonderausgabenpauschbetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "witwenrente.html",
+          "label": "Witwenrente"
+        },
+        {
+          "file": "rentenbesteuerung.html",
+          "label": "Rentenbesteuerung"
+        }
+      ]
+    },
+    {
+      "id": "rente_mit_63",
+      "filename": "rente_mit_63.html",
+      "title": "Rente mit 63, Abschlag",
+      "category": "Rente & Vorsorge",
+      "summary": "Regelaltersgrenze, frühestmöglicher Rentenbeginn und Abschlag bei vorzeitigem Ruhestand nach Geburtsjahr.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Langjährig Versicherte (35 Jahre): Vorzeitiger Beginn ab 63 Jahren mit 0,3 % Abschlag pro Monat (max. 14,4 %)",
+            "Besonders langjährig Versicherte (45 Jahre): Abschlagsfreie Rente je nach Geburtsjahrgang (schrittweise bis 65)",
+            "Ausgabe: Individuelles Renteneintrittsalter und konkrete Abschlagstabelle (63–66 Jahre)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Geburtsjahr",
+            "Ergebnisse: Regelaltersrente, Abschlagfreie Rente, Abschlag Rente mit 63, Abschlag Rente mit 64, Abschlag Rente mit 65, Abschlag Rente mit 66",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rentenausgleich",
+      "filename": "rentenausgleich.html",
+      "title": "Ausgleichszahlung Rente",
+      "category": "Rente & Vorsorge",
+      "summary": "Ausgleichszahlung (§ 187a SGB VI) zum Ausgleich von Rentenabschlägen bei vorzeitigem Rentenbeginn.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Voraussetzung: Versicherte ab dem 50. Lebensjahr mit geplanter vorzeitiger Altersrente",
+            "Berechnung: Ausgleichsbetrag richtet sich nach fehlenden Entgeltpunkten und aktuellem Beitragssatz/Durchschnittsentgelt",
+            "Steuervorteil: Zahlungen als Altersvorsorgeaufwendungen (Sonderausgaben) steuerlich absetzbar"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Vorgezogener Rentenbeginn, Rentenerwartung zu diesem Zeitpunkt, Jahresbruttoeinkommen, Status",
+            "Ergebnisse: Rentenabschlag, Rentenverlust (monatlich), Sozialabgaben (11,2%), Realverlust (monatlich), RV-Ausgleichszahlung, Rahmendaten, Jahresdurchschnittseinkommen, Rentenwert",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "entnahmeplan.html",
+          "label": "Entnahmeplanrechner"
+        }
+      ]
+    },
+    {
+      "id": "rentenbesteuerung",
+      "filename": "rentenbesteuerung.html",
+      "title": "Rentenrechner, Rentenbesteuerung",
+      "category": "Steuern & Abgaben",
+      "summary": "Detailberechnung der Einkommensteuer für Rentner mit gesetzlicher Rente, Betriebs-, Riester-, Basis- und Privatrente.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Rentenarten: Unterschiedliche Besteuerung (Kohortenanteil, volle Nachgelagerung, Ertragsanteil)",
+            "Werbungskosten & Sonderausgaben: Berücksichtigung von KV/PV-Beiträgen und Altersentlastungsbetrag",
+            "Ausgabe: Zu versteuerndes Einkommen, Einkommensteuer, Soli, Kirchensteuer und Nettorente"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Jahr, Erwerbsminderungsrente, Witwenrente heute verwitwet seit, Wjahr, Betriebsrente Versorgungsfreibetrag, Direkt, VBL Betriebsrente Ertragsanteil, Ertrag2",
+            "Ergebnisse: Bruttorente(n), Einkommensteuern, Solidaritätszuschlag, Kirchensteuer, KV-Beitrag Alters- u. Witwenrente, KV-Beitrag sonstige Renten, PKV-Beitrag, Pflegeversicherung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "einkommensteuer.html",
+          "label": "Einkommensteuerrecher"
+        },
+        {
+          "file": "rente-steuer.html",
+          "label": "einfacher Rechner"
+        },
+        {
+          "file": "flexirente.html",
+          "label": "Rechner"
+        }
+      ]
+    },
+    {
+      "id": "rentenrechner",
+      "filename": "rentenrechner.html",
+      "title": "Rentenrechner, Rentenerwartung, Rentenlücke",
+      "category": "Rente & Vorsorge",
+      "summary": "Prognose der künftigen gesetzlichen Altersrente, Rentenlücke und Kaufkraft unter Berücksichtigung der Inflation.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Rentenformel: Monatsrente = Entgeltpunkte × Zugangsfaktor × Rentenartfaktor × aktueller Rentenwert",
+            "Rentenlücke: Differenz zwischen letztem Nettoeinkommen und erwarteter Nettorente",
+            "Realwert: Optionale Einrechnung von Rentensteigerung und Inflation bis zum Ruhestand"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Geburtsjahr, Aktuelles Bruttomonatseinkommen, Bisher erworbene Rentenpunkte, Jährliche Gehaltssteigerung, Jährliche Inflationsrate, Jährliche Rentenanpassung",
+            "Ergebnisse: Bruttorentenerwartung, Gegenwartswert, Verrentungsjahr, Bruttomonatseinkommen, Prognose Rentenpunkte, Prognose Rentenwert, Rahmendaten, Bemessungsgrenze Rentenversicherung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "aktuellen Nettoeinkommen"
+        }
+      ]
+    },
+    {
+      "id": "rentenverlust",
+      "filename": "rentenverlust.html",
+      "title": "Vorzeitige Rente, Verluste",
+      "category": "Rente & Vorsorge",
+      "summary": "Finanzielle Auswirkung eines vorzeitigen Renteneintritts (Abschlag + fehlende Beitragsjahre).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Doppelter Effekt: Lebenslanger Abschlag (0,3 %/Monat) plus entfallende künftige Entgeltpunkte",
+            "Break-Even: Vergleich der früher bezogenen Rentenzahlungen gegen die lebenslang geringere Monatsrente",
+            "Ausgabe: Monatliche Minderung, Gesamtdifferenz und Vergleichsalter"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Geburtsdaten, Gjahr, Aktuelles Monatsgehalt (brutto), Rentenanwartschaft aktuell",
+            "Ergebnisse: Vorzeitig, Rmonat, Rente67, Verlust durch fehlende Einzahlungen, Zwischensumme, Abschlag, Verlust2, Vmonat",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "teilrente.html",
+          "label": "Teilrente"
+        }
+      ]
+    },
+    {
+      "id": "riesterrechner",
+      "filename": "riesterrechner.html",
+      "title": "Riesterrechner",
+      "category": "Rente & Vorsorge",
+      "summary": "Zulagen, Eigenbeitrag und Steuervorteil eines Riester-Altersvorsorgevertrags.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Mindesteigenbeitrag: 4 % des Vorjahresbruttos abzgl. Zulagen (Sockelbetrag 60 €/Jahr, max. 2.100 € gefördert)",
+            "Zulagen: 175 € Grundzulage + 185 € (vor 2008) bzw. 300 € (ab 2008) pro kindergeldberechtigtem Kind",
+            "Steuerwirkung: Zusätzliche Steuerersparnis via Sonderausgabenabzug (Günstigerprüfung über Zulage hinaus)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Steuerklasse, Kinder (Geburt), SelectKind2008, Berechnung für, Monatlicher Eigenanteil",
+            "Ergebnisse: Monatlicher Eigenbeitrag (gerundet), Riester-Grundzulage, Riester-Kinderzulage, Zulagenausschöpfung, Anlagebetrag, Eigenanteil, Steuerentlastung, - Riesterzulagen",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "rueruprechner",
+      "filename": "rueruprechner.html",
+      "title": "Rüruprechner, Sonderausgabenabzug",
+      "category": "Rente & Vorsorge",
+      "summary": "Steuerersparnis durch Sonderausgabenabzug von Beiträgen in eine Basisrente (Rürup-Rente).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Absetzbarkeit: 100 % der Beiträge im Rahmen des jährlichen Höchstbetrags für Altersvorsorgeaufwendungen",
+            "Zielgruppe: Insbesondere Selbstständige, Freiberufler und gut verdienende Angestellte",
+            "Auszahlung: Lebenslange Leibrente mit nachgelagerter Besteuerung (kein Kapitalwahlrecht, nicht vererbbar ohne Zusatz)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Zu versteuerndes Einkommen, Jahresbeitrag Rürup, Ehegattensplitting",
+            "Ergebnisse: Einkommensteuer ohne Rürup, Sonderausgaben (Rürup), Einkommensteuer mit Rürup, Steuerersparnis, Rahmendaten, Abzugsfähiger Höchstbetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "scheidungskosten",
+      "filename": "scheidungskosten.html",
+      "title": "Scheidungskosten-Rechner",
+      "category": "Familie & Soziales",
+      "summary": "Geschätzte Gerichts- und Anwaltskosten einer Ehescheidung nach Verfahrenswert (RVG / FamGKG).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Verfahrenswert: Dreifaches gemeinsames Monatsnetto der Ehegatten zzgl. ggf. anrechenbarem Vermögen",
+            "Versorgungsausgleich: Erhöht den Verfahrenswert pro auszugleichendem Rentenanrecht (mind. 1.000 €)",
+            "Kostenersparnis: Bei einvernehmlicher Scheidung genügt ein gemeinsamer Anwalt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Eigenes Nettoeinkommen, Nettoeinkommen des Ehegatten, Anrechenbares Vermögen, Gemeinsame Kinder, Anzahl der Altersversorgungen",
+            "Ergebnisse: Verfahrenswert, Anwaltskosten, Gerichtskosten, Scheidungskosten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "unterhaltsrechner.html",
+          "label": "Ehegattenunterhalt"
+        }
+      ]
+    },
+    {
+      "id": "solarrechner",
+      "filename": "solarrechner.html",
+      "title": "Solarrechner, Photovoltaikanlage, Amortisation",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Stromertrag, Eigenverbrauch, Einspeisevergütung und Amortisationsdauer einer Photovoltaikanlage.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Ertrag: Abhängig von Anlagenleistung (kWp), Ausrichtung/Sonnenstunden und Standort",
+            "Wirtschaftlichkeit: Hoher Eigenverbrauch ersetzt teuren Netzstrom; Überschuss erhält Einspeisevergütung (EEG)",
+            "Ausgabe: Jahresertrag (kWh), jährliche Ersparnis, Einspeiseerlös und Amortisationszeit in Jahren"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Dach oder Balkon?, Kosten mit Speicher, Anzahl der Solarmodule, Abmessung der Solarmodule, Betriebskosten (Wartung, Zählermiete), Neigungswinkel, Ausrichtung, Eigenverbrauch der Leistung",
+            "Ergebnisse: Nennleistung der Anlage, Jahresleistung, Erstellungskosten (geschätzt), Wirtschaftlichkeit der Solaranlage Ertrag, - Betriebskosten, Ersparnis, - Zinsverluste, Amortisierung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "solirechner",
+      "filename": "solirechner.html",
+      "title": "Soli-Rechner",
+      "category": "Steuern & Abgaben",
+      "summary": "Berechnung des Solidaritätszuschlags auf die Einkommensteuer unter Berücksichtigung der Freigrenze und Milderungszone.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Freigrenze (2026): Kein Soli bis 20.350 € ESt (Grundtarif) bzw. 40.700 € ESt (Splittingtarif)",
+            "Milderungszone: Sanfter Anstieg (11,9 % der Überschreitung) bis zum vollen Satz von 5,5 %",
+            "Hinweis: Für Kapitalerträge (Abgeltungsteuer) fällt der Soli unabhängig von dieser Freigrenze an"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Steuerjahr, Zu versteuerndes Jahreseinkommen, Steuerveranlagung",
+            "Ergebnisse: Einkommensteuer, Solidaritätszuschlag, Rahmendaten, Grundfreibetrag, Freibetrag Soli",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "sparratenrechner",
+      "filename": "sparratenrechner.html",
+      "title": "Zielsparen, Sparraten",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Erforderliche monatliche Sparrate zum Erreichen eines festgelegten Kapitalziels.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Parameter: Zielkapital, optionales Startkapital, erwarteter Jahreszins und Ansparzeitraum",
+            "Zinseszins: Berücksichtigt laufende Verzinsung aller Einzahlungen",
+            "Ausgabe: Monatliche Sparrate, Summe eigener Einzahlungen und Zinsanteil"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Sparziel, Startkapital, Spardauer, Zinssatz",
+            "Ergebnisse: Monatliche Sparrate, Summe Sparraten, Rendite",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "sparrechner",
+      "filename": "sparrechner.html",
+      "title": "Sparrechner, ETF-Sparplan",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Endkapital, Einzahlungen und Zinsertrag eines regelmäßigen Sparplans (z. B. Tagesgeld oder ETF-Sparplan).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Parameter: Anfangskapital, monatliche Sparrate, erwartete Rendite/Zins, Laufzeit und ggf. Steuern",
+            "Steueroption: Optionale Berücksichtigung von Abgeltungsteuer und Sparerpauschbetrag",
+            "Ausgabe: Endvermögen, eigene Einzahlungen, Zinsgewinn und Steuerabzug"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Einmalanlage, Sparrate, € / Monat Jährliche Wertentwicklung, Laufzeit, Zeitraum-Einheit, Asteuer, Freibetrag",
+            "Ergebnisse: Gesamte Einzahlung, Gesamtrendite, abzüglich Steuern, Gesamtsparbetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "abgeltungssteuer.html",
+          "label": "Abgeltungsteuer"
+        },
+        {
+          "file": "entnahmeplan.html",
+          "label": "Entnahmeplan"
+        }
+      ]
+    },
+    {
+      "id": "steuer",
+      "filename": "steuer.html",
+      "title": "Steuerrechner, Einkommensteuer",
+      "category": "Steuern & Abgaben",
+      "summary": "Umfassender Einkommensteuerrechner für die jährliche Steuererklärung inkl. Werbungskosten, Sonderausgaben und Kindern.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Veranlagung: Einzel- und Zusammenveranlagung (Splitting) mit allen Einkunftsarten",
+            "Abzüge: Werbungskosten, Sonderausgaben, Vorsorgeaufwendungen, außergewöhnliche Belastungen und Handwerkerbonus",
+            "Familie: Automatische Günstigerprüfung Kindergeld vs. Kinderfreibetrag sowie Betreuungskosten",
+            "Ergebnis: Festzusetzende Steuer, bereits gezahlte Lohnsteuer und erwartete Erstattung bzw. Nachzahlung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: löschen Status, Kinder, Kirchensteuer, Steuerzahler Ehepartner Jahresbruttoeinkommen, Brutto2, Lohnersatzleistungen Info, Lohnersatz2, Jahresbruttorente (Pension)",
+            "Ergebnisse: Steuerergebnis, Einkünfte, - Kinderfreibetrag, - Werbungskosten, - Rentenfreibetrag, - Versorgungsfreibetrag, - Altersentlastung, - Entlastungsbetrag Alleinerziehende",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "einkommensteuer.html",
+          "label": "Einkommensteuerrechner"
+        },
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        },
+        {
+          "file": "rentenbesteuerung.html",
+          "label": "Rechner zur Rentenbesteuerung"
+        },
+        {
+          "file": "haushaltsnahe_dienstleistung.html",
+          "label": "Rechner zum Steuerbonus"
+        }
+      ]
+    },
+    {
+      "id": "steuerklassenrechner",
+      "filename": "steuerklassenrechner.html",
+      "title": "Steuerklassenrechner",
+      "category": "Steuern & Abgaben",
+      "summary": "Optimale Steuerklassenkombination für Ehepaare (IV/IV, III/V oder IV/IV mit Faktor) im Monatsvergleich.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Kombinationen: Vergleich von IV/IV, III/V und Faktorverfahren anhand beider Bruttogehälter",
+            "Jahressteuer: Die endgültige Jahres-Einkommensteuer ist bei allen Kombinationen identisch – nur der monatliche Abzug variiert",
+            "Pflichtveranlagung: Bei Kombination III/V besteht grundsätzlich Pflicht zur Abgabe einer Steuererklärung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ehepartner 1 Ehepartner 2 Jahresbrutto, Brutto 2, Kinder, Kindfrei 2",
+            "Ergebnisse: Ehepartner 1 Ehepartner 2, Steuer5 2, Summe, Erstattung / Nachzahlung (negativ), Steuer3 2, Steuer4 2, Steuerklasse IV - IV mit Faktor, Steuer4 2f",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "stromkostenrechner",
+      "filename": "stromkostenrechner.html",
+      "title": "Stromkostenrechner, Vergleich, Sparpotenzial?",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Stromverbrauch (kWh) und Betriebskosten elektrischer Geräte pro Tag, Monat und Jahr.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Formel: Verbrauch (kWh) = Leistung (Watt) × Betriebsstunden / 1.000",
+            "Kosten: Verbrauch (kWh) × Strompreis (Cent/kWh) / 100",
+            "Nutzen: Direkte Bewertung von Dauerverbrauchern, Standby-Geräten oder Einsparpotenzial bei Gerätetausch"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Leistung, W Tägliche Betriebsstunden, Nutzung pro Woche, Strompreis",
+            "Ergebnisse: Monatsverbrauch, Kosten, Jahresverbrauch",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "solarrechner.html",
+          "label": "Solarrechner"
+        }
+      ]
+    },
+    {
+      "id": "stundenlohnrechner",
+      "filename": "stundenlohnrechner.html",
+      "title": "Stundenlohnrechner",
+      "category": "Gehalt & Arbeit",
+      "summary": "Umrechnung zwischen Brutto-Monatsgehalt, Wochenarbeitszeit und effektivem Stundenlohn.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Berechnungsformel: Monatsstunden = Wochenstunden × 13 / 3 (ca. 4,333 Wochen pro Monat)",
+            "Stundenlohn: Monatsbrutto geteilt durch monatliche Arbeitsstunden",
+            "Einsatz: Vergleich von Stellenangeboten mit unterschiedlicher Wochenarbeitszeit und Mindestlohnprüfung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Was wollen Sie berechnen?, Ihr Bruttogehalt, Wmj, Ihr Stundenlohn, Arbeitszeit",
+            "Ergebnisse: Stundenlohn, Monatsgehalt, Jahresgehalt",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "tagesgeldrechner",
+      "filename": "tagesgeldrechner.html",
+      "title": "Tagesgeldrechner",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Zinsertrag einer kurz- bis mittelfristigen Tagesgeldanlage nach Anlagedauer in Tagen.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Zinsberechnung: Tagesgenaue Verzinsung (deutsche Methode 30/360 bzw. kalendertäglich)",
+            "Eigenschaften: Tägliche Verfügbarkeit, variabler Zinssatz und gesetzliche Einlagensicherung bis 100.000 €",
+            "Ausgabe: Zinsertrag, ggf. Abgeltungsteuer und Endbetrag"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anlagekapital, Zinssatz, Anlagedauer, Zinsberechnungsmethode",
+            "Ergebnisse: Zinsertrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "teilrente",
+      "filename": "teilrente.html",
+      "title": "Teilrente, Abschlag",
+      "category": "Rente & Vorsorge",
+      "summary": "Flexible Kombination aus vorgezogener Teilrente (10 % bis 99,99 %) und Weiterarbeit im Übergang zum Ruhestand.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Flexibilität: Frei wählbarer Teilrentenanteil (z. B. 30 %, 50 % oder 99,99 %)",
+            "Abschläge: Fallen nur auf den tatsächlich vorzeitig in Anspruch genommenen Rentenanteil an",
+            "Zusatzvorteil: Weitere Pflichtbeiträge erhöhen die spätere Vollrente (Flexirentengesetz)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Aktuelles Monatsgehalt (brutto), Rentenbescheid vor Teilverrentung, Zeit bis zur Verrentung, Teilrente - Rentenanteil, Teilrentenzeit",
+            "Ergebnisse: Vollrente, Rente nach Teilrentenzeit, Teilrente ohne Abschlag, - Abschlag, Abschlag, Teilrente, Die Ergebnisse sind gerundet! Rentenpunkte, Rente pro Jahr",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "teilzeitrechner",
+      "filename": "teilzeitrechner.html",
+      "title": "Teilzeitrechner, Brutto, Netto",
+      "category": "Gehalt & Arbeit",
+      "summary": "Direkter Vergleich von Vollzeit- und Teilzeit-Nettogehalt bei reduzierter Wochenarbeitszeit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Progressionseffekt: Das Teilzeit-Netto sinkt prozentual geringer als die Arbeitszeitreduktion",
+            "Parameter: Vollzeit-Brutto, Vollzeit- und Teilzeit-Stunden, Steuerklasse und Sozialabgaben",
+            "Ausgabe: Gegenüberstellung von Vollzeit-Netto, Teilzeit-Netto und Netto-Differenz"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Ihre Eingabe Bruttomonatsgehalt, Steuerklasse, Kinder, Bundesland, KV-Zusatzbeitrag, Wochenarbeitszeit Vollzeit, Wochenarbeitszeit Teilzeit",
+            "Ergebnisse: Vollzeit Teilzeit Bruttomonatsgehalt, Lohn1, Lohnsteuer, Lohnst2, Solidaritätszuschlag, Soli2, Kirchensteuer, Kirchensteuer2",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Gehaltsrechner"
+        }
+      ]
+    },
+    {
+      "id": "testament-notar-rechner",
+      "filename": "testament-notar-rechner.html",
+      "title": "Testamentkosten, Notar- und Gerichtskosten berechnen",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Notar- und Gerichtskosten für ein notarielles Einzeltestament, gemeinschaftliches Testament oder einen Erbvertrag.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Gebührensatz (GNotKG): 1,0-Gebühr für Einzeltestament, 2,0-Gebühr für gemeinschaftliches Testament / Erbvertrag",
+            "Bemessungswert: Reinvermögen des Erblassers zum Zeitpunkt der Beurkundung",
+            "Praxisvorteil: Ersetzt im Erbfall regelmäßig den kostenpflichtigen Erbschein"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Vermögenswert, Schulden, Beurkundung",
+            "Ergebnisse: Gesamtkosten, Geschäftswert, Gebühren, Auslagen und Sicherung, Mehrwertsteuer",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "uebergangsgeldrechner",
+      "filename": "uebergangsgeldrechner.html",
+      "title": "Übergangsgeld",
+      "category": "Gehalt & Arbeit",
+      "summary": "Höhe des Übergangsgeldes während medizinischer oder beruflicher Rehabilitation (DRV / Unfallversicherung).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Leistungssatz: 68 % des letzten Nettoentgelts (75 % mit Kind oder pflegebedürftigem Angehörigen)",
+            "Träger: In der Regel Deutsche Rentenversicherung oder gesetzliche Unfallversicherung",
+            "Steuer: Steuerfrei, unterliegt jedoch dem Progressionsvorbehalt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Regelmäßiges Bruttoeinkommen, Nettoeinkommen",
+            "Ergebnisse: Übergangsgeld pro Tag (netto), Übergangsgeld pro Monat (netto), pro Tag Kumuliertes Bruttoeinkommen, T kumb, Kumuliertes Nettoeinkommen, T kumn, Übergangsgeld (brutto), Tb ue",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "umschuldungsrechner",
+      "filename": "umschuldungsrechner.html",
+      "title": "Umschuldung von Ratenkrediten",
+      "category": "Kredite & Finanzierung",
+      "summary": "Zinsersparnis und neue Monatsrate bei Ablösung eines bestehenden Ratenkredits durch einen günstigeren Kredit.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Vorfälligkeitsentschädigung: Bei Ratenkrediten gesetzlich gedeckelt auf max. 1 % (unter 12 Mon. Restlaufzeit max. 0,5 %)",
+            "Vergleich: Restkosten Altkredit gegen Gesamtkosten Neukredit inkl. eventueller Ablösegebühr",
+            "Ausgabe: Netto-Zinsersparnis und neue monatliche Belastung"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Nettokreditbetrag, Kreditlaufzeit, Zinssatz, Umschuldung nach, Zinssatz nach Umschuldung",
+            "Ergebnisse: Neuer Darlehnensbetrag, Laufzeit, Ersparnis, Monatliche Rate vor Umschuldung, Aufwand, mit Umschuldung Rest bei Umschuldung, Monatliche Rate, Gesamtaufwand",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "verletztengeldrechner",
+      "filename": "verletztengeldrechner.html",
+      "title": "Verletztengeld, Leistung bei Arbeitsunfähigkeit",
+      "category": "Gehalt & Arbeit",
+      "summary": "Höhe des Verletztengeldes der gesetzlichen Unfallversicherung nach Arbeits- oder Wegeunfall.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Höhe: 80 % des Regelentgelts, begrenzt auf das regelmäßige Nettoarbeitsentgelt",
+            "Abzüge: Arbeitnehmeranteile zu Renten- und Arbeitslosenversicherung (KV/PV beitragsfrei)",
+            "Beginn: Nach Ende der 6-wöchigen Entgeltfortzahlung durch den Arbeitgeber"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Regelmäßiges Bruttoeinkommen, Nettoeinkommen",
+            "Ergebnisse: Verletztengeld pro Tag (netto), Verletztengeld pro Monat (netto), pro Tag Kumuliertes Bruttoeinkommen, T kumb, Kumuliertes Nettoeinkommen, T kumn, Verletztengeld (brutto), T be",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "progressionsrechner.html",
+          "label": "Progressionsvorbehalt"
+        }
+      ]
+    },
+    {
+      "id": "vermietungsrechner",
+      "filename": "vermietungsrechner.html",
+      "title": "Vermietungsrechner, Immobilie",
+      "category": "Wohnen, Auto & Energie",
+      "summary": "Steuerliche Überschussrechnung und Nach-Steuer-Cashflow einer vermieteten Immobilie.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Einnahmen & Werbungskosten: Kaltmiete abzgl. Schuldzinsen, AfA (i. d. R. 2 % / 3 %) und laufender Kosten",
+            "Steuereffekt: Positive Überschüsse erhöhen das zvE; steuerliche Verluste mindern die übrige Einkommensteuer",
+            "Veräußerung: Privater Verkauf nach 10 Jahren Haltedauer grundsätzlich steuerfrei (§ 23 EStG)"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: löschen Haus- oder Wohnungskosten, Grundstückskosten, Herstellungskosten, Anschaffungskosten, Eigenkapital, Darlehen Zinssatz, Darlehen Tilgungssatz, Kaltmiete",
+            "Ergebnisse: Kosten 10, Objektkosten, Darlehen, Einnahmen, Ausgaben Jahresmieteinnahmen, Kreditkosten, Werbungskosten, Ea text, Ea",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "waermepumpe",
+      "filename": "waermepumpe.html",
+      "title": "Wärmepumpe, lohnt sich der Umstieg?",
+      "category": "Gehalt & Arbeit",
+      "summary": "Heizkostenvergleich zwischen Gas-/Ölheizung und Wärmepumpe inkl. JAZ, Förderung und Amortisation.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Jahresarbeitszahl (JAZ): Verhältnis aus erzeugter Wärmeenergie zu eingesetztem Strom (typ. 3,0–4,5)",
+            "Förderung (BEG): Staatliche Zuschüsse bis 70 % der förderfähigen Kosten (gedeckelter Höchstbetrag)",
+            "Kennzahlen: Jährliche Heizkosten alt vs. neu, Netto-Investition, Jahresersparnis und Amortisationsdauer"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Gaspreis Strompreis, Ct / kWh, Ct / kWh Bisheriger Jahresverbrauch Gas, Jahresarbeitszahl, Kosten Förderung, Wp foerderung, Kosten nach Förderung, Finanzierung mit Anlagekapital",
+            "Ergebnisse: Gasheizung Jahresverbrauch Gas, Jahreskosten Gas, Wärmepumpe Projektkosten, Jahresverbrauch Strom, Jahreskosten Strom, Ersparnis / Verlust, - Zinsverluste, Amortisation",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "klimahysterie.html",
+          "label": "Sonderthema"
+        }
+      ]
+    },
+    {
+      "id": "witwenrente",
+      "filename": "witwenrente.html",
+      "title": "Witwenrente - Deutsche Rentenversicherung",
+      "category": "Rente & Vorsorge",
+      "summary": "Höhe der großen und kleinen Witwen-/Witwerrente inkl. Einkommensanrechnung oberhalb des Freibetrags.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Rentenart: Große Witwenrente (55 % bzw. 60 % bei Altrecht vor 2002) vs. kleine Witwenrente (25 %, max. 24 Mon.)",
+            "Einkommensanrechnung: Eigenes Nettoeinkommen oberhalb des dynamischen Freibetrags wird zu 40 % angerechnet",
+            "Sterbevierteljahr: In den ersten 3 Monaten wird die volle Rente des Verstorbenen ausgezahlt"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Rentenanspruch des Verstorbenen, Waisenberechtigte Kinder, Altersrente, Betriebsrente",
+            "Ergebnisse: Witwenrente vor der Anrechnung, - anzurechnendes Einkommen, Witwenrente, Pauschalnetto des Hinterbliebenen, - Summe aller Freibeträge, = Relevantes Einkommen, V netto frei, Rahmendaten",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "zeitwertkonto",
+      "filename": "zeitwertkonto.html",
+      "title": "Zeitwertkonto",
+      "category": "Gehalt & Arbeit",
+      "summary": "Guthabenentwicklung und Nettoauswirkung beim Ansparen eines Lebensarbeitszeitkontos (Wertguthaben).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Ansparphase: Steuer- und sozialversicherungsfreie Einbringung von Bruttoentgelt oder Überstunden",
+            "Verwendung: Finanzierung bezahlter Freistellungen (Sabbatical, Pflegezeit, früherer Ruhestand)",
+            "Auszahlung: Besteuerung und Verbeitragung erst in der späteren Freistellungsphase"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Bruttomonatsgehalt, Abzug für Zeitwertkonto, € / Monat Sonderzahlungen für Zeitwertkonto, Dauer der Einzahlungen, Gehaltsteigerung, Wunschgehalt in Freistellungsphase",
+            "Ergebnisse: Bemessungsgrundlage Freistellungsphase, Saldo Zeitwertkonto, Arbeitsentgelt in der Freistellungsphase, Mögliche Freistellungszeit",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "gehaltsrechner.html",
+          "label": "Gehaltsrechner"
+        }
+      ]
+    },
+    {
+      "id": "zinsrechner",
+      "filename": "zinsrechner.html",
+      "title": "Zinsrechner, Zinsertrag, Abgeltungssteuer",
+      "category": "Zinsen & Geldanlage",
+      "summary": "Endkapital und Zinsertrag einer Einmalanlage mit Zinseszins und optionaler Abgeltungsteuer.",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Zinseszins: Jährliche Wiederanlage der Zinserträge (monatliche oder jährliche Laufzeit wählbar)",
+            "Steueroption: Abgeltungsteuer (Standard 26,375 %) inkl. jährlichem Sparerpauschbetrag (1.000 €)",
+            "Ausgabe: Anlagebetrag, Zinsertrag, Abgeltungsteuer und Endkapital"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anlagebetrag, Jahreszinssatz, Laufzeit, Zeitraum-Einheit, Steuersatz, Sparerpauschbetrag",
+            "Ergebnisse: Anlagebetrag, Zinsen, Abgeltungsteuer, Endkapital",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "file": "inflationsrechner.html",
+          "label": "Inflation"
+        },
+        {
+          "file": "sparrechner.html",
+          "label": "Sparrechner"
+        },
+        {
+          "file": "sparratenrechner.html",
+          "label": "Sparraten-Rechner"
+        },
+        {
+          "file": "tagesgeldrechner.html",
+          "label": "Tagesgeldrechner"
+        }
+      ]
+    },
+    {
+      "id": "zumutbare_belastung",
+      "filename": "zumutbare_belastung.html",
+      "title": "Zumutbare Belastung",
+      "category": "Steuern & Abgaben",
+      "summary": "Eigenanteil (zumutbare Belastung) bei außergewöhnlichen Belastungen nach § 33 EStG (z. B. Krankheitskosten).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Stufenmodell: Dreistufige prozentuale Berechnung (1 % bis 7 %) je nach Einkommensstufe, Familienstand und Kinderzahl",
+            "Wirkung: Nur Aufwendungen oberhalb der zumutbaren Belastung mindern das zu versteuernde Einkommen",
+            "Typische Kosten: Selbst getragene Arzt-, Zahnarzt-, Brillen- und Kurkosten"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Gesamtbetrag der Einkünfte, Familienstatus",
+            "Ergebnisse: Zumutbare Belastung",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
+      "id": "zuzahlungsrechner",
+      "filename": "zuzahlungsrechner.html",
+      "title": "Zuzahlung bei Krankheit",
+      "category": "Familie & Soziales",
+      "summary": "Persönliche Belastungsgrenze für gesetzliche Zuzahlungen (Medikamente, Krankenhaus, Heilmittel).",
+      "sections": [
+        {
+          "heading": "Eigenschaften & Eckdaten",
+          "paragraphs": [],
+          "bullets": [
+            "Belastungsgrenze: 2 % des jährlichen Familien-Bruttoeinkommens (1 % bei anerkannter chronischer Erkrankung)",
+            "Freibeträge: Abzug gesetzlicher Familienfreibeträge für Ehepartner und Kinder vor Berechnung",
+            "Befreiung: Nach Erreichen der Grenze stellt die Krankenkasse einen Befreiungsausweis aus"
+          ]
+        },
+        {
+          "heading": "Eingaben, Ergebnisse & Technik",
+          "paragraphs": [],
+          "bullets": [
+            "Eingaben: Anzahl der Kinder, Bruttoeinkünfte aller Haushaltsangehörigen",
+            "Ergebnisse: Familieneinkommen, - Freibetrag Partner, - Freibetrag Kinder, Berechnungsbasis, Belastungsgrenze, Zuzahlung max, Rahmendaten, Partnerfreibetrag",
+            "Rechengrundlage: Aktuelle deutsche Parameter (Stand 2026) · lokale Berechnung im Browser",
+            "Zahlenformat: DIN 5008 (Tausenderpunkt, Dezimalkomma) über vsnuminput"
+          ]
+        }
+      ],
+      "related": []
+    }
+  ]
+}

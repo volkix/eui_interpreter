@@ -491,6 +491,34 @@ function looks_numeric_field(sequence val, sequence unit, sequence nm)
     return has_digit
 end function
 
+function is_word_char(integer c)
+    return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c = '_'
+end function
+
+function has_word(sequence needle, sequence hay)
+    integer nlen = length(needle)
+    integer hlen = length(hay)
+    if nlen = 0 or nlen > hlen then return 0 end if
+    integer pos = 1
+    while pos <= hlen - nlen + 1 do
+        integer found = search:match(needle, hay, pos)
+        if found = 0 then return 0 end if
+        integer left_ok = 1
+        if found > 1 then
+            left_ok = not is_word_char(hay[found - 1])
+        end if
+        integer right_ok = 1
+        if found + nlen <= hlen then
+            right_ok = not is_word_char(hay[found + nlen])
+        end if
+        if left_ok and right_ok then
+            return 1
+        end if
+        pos = found + 1
+    end while
+    return 0
+end function
+
 -- Bestimmt die exakte Anzahl Nachkommastellen (nk) für vsnuminput.js:
 -- Wenn keine Nachkommastellen erforderlich sind (z.B. Monate, Jahre, Tage, km,
 -- kWh, Anzahl, Alter, Laufzeit, ganze Freibeträge), wird nk = 0 gesetzt.
@@ -541,33 +569,50 @@ function detect_nk(sequence raw_val, sequence unit, sequence nm, sequence lbl)
        equal(low_u, "monat") or equal(low_u, "monate") or equal(low_u, "monaten") or
        equal(low_u, "tag") or equal(low_u, "tage") or equal(low_u, "tagen") or
        equal(low_u, "km") or equal(low_u, "kwh") or equal(low_u, "m²") or equal(low_u, "qm") or
-       equal(low_u, "std") or equal(low_u, "std.") or equal(low_u, "stunden") then
+       equal(low_u, "std") or equal(low_u, "std.") or equal(low_u, "stunden") or
+       equal(low_u, "std./woche") or equal(low_u, "liter") or equal(low_u, "minuten") then
         return 0
     end if
 
-    -- 3. Eindeutig ganzzahlige Feldnamen / Labels -> nk = 0
-    if search:match("laufzeit", low_k) or search:match("zeitraum", low_k) or
-       search:match("monate", low_k) or search:match("jahre", low_k) or
-       search:match("tage", low_k) or search:match("anzahl", low_k) or
-       search:match("alter", low_k) or search:match("geburtsjahr", low_k) or
-       search:match("entfernung", low_k) or search:match("kilometer", low_k) or
-       search:match("verbrauch", low_k) or search:match("personen", low_k) or
-       search:match("kinder", low_k) or search:match("pauschbetrag", low_k) or
-       search:match("freibetrag", low_k) then
-        return 0
-    end if
-
-    -- 4. Prozent- & Euro-Beträge -> Standard 2 Nachkommastellen
-    if equal(low_u, "%") or equal(low_u, "€") or starts_with(low_u, "€") or starts_with(low_u, "%") then
+    -- 3. Prozent- & Euro-Beträge -> Standard 2 Nachkommastellen
+    --    (Ausnahme: explizite ganze Steuer-/Sparer-Freibeträge ohne Nachkommastellen)
+    if equal(low_u, "%") or equal(low_u, "€") or starts_with(low_u, "€") or starts_with(low_u, "%") or
+       equal(low_u, "ct") or equal(low_u, "cent") or starts_with(low_u, "ct/") or starts_with(low_u, "cent/") then
+        if (search:match("pauschbetrag", low_k) or search:match("freibetrag", low_k)) and
+           not search:match("betriebsrente", low_k) and not search:match("rente", low_k) then
+            return 0
+        end if
         return 2
     end if
 
-    -- 5. Sonstige Dezimal-Schlüsselwörter (Zins, Faktor, Satz, Preis, Rate, Betrag)
+    -- 4. Eindeutig ganzzahlige Feldnamen / Labels (wortbasiert, damit z.B. "Jahresbrutto",
+    --    "Anzahlung", "Kindergeld", "Altersrente" NICHT fälschlich auf nk=0 fallen!)
+    if search:match("laufzeit", low_k) or search:match("zeitraum", low_k) or
+       search:match("berufsjahre", low_k) or search:match("spardauer", low_k) or
+       search:match("entnahmedauer", low_k) or search:match("geburtsjahr", low_k) or
+       search:match("entfernung", low_k) or search:match("kilometer", low_k) or
+       search:match("verbrauch", low_k) or search:match("personen", low_k) or
+       search:match("wochenstunden", low_k) or search:match("pause", low_k) or
+       search:match("pauschbetrag", low_k) or search:match("freibetrag", low_k) or
+       has_word("monate", low_k) or has_word("jahre", low_k) or has_word("tage", low_k) or
+       has_word("stunden", low_k) or has_word("anzahl", low_k) or has_word("alter", low_k) or
+       has_word("kinder", low_k) or has_word("dauer", low_k) or has_word("perioden", low_k) or
+       has_word("kzeit", low_k) or has_word("wast1", low_k) or has_word("wast2", low_k) then
+        return 0
+    end if
+
+    -- 5. Sonstige Dezimal- & Geldbetrags-Schlüsselwörter -> nk = 2
     if search:match("zins", low_k) or search:match("satz", low_k) or search:match("faktor", low_k) or
        search:match("rendite", low_k) or search:match("betrag", low_k) or search:match("preis", low_k) or
        search:match("lohn", low_k) or search:match("gehalt", low_k) or search:match("rate", low_k) or
        search:match("miete", low_k) or search:match("kosten", low_k) or search:match("steuer", low_k) or
-       search:match("punkte", low_k) or search:match("jaz", low_k) then
+       search:match("punkte", low_k) or search:match("jaz", low_k) or
+       search:match("brutto", low_k) or search:match("netto", low_k) or search:match("einkommen", low_k) or
+       search:match("kapital", low_k) or search:match("vermögen", low_k) or search:match("vermoegen", low_k) or
+       search:match("zahlung", low_k) or search:match("verzicht", low_k) or search:match("anspruch", low_k) or
+       search:match("kindergeld", low_k) or search:match("kigeld", low_k) or search:match("rente", low_k) or
+       search:match("beitrag", low_k) or search:match("darlehen", low_k) or search:match("kredit", low_k) or
+       search:match("summe", low_k) or has_word("kn", low_k) or has_word("k0", low_k) then
         return 2
     end if
 
@@ -1048,6 +1093,7 @@ function process_calculator(sequence filename)
 
     sequence pending_label = ""
     sequence open_containers = {} -- Stack von {tag_name, section, emitted_flag}
+    sequence used_input_ids = {}  -- Verhindert doppelte HTML-IDs bei mehrfachen Feldern gleichen Namens
     integer consumed_unit_idx = 0
     integer has_afa_table = 0
     integer has_tilg_table = 0
@@ -1247,7 +1293,7 @@ function process_calculator(sequence filename)
                 continue
             end if
 
-            if equal(itype, "button") or equal(itype, "submit") or equal(itype, "reset") then
+            if equal(itype, "button") or equal(itype, "submit") or equal(itype, "reset") or equal(icls, "button") then
                 sequence low_nm = text:lower(nm)
                 sequence low_oc = text:lower(raw_oc)
 
@@ -1335,6 +1381,17 @@ function process_calculator(sequence filename)
             else
                 if length(oncl) > 0 then ev_attrs &= sprintf(` onclick="%s"`, {escape_html(oncl)}) end if
                 if length(onch) > 0 then ev_attrs &= sprintf(` onchange="%s"`, {escape_html(onch)}) end if
+            end if
+
+            -- Eindeutige HTML-ID sicherstellen (name bleibt unverändert für form[name][i]-Zugriffe)
+            if length(iid) > 0 then
+                sequence base_id = iid
+                integer dup_idx = 1
+                while find(iid, used_input_ids) > 0 do
+                    dup_idx += 1
+                    iid = sprintf("%s_%d", {base_id, dup_idx})
+                end while
+                used_input_ids = append(used_input_ids, iid)
             end if
 
             if is_readonly then

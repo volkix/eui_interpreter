@@ -1,9 +1,9 @@
 # Euphorix 1.0 (Java 25 VM for OpenEuphoria Syntax) – Developer Manual & API Reference
 
-> 🇩🇪 **Deutsche Version verfügbar:** [HANDBUCH.md](file:///home/volkix/prj/intpret/HANDBUCH.md) | 📄 **Overview:** [README.md](file:///home/volkix/prj/intpret/README.md) | ⚖️ **License:** [GNU GPLv3](file:///home/volkix/prj/intpret/LICENSE)
+> 🇩🇪 **Deutsche Version verfügbar:** [HANDBUCH.md](file:///home/volkix/prj/intpret/HANDBUCH.md) | 📚 **API Function Reference:** [FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md) | 📄 **Overview:** [README.md](file:///home/volkix/prj/intpret/README.md) | ⚖️ **License:** [GNU GPLv3](file:///home/volkix/prj/intpret/LICENSE)
 
 > [!NOTE]
-> **OpenEuphoria Syntax Compatibility:** **Euphorix** is an independent, clean-room high-performance Virtual Machine written in Java 25. It natively interprets and executes the **OpenEuphoria 4.x syntax** and standard library, enhanced with modern Java 25 capabilities (Virtual Threads, Go-style Channels, Async/Await Futures, Swing/FlatLaf Desktop GUI, JDBC for SQLite & PostgreSQL, UTF-8, and XML/JSON).
+> **OpenEuphoria Syntax Compatibility:** **Euphorix** is an independent, clean-room high-performance Virtual Machine written in Java 25. It natively interprets and executes the **OpenEuphoria 4.x syntax** and standard library, enhanced with modern Java 25 capabilities (Virtual Threads, Go-style Channels, Async/Await Futures, **Euphorix Server Pages `std/esp.e`**, High-Density Web-UI `std/vsui.e`, Browser-TUI `std/vstui.e`, Embedded JSON Document DB `std/jsondb.e`, Swing/FlatLaf Desktop GUI, JDBC for SQLite & PostgreSQL, UTF-8, and XML/JSON).
 
 This manual is the complete documentation and technical reference for **Euphorix** (`./euphorix`, `./euphorix-standalone`, and `euphorix.jar`). Backward-compatible aliases such as `./eui-java` and `./eui-standalone` are maintained.
 
@@ -130,6 +130,25 @@ The runtime environment combines the clean, lightweight syntax of OpenEuphoria w
    - 16.4 [Universal LLM Client (`std/llm.e`)](#164-universal-llm-client-stdllme)
    - 16.5 [Retrieval-Augmented Generation with SQLite FTS5 & Vectors (`std/rag.e`)](#165-retrieval-augmented-generation-with-sqlite-fts5--vectors-stdrage)
    - 16.6 [Complete Autonomous AI Agent (`examples/15_autonomous_agent_mcp_rag_demo.ex`)](#166-complete-autonomous-ai-agent-examples15_autonomous_agent_mcp_rag_demoex)
+17. [NEW: Euphorix Server Pages (`std/esp.e`) – On-the-Fly Template Engine (JSP/PHP-Style) for HTML & Non-HTML](#17-new-euphorix-server-pages-stdespe--on-the-fly-template-engine-jspphp-style-for-html--non-html)
+   - 17.1 [Architecture & On-the-Fly Philosophy (Zero Pre-Build, Instant Hot-Reload)](#171-architecture--on-the-fly-philosophy-zero-pre-build-instant-hot-reload)
+   - 17.2 [Complete Template Syntax (JSP `<% ... %>` & PHP `<?eu ... ?>`)](#172-complete-template-syntax-jsp----php-eu-)
+   - 17.3 [Two Seamless Execution Modes: In-Process Engine & Full-Euphorix JSP Mode](#173-two-seamless-execution-modes-in-process-engine--full-euphorix-jsp-mode)
+   - 17.4 [Master Layouts, Partials & Custom Backend Functions (`esp:register_func`)](#174-master-layouts-partials--custom-backend-functions-espregister_func)
+   - 17.5 [Live HTTP Template Server (`esp:serve_dir`) & Security](#175-live-http-template-server-espserve_dir--security)
+   - 17.6 [Non-HTML Templating: Plain-Text Emails, Invoices, Nginx Configs & Markdown Reports](#176-non-html-templating-plain-text-emails-invoices-nginx-configs--markdown-reports)
+   - 17.7 [Complete Demos & Tests (`demo/esp_demo.ex`, `examples/esp_non_html_demo.ex`)](#177-complete-demos--tests-demoesp_demoex-examplesesp_non_html_demoex)
+18. [Embedded JSON Document Database with Indexing & Schema Search (`std/jsondb.e`)](#18-embedded-json-document-database-with-indexing--schema-search-stdjsondbe)
+   - 18.1 [Multi-Instance Collections, Secondary Indexes & Range Queries](#181-multi-instance-collections-secondary-indexes--range-queries)
+   - 18.2 [Schema Enforcement & Declarative Search (`find_by_schema`)](#182-schema-enforcement--declarative-search-find_by_schema)
+19. [Fullscreen & Retro TUI in the Web Browser (`std/vstui.e` & `std/curses_web.e`)](#19-fullscreen--retro-tui-in-the-web-browser-stdvstuie--stdcurses_webe)
+   - 19.1 [Modern Fullscreen TUI Cockpit (`std/vstui.e`)](#191-modern-fullscreen-tui-cockpit-stdvstuie)
+   - 19.2 [Classic Terminal & Turbo-Vision UI (`std/curses_web.e`)](#192-classic-terminal--turbo-vision-ui-stdcurses_webe)
+20. [Finance & Tax Suite (`eu_include/finanz/*.e`) & Finance Portal (`demo/finanz_portal.ex`)](#20-finance--tax-suite-eu_includefinanze--finance-portal-demofinanz_portalex)
+   - 20.1 [The 6 Financial Modules at a Glance](#201-the-6-financial-modules-at-a-glance)
+   - 20.2 [Web Finance Portal & 107 Calculators with DIN 5008 `vsnuminput`](#202-web-finance-portal--107-calculators-with-din-5008-vsnuminput)
+
+> 📚 **Complete Function & Procedure Reference:** Every built-in standard routine and every public function and procedure across all 94 `eu_include/` modules—complete with explanation and practical code example—is documented in **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
 
 ---
 
@@ -3425,3 +3444,259 @@ Run with:
 # Using OpenAI Cloud API
 ./euphorix examples/15_autonomous_agent_mcp_rag_demo.ex --openai
 ```
+
+
+---
+
+## 17. NEW: Euphorix Server Pages (`std/esp.e`) – On-the-Fly Template Engine (JSP/PHP-Style) for HTML & Non-HTML
+
+> [!IMPORTANT]
+> **Major New Feature:** With **`std/esp.e` (Euphorix Server Pages)**, building HTML pages, business emails, reports, or infrastructure config files no longer requires tedious string concatenation (`s &= "..."`). Just like **Java Server Pages (JSP)** or **PHP**, you can freely mix Euphorix code directly into templates—rendered **100% on-the-fly upon each request**, with zero pre-build step and instant hot-reload!
+
+### 17.1 Architecture & On-the-Fly Philosophy (Zero Pre-Build, Instant Hot-Reload)
+
+`std/esp.e` is implemented **100% in pure Euphorix** with zero external dependencies:
+* **On-the-Fly on Every Call:** `esp:render_file("views/index.esp", ctx)` reads the `.esp` file fresh on each call and renders it immediately. Edit a template, hit `F5` in your browser, and see changes instantly—no server restart required.
+* **XSS-Safe by Default:** `<%= expr %>` (and `<?= expr ?>`) automatically HTML-escapes `&`, `<`, `>`, `"`, and `'`. For trusted raw HTML (e.g., `vsui:numinput(...)`, master layouts) and non-HTML text formats, use `<%- expr %>` (or `<?- expr ?>`).
+* **Seamless Integration:** Works standalone (`esp:render` / `esp:render_file`), alongside `std/vsui.e`, and directly with the built-in `std/http.e` server (`esp:http_response`, `esp:serve_dir`).
+
+---
+
+### 17.2 Complete Template Syntax (JSP `<% ... %>` & PHP `<?eu ... ?>`)
+
+| Tag (JSP Style) | Alternative (PHP Style) | Behavior |
+| --- | --- | --- |
+| `<%= expr %>` | `<?= expr ?>` | **HTML-escaped output** (XSS-safe; formats numbers & strings cleanly) |
+| `<%- expr %>` | `<?- expr ?>` | **Raw unescaped output** (HTML widgets, layouts, emails, configs, Markdown) |
+| `<% code %>` | `<?eu code ?>` | **Embedded Euphorix code** (`if/elsif/else/end if`, `for ... to ... do`, `foreach x in list do`, `while ... do`, local variables, `+=`, `&=`, `out(...)`) |
+| `<%-- comment --%>` | — | **Template comment** (completely stripped from output) |
+| `<%@ include "partials/kpi.esp" %>` | — | **Partial include** (recursively includes another `.esp` file on-the-fly) |
+| `<%@ layout "layouts/base.esp" %>` | — | **Master layout** (renders current page into `body`, then wraps via `<%- body %>`) |
+| `<%@ page include="finanz/kredit.e" %>` | — | **Full-Euphorix JSP directive** (enables arbitrary Euphorix `include`s inside the template) |
+| `<%! function f(...) ... end function %>` | — | **Top-level declarations** (define full Euphorix helper functions/procedures inside `.esp`) |
+
+**Built-in In-Process Template Functions:**
+* **DIN 5008 & Numbers:** `eur(v)` (`1.234,56 €`), `num(v, nk)` (`1.234,56`), `pct(v, nk)` (`4,50 %`), `parse_num(s, def)`, `floor()`, `ceil()`, `round()`, `abs()`, `min()`, `max()`, `remainder()` / `mod`
+* **Text & Formatting:** `sprintf(fmt, args)`, `upper()`, `lower()`, `trim()`, `escape_html()`, `replace()`, `join()`, `length()` / `len()`, `to_str()`
+* **Logic & Data Access:** `iff(cond, a, b)`, `default(val, fallback)`, `equal()`, `empty()`, `has()`, `get()`, dot property access (`customer.name`), 1-based indexing (`items[1]`, `items[$]`, slices `s[1..3]`)
+* **Loop Meta-Variables in `foreach item in list do`:** `item_index` (1-based), `item_count`, `item_first`, `item_last`
+* **Date & Time:** `date_de()` (`03.12.2026`), `now()` (`03.12.2026 13:26:31`)
+
+---
+
+### 17.3 Two Seamless Execution Modes: In-Process Engine & Full-Euphorix JSP Mode
+
+`std/esp.e` automatically selects the best execution mode:
+
+1. **In-Process Engine (Default, Sub-Millisecond):**
+   Templates using expressions, conditionals, loops, layouts, partials, and backend functions registered via `esp:register_func()` execute directly inside the running Euphorix process with sub-millisecond latency.
+2. **Full-Euphorix JSP Mode (Auto-enabled for `<%@ page ... %>`, `<%! ... %>`, or `include`, or explicitly via `esp:exec_file()`):**
+   Templates containing arbitrary full Euphorix code (custom `include`s, `function` declarations, `switch`, database calls) are transpiled on-the-fly (`esp:transpile()`) into executable Euphorix scripts cached in `.esp_cache/` by content hash—any template modification triggers automatic re-transpilation immediately.
+
+```html
+<%-- demo/views/kredit_jsp.esp (Full-Euphorix JSP Mode) --%>
+<%@ layout "layouts/base.esp" %>
+<%@ page include="finanz/kredit.e" %>
+<%!
+  function bewerte_rate(atom rate, atom darlehen)
+      atom prozent = (rate * 12 / darlehen) * 100
+      if prozent < 15 then return "Entspannte Belastung"
+      elsif prozent < 25 then return "Ausgewogene Belastung"
+      else return "Hohe Tilgungsrate"
+      end if
+  end function
+%>
+<%
+  atom darlehen = esp_num("summe", 80000.0)
+  atom zins     = esp_num("zins", 3.9)
+  integer mon   = floor(esp_num("monate", 120))
+  sequence kr   = calc_kredit(darlehen, mon, zins, 1)
+%>
+<div class="card">
+  <h1>Darlehen: <%= esp_eur(darlehen) %></h1>
+  <p>Monatsrate: <strong><%= esp_eur(kr[1]) %></strong> – <%= bewerte_rate(kr[1], darlehen) %></p>
+</div>
+```
+
+---
+
+### 17.4 Master Layouts, Partials & Custom Backend Functions (`esp:register_func`)
+
+Register any Euphorix backend function once and call it directly inside in-process templates at sub-millisecond speed:
+
+```euphoria
+include std/esp.e as esp
+include finanz/kredit.e
+
+function tpl_calc_kredit(sequence args)
+    return calc_kredit(
+        esp:parse_num_de(args[1], 50000.0),
+        floor(esp:parse_num_de(args[2], 60.0)),
+        esp:parse_num_de(args[3], 4.5),
+        1
+    )
+end function
+
+esp:register_func("calc_kredit", routine_id("tpl_calc_kredit"))
+
+sequence html = esp:render_file("demo/views/index.esp", {
+    {"summe", "50000"},
+    {"zins",  "4,5"},
+    {"jahre", "5"}
+})
+```
+
+---
+
+### 17.5 Live HTTP Template Server (`esp:serve_dir`) & Security
+
+`esp:serve_dir()` turns `std/http.e` into a live JSP/PHP-style on-the-fly web server:
+
+```euphoria
+include std/http.e as http
+include std/esp.e as esp
+
+integer srv = http:server_create("127.0.0.1", 8095)
+esp:serve_dir(srv, "/", "demo/views")
+http:serve_forever(srv)
+```
+
+* Requests such as `http://127.0.0.1:8095/index.esp?summe=75000&zins=3,8&jahre=10` automatically decode URL query parameters and expose them both via `query` and as top-level template variables.
+* **Built-in Path Traversal Protection:** Paths containing `..`, backslashes, or null bytes are rejected with `HTTP 403 Forbidden`.
+* In development mode (`esp:set_dev_errors(1)`), template errors render a readable diagnostic page with filename and line number.
+
+---
+
+### 17.6 Non-HTML Templating: Plain-Text Emails, Invoices, Nginx Configs & Markdown Reports
+
+`std/esp.e` is a **general-purpose text template engine**, not limited to HTML. For non-HTML outputs, simply use `<%- ... %>` (raw output without HTML escaping) so characters like `&`, `<`, `>`, `"`, or `$host` remain untouched:
+
+#### Example A: Automated Plain-Text Invoice Email (`demo/views/rechnung_mail.esp`)
+```text
+Betreff: Rechnung Nr. <%- rechnung_nr %> – <%- firma %>
+Datum:   <%- date_de() %>
+
+Sehr geehrte(r) <%- kunde.anrede %> <%- kunde.name %>,
+
+<%
+  atom netto_summe = 0
+  foreach pos in positionen do
+    atom zeile = pos.menge * pos.einzelpreis
+    netto_summe += zeile
+%>
+<%- sprintf("%3d.  %-34s %5d   %14s %14s", {pos_index, pos.titel, pos.menge, eur(pos.einzelpreis), eur(zeile)}) %>
+<% end foreach %>
+Nettobetrag: <%- eur(netto_summe) %> | Brutto (19 %): <%- eur(netto_summe * 1.19) %>
+```
+
+#### Example B: On-the-Fly Nginx VirtualHost Config (`demo/views/nginx_vhost.esp`)
+```nginx
+upstream <%- app_name %>_backend {
+<% foreach node in upstreams do %>
+    server <%- node.host %>:<%- node.port %> weight=<%- default(node.weight, 1) %>;
+<% end foreach %>
+}
+
+server {
+<% if enable_tls then %>
+    listen 443 ssl http2;
+    server_name <%- domain %> www.<%- domain %>;
+<% else %>
+    listen 80;
+    server_name <%- domain %>;
+<% end if %>
+    location / { proxy_pass http://<%- app_name %>_backend; }
+}
+```
+
+#### Example C: Inline Markdown System Report
+```euphoria
+include std/esp.e as esp
+
+sequence md_tpl = `# System Report: <%- system %> (<%- date_de() %>)
+
+| Service | Status | Latency |
+| --- | --- | ---: |
+<% foreach svc in dienste do -%>
+| <%- svc.name %> | <%- iff(svc.ok, "OK", "ERROR") %> | <%- num(svc.ms, 1) %> ms |
+<% end foreach -%>
+`
+puts(1, esp:render(md_tpl, {
+    {"system", "Euphorix Cluster EU-1"},
+    {"dienste", {
+        {{"name", "HTTP / ESP Engine"}, {"ok", 1}, {"ms", 1.4}},
+        {{"name", "SQLite FTS5 RAG"},   {"ok", 1}, {"ms", 4.8}}
+    }}
+}))
+```
+
+---
+
+### 17.7 Complete Demos & Tests (`demo/esp_demo.ex`, `examples/esp_non_html_demo.ex`)
+
+```bash
+# 1. Live Web Server with HTML templates (In-Process & Full-Euphorix JSP Mode)
+./euphorix demo/esp_demo.ex
+
+# 2. Non-HTML templating (Invoice email, Nginx config, Markdown report)
+./euphorix examples/esp_non_html_demo.ex
+
+# 3. Complete unit test suite (23 tests)
+./euphorix tests/t_esp.e
+```
+
+---
+
+## 18. Embedded JSON Document Database with Indexing & Schema Search (`std/jsondb.e`)
+
+`std/jsondb.e` layers directly on top of `std/eds.e` (Euphoria Database System), `std/json.e`, and `std/json_schema.e`, delivering an embedded, file-backed NoSQL document store with secondary B-tree indexing and JSON Schema Draft 2020-12 filtering—requiring no external database server.
+
+### 18.1 Multi-Instance Collections, Secondary Indexes & Range Queries
+
+* **Multi-Instance Handles:** Open and operate multiple databases concurrently via `jsondb:create_db()` / `jsondb:open_db()`.
+* **Collections & CRUD:** `create_collection`, `insert`, `get`, `update`, `delete`, `count`, `find_all`, `list_collections`.
+* **Secondary Indexes ($O(\log N)$):** `jsondb:create_index(db, "customers", "address.city")` indexes arbitrary dot-paths in sorted EDS index tables for instant lookups (`find_by`) and numeric range scans (`find_range`).
+
+### 18.2 Schema Enforcement & Declarative Search (`find_by_schema`)
+
+Collections can enforce a JSON Schema on every `insert`/`update` via `set_collection_schema`, and `jsondb:find_by_schema(db, "customers", query_schema)` queries collections declaratively using JSON Schema rules. See [examples/16_jsondb_schema_indexing_demo.ex](file:///home/volkix/prj/intpret/examples/16_jsondb_schema_indexing_demo.ex).
+
+---
+
+## 19. Fullscreen & Retro TUI in the Web Browser (`std/vstui.e` & `std/curses_web.e`)
+
+Alongside Desktop Swing GUI (`std/gui.e`), SAP UI5 (`std/ui5.e`), and High-Density Web-UI (`std/vsui.e`), Euphorix includes two browser-rendered character-cell TUI frameworks.
+
+### 19.1 Modern Fullscreen TUI Cockpit (`std/vstui.e`)
+
+`std/vstui.e` renders a full-viewport (`100vw × 100vh`) modern terminal interface in the browser with mouse and keyboard navigation (arrows, Tab, Enter, Esc, `/` for search—intentionally avoiding browser-conflicting `F1–F12` keys):
+* **Full Widget Set:** `create`, `box`, `draw_header`, `draw_tabs`, `draw_kpi_cards`, `draw_table`, `draw_input`, `draw_numinput` (DIN 5008 formatting), `draw_dateinput`, `draw_timeinput`, `draw_textarea`, `draw_combo`, `draw_check`, `draw_button`, `draw_chart` (Unicode bars `█`), `draw_modal`, `draw_toast`, `draw_statusbar`, `draw_image`.
+* **Wide-Character Awareness:** `is_wide_cp()` and `str_display_width()` account for double-width emojis and CJK glyphs for crisp box alignment.
+
+### 19.2 Classic Terminal & Turbo-Vision UI (`std/curses_web.e`)
+
+`std/curses_web.e` delivers an 80×25/120×40 browser TUI inspired by Turbo Vision, Norton Commander, and VT100 with Unicode box-drawing borders (`╔══╗`, `┌──┐`, drop shadows `░▒▓`), menu bars, windows, tables, and CRT phosphor themes (`THEME_DOS_BLUE`, `THEME_CRT_GREEN`, `THEME_CRT_AMBER`, `THEME_DARK_MODERN`). Run `./euphorix examples/12_curses_web_demo.ex`.
+
+---
+
+## 20. Finance & Tax Suite (`eu_include/finanz/*.e`) & Finance Portal (`demo/finanz_portal.ex`)
+
+### 20.1 The 6 Financial Modules at a Glance
+
+A single `include finanz/finanz.e` exposes 32 German financial, tax, and social-security calculation routines:
+
+| Module | Functions |
+| --- | --- |
+| `finanz/kredit.e` | `format_waehrung`, `calc_kredit`, `calc_hypothek`, `calc_dispo`, `calc_umschuldung`, `calc_leasing` |
+| `finanz/zins_anlage.e` | `calc_barwert`, `calc_inflation`, `calc_zinseszins`, `calc_sparen`, `calc_frugalist` |
+| `finanz/steuern.e` | `calc_grundtarif` (§ 32a EStG 2025/2026/2027), `calc_soli`, `calc_einkommensteuer`, `calc_abfindung` (§ 34), `calc_firmenwagen`, `calc_grunderwerbsteuer`, `calc_gewerbesteuer` |
+| `finanz/gehalt.e` | `calc_stundenlohn`, `calc_monatsgehalt`, `calc_teilzeit`, `calc_uebergangsbereich`, `calc_pendlerpauschale`, `calc_fahrradleasing` |
+| `finanz/rente.e` | `calc_rente`, `calc_rentenabschlag`, `calc_rentensteuer_anteil`, `calc_buergergeld` |
+| `finanz/wohnen_energie.e` | `calc_waermepumpe`, `calc_photovoltaik`, `calc_stromkosten`, `calc_mieten_kaufen` |
+
+### 20.2 Web Finance Portal & 107 Calculators with DIN 5008 `vsnuminput`
+
+* **CLI Demo:** `./euphorix examples/finanzrechner.ex`
+* **Full Web Portal (`http://127.0.0.1:9090/`):** `./euphorix demo/finanz_portal.ex`
+  * Combines 4 reactive VS-UI cockpits (loans & amortization schedule, savings plan, income tax 2025–2027, heat pump & pension), 107 standalone calculators in [html/rechner/](file:///home/volkix/prj/intpret/html/rechner/), and a searchable central knowledge base (`wissen.json`).
+  * Every numeric input field across the portal (`std/vsui.e` → `initVsNumInputs`) and all 107 calculators ([calc-vsnum-bridge.js](file:///home/volkix/prj/intpret/html/rechner/calc-vsnum-bridge.js)) uses genuine `vsnuminput` components from [vsnuminput.js](file:///home/volkix/prj/intpret/html/lib2/components/vsnuminput.js) with accurate decimal precision (`nk`) and DIN 5008 formatting.

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rüruprechner, Sonderausgabenabzug – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Rüruprechner, Sonderausgabenabzug</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="ru_rechner" id="ru_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto">Zu versteuerndes Einkommen</label>
+              <div class="fx-control">
+                <input type="text" name="netto" id="netto" value="60000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="60000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rbeitrag">Jahresbeitrag Rürup</label>
+              <div class="fx-control">
+                <input type="text" name="rbeitrag" id="rbeitrag" value="4800" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="4800" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="splitting">Ehegattensplitting</label>
+              <div class="fx-control">
+                <select name="splitting" id="splitting" onclick="clear_ausgabe()"><option value="1">nein</option><option value="2">ja</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer">Einkommensteuer ohne Rürup</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer" id="steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="asrv">Sonderausgaben (Rürup)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="asrv" id="asrv" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer2">Einkommensteuer mit Rürup</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer2" id="steuer2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuerersparnis">Steuerersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuerersparnis" id="steuerersparnis" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="maxbetrag">Abzugsfähiger Höchstbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="maxbetrag" id="maxbetrag" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/***************************************************************************/
+function clear_ausgabe()
+{
+
+for (i=4;i<=8;i++)safeFormElem(document.ru_rechner, i).value="";
+safeFormElem(document.ru_rechner, 10).value="";
+
+}
+/***************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.ru_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.ru_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/***************************************************************************/
+
+/***************************************************************************/
+
+
+/***************************************************************************/
+function berechne()
+{
+var steueranteil;
+netto=auslesen(document.ru_rechner.netto.value);document.ru_rechner.netto.value=netto;
+
+if (document.ru_rechner.splitting.selectedIndex==1)split=2;else split=1;
+hbetrag=split*Math.ceil(knappschaft_grenzwert*knappschaft_satz/100);
+
+
+
+
+document.ru_rechner.maxbetrag.value=hbetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*Änderung 2023*/
+steueranteil=100;
+
+
+rbeitrag=auslesen(document.ru_rechner.rbeitrag.value);document.ru_rechner.rbeitrag.value=rbeitrag;
+
+srv=rbeitrag;
+rbeitragmax=Math.round(hbetrag);
+
+if (srv>hbetrag)
+{
+
+alert("Maximaler steuerrelevanter Beitrag zur Rürup-Versicherung: "+rbeitragmax+" "+String.fromCharCode(8364));
+srv=rbeitragmax;
+}
+
+asrv=srv*steueranteil/100;
+
+document.ru_rechner.asrv.value=asrv.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+aaufwand=asrv;
+
+
+ZVE = netto/split;
+STEUERBERECHNUNG(ZVE);
+STEUER=Math.round(ST*split);
+document.ru_rechner.steuer.value=STEUER+" "+String.fromCharCode(8364)+" ";
+
+ZVE2 = (netto-aaufwand)/split;
+STEUERBERECHNUNG(ZVE2);
+STEUER2=Math.round(ST*split);
+
+document.ru_rechner.steuer2.value=STEUER2+" "+String.fromCharCode(8364)+" ";
+
+
+ERSPARNIS=STEUER-STEUER2;
+
+document.ru_rechner.steuerersparnis.value=ERSPARNIS+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.ru_rechner.dat0.value=aktuelles_jahr;
+
+
+}
+/***************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "ru_rechner", calcId: "rueruprechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

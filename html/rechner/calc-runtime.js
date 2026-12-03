@@ -209,11 +209,18 @@ function auslesen(wert) {
 
   // Wenn vsnumber.js geladen ist, bevorzugt dessen DIN-5008-Parser verwenden
   if (window._vs_number && typeof window._vs_number.s2n === 'function') {
-    // Spezialfall: Falls ein Roh-Skript eine englische Dezimalzahl wie "26.375" ohne Komma übergibt
-    // und die Eingabe KEIN Tausender-Format hat (z.B. "3.5" oder "0.05")
-    if (raw.indexOf(',') === -1 && /^-?\d+\.\d{1,2}$/.test(raw)) {
-      var direct = parseFloat(raw);
-      return isNaN(direct) ? 0 : direct;
+    // Spezialfall: Falls ein Roh-Skript eine englische Dezimalzahl ohne Komma übergibt
+    // (z.B. "3.5", "10000.00", "0.375", "26.375" – nicht deutsches Tausenderformat "10.000")
+    if (raw.indexOf(',') === -1) {
+      var dotParts = raw.split('.');
+      if (dotParts.length === 2) {
+        var intPart = dotParts[0].replace(/^[+-]/, '');
+        var decPart = dotParts[1];
+        if (decPart.length !== 3 || intPart === '0' || intPart.length > 3 || (intPart.length <= 2 && decPart !== '000')) {
+          var direct = parseFloat(raw);
+          return isNaN(direct) ? 0 : direct;
+        }
+      }
     }
     return window._vs_number.s2n(raw, 6);
   }
@@ -434,6 +441,7 @@ window.EuphorixCalc = (function() {
   }
 
   function trigger() {
+    window._fxCalcRunning = true;
     try {
       if (typeof berechne1 === 'function') { try { berechne1(); } catch (e1) {} }
       if (typeof berechne2 === 'function') { try { berechne2(); } catch (e2) {} }
@@ -450,6 +458,8 @@ window.EuphorixCalc = (function() {
       }
     } catch (err) {
       console.warn('Berechnungshinweis:', err);
+    } finally {
+      window._fxCalcRunning = false;
     }
     setTimeout(syncKpi, 35);
   }
@@ -462,7 +472,9 @@ window.EuphorixCalc = (function() {
       vsFields.forEach(function(el) {
         var defVal = el.getAttribute('data-default-val');
         if (defVal !== null) {
-          if (typeof el.setValue === 'function') {
+          if (defVal.trim() === '') {
+            el.value = '';
+          } else if (typeof el.setValue === 'function') {
             el.setValue(defVal);
           } else {
             el.value = defVal;

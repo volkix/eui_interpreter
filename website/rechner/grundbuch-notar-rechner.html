@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundbuch, Notarkosten – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Grundbuch, Notarkosten</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="gnrechner" id="gnrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kaufpreis">Kaufpreis der Immobilie</label>
+              <div class="fx-control">
+                <input type="text" name="kaufpreis" id="kaufpreis" value="200000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="200000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="grundschuld">Eingetragene Grundschuld</label>
+              <div class="fx-control">
+                <input type="text" name="grundschuld" id="grundschuld" value="100000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="check_anderkonto" id="check_anderkonto" value="" onclick="clear_ergebnis()">
+                <span>Abwicklung über Notaranderkonto</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="check_vormerkung" id="check_vormerkung" value="" checked onclick="clear_ergebnis()">
+                <span>Auflassungsvormerkung</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="check_notarbest" id="check_notarbest" value="true" onclick="clear_ergebnis()">
+                <span>Notarbestätigung (Rang-Attest)</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamtkosten">Gesamtkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamtkosten" id="gesamtkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundschuld_eintrag">Eintragung der Grundschuld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundschuld_eintrag" id="grundschuld_eintrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="eigentuemer">Eigentümerwechsel</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="eigentuemer" id="eigentuemer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="auflassung">Auflassungsvormerkung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="auflassung" id="auflassung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamt_grundbuch">Summe Grundbuch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamt_grundbuch" id="gesamt_grundbuch" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="beurkundung">Beurkundung des Kaufvertrags</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="beurkundung" id="beurkundung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundschuldbestellung">Beurkundung der Grundschuld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundschuldbestellung" id="grundschuldbestellung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notarbestaetigung">Notarbestätigung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notarbestaetigung" id="notarbestaetigung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vollzug">Vollzugsgebühr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vollzug" id="vollzug" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="betreuung">Betreuungsgebühr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="betreuung" id="betreuung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notaranderkonto">Notaranderkonto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notaranderkonto" id="notaranderkonto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zwischensumme_notar">Zwischensumme</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zwischensumme_notar" id="zwischensumme_notar" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mwsteuer">Mehrwertsteuer auf Notargebühren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mwsteuer" id="mwsteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamt_notar">Summe Notargebühren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamt_notar" id="gesamt_notar" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gnrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gnrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+safeFormElem(document.gnrechner, 6).value="";
+for (i=8;i<=20;i++)safeFormElem(document.gnrechner, i).value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechnen()
+{
+var k0=500;
+var gebuehr=15;
+var k;
+var kkosten=0;
+var gkosten=0;
+kaufpreis=Math.round(auslesen(document.gnrechner.kaufpreis.value));
+document.gnrechner.kaufpreis.value=kaufpreis;
+if (kaufpreis>5000000)kaufpreis=5000000;document.gnrechner.kaufpreis.value=kaufpreis;
+
+gwert=Math.round(kaufpreis);
+
+
+
+/* Geschäftswert */
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+50*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+
+grundschuld=Math.round(auslesen(document.gnrechner.grundschuld.value));
+document.gnrechner.grundschuld.value=grundschuld;
+
+
+if (gwert==0 && grundschuld==0)
+{
+alert("Keine Berechnung möglich!\n\nGeben Sie den Kaufpreis und / oder die Grundschuld ein!\n\n");
+return;
+}
+
+
+
+/* Grundbuchkosten */
+if (grundschuld<=500)gkosten=15;
+if (grundschuld>500 && grundschuld<=2000)gkosten=15+4*Math.round((grundschuld-500)/500.1+0.5);
+if (grundschuld>2000 && grundschuld<=10000)gkosten=27+6*Math.round((grundschuld-2000)/1000.1+0.5);
+if (grundschuld>10000 && grundschuld<=25000)gkosten=75+8*Math.round((grundschuld-10000)/3000.1+0.5);
+if (grundschuld>25000 && grundschuld<=50000)gkosten=115+10*Math.round((grundschuld-25000)/5000.1+0.5);
+if (grundschuld>50000 && grundschuld<=200000)gkosten=165+27*Math.round((grundschuld-50000)/15000.1+0.5);
+if (grundschuld>200000 && grundschuld<=500000)gkosten=435+50*Math.round((grundschuld-200000)/30000.1+0.5);
+if (grundschuld>500000)gkosten=935+80*Math.round((grundschuld-500000)/50000.1+0.5);
+if (grundschuld==0)gkosten=0;
+
+notaranderkonto=Math.round(kkosten);
+if (notaranderkonto<60)notaranderkonto=60;
+if (gwert<=0)notaranderkonto=0;
+
+if (document.gnrechner.check_anderkonto.checked==false)notaranderkonto=0;
+
+document.gnrechner.notaranderkonto.value=notaranderkonto+" "+String.fromCharCode(8364)+" ";
+
+
+auflassung=Math.round(kkosten/2);
+if (auflassung<30)auflassung=30;
+
+if (document.gnrechner.check_vormerkung.checked==false)auflassung=0;
+if (gwert<=0)auflassung=0;
+
+document.gnrechner.auflassung.value=auflassung+" "+String.fromCharCode(8364)+" ";
+
+document.gnrechner.grundschuld_eintrag.value=gkosten+" "+String.fromCharCode(8364)+" ";
+
+grundschuldbestellung=gkosten;
+document.gnrechner.grundschuldbestellung.value=grundschuldbestellung+" "+String.fromCharCode(8364)+" ";
+
+
+notarbestaetigung=Math.round(gkosten*0.3);
+if (gwert<=0)notarbestaetigung=0;
+if (document.gnrechner.check_notarbest.checked==false)notarbestaetigung=0;
+document.gnrechner.notarbestaetigung.value=notarbestaetigung+" "+String.fromCharCode(8364)+" ";
+
+
+umschreibung=kkosten;
+if (umschreibung<60)umschreibung=60;
+document.gnrechner.eigentuemer.value=umschreibung+" "+String.fromCharCode(8364)+" ";
+
+gesamt_grundbuch=Math.round(gkosten+umschreibung+auflassung);
+document.gnrechner.gesamt_grundbuch.value=gesamt_grundbuch+" "+String.fromCharCode(8364)+" ";
+
+beurkundung=Math.round(2*kkosten);
+if (beurkundung<120)beurkundung=120;
+if (gwert<=0)beurkundung=0;
+document.gnrechner.beurkundung.value=beurkundung+" "+String.fromCharCode(8364)+" ";
+
+vollzug=Math.round(kkosten/2);
+if (vollzug<30)vollzug=30;
+if (gwert<=0)vollzug=0;
+
+document.gnrechner.vollzug.value=vollzug+" "+String.fromCharCode(8364)+" ";
+
+gbetreuung=Math.round(gkosten/2);
+if (gbetreuung<30)gbetreuung=30;
+document.gnrechner.betreuung.value=gbetreuung+" "+String.fromCharCode(8364)+" ";
+
+kbetreuung=Math.round(kkosten/2);
+if (kbetreuung<30)kbetreuung=30;
+document.gnrechner.betreuung.value=kbetreuung+" "+String.fromCharCode(8364)+" ";
+
+if (kkosten==0)betreuung=gbetreuung;else betreuung=kbetreuung;document.gnrechner.betreuung.value=betreuung+" "+String.fromCharCode(8364)+" ";
+
+
+zwischensumme_notar=beurkundung+vollzug+betreuung+notaranderkonto+grundschuldbestellung+notarbestaetigung;
+document.gnrechner.zwischensumme_notar.value=zwischensumme_notar+" "+String.fromCharCode(8364)+" ";
+
+mwsteuer=Math.round(zwischensumme_notar*0.19);document.gnrechner.mwsteuer.value=mwsteuer+" "+String.fromCharCode(8364)+" ";
+
+gesamt_notar=zwischensumme_notar+mwsteuer;
+document.gnrechner.gesamt_notar.value=gesamt_notar+" "+String.fromCharCode(8364)+" ";
+
+document.gnrechner.gesamtkosten.value=(gesamt_grundbuch+gesamt_notar)+" "+String.fromCharCode(8364)+" ";
+
+}
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "gnrechner", calcId: "grundbuch-notar-rechner", primaryFn: "berechnen" });
+    });
+  </script>
+</body>
+</html>

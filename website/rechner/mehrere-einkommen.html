@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mehrere Einkommen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Recht &amp; Sonstiges</span>
+        <h1 class="fx-title">Mehrere Einkommen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="st_rechner" id="st_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen1">Zu versteuerndes Grundeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen1" id="einkommen1" value="45000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="45000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen2">Zu versteuernde Nebeneinnahmen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen2" id="einkommen2" value="5000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="status">Status</label>
+              <div class="fx-control">
+                <select name="status" id="status" onclick="clear_ausgabe()"><option value="1">alleinstehend</option><option value="2" selected>verheiratet</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kirchensteuer">Kirchensteuer</label>
+              <div class="fx-control">
+                <select name="kirchensteuer" id="kirchensteuer" onclick="clear_ausgabe()"><option value="0">keine</option><option value="8">8%</option><option value="9">9%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="e_steuer">Einbehaltene Steuern und Soli</label>
+              <div class="fx-control">
+                <input type="text" name="e_steuer" id="e_steuer" value="5500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="v_steuer">Vorauszahlung Steuern und Soli</label>
+              <div class="fx-control">
+                <input type="text" name="v_steuer" id="v_steuer" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuerjahr">Abrechnungszeitraum</label>
+              <div class="fx-control">
+                <select name="steuerjahr" id="steuerjahr" onclick="clear_ausgabe()"><option value="2027">2027</option><option value="2026">2026</option><option value="2025">2025</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen">Gesamteinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen" id="einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer12">Steuern</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer12" id="steuer12" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli12">Soli</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli12" id="soli12" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kist12">Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kist12" id="kist12" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen_nst">Gesamteinkommen nach Steuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen_nst" id="einkommen_nst" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bilanz_text">Bilanz text</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bilanz_text" id="bilanz_text" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bilanz">Bilanz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bilanz" id="bilanz" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer1">Grundeinkommen Nebeneinnahmen Steuern</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer1" id="steuer1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer2">Steuer2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer2" id="steuer2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli1">Soli</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli1" id="soli1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli2">Soli2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli2" id="soli2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kist1">Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kist1" id="kist1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kist2">Kist2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kist2" id="kist2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abgaben1">Abgabenquote</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abgaben1" id="abgaben1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abgaben2">Abgaben2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abgaben2" id="abgaben2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto1">Netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto1" id="netto1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto2">Netto2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto2" id="netto2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Grundfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var steuer=0;
+var zve=0;
+var split=1;
+var grundfreibetrag=0;
+var jahr;
+var taste=new Array();
+var detailflag="false";
+
+
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=14;i++)safeFormElem(document.st_rechner, i).value="";
+for (i=16;i<=25;i++)safeFormElem(document.st_rechner, i).value="";
+
+safeFormElem(document.st_rechner, 26).value="";
+safeFormElem(document.st_rechner, 27).value="";
+
+}
+/*******************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.st_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.st_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*******************************************************************/
+
+/*******************************************************************/
+
+
+
+
+
+function steuer_2025()
+{
+
+GFB=12096;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17444){y = (x - GFB) / 10000;
+steuer= (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+
+function steuer_2026()
+{
+
+GFB=12348;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer= (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+
+
+/*
+function steuer_2027()
+{
+
+GFB=12348;
+x=Math.floor(zve);
+
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer= (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19470.38;
+return Math.floor(steuer)
+}
+*/
+
+
+
+function steuer_2027()
+{
+GFB=12564;
+x=Math.floor(zve);
+
+if (x < GFB+1)steuer = 0;
+
+else if (x < 17799){y = (x - GFB) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+return Math.floor(steuer)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*******************************************************************/
+
+
+/*******************************************************************/
+function berechne()
+{
+
+jahr=auslesen(document.st_rechner.steuerjahr.value);
+
+
+
+
+e_steuer=auslesen(document.st_rechner.e_steuer.value);document.st_rechner.e_steuer.value=e_steuer;
+v_steuer=auslesen(document.st_rechner.v_steuer.value);document.st_rechner.v_steuer.value=v_steuer;
+einkommen1=auslesen(document.st_rechner.einkommen1.value);document.st_rechner.einkommen1.value=einkommen1;
+einkommen2=auslesen(document.st_rechner.einkommen2.value);document.st_rechner.einkommen2.value=einkommen2;
+einkommen=einkommen1+einkommen2;
+document.st_rechner.einkommen.value=einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+split=eval(document.st_rechner.status.value);
+
+zve=einkommen/split;
+
+
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027()
+
+steuer12=split*(steuer);
+document.st_rechner.steuer12.value=steuer12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+zve=einkommen1/split;
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027();
+
+steuer1=split*(steuer);
+document.st_rechner.steuer1.value=steuer1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+steuer2=steuer12-steuer1;
+document.st_rechner.steuer2.value=steuer2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Soli*/
+
+
+
+if (jahr>=2023)
+{
+freigrenze=17543; 
+minfaktor=0.119
+}
+
+
+
+SOLZFREI = freigrenze * split;
+
+if (steuer12> SOLZFREI)
+	{
+	SOLZJ =(steuer12 * 0.055);
+	SOLZMIN = (steuer12 - SOLZFREI) *minfaktor;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+}
+else
+SOLZJ=0;
+
+soli12=SOLZJ;
+document.st_rechner.soli12.value=soli12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+if (steuer1> SOLZFREI)
+	{
+	SOLZJ =(steuer1 * 0.055);
+	SOLZMIN = (steuer1 - SOLZFREI) *minfaktor;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+}
+else
+SOLZJ=0;
+
+soli1=SOLZJ;document.st_rechner.soli1.value=soli1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+soli2=soli12-soli1;document.st_rechner.soli2.value=soli2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Kirchensteuer*/
+
+kist12=document.st_rechner.kirchensteuer.value*steuer12/100;
+document.st_rechner.kist12.value=kist12.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.st_rechner.einkommen_nst.value=(einkommen-steuer12-soli12-kist12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kist1=document.st_rechner.kirchensteuer.value*steuer1/100;
+document.st_rechner.kist1.value=kist1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kist2=document.st_rechner.kirchensteuer.value*steuer2/100;
+document.st_rechner.kist2.value=kist2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/*Netto pro Einnahme*/
+
+netto1=einkommen1-steuer1-soli1-kist1;
+document.st_rechner.netto1.value=netto1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+netto2=einkommen2-steuer2-soli2-kist2;
+document.st_rechner.netto2.value=netto2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/*Abgabequote*/
+
+abgaben1=100*(1-netto1/einkommen1);
+if (netto1<=0)abgaben1=0;
+document.st_rechner.abgaben1.value=abgaben1.toFixed(1)+" % ";
+
+
+abgaben2=100*(1-netto2/einkommen2);
+if (netto2<=0)abgaben2=0;
+document.st_rechner.abgaben2.value=abgaben2.toFixed(1)+" % ";
+
+
+bilanz=e_steuer+v_steuer-steuer12-soli12-kist12;
+
+
+
+if (bilanz<0)
+{
+document.st_rechner.bilanz_text.value="Nachzahlung";
+document.st_rechner.bilanz.style.color="red";
+}
+else 
+{
+document.st_rechner.bilanz_text.value="Erstattung"
+document.st_rechner.bilanz.style.color="green";
+}
+
+bilanz=Math.abs(bilanz);
+document.st_rechner.bilanz.value=bilanz.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.st_rechner.dat0.value=jahr;
+document.st_rechner.dat1.value=GFB+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=27;i++)safeFormElem(document.st_rechner, i).value=safeFormElem(document.st_rechner, i).value.replace(".",",");
+
+}
+
+// //
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "st_rechner", calcId: "mehrere-einkommen", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

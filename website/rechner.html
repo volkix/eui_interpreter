@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>107 Finanz- &amp; Steuerrechner – VS IT-Solutions</title>
+  <meta name="description" content="107 kostenlose, werbefreie deutsche Finanz- und Steuerrechner (Steuerjahr 2025–2027) mit DIN-5008-vsnuminput und zentraler Wissensdatenbank.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+  <!-- Header-Grafik: vsitsolutions.jpg -->
+  <header class="site-header">
+    <div class="header-brand-bar">
+      <a href="index.html" class="header-logo-link" aria-label="VS IT-Solutions Startseite">
+        <img src="img/vsitsolutions.jpg" alt="Volker Schulte IT-Solutions" class="header-logo-img">
+      </a>
+      <div class="header-brand-meta">
+        <span class="meta-tag meta-tag-primary">107 Live-Rechner</span>
+        <span class="meta-tag">Steuerjahr 2025–2027</span>
+        <span class="meta-tag">DIN 5008 vsnuminput</span>
+        <span class="meta-tag">100 % Werbefrei</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flache Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        VS IT-Solutions
+        <span class="brand-badge">Finanzrechner</span>
+      </a>
+      <button class="mobile-toggle" aria-label="Menü öffnen">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="rechner.html" class="active">Finanzrechner (107)</a></li>
+        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
+        <li><a href="referenz.html">Funktionsreferenz</a></li>
+        <li><a href="impressum.html">Impressum</a></li>
+        <li><a href="framework.html#downloads" class="nav-btn">Downloads</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" style="padding: 36px 24px 32px;">
+    <div class="hero-container">
+      <span class="hero-kicker" style="background:var(--emerald-light); color:var(--emerald);">Euphorix Finanzsuite · Direkt im Browser</span>
+      <h1 style="font-size: 2.1rem;">Finanz- &amp; Steuerrechner-Portal (107 Rechner)</h1>
+      <p class="lead" style="margin-bottom: 0;">
+        Wählen Sie einen Rechner über die Live-Suche oder die flache Kategorieleiste. Alle Berechnungen laufen lokal im Browser mit kaufmännischer DIN-5008-Formatierung (<code>vsnuminput</code>) und zentraler Hilfe-Funktion.
+      </p>
+    </div>
+  </section>
+
+  <!-- Hauptbereich: Aktiver Rechner + Katalog -->
+  <main class="section" style="padding-top: 32px;">
+    <div class="container">
+
+      <!-- Live-Rechner-Stage (wird bei Auswahl oder ?calc=... angezeigt) -->
+      <section id="rechner-stage" class="rechner-stage" style="display:none;">
+        <div class="rechner-stage-bar">
+          <div>
+            <span id="stage-cat" class="rechner-cat" style="margin-right: 10px;">Rechner</span>
+            <span id="stage-title" class="rechner-stage-title">Zinsrechner</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="stage-direct-link" href="rechner/zinsrechner.html" target="_blank" class="btn btn-secondary" style="padding: 7px 14px; font-size: 0.84rem;">In eigenem Tab öffnen ↗</a>
+            <button type="button" id="stage-close-btn" class="btn btn-emerald" style="padding: 7px 14px; font-size: 0.84rem;">↑ Zur Rechner-Übersicht</button>
+          </div>
+        </div>
+        <iframe id="rechner-frame" class="rechner-iframe" src="about:blank" title="Aktiver Finanzrechner"></iframe>
+      </section>
+
+      <!-- Suche & Zähler -->
+      <div class="rechner-toolbar">
+        <input type="search" id="rechner-search" class="rechner-search" placeholder="Rechner suchen (z. B. Zinsrechner, Brutto-Netto, Einkommensteuer, Kredit, Rente, Wärmepumpe, Elterngeld) …" autocomplete="off">
+        <span id="rechner-count" class="meta-tag">Lade Rechner …</span>
+      </div>
+
+      <!-- Flache moderne Kategorie-Underline-Leiste -->
+      <div id="cat-filter-bar" class="flat-filter-bar" role="tablist" aria-label="Kategorien"></div>
+
+      <!-- Rechner-Karten -->
+      <div id="rechner-grid" class="rechner-grid"></div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <p><strong>VS IT-Solutions</strong> – Volker Schulte · 107 Finanz- &amp; Steuerrechner</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">&copy; 2026 Volker Schulte, Hameln. Alle Berechnungen ohne Gewähr – 100 % werbe- und trackingfrei.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="tutorial.html">Tutorial</a></li>
+        <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    (function() {
+      var allCalcs = [];
+      var activeCategory = 'ALL';
+
+      var gridEl = document.getElementById('rechner-grid');
+      var catBar = document.getElementById('cat-filter-bar');
+      var searchEl = document.getElementById('rechner-search');
+      var countEl = document.getElementById('rechner-count');
+      var stageEl = document.getElementById('rechner-stage');
+      var frameEl = document.getElementById('rechner-frame');
+      var stageTitle = document.getElementById('stage-title');
+      var stageCat = document.getElementById('stage-cat');
+      var stageDirect = document.getElementById('stage-direct-link');
+      var closeBtn = document.getElementById('stage-close-btn');
+
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function openCalculator(filename, pushState) {
+        var item = allCalcs.find(function(c) { return c.filename === filename; });
+        stageEl.style.display = 'block';
+        stageTitle.textContent = item ? item.title : filename;
+        stageCat.textContent = item ? item.category : 'Finanzrechner';
+        stageDirect.href = 'rechner/' + filename;
+        frameEl.style.height = '780px';
+        frameEl.src = 'rechner/' + filename;
+        if (pushState !== false && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '?calc=' + encodeURIComponent(filename));
+        }
+        stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function closeCalculator() {
+        stageEl.style.display = 'none';
+        frameEl.src = 'about:blank';
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', 'rechner.html');
+        }
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeCalculator);
+
+      function renderCategories() {
+        var counts = {};
+        allCalcs.forEach(function(c) {
+          counts[c.category] = (counts[c.category] || 0) + 1;
+        });
+        var cats = Object.keys(counts).sort();
+        var html = '<button type="button" class="flat-filter-tab' + (activeCategory === 'ALL' ? ' active' : '') + '" data-cat="ALL">Alle (' + allCalcs.length + ')</button>';
+        cats.forEach(function(cat) {
+          html += '<button type="button" class="flat-filter-tab' + (activeCategory === cat ? ' active' : '') + '" data-cat="' + esc(cat) + '">' + esc(cat) + ' (' + counts[cat] + ')</button>';
+        });
+        catBar.innerHTML = html;
+        catBar.querySelectorAll('.flat-filter-tab').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            activeCategory = btn.getAttribute('data-cat');
+            renderCategories();
+            renderGrid();
+          });
+        });
+      }
+
+      function renderGrid() {
+        var q = (searchEl.value || '').toLowerCase().trim();
+        var list = allCalcs.filter(function(c) {
+          if (activeCategory !== 'ALL' && c.category !== activeCategory) return false;
+          if (!q) return true;
+          var hay = (c.title + ' ' + c.category + ' ' + (c.description || '') + ' ' + c.filename).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        countEl.textContent = list.length + ' von ' + allCalcs.length + ' Rechnern';
+        if (list.length === 0) {
+          gridEl.innerHTML = '<div style="grid-column:1/-1; padding:32px; background:#fff; border:1px solid var(--border-light); border-radius:10px; color:var(--text-muted);">Keine passenden Finanzrechner gefunden.</div>';
+          return;
+        }
+
+        var html = '';
+        list.forEach(function(c) {
+          html += '<article class="rechner-card" data-file="' + esc(c.filename) + '">' +
+            '<div>' +
+              '<span class="rechner-cat">' + esc(c.category) + '</span>' +
+              '<h3 style="margin-top:10px;">' + esc(c.title) + '</h3>' +
+              (c.description ? '<p style="margin-top:6px;">' + esc(c.description) + '</p>' : '') +
+            '</div>' +
+            '<div class="rechner-card-foot">' +
+              '<span>Rechner starten</span><span>→</span>' +
+            '</div>' +
+          '</article>';
+        });
+        gridEl.innerHTML = html;
+        gridEl.querySelectorAll('.rechner-card').forEach(function(card) {
+          card.addEventListener('click', function() {
+            openCalculator(card.getAttribute('data-file'), true);
+          });
+        });
+      }
+
+      window.addEventListener('message', function(ev) {
+        if (!ev.data) return;
+        if (ev.data.type === 'fx-resize' && ev.data.height) {
+          frameEl.style.height = Math.max(640, ev.data.height) + 'px';
+        } else if (ev.data.type === 'fx-open-calc' && ev.data.filename) {
+          openCalculator(ev.data.filename, true);
+        }
+      });
+
+      if (searchEl) searchEl.addEventListener('input', renderGrid);
+
+      fetch('rechner/calculators.json')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          allCalcs = Array.isArray(data) ? data : [];
+          renderCategories();
+          renderGrid();
+          var params = new URLSearchParams(window.location.search);
+          var initial = params.get('calc');
+          if (initial) {
+            openCalculator(initial, false);
+          }
+        })
+        .catch(function() {
+          countEl.textContent = 'Fehler beim Laden';
+          gridEl.innerHTML = '<div style="grid-column:1/-1; padding:24px; background:#fff; border:1px solid var(--border-light); border-radius:10px;">Rechner-Katalog (<code>rechner/calculators.json</code>) konnte nicht geladen werden. Bitte über einen HTTP-Server öffnen.</div>';
+        });
+    })();
+  </script>
+</body>
+</html>

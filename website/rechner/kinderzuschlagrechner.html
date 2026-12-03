@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinderzuschlag, Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Kinderzuschlag, Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="kizu" id="kizu" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="partner" id="partner" value="" checked onclick="clear_ergebnis()">
+                <span>Bedarfgemeinschaft mit Partner</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="schwanger" id="schwanger" value="" onclick="clear_ergebnis()">
+                <span>Schwangerschaft ab 12. Woche</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kinder">Kinder im Haushalt</label>
+              <div class="fx-control">
+                <select name="kinder" id="kinder" onchange="kinder_einstellen()"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select>
+              </div>
+            </div>
+<div id="1" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="kind1">Kind1</label>
+              <div class="fx-control">
+                <select name="kind1" id="kind1" onchange="clear_ergebnis()"><option value="0">Alter 1.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11" selected>10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="2" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="kind2">Kind2</label>
+              <div class="fx-control">
+                <select name="kind2" id="kind2" onchange="clear_ergebnis()"><option value="0">Alter 2.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13" selected>12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="3" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind3">Kind3</label>
+              <div class="fx-control">
+                <select name="kind3" id="kind3" onchange="clear_ergebnis()"><option value="0">Alter 3.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="4" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind4">Kind4</label>
+              <div class="fx-control">
+                <select name="kind4" id="kind4" onchange="clear_ergebnis()"><option value="0">Alter 4.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="5" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind5">Kind5</label>
+              <div class="fx-control">
+                <select name="kind5" id="kind5" onchange="clear_ergebnis()"><option value="0">Alter 5.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="6" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind6">Kind6</label>
+              <div class="fx-control">
+                <select name="kind6" id="kind6" onchange="clear_ergebnis()"><option value="0">Alter 6.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="7" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind7">Kind7</label>
+              <div class="fx-control">
+                <select name="kind7" id="kind7" onchange="clear_ergebnis()"><option value="0">Alter 7.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+<div id="8" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind8">Kind8</label>
+              <div class="fx-control">
+                <select name="kind8" id="kind8" onchange="clear_ergebnis()"><option value="0">Alter 8.Kind?</option><option value="2">bis 1 Jahr</option><option value="3">2 Jahre</option><option value="4">3 Jahre</option><option value="5">4 Jahre</option><option value="6">5 Jahre</option><option value="7">6 Jahre</option><option value="8">7 Jahre</option><option value="9">8 Jahre</option><option value="10">9 Jahre</option><option value="11">10 Jahre</option><option value="12">11 Jahre</option><option value="13">12 Jahre</option><option value="14">13 Jahre</option><option value="15">14 Jahre</option><option value="16">15 Jahre</option><option value="17">16 Jahre</option><option value="18">17 Jahre</option><option value="19">18 Jahre</option><option value="20">19 Jahre</option><option value="21">20 Jahre</option><option value="22">21 Jahre</option><option value="23">22 Jahre</option><option value="24">23 Jahre</option><option value="25">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="nettoeinkommen_a">Nettoeinkommen Antragsteller</label>
+              <div class="fx-control">
+                <input type="text" name="nettoeinkommen_a" id="nettoeinkommen_a" value="2000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="mit_partner" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="nettoeinkommen_p">Nettoeinkommen Partner</label>
+              <div class="fx-control">
+                <input type="text" name="nettoeinkommen_p" id="nettoeinkommen_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="unterkunft">Unterkunft und Heizung</label>
+              <div class="fx-control">
+                <input type="text" name="unterkunft" id="unterkunft" value="600" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="600" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wohngeld">Wohngeld</label>
+              <div class="fx-control">
+                <input type="text" name="wohngeld" id="wohngeld" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_bg">Bedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_bg" id="bedarf_bg" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen_mk">Anrechenbares Einkommen (mit Kindergeld und Wohngeld)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen_mk" id="einkommen_mk" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_u">Bedarf, ungedeckt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_u" id="bedarf_u" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="auszahlungsbetrag">Kinderzuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="auszahlungsbetrag" id="auszahlungsbetrag" value="" readonly>
+                
+              </div>
+            </div>
+<div id="ungedeckt" class="fx-cond-group" style="display:none">
+</div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail1" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_antragsteller">Regelbedarf Antragsteller</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_antragsteller" id="bedarf_antragsteller" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_partner">Regelbedarf Partner</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_partner" id="bedarf_partner" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mehrbedarf_alleinerziehend">Mehrbedarf bei Alleinerziehenden</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mehrbedarf_alleinerziehend" id="mehrbedarf_alleinerziehend" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_schwanger">Mehrbedarf Schwangerschaft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_schwanger" id="bedarf_schwanger" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anteil_unterkunft_p">Kostenanteil Unterkunft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anteil_unterkunft_p" id="anteil_unterkunft_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anteil_unterkunft">Anteil unterkunft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anteil_unterkunft" id="anteil_unterkunft" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sbg_bedarf_eltern">Elternbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sbg_bedarf_eltern" id="sbg_bedarf_eltern" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen">Anrechenbares Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen" id="einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="max_kinderzuschlag">Nebenrechnung Maximaler Kinderzuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="max_kinderzuschlag" id="max_kinderzuschlag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anrechnungsbetrag">- Anrechnung (Anrechenbares Einkommen-Elternbedarf) x 45%</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anrechnungsbetrag" id="anrechnungsbetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="auszahlungsbetrag_2">Möglicher Kinderzuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="auszahlungsbetrag_2" id="auszahlungsbetrag_2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Regelsätze SGB II</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Alleinstehend</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Paare je Partner</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Kinder bis unter 6 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Kinder 6 bis unter 14 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Kinder 14 bis unter 18 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat6">Kinder ab 18 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat6" id="dat6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat7">Maximaler Kinderzuschlag pro Kind</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat7" id="dat7" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+var kinderzahl=0;
+satz = new Array();
+
+allein=new Array(0,0.77,0.63,0.53,0.46,0.40,0.36,0.33,0.30)
+eltern=new Array(0,0.83,0.71,0.62,0.55,0.50,0.45,0.41,0.35)
+
+var alleinerziehend=0;
+
+/******************************************************************/
+
+
+/******************************************************************/
+
+function clear_ergebnis()
+{
+
+for(i=16;i<=19;i++)document.kizu.elements[i].value="";
+for(i=21;i<=31;i++)document.kizu.elements[i].value="";
+
+if (document.kizu.partner.checked==true)document.getElementById("mit_partner").style.display="";else document.getElementById("mit_partner").style.display="none";
+}
+
+
+/******************************************************************/
+
+function kinder_einstellen()
+{
+
+for(i=1;i<=8;i++)document.getElementById(i).style.display="none";
+for(i=1;i<=document.kizu.kinder.selectedIndex+1;i++){document.getElementById(i).style.display="block";}
+
+document.kizu.kind1.selectedIndex=0;
+document.kizu.kind2.selectedIndex=0;
+document.kizu.kind3.selectedIndex=0;
+document.kizu.kind4.selectedIndex=0;
+document.kizu.kind5.selectedIndex=0;
+document.kizu.kind6.selectedIndex=0;
+document.kizu.kind7.selectedIndex=0;
+document.kizu.kind8.selectedIndex=0;
+
+clear_ergebnis();
+
+}
+/******************************************************************/
+
+function regelsatz_ermitteln(a)
+{
+if(a<=24)rsatz=regelsatz18;
+if(a<=17)rsatz=regelsatz14_17;
+if(a<=13)rsatz=regelsatz6_13;
+if(a<=5)rsatz=regelsatz0_5;
+if(a<=0)rsatz=0;
+return rsatz;
+}
+
+
+
+/******************************************************************/
+function berechne()
+{
+
+grundfreibetrag=100;
+wohngeld=auslesen(document.kizu.wohngeld.value); document.kizu.wohngeld.value=wohngeld;
+
+a_einkommen=0;freibetrag_antragsteller=0;
+netto_antragsteller=auslesen(document.kizu.nettoeinkommen_a.value);document.kizu.nettoeinkommen_a.value=netto_antragsteller.toFixed(0);
+
+netto_f=netto_antragsteller;
+if (netto_antragsteller>1500)netto_f=1500;
+
+if (netto_antragsteller>0)
+{
+
+
+if (netto_f<=538)freibetrag_antragsteller=100+(netto_f-100)*0.2;
+if (netto_f<=1000)freibetrag_antragsteller=184+(netto_f-538)*0.3
+if (netto_f>1000)freibetrag_antragsteller=328+(netto_f-1000)*0.1;
+
+
+a_einkommen=Math.round(netto_antragsteller-freibetrag_antragsteller);
+}
+
+
+if (netto_antragsteller<=0)freibetrag_antragsteller=0;
+
+
+p_einkommen=0;freibetrag_partner=0;
+
+if (document.kizu.partner.checked==false)document.kizu.nettoeinkommen_p.value=0;
+netto_partner=auslesen(document.kizu.nettoeinkommen_p.value);document.kizu.nettoeinkommen_p.value=netto_partner.toFixed(0);
+
+netto_f=netto_partner;
+if (netto_partner>1500)netto_f=1500;
+
+if (netto_partner>0)
+{
+if (netto_f<=520)freibetrag_partner=100+(netto_f-100)*0.2;
+if (netto_f<=1000)freibetrag_partner=184+(netto_f-520)*0.3
+if (netto_f>1000)freibetrag_partner=328+(netto_f-1000)*0.1;
+p_einkommen=Math.round(netto_partner-freibetrag_partner);
+}
+
+if (netto_partner<=0)freibetrag_partner=0;
+
+
+einkommen=a_einkommen+p_einkommen;
+document.kizu.einkommen.value=einkommen+" "+String.fromCharCode(8364)+" ";
+
+unterkunft=Math.round(auslesen(document.kizu.unterkunft.value));document.kizu.unterkunft.value=unterkunft.toFixed(0);
+
+/******************* Anfang Bedarf Kinder *********************************/
+
+azk=document.kizu.kinder.selectedIndex+1;
+bedarf_kinder=0
+
+z=0;
+a=document.kizu.kind1.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind2.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind3.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind4.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind5.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind6.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind7.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+a=document.kizu.kind8.selectedIndex;
+if (a==0)z=z+1;
+rsatz=regelsatz_ermitteln(a)
+bedarf_kinder=bedarf_kinder+rsatz;
+
+if ((8-z)!=azk)
+{
+alert("Geben Sie das Alter bei allen Kindern an!")
+return
+}
+
+
+/* Alleinerziehend Mehrbedar Kinder*/
+mb=0;
+if (azk==3)mb=0.36;
+if (azk==4)mb=0.48;
+if (azk>=5)mb=0.6;
+if (azk==1 && document.kizu.kind1.selectedIndex<=7)mb=0.36;
+if (azk==1 && document.kizu.kind1.selectedIndex>7)mb=0.12;
+if (azk==2)
+{
+if (document.kizu.kind1.selectedIndex<=16 && document.kizu.kind2.selectedIndex<=16)mb=0.36;
+if (document.kizu.kind1.selectedIndex>16 && document.kizu.kind2.selectedIndex>16)mb=0.24;
+if (document.kizu.kind1.selectedIndex>7 && document.kizu.kind2.selectedIndex>16)mb=0.24;
+if (document.kizu.kind1.selectedIndex>16 && document.kizu.kind2.selectedIndex>7)mb=0.24;
+
+}
+
+/******************* Ende Bedarf Kinder *********************************/
+
+
+if (document.kizu.schwanger.checked==true)
+bedarf_schwanger=Math.round(0.17*regelsatz1);
+else
+bedarf_schwanger=0;
+document.kizu.bedarf_schwanger.value=bedarf_schwanger+" "+String.fromCharCode(8364)+" ";
+
+if (document.kizu.partner.checked==true) 
+{
+bedarf_antragsteller=regelsatz2;
+document.kizu.bedarf_antragsteller.value=bedarf_antragsteller.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+bedarf_partner=regelsatz2;
+document.kizu.bedarf_partner.value=bedarf_partner.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.kizu.mehrbedarf_alleinerziehend.value=0+" "+String.fromCharCode(8364)+" ";
+}
+else
+{
+bedarf_antragsteller=regelsatz1;
+document.kizu.bedarf_antragsteller.value=bedarf_antragsteller.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+bedarf_partner=0;
+document.kizu.bedarf_partner.value=bedarf_partner+" "+String.fromCharCode(8364)+" ";
+
+alleinerziehend=Math.round(mb*regelsatz1);
+document.kizu.mehrbedarf_alleinerziehend.value=alleinerziehend.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+}
+
+kinderzuschlag=kinderzuschlag_max*(document.kizu.kinder.selectedIndex+1);
+document.kizu.max_kinderzuschlag.value=kinderzuschlag+" "+String.fromCharCode(8364)+" ";
+
+
+
+n=document.kizu.kinder.selectedIndex+1;
+if (document.kizu.partner.checked==true) anteil=eltern[n];else anteil=allein[n]
+anteil_unterkunft=Math.round(unterkunft*anteil);
+document.kizu.anteil_unterkunft_p.value=Math.round(anteil*100)+" % ";
+document.kizu.anteil_unterkunft.value=anteil_unterkunft+" "+String.fromCharCode(8364)+" ";
+
+sbg_bedarf_eltern=bedarf_antragsteller+bedarf_partner+bedarf_schwanger+alleinerziehend+anteil_unterkunft;
+document.kizu.sbg_bedarf_eltern.value=sbg_bedarf_eltern+" "+String.fromCharCode(8364)+" ";
+
+
+anrechnung=Math.round((a_einkommen+p_einkommen-sbg_bedarf_eltern)*0.45);
+if (anrechnung<0)anrechnung=0;
+document.kizu.anrechnungsbetrag.value=anrechnung+" "+String.fromCharCode(8364)+" ";
+
+auszahlungsbetrag=kinderzuschlag-anrechnung;
+if (auszahlungsbetrag<0)auszahlungsbetrag=0;
+document.kizu.auszahlungsbetrag.value=auszahlungsbetrag+" "+String.fromCharCode(8364)+" ";
+document.kizu.auszahlungsbetrag_2.value=auszahlungsbetrag+" "+String.fromCharCode(8364)+" ";
+
+bedarf_bg=bedarf_kinder+bedarf_antragsteller+bedarf_partner+alleinerziehend+unterkunft;
+document.kizu.bedarf_bg.value=bedarf_bg+" "+String.fromCharCode(8364)+" ";
+
+einkommen_mk=einkommen+azk*250+wohngeld;
+document.kizu.einkommen_mk.value=einkommen_mk+" "+String.fromCharCode(8364)+" ";
+
+bedarf_u=bedarf_bg-einkommen_mk;//-auszahlungsbetrag;
+if (bedarf_u<=0)bedarf_u=0;
+document.kizu.bedarf_u.value=bedarf_u+" "+String.fromCharCode(8364)+" ";
+
+if (bedarf_u>auszahlungsbetrag+100)
+{
+document.kizu.auszahlungsbetrag.value="--- ";
+document.getElementById("ungedeckt").style.display="";
+}
+else
+document.getElementById("ungedeckt").style.display="none";
+
+
+
+document.kizu.dat0.value=aktuelles_jahr;
+document.kizu.dat1.value=regelsatz1+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat2.value=regelsatz2+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat3.value=regelsatz0_5+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat4.value=regelsatz6_13+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat5.value=regelsatz14_17+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat6.value=regelsatz18+" "+String.fromCharCode(8364)+" ";
+document.kizu.dat7.value=kinderzuschlag_max+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail1").style.display="block";
+document.kizu.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail1").style.display="none";
+document.kizu.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "kizu", calcId: "kinderzuschlagrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<%@ layout "layouts/base.esp" %>
+<%@ page include="finanz/kredit.e" %>
+<%!
+  -- Echte Top-Level Euphorix-Funktion direkt im Template (JSP-Deklarationsblock)
+  function bewerte_rate(atom rate, atom darlehen)
+      atom prozent = (rate * 12 / darlehen) * 100
+      if prozent < 15 then
+          return "Entspannte Belastung"
+      elsif prozent < 25 then
+          return "Ausgewogene Belastung"
+      else
+          return "Hohe Tilgungsrate"
+      end if
+  end function
+%>
+<%
+  atom darlehen = esp_num("summe", 80000.0)
+  atom zins = esp_num("zins", 3.9)
+  integer monate = floor(esp_num("monate", 120))
+  sequence kr = calc_kredit(darlehen, monate, zins, 1)
+%>
+<div class="card">
+  <h1>Voll-Euphorix JSP-Modus (<code>&lt;%@ page include="..." %&gt;</code>)</h1>
+  <p>Diese Seite nutzt <strong>echtes <code>include finanz/kredit.e</code></strong> und eine eigene Euphorix-Funktion <code>bewerte_rate()</code> direkt in der <code>.esp</code>-Datei!</p>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Darlehen</div>
+      <div class="kpi-val"><%= esp_eur(darlehen) %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Monatsrate (<%= monate %> Mon.)</div>
+      <div class="kpi-val"><%= esp_eur(kr[1]) %></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Bewertung</div>
+      <div class="kpi-val" style="font-size:16px;"><%= bewerte_rate(kr[1], darlehen) %></div>
+    </div>
+  </div>
+</div>

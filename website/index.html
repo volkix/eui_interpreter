@@ -3,299 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Euphorix – Next-Gen Virtual Machine für die prozedurale Programmiersprache OpenEuphoria</title>
-  <meta name="description" content="Euphorix interpretiert OpenEuphoria (openeuphoria.org) – eine prozedurale Programmiersprache mit bemerkenswert einfacher, intuitiver Syntax und mächtigen Sequences. Kombiniert mit einer 65.536-Register-VM, Java 25 Loom Virtual Threads, CSP Channels, nativen Enterprise-Datenbanken und autarkem High-Density Web-Framework.">
+  <title>VS IT-Solutions – Euphorix Framework &amp; 107 Finanzrechner</title>
+  <meta name="description" content="VS IT-Solutions (Volker Schulte): Das Euphorix OpenEuphoria-Framework auf Java 25 inkl. ESP Template-Engine sowie 107 kostenlose deutsche Finanz- und Steuerrechner.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
 <body>
 
-  <!-- Navigation Bar -->
-  <nav class="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="brand">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        Euphorix
-        <span class="brand-badge">v1.0.0</span>
+  <!-- Header-Grafik: vsitsolutions.jpg -->
+  <header class="site-header">
+    <div class="header-brand-bar">
+      <a href="index.html" class="header-logo-link" aria-label="VS IT-Solutions Startseite">
+        <img src="img/vsitsolutions.jpg" alt="Volker Schulte IT-Solutions" class="header-logo-img">
       </a>
-      <button class="mobile-toggle" aria-label="Menü öffnen">☰</button>
-      <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
-        <li><a href="#code">Code-Vorschau</a></li>
-        <li><a href="#downloads">Downloads</a></li>
-        <li><a href="https://openeuphoria.org" target="_blank" rel="noopener">OpenEuphoria.org</a></li>
-        <li><a href="https://github.com/volkix/eui_interpreter" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="impressum.html">Impressum</a></li>
-        <li><a href="#downloads" class="nav-btn">Download</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <header class="hero">
-    <div class="hero-container">
-      <div class="hero-badges">
-        <span class="pill pill-primary">⚡ Java 25 Virtual Machine</span>
-        <span class="pill pill-accent">📌 Prozedurale Sprache mit einfacher Syntax</span>
-        <span class="pill">🌐 <a href="https://openeuphoria.org" target="_blank" rel="noopener" style="text-decoration:none; color:inherit;">openeuphoria.org</a></span>
-        <span class="pill">🚀 65.536 Register VM</span>
-        <span class="pill">📱 Responsive VS-UI Framework</span>
-      </div>
-      <h1>Elegante prozedurale Syntax. Modernste Java 25 Power.</h1>
-      <p class="lead">Euphorix interpretiert OpenEuphoria (openeuphoria.org) – eine prozedurale Programmiersprache mit bemerkenswert einfacher, intuitiver Syntax und mächtigen Sequences. Kombiniert mit einer 65.536-Register-VM, Java 25 Loom Virtual Threads, CSP Channels, nativen Enterprise-Datenbanken und autarkem High-Density Web-Framework.</p>
-      <div class="hero-cta">
-        <a href="#downloads" class="btn btn-primary">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Standalone herunterladen (53 MB)
-        </a>
-        <a href="tutorial.html" class="btn btn-secondary">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          Tutorial &amp; Bibliotheken
-        </a>
-        <a href="https://github.com/volkix/eui_interpreter" target="_blank" rel="noopener" class="btn btn-secondary">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub Repository
-        </a>
-      </div>
-
-      <!-- Interactive Code Showcase -->
-      <div id="code" class="showcase-wrapper">
-        <div class="terminal-header">
-          <div class="terminal-dots">
-            <span class="dot dot-red"></span>
-            <span class="dot dot-yellow"></span>
-            <span class="dot dot-green"></span>
-          </div>
-          <div class="terminal-tabs">
-            <button class="terminal-tab active" data-target="tab-vsui">vsui_server.ex</button>
-            <button class="terminal-tab" data-target="tab-threads">threads.ex</button>
-            <button class="terminal-tab" data-target="tab-sqlite">sqlite_json.ex</button>
-          </div>
-        </div>
-        <div class="terminal-body">
-          <div id="tab-vsui" class="code-tab-content active">
-<pre><span class="token-cmt">-- Autarker High-Density Webserver mit reaktiven Patches & Mobile Grid</span>
-<span class="token-kw">include</span> std/vsui.e <span class="token-kw">as</span> vsui
-
-<span class="token-kw">integer</span> app = vsui:app(<span class="token-str">"ERP Cockpit"</span>, <span class="token-num">8089</span>)
-
-<span class="token-kw">function</span> on_speichern(<span class="token-kw">sequence</span> ctx)
-    <span class="token-kw">sequence</span> kdnr = vsui:val(ctx, <span class="token-str">"txt_kdnr"</span>)
-    <span class="token-kw">sequence</span> name = vsui:val(ctx, <span class="token-str">"txt_name"</span>)
-    
-    <span class="token-cmt">-- Schneller Daten-Patch (flackerfreies Client-Rendering ohne Reload)</span>
-    <span class="token-kw">return</span> vsui:updates({
-        vsui:grid_set_data(<span class="token-str">"grid_kunden"</span>, {{kdnr, name, <span class="token-str">"Aktiv"</span>}}),
-        vsui:clear_form(<span class="token-str">"form_kunden"</span>),
-        vsui:set_focus(<span class="token-str">"txt_kdnr"</span>),
-        vsui:toast_show(<span class="token-str">"Kunde erfolgreich gespeichert!"</span>, vsui:TOAST_SUCCESS)
-    })
-<span class="token-kw">end function</span>
-
-vsui:on_click(app, <span class="token-str">"btn_save"</span>, <span class="token-fn">routine_id</span>(<span class="token-str">"on_speichern"</span>))
-vsui:run(app)</pre>
-          </div>
-          <div id="tab-threads" class="code-tab-content">
-<pre><span class="token-cmt">-- Concurrency mit Java 25 Loom Virtual Threads & CSP Channels</span>
-<span class="token-kw">include</span> std/thread.e <span class="token-kw">as</span> thread
-<span class="token-kw">include</span> std/channel.e <span class="token-kw">as</span> chan
-
-<span class="token-kw">integer</span> ch = chan:new(<span class="token-num">10</span>)
-
-<span class="token-kw">procedure</span> worker(<span class="token-kw">integer</span> id)
-    <span class="token-kw">for</span> i = <span class="token-num">1</span> <span class="token-kw">to</span> <span class="token-num">1000</span> <span class="token-kw">do</span>
-        chan:send(ch, {id, i, i * <span class="token-num">2</span>})
-    <span class="token-kw">end for</span>
-<span class="token-kw">end procedure</span>
-
-<span class="token-cmt">-- Starte 50 parallele Virtual Threads (extrem leichtgewichtig)</span>
-<span class="token-kw">for</span> w = <span class="token-num">1</span> <span class="token-kw">to</span> <span class="token-num">50</span> <span class="token-kw">do</span>
-    thread:spawn(<span class="token-fn">routine_id</span>(<span class="token-str">"worker"</span>), {w})
-<span class="token-kw">end for</span></pre>
-          </div>
-          <div id="tab-sqlite" class="code-tab-content">
-<pre><span class="token-cmt">-- SQLite 3.47 Transaktionen & JSONPath Validierung</span>
-<span class="token-kw">include</span> std/sqlite.e <span class="token-kw">as</span> sqlite
-<span class="token-kw">include</span> std/json.e <span class="token-kw">as</span> json
-
-<span class="token-kw">atom</span> db = sqlite:open(<span class="token-str">":memory:"</span>)
-sqlite:exec(db, <span class="token-str">"CREATE TABLE artikel (artnr TEXT, bezeichnung TEXT, preis REAL);"</span>)
-sqlite:exec(db, <span class="token-str">"INSERT INTO artikel VALUES (?, ?, ?);"</span>, {<span class="token-str">"A100"</span>, <span class="token-str">"Kugelschreiber"</span>, <span class="token-num">1.95</span>})
-
-<span class="token-kw">sequence</span> rows = sqlite:query_all(db, <span class="token-str">"SELECT * FROM artikel;"</span>)
-<span class="token-kw">sequence</span> json_str = json:encode(rows, <span class="token-num">2</span>)
-puts(<span class="token-num">1</span>, json_str)</pre>
-          </div>
-        </div>
+      <div class="header-brand-meta">
+        <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
+        <span class="meta-tag">ESP Template-Engine</span>
+        <span class="meta-tag">107 Finanzrechner</span>
+        <span class="meta-tag">GPLv3 · Open Source</span>
       </div>
     </div>
   </header>
 
-  <!-- Features Section -->
-  <section id="features" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <h2>Architektur & Highlights</h2>
-        <p>Euphorix vereint bewährte prozedurale Sprachkonzepte mit modernster Compiler- & VM-Technologie für datenintensive Geschäftsanwendungen.</p>
-      </div>
-      <div class="feature-grid">
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          </div>
-          <h3>Prozedural &amp; Klare Syntax</h3>
-          <p>OpenEuphoria ist eine moderne, rein prozedurale Programmiersprache ohne schwerfällige Objekt-Boilerplate. Universelle, dynamische <em>Sequences</em> als primäre Datenstruktur ermöglichen intuitive, robuste und blitzschnelle Programme. Sprachspezifikation auf <a href="https://openeuphoria.org" target="_blank" rel="noopener" style="color:var(--primary); font-weight:600;">openeuphoria.org</a>.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-          </div>
-          <h3>Register-VM &amp; AOT-Bytecode (.exb)</h3>
-          <p>Clean-Room Register-VM mit Ahead-of-Time Bytecode-Kompilierung: 10x schnellere Startzeit (24 ms), voller Quellcode-Schutz (IP-Protection) und dedizierte, minimierte <code>runtime.jar</code> ohne Compiler.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <h3>Loom Virtual Threads</h3>
-          <p>Mühelos skalierbare Nebenläufigkeit ohne Callback-Hölle: Millionen leichtgewichtiger Java 25 Threads, Async/Await und CSP Channels.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <h3>High-Density Web-UI (VS-UI)</h3>
-          <p>Autarkes Webframework (HTMX &amp; Vaadin Fusion): 22 Komponenten in <code>html/lib2/</code>, kaufmännische NumInputs (DIN 5008), Sticky-Header DataGrid und flackerfreie Partial-Updates.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <h3>52 MB Autarkes Single-Binary</h3>
-          <p>Zero-Dependency Linux-Executable: Bettet Mini-JRE, runtime.jar, Webserver und alle 22 VS-UI-Assets fest ein. Kein Java nötig, läuft sofort – ideal hinter <strong>lighttpd</strong> oder Nginx.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          </div>
-          <h3>Enterprise-DB &amp; 320+ Routinen</h3>
-          <p>SQLite 3.47 &amp; PostgreSQL (JDBC), UTF-8 Unicode, RFC 9535 JSONPath, XML DOM/XPath, Swing-Desktop-GUI, MCP KI-Agenten und 49 Standard-Module.</p>
-        </div>
-      </div>
+  <!-- Flache, moderne Navigation (Underline-Stil) -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        VS IT-Solutions
+        <span class="brand-badge">Portal</span>
+      </a>
+      <button class="mobile-toggle" aria-label="Menü öffnen">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Startseite</a></li>
+        <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
+        <li><a href="referenz.html">Funktionsreferenz</a></li>
+        <li><a href="impressum.html">Impressum</a></li>
+        <li><a href="framework.html#downloads" class="nav-btn">Downloads</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Flacher Intro-Bereich -->
+  <section class="hero">
+    <div class="hero-container hero-centered">
+      <span class="hero-kicker">VS IT-Solutions · Volker Schulte · Software &amp; Finanzwerkzeuge</span>
+      <h1>Klare Software-Architektur.<br>Eigenes Framework &amp; 107 Finanzrechner.</h1>
+      <p class="lead">
+        Entdecken Sie <strong>Euphorix</strong> – die eigenständige Java-25-Laufzeitumgebung für prozedurale OpenEuphoria-Software mit neuer On-the-Fly-Template-Engine (<strong>ESP</strong>) – sowie unsere komplett werbefreie Suite aus <strong>107 deutschen Finanz- und Steuerrechnern</strong>.
+      </p>
     </div>
   </section>
 
-  <!-- Download Center -->
-  <section id="downloads" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Download Center</h2>
-        <p>Laden Sie die autarke Linux-Binary, das plattformunabhängige JAR-Paket oder die vollständigen Handbücher als PDF und Markdown herunter.</p>
-      </div>
-      <div class="download-grid">
+  <!-- ZWEI GROSSE HAUPT-CARDS: Framework & Finanzrechner -->
+  <main class="portal-cards-section">
+    <div class="portal-cards-grid">
 
-        <!-- Standalone Card -->
-        <div class="download-card featured">
-          <span class="download-card-badge">Empfohlen</span>
-          <div>
-            <h3>Euphorix Standalone (Linux 64-Bit)</h3>
-            <div class="download-meta">
-              <span>Linux 64-Bit</span> • <span>53 MB</span>
+      <!-- GROSSE CARD 1: EUPHORIX FRAMEWORK -->
+      <article class="big-card">
+        <div>
+          <span class="big-card-kicker">Programmiersprache · VM · Enterprise-Framework</span>
+          <h2>Euphorix Framework &amp; Java-25-VM</h2>
+          <p class="big-card-desc">
+            <strong>Euphorix</strong> verbindet die außergewöhnlich klare, rein prozedurale Syntax von OpenEuphoria mit der vollen Leistungsfähigkeit einer modernen Java-25-Register-VM (65.536 Register, Loom Virtual Threads, CSP Channels). Ohne Node.js-Ballast oder komplexe OOP-Hierarchien entstehen schnelle Web-Apps, Microservices, Desktop-GUIs, Browser-TUIs und autonome KI-Agenten.
+          </p>
+
+          <div class="big-card-stats">
+            <div class="stat-tile">
+              <div class="stat-tile-val">94</div>
+              <div class="stat-tile-lbl">Include-Module</div>
             </div>
-            <p>Vollständig autarke Single-Binary für 64-Bit Linux. Enthält die komplette Java 25 VM und Standardbibliothek – kein vorinstalliertes Java erforderlich!</p>
-          </div>
-          <div>
-            <a href="downloads/euphorix-standalone" download class="btn btn-primary">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Datei herunterladen
-            </a>
-            <div class="download-cmd">
-              <code>chmod +x euphorix-standalone && ./euphorix-standalone</code>
-              <button class="btn-copy" onclick="copyCommand('chmod +x euphorix-standalone && ./euphorix-standalone', this)">Kopieren</button>
+            <div class="stat-tile">
+              <div class="stat-tile-val">1.146</div>
+              <div class="stat-tile-lbl">Doku-Routinen</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-val">53 MB</div>
+              <div class="stat-tile-lbl">Single-Binary</div>
             </div>
           </div>
+
+          <ul class="big-card-list">
+            <li><strong>NEU – Euphorix Server Pages (<code>std/esp.e</code>):</strong> On-the-Fly Template-Engine im JSP-/PHP-Stil (<code>&lt;% ... %&gt;</code>, <code>&lt;%= ... %&gt;</code>, <code>&lt;%- ... %&gt;</code>) für HTML, E-Mails, Rechnungen, Nginx-Configs &amp; Markdown – ohne Vorab-Build.</li>
+            <li><strong>Zero-Build Web-UI &amp; Browser-TUI:</strong> Autarke <code>std/vsui.e</code>-Suite (22 Komponenten, DIN-5008-<code>vsnuminput</code>, DataGrid, Charts) plus Vollbild-TUI (<code>std/vstui.e</code>).</li>
+            <li><strong>Datenbanken &amp; KI integriert:</strong> SQLite 3, PostgreSQL, EDS, JSON-Datenbank (<code>std/jsondb.e</code>) sowie MCP Server/Client, Hybrid-RAG &amp; LLM-Client.</li>
+            <li><strong>IDE &amp; Quellcode-Schutz:</strong> LSP 3.17 für NetBeans &amp; VS Code, AOT-Bytecode (<code>.exb</code>) und schlanke Micro-Runtime ohne Compiler.</li>
+          </ul>
         </div>
 
-        <!-- JAR Card -->
-        <div class="download-card">
-          <span class="download-card-badge badge-accent">Plattformunabhängig</span>
-          <div>
-            <h3>Euphorix JAR-Paket</h3>
-            <div class="download-meta">
-              <span>Java 25+</span> • <span>19 MB</span>
+        <div class="big-card-actions">
+          <a href="framework.html" class="btn btn-primary">Zum Euphorix Framework →</a>
+          <a href="tutorial.html" class="btn btn-secondary">Tutorial &amp; Bibliotheken</a>
+          <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (HTML)</a>
+          <a href="downloads/FUNKTIONSREFERENZ.pdf" class="btn btn-secondary" download>Referenz als PDF</a>
+        </div>
+      </article>
+
+      <!-- GROSSE CARD 2: FINANZ- & STEUERRECHNER -->
+      <article class="big-card big-card-finanz">
+        <div>
+          <span class="big-card-kicker">Steuerjahr 2025 / 2026 / 2027 · DIN 5008 · Werbefrei</span>
+          <h2>Finanz- &amp; Steuerrechner-Suite (107 Rechner)</h2>
+          <p class="big-card-desc">
+            Unsere vollständig autarke Sammlung aus <strong>107 praxiserprobten Finanz-, Steuer-, Gehalts-, Renten- und Immobilienrechnern</strong> läuft direkt im Browser – ohne Werbung, ohne Tracking und ohne externe Abhängigkeiten. Alle numerischen Eingaben nutzen kaufmännische <code>vsnuminput</code>-Felder mit automatischer deutscher DIN-5008-Formatierung und präziser Nachkommastellen-Logik.
+          </p>
+
+          <div class="big-card-stats">
+            <div class="stat-tile">
+              <div class="stat-tile-val">107</div>
+              <div class="stat-tile-lbl">Live-Rechner</div>
             </div>
-            <p>Portables Bytecode-Paket für Linux, Windows und macOS. Benötigt eine installierte Java 25+ Laufzeitumgebung.</p>
-          </div>
-          <div>
-            <a href="downloads/euphorix.jar" download class="btn btn-secondary">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              JAR herunterladen
-            </a>
-            <div class="download-cmd">
-              <code>java -jar euphorix.jar</code>
-              <button class="btn-copy" onclick="copyCommand('java -jar euphorix.jar', this)">Kopieren</button>
+            <div class="stat-tile">
+              <div class="stat-tile-val">6</div>
+              <div class="stat-tile-lbl">Euphorix-Module</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-tile-val">100 %</div>
+              <div class="stat-tile-lbl">Werbe- &amp; Trackingfrei</div>
             </div>
           </div>
+
+          <ul class="big-card-list">
+            <li><strong>Steuern &amp; Einkommen:</strong> Einkommensteuer (§ 32a EStG 2025–2027), Abfindung (Fünftelregelung § 34), Brutto-Netto, Gehaltsrechner, Gewerbe- &amp; Grunderwerbsteuer.</li>
+            <li><strong>Kredit, Zinsen &amp; Geldanlage:</strong> Kreditrechner, Baufinanzierung/Hypothek, Umschuldung, Zinsrechner mit Abgeltungsteuer, Sparplan, Entnahmeplan &amp; Inflation.</li>
+            <li><strong>Rente, Familie &amp; Wohnen:</strong> Gesetzliche Rente, Rentenbesteuerung, Elterngeld, Unterhalt, Bürgergeld, Wärmepumpe, Photovoltaik &amp; Mieten vs. Kaufen.</li>
+            <li><strong>Zentrale Wissensdatenbank:</strong> Jeder Rechner enthält ein direkt aufrufbares Erläuterungs-Panel mit Rechengrundlagen und verwandten Rechnern.</li>
+          </ul>
         </div>
 
-        <!-- Handbuch DE Card -->
-        <div class="download-card">
-          <span class="download-card-badge">PDF &amp; Markdown</span>
-          <div>
-            <h3>Deutsches Handbuch</h3>
-            <div class="download-meta">
-              <span>15 Kapitel</span> • <span>861 Routinen</span>
-            </div>
-            <p>Vollständige Referenzdokumentation (15 Kapitel, 890+ Standard-Bibliotheksfunktionen, Tutorials).</p>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <a href="downloads/HANDBUCH.pdf" download class="btn btn-primary" style="justify-content: center;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              PDF Handbuch (2.7 MB)
-            </a>
-            <a href="downloads/HANDBUCH.md" download class="btn btn-secondary" style="justify-content: center; font-size: 0.85rem; padding: 8px 12px;">
-              Markdown Quelle (222 KB)
-            </a>
-          </div>
+        <div class="big-card-actions">
+          <a href="rechner.html" class="btn btn-emerald">Alle 107 Finanzrechner öffnen →</a>
+          <a href="rechner.html?calc=zinsrechner.html" class="btn btn-secondary">Zinsrechner</a>
+          <a href="rechner.html?calc=brutto-netto-rechner.html" class="btn btn-secondary">Brutto-Netto</a>
+          <a href="rechner.html?calc=kreditrechner.html" class="btn btn-secondary">Kreditrechner</a>
         </div>
+      </article>
 
-        <!-- Manual EN Card -->
-        <div class="download-card">
-          <span class="download-card-badge">PDF &amp; Markdown</span>
-          <div>
-            <h3>English Developer Manual</h3>
-            <div class="download-meta">
-              <span>15 Chapters</span> • <span>Full Reference</span>
-            </div>
-            <p>Developer manual, syntax guide, architecture details, and standard library documentation (15 chapters).</p>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 8px;">
-            <a href="downloads/MANUAL.pdf" download class="btn btn-primary" style="justify-content: center;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              PDF Manual (2.8 MB)
-            </a>
-            <a href="downloads/MANUAL.md" download class="btn btn-secondary" style="justify-content: center; font-size: 0.85rem; padding: 8px 12px;">
-              Markdown Source (210 KB)
-            </a>
-          </div>
-        </div>
-
-      </div>
     </div>
-  </section>
+  </main>
 
-  <!-- GitHub Banner Section -->
+  <!-- Neuigkeit: ESP Template-Engine & Dokumentation im Überblick -->
   <section class="section section-alt">
     <div class="container">
-      <div class="github-banner">
-        <div>
-          <h3>Open Source auf GitHub</h3>
-          <p>Der Quellcode von Euphorix, der virtuelle Maschinenkern und die Standardbibliotheken sind quelloffen unter der GPLv3 lizenziert. Kompatibel mit der OpenEuphoria Sprachspezifikation.</p>
+      <div class="section-header">
+        <h2>Aktuelle Highlights &amp; Direkteinstieg</h2>
+        <p>Alle neuen Werkzeuge, Handbücher und Downloads auf einen Blick – flach, strukturiert und direkt erreichbar.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card feature-card-new">
+          <div class="feature-icon">ESP</div>
+          <h3>NEU: Euphorix Server Pages (<code>std/esp.e</code>)</h3>
+          <p>Mischen Sie Euphorix-Code wie in JSP oder PHP direkt mit HTML oder beliebigen Textformaten (E-Mails, Rechnungen, Nginx-Configs, Markdown) – on-the-fly beim Aufruf gerendert.</p>
+          <p style="margin-top:12px;"><a href="framework.html#esp" style="color:var(--primary); font-weight:600; text-decoration:none;">ESP-Beispiele ansehen →</a></p>
         </div>
-        <div class="github-clone-box">
-          <code>git clone https://github.com/volkix/eui_interpreter.git</code>
-          <button class="btn-copy" onclick="copyCommand('git clone https://github.com/volkix/eui_interpreter.git', this)">Kopieren</button>
+        <div class="feature-card">
+          <div class="feature-icon">API</div>
+          <h3>Vollständige Funktionsreferenz</h3>
+          <p>Alle 83 eingebauten Built-in-Routinen sowie alle 1.063 öffentlichen Funktionen und Prozeduren sämtlicher 94 <code>eu_include/</code>-Module mit Erklärung und Praxisbeispiel.</p>
+          <p style="margin-top:12px;"><a href="referenz.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Im Browser öffnen →</a> &nbsp;·&nbsp; <a href="downloads/FUNKTIONSREFERENZ.pdf" style="color:var(--text-muted); font-weight:600; text-decoration:none;" download>PDF herunterladen</a></p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">DOC</div>
+          <h3>Handbücher &amp; 12-Kapitel-Tutorial</h3>
+          <p>20 Kapitel im deutschen Handbuch und englischen Manual plus interaktives Online-Tutorial mit Live-Suche und Kategoriefilter.</p>
+          <p style="margin-top:12px;"><a href="framework.html#downloads" style="color:var(--primary); font-weight:600; text-decoration:none;">Zu Handbüchern &amp; Downloads →</a></p>
         </div>
       </div>
     </div>
@@ -305,14 +177,14 @@ puts(<span class="token-num">1</span>, json_str)</pre>
   <footer>
     <div class="footer-container">
       <div>
-        <p><strong>Euphorix v1.0.0</strong> – Next-Gen Virtual Machine für die prozedurale Programmiersprache OpenEuphoria</p>
-        <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">&copy; 2026 Volker Schulte. Lizenziert unter der GPLv3. Basierend auf der <a href="https://openeuphoria.org" target="_blank" rel="noopener" style="color:#64748b; text-decoration:underline;">OpenEuphoria</a> Sprachspezifikation.</p>
+        <p><strong>VS IT-Solutions</strong> – Volker Schulte · Euphorix Framework &amp; Finanzrechner-Suite</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">&copy; 2026 Volker Schulte, Hameln. Open Source unter der GPLv3.</p>
       </div>
       <ul class="footer-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
-        <li><a href="#downloads">Downloads</a></li>
-        <li><a href="https://openeuphoria.org" target="_blank" rel="noopener">OpenEuphoria.org</a></li>
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="https://github.com/volkix/eui_interpreter" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
       </ul>

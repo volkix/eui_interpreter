@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Umschuldung von Ratenkrediten – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Kredite &amp; Finanzierung</span>
+        <h1 class="fx-title">Umschuldung von Ratenkrediten</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kredit">Nettokreditbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="kredit" id="kredit" value="30000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="30000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Kreditlaufzeit</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onclick="clear_ergebnis()"><option value="12">1 Jahr</option><option value="24">2 Jahre</option><option value="36">3 Jahre</option><option value="48">4 Jahre</option><option value="60">5 Jahre</option><option value="72">6 Jahre</option><option value="84" selected>7 Jahre</option><option value="96">8 Jahre</option><option value="108">9 Jahre</option><option value="120">10 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Zinssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="5,00" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5,00" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum2">Umschuldung nach</label>
+              <div class="fx-control">
+                <select name="zeitraum2" id="zeitraum2" onclick="clear_ergebnis()"><option value="12">1 Jahr</option><option value="24">2 Jahren</option><option value="36" selected>3 Jahren</option><option value="48">4 Jahren</option><option value="60">5 Jahren</option><option value="72">6 Jahren</option><option value="84">7 Jahren</option><option value="96">8 Jahren</option><option value="108">9 Jahren</option><option value="120">10 Jahren</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz2">Zinssatz nach Umschuldung</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz2" id="zinssatz2" value="3,50" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3,50" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nettodarlehensbetrag">Neuer Darlehnensbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nettodarlehensbetrag" id="nettodarlehensbetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="laufzeit">Laufzeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="laufzeit" id="laufzeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis2">Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis2" id="ersparnis2" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rate">Monatliche Rate vor Umschuldung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rate" id="rate" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufwand">Aufwand</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufwand" id="aufwand" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rest">mit Umschuldung Rest bei Umschuldung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rest" id="rest" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rate2">Monatliche Rate</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rate2" id="rate2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufwand2">Gesamtaufwand</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufwand2" id="aufwand2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis">Rechnerische Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis" id="ersparnis" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vfe">- Vorfälligkeitsentschädigung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vfe" id="vfe" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var p=0;
+var n=0;
+var s=0;
+var z=0;
+var rest=0;
+var laufzeit=0;
+var detailflag="false";
+/******************************************************************/
+function clear_ergebnis()
+{
+for (i=7;i<=9;i++)safeFormElem(document.rechner, i).value="";
+for (i=11;i<=17;i++)safeFormElem(document.rechner, i).value="";
+
+
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechne()
+{
+s=Math.round(auslesen(document.rechner.kredit.value));document.rechner.kredit.value=s;
+n=auslesen(document.rechner.zeitraum.value);
+p=auslesen(document.rechner.zinssatz.value);document.rechner.zinssatz.value=p.toFixed(2);
+if (p==0)p=0.0001;
+
+p=p/100;
+q=1+p/12;
+
+
+/* Effektivformel */
+if (p>0)rate=s*(Math.pow(1+p,1/12)-1)/(1-Math.pow(1+p,-n/12));else rate=s/n;
+aufwand1=n*rate
+
+var n2=auslesen(document.rechner.zeitraum2.value)
+if(n2>=n){alert("Die Umschuldung kann nicht nach der Kreditlaufzeit erfolgen.\nKorrigieren Sie die Eingaben!");document.rechner.zeitraum2.focus();return;}
+
+p2=auslesen(document.rechner.zinssatz2.value);document.rechner.zinssatz2.value=p2.toFixed(2);
+
+if (p2==0)p2=0.0001;
+p2=p2/100;
+q2=1+p2/12;
+
+z=n2;
+rest=Math.round(s*Math.pow(1+p,z/12)-rate*(Math.pow(1+p,z/12)-1)/(Math.pow(1+p,1/12)-1));
+s2=rest;
+t=n-n2;
+		
+
+if (p2>0)rate2=s2*(Math.pow(1+p2,1/12)-1)/(1-Math.pow(1+p2,-t/12));else rate2=s2/t;
+if (t==0)rate2=0;
+aufwand2=n*rate2
+
+ersparnis=Math.round(aufwand1-aufwand2);
+if (t==0)ersparnis=0;
+if (ersparnis<=0)ersparnis=0;
+
+vfe=Math.round(rest*0.01);
+ersparnis2=ersparnis-vfe;
+//if (ersparnis2<0)ersparnis2=0;
+
+
+if (n2>n)
+{
+alert("Der Umschuldungszeitraum muß kleiner als die Kreditlaufzeit sein.\nKorrigieren Sie die Eingaben!")
+return
+}
+
+laufzeit=(n-n2)/12;
+
+document.rechner.rest.value=rest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rate.value=rate.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.aufwand.value=aufwand1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.rate2.value=rate2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.aufwand2.value=aufwand2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ersparnis.value=ersparnis.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.vfe.value=vfe.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.ersparnis2.value=ersparnis2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.nettodarlehensbetrag.value=rest.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rechner.laufzeit.value=laufzeit.toFixed(0)+" Jahre ";
+
+
+/* Punkt in Komma wandeln */
+
+
+safeFormElem(document.rechner, 2).value=safeFormElem(document.rechner, 2).value.replace(".",",");
+safeFormElem(document.rechner, 4).value=safeFormElem(document.rechner, 4).value.replace(".",",");
+
+for (i=6;i<=16;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+}
+/******************************************************************/
+
+function vergleich()
+{
+berechne();
+laufzeit=laufzeit*12;
+antrag="https://www.finanzcheck.de/coop/kreditantrag/?refId=WqkNqfpVbYmD&subId=umschuldung&amount="+rest+"&term="+laufzeit+"&purpose=refinancing"
+
+//antrag="kreditangebote.html?s_amount="+rest+"&s_duration="+laufzeit+"&s_category=8992946"
+window.open(antrag);
+
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "umschuldungsrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

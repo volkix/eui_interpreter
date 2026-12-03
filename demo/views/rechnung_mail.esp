@@ -1,0 +1,37 @@
+<%-- Nicht-HTML-Template: Automatisierte Rechnungs-E-Mail (Plain-Text) --%>
+<%-- Hinweis: Für Nicht-HTML wird <%- ... %> (Rohausgabe ohne HTML-Escaping) verwendet! --%>
+Betreff: Rechnung Nr. <%- rechnung_nr %> – <%- firma %>
+Datum:   <%- date_de() %>
+
+Sehr geehrte(r) <%- kunde.anrede %> <%- kunde.name %>,
+
+vielen Dank für Ihren Auftrag. Nachfolgend erhalten Sie Ihre Abrechnung:
+
+Pos.  Bezeichnung                         Menge      Einzelpreis         Gesamt
+-------------------------------------------------------------------------------
+<%
+  atom netto_summe = 0
+  foreach pos in positionen do
+    atom zeile = pos.menge * pos.einzelpreis
+    netto_summe += zeile
+%>
+<%- sprintf("%3d.  %-34s %5d   %14s %14s", {pos_index, pos.titel, pos.menge, eur(pos.einzelpreis), eur(zeile)}) %>
+<% end foreach %>
+-------------------------------------------------------------------------------
+<%
+  atom mwst_betrag = netto_summe * mwst_satz / 100
+  atom brutto_summe = netto_summe + mwst_betrag
+%>
+Nettobetrag:                                                     <%- sprintf("%14s", {eur(netto_summe)}) %>
+MwSt (<%- pct(mwst_satz, 0) %>):                                                       <%- sprintf("%14s", {eur(mwst_betrag)}) %>
+===============================================================================
+Gesamtbetrag (Brutto):                                           <%- sprintf("%14s", {eur(brutto_summe)}) %>
+
+<% if brutto_summe >= 1000 then %>
+Hinweis: Bei Rechnungsbeträgen ab 1.000,00 € gewähren wir 2 % Skonto bei Zahlung binnen 7 Tagen (<%- eur(brutto_summe * 0.98) %>).
+<% else %>
+Bitte überweisen Sie den Betrag innerhalb von 14 Tagen unter Angabe der Rechnungsnummer <%- rechnung_nr %>.
+<% end if %>
+
+Mit freundlichen Grüßen
+<%- firma %>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebenkosten Immobilienkauf – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Nebenkosten Immobilienkauf</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="gest" id="gest" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="bula">Bundesland</label>
+              <div class="fx-control">
+                <select name="bula" id="bula" onchange="clear_ausgabe()"><option value="5">Baden-Württemberg</option><option value="3.5">Bayern</option><option value="6">Berlin</option><option value="6.5">Brandenburg</option><option value="5">Bremen</option><option value="4.5">Hamburg</option><option value="6">Hessen</option><option value="5">Mecklenburg-Vorpommern</option><option value="5">Niedersachsen</option><option value="6.5">Nordrhein-Westfalen</option><option value="5">Rheinland-Pfalz</option><option value="6.5">Saarland</option><option value="3.5">Sachsen</option><option value="5">Sachsen-Anhalt</option><option value="6.5">Schleswig-Holstein</option><option value="6.5">Thüringen</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kaufpreis">Kaufpreis</label>
+              <div class="fx-control">
+                <input type="text" name="kaufpreis" id="kaufpreis" value="300000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="300000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="notar">Notarkosten, Grundbucheintrag</label>
+              <div class="fx-control">
+                <input type="text" name="notar" id="notar" value="1,5" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="1,5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="makler">Maklerprovision</label>
+              <div class="fx-control">
+                <input type="text" name="makler" id="makler" value="6,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="6,0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nsumme">Nebenkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nsumme" id="nsumme" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kaufpreis2">Kaufpreis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kaufpreis2" id="kaufpreis2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">+ Grunderwerbsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuer">Steuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuer" id="steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notar2">+ Notarkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notar2" id="notar2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="makler2">+ Maklerprovision</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="makler2" id="makler2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe">= Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe" id="summe" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+
+safeFormElem(document.gest, 5).value="";
+for (i=7;i<=12;i++)safeFormElem(document.gest, i).value="";
+
+}
+/************************************************************************/
+
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+/************************************************************************/
+function rechner()
+{
+var k=1;
+var z=1;
+var steuer=0;
+
+k=auslesen(document.gest.kaufpreis.value);
+document.gest.kaufpreis.value=k;
+document.gest.kaufpreis2.value=k+" "+String.fromCharCode(8364)+" ";
+
+st=eval(document.gest.bula.value);
+steuer=k*st/100;
+if (k<=2500)steuer=0;
+document.gest.steuer.value=steuer.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nsatz=auslesen(document.gest.notar.value);document.gest.notar.value=nsatz.toFixed(1);
+nkosten=k*nsatz/100;
+document.gest.notar2.value=nkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+mprov=auslesen(document.gest.makler.value);document.gest.makler.value=mprov.toFixed(1);
+mkosten=k*mprov/100;
+document.gest.makler2.value=mkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.gest.summe.value=(k+steuer+nkosten+mkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.gest.nsumme.value=(steuer+nkosten+mkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.gest.dat0.value=st.toFixed(1)+"% ";
+
+
+/*  Punkt in Komma wandeln */
+
+for (i=2;i<=3;i++)safeFormElem(document.gest, i).value=safeFormElem(document.gest, i).value.replace(".",",");
+safeFormElem(document.gest, 8).value=safeFormElem(document.gest, 8).value.replace(".",",");
+}
+/************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gest.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gest.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+// //
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "gest", calcId: "nebenkosten", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<div class="kpi">
+  <div class="kpi-lbl"><%= kpi_label %></div>
+  <div class="kpi-val"><%= kpi_value %></div>
+</div>

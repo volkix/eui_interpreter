@@ -1,0 +1,94 @@
+<%@ layout "layouts/base.esp" %>
+<%-- Demo für das direkte Mischen von HTML & Euphorix (In-Process On-the-Fly Rendering) --%>
+<%
+  sequence page_title = "ESP Kreditrechner – On-the-Fly Template"
+  atom darlehen = parse_num(default(summe, "50000"), 50000)
+  atom zins_p   = parse_num(default(zins,  "4,5"),   4.5)
+  integer laufzeit_j = floor(parse_num(default(jahre, "5"), 5))
+  if laufzeit_j < 1 then
+    laufzeit_j = 1
+  end if
+  if laufzeit_j > 30 then
+    laufzeit_j = 30
+  end if
+  integer monate = laufzeit_j * 12
+
+  -- Aufruf der in Euphorix registrierten Funktion `calc_kredit`
+  sequence kr = calc_kredit(darlehen, monate, zins_p, 1)
+  atom rate = kr[1]
+  atom gesamt = kr[2]
+  atom zins_summe = kr[3]
+%>
+
+<div class="card">
+  <h1>Kreditrechner (Euphorix Server Pages – On-the-Fly)</h1>
+  <p>
+    Zinssatz-Bewertung:
+    <% if zins_p <= 3.5 then %>
+      <span class="badge-ok">Sehr günstiger Zins (<%= pct(zins_p, 2) %>)</span>
+    <% elsif zins_p <= 5.5 then %>
+      <span class="badge-ok">Marktüblicher Zins (<%= pct(zins_p, 2) %>)</span>
+    <% else %>
+      <span class="badge-warn">Hoher Zins (<%= pct(zins_p, 2) %>)</span>
+    <% end if %>
+  </p>
+
+  <form class="inline" method="GET" action="/index.esp">
+    <label>Kreditsumme (€)<input type="text" name="summe" value="<%= num(darlehen, 2) %>"></label>
+    <label>Sollzins (% p.a.)<input type="text" name="zins" value="<%= num(zins_p, 2) %>"></label>
+    <label>Laufzeit (Jahre)<input type="text" name="jahre" value="<%= laufzeit_j %>"></label>
+    <button type="submit">Live neu rendern</button>
+  </form>
+
+  <div class="kpi-grid">
+    <% sequence kpi_label = "Monatliche Rate"; sequence kpi_value = eur(rate) %>
+    <%@ include "partials/kpi_card.esp" %>
+    <% kpi_label = "Gesamtrückzahlung"; kpi_value = eur(gesamt) %>
+    <%@ include "partials/kpi_card.esp" %>
+    <% kpi_label = "Zinskosten gesamt"; kpi_value = eur(zins_summe) %>
+    <%@ include "partials/kpi_card.esp" %>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Jahres-Tilgungsplan (<%= laufzeit_j %> Jahre)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Jahr</th>
+        <th>Restschuld Beginn</th>
+        <th>Zinsen</th>
+        <th>Tilgung</th>
+        <th>Restschuld Ende</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%
+        atom rest = darlehen
+        atom m_zins = zins_p / 100 / 12
+        for y = 1 to laufzeit_j do
+          atom start_k = rest
+          atom z_jahr = 0
+          atom t_jahr = 0
+          for m = 1 to 12 do
+            atom z = rest * m_zins
+            atom t = rate - z
+            if t > rest then
+              t = rest
+            end if
+            rest = rest - t
+            z_jahr += z
+            t_jahr += t
+          end for
+      %>
+        <tr class="<%= iff(remainder(y, 2) = 0, "even", "odd") %>">
+          <td><strong>Jahr <%= y %></strong></td>
+          <td><%= eur(start_k) %></td>
+          <td><%= eur(z_jahr) %></td>
+          <td><%= eur(t_jahr) %></td>
+          <td><strong><%= eur(rest) %></strong></td>
+        </tr>
+      <% end for %>
+    </tbody>
+  </table>
+</div>

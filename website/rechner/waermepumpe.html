@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wärmepumpe, lohnt sich der Umstieg? – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Wärmepumpe, lohnt sich der Umstieg?</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="gaspreis">Gaspreis Strompreis</label>
+              <div class="fx-control">
+                <input type="text" name="gaspreis" id="gaspreis" value="13" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="13" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="strompreis">Ct / kWh</label>
+              <div class="fx-control">
+                <input type="text" name="strompreis" id="strompreis" value="38" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="38" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="gasverbrauch">Ct / kWh Bisheriger Jahresverbrauch Gas</label>
+              <div class="fx-control">
+                <input type="text" name="gasverbrauch" id="gasverbrauch" value="12000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="12000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">kWh</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="jaz">Jahresarbeitszahl</label>
+              <div class="fx-control">
+                <select name="jaz" id="jaz" onchange="clear_ausgabe()"><option value="1,0">1,0</option><option value="1,2">1,2</option><option value="1,4">1,4</option><option value="1,6">1,6</option><option value="1,8">1,8</option><option value="2,0">2,0</option><option value="2,2">2,2</option><option value="2,4">2,4</option><option value="2,6">2,6</option><option value="2,8">2,8</option><option value="3,0&amp;nbsp">3,0&amp;nbsp</option><option value="3,2">3,2</option><option value="3,4">3,4</option><option value="3,6" selected>3,6</option><option value="3,8">3,8</option><option value="4,0">4,0</option><option value="4,2">4,2</option><option value="4,4">4,4</option><option value="4,6">4,6</option><option value="4,8">4,8</option><option value="5,0">5,0</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kosten">Kosten Förderung</label>
+              <div class="fx-control">
+                <input type="text" name="kosten" id="kosten" value="30000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="30000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wp_foerderung">Wp foerderung</label>
+              <div class="fx-control">
+                <input type="text" name="wp_foerderung" id="wp_foerderung" value="30" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="30" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kosten2">Kosten nach Förderung</label>
+              <div class="fx-control">
+                <input type="text" name="kosten2" id="kosten2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anlagekapital">Finanzierung mit Anlagekapital</label>
+              <div class="fx-control">
+                <select name="anlagekapital" id="anlagekapital" onchange="clear_ausgabe()"><option value="0">nein</option><option value="0.01">1% Zinsen</option><option value="0.02">2% Zinsen</option><option value="0.03">3% Zinsen</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahresverbrauch">Gasheizung Jahresverbrauch Gas</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahresverbrauch" id="jahresverbrauch" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahreskosten">Jahreskosten Gas</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahreskosten" id="jahreskosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wp_anschaffung">Wärmepumpe Projektkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wp_anschaffung" id="wp_anschaffung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wp_strom">Jahresverbrauch Strom</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wp_strom" id="wp_strom" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahreskosten_wp">Jahreskosten Strom</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahreskosten_wp" id="jahreskosten_wp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis_wp">Ersparnis / Verlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis_wp" id="ersparnis_wp" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zinsverlust">- Zinsverluste</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zinsverlust" id="zinsverlust" value="" readonly>
+                
+              </div>
+            </div>
+<div id="am" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="amortisation">Amortisation</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="amortisation" id="amortisation" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=9;i<=16;i++)safeFormElem(document.rechner, i).value="";
+
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function berechne()
+{
+gaspreis=auslesen(document.rechner.gaspreis.value);document.rechner.gaspreis.value=gaspreis.toFixed(1);
+strompreis=auslesen(document.rechner.strompreis.value);document.rechner.strompreis.value=strompreis.toFixed(1);
+gasverbrauch=auslesen(document.rechner.gasverbrauch.value);document.rechner.gasverbrauch.value=gasverbrauch;
+document.rechner.jahresverbrauch.value=gasverbrauch+" kWh ";
+kosten=auslesen(document.rechner.kosten.value);document.rechner.kosten.value=kosten;
+
+foerderung=auslesen(document.rechner.wp_foerderung.value);
+if (foerderung>70)foerderung=70;
+document.rechner.wp_foerderung.value=foerderung;
+
+kosten2=kosten-kosten*foerderung/100;
+document.rechner.kosten2.value=kosten2+" "+String.fromCharCode(8364)+" ";
+
+
+
+kosten =kosten-kosten*foerderung/100;
+document.rechner.wp_anschaffung.value=kosten+" "+String.fromCharCode(8364)+" ";
+
+
+
+jaz=1+document.rechner.jaz.selectedIndex*0.2;
+
+jahreskosten=gasverbrauch*gaspreis/100;
+document.rechner.jahreskosten.value=jahreskosten+" "+String.fromCharCode(8364)+" ";
+
+wp_strom=gasverbrauch/jaz
+document.rechner.wp_strom.value=wp_strom.toFixed(0)+" kWh ";
+
+jahreskosten_wp=wp_strom*strompreis/100;
+document.rechner.jahreskosten_wp.value=jahreskosten_wp.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/***************************************************/
+zins=document.rechner.anlagekapital.value;
+zinsverlust=Math.round(zins*kosten)
+document.rechner.zinsverlust.value=zinsverlust+" "+String.fromCharCode(8364)+" / Jahr ";
+ersparnis_wp=jahreskosten-jahreskosten_wp
+/***************************************************/
+
+
+if (ersparnis_wp>=0)
+{
+document.rechner.ersparnis_wp.style.color="#000";
+document.rechner.ersparnis_wp.value=Math.abs(ersparnis_wp).toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+else
+{
+document.rechner.ersparnis_wp.style.color="#C00";
+document.rechner.ersparnis_wp.value=Math.abs(ersparnis_wp).toFixed(0)+" "+String.fromCharCode(8364)+" / Jahr ";
+}
+
+amortisation=Math.round(kosten/(ersparnis_wp-zinsverlust));
+
+
+if (amortisation>0)
+document.rechner.amortisation.value="nach "+amortisation+" Jahren ";
+if (amortisation<=0)
+document.rechner.amortisation.value="nie "
+
+
+/* Nach der Berechnung Punkt in Komma wandeln */
+safeFormElem(document.rechner, 0).value=safeFormElem(document.rechner, 0).value.replace(".",",");
+safeFormElem(document.rechner, 1).value=safeFormElem(document.rechner, 1).value.replace(".",",");
+
+for (i=9;i<=16;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+
+}
+/**********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "waermepumpe", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

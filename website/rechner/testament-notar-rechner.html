@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testamentkosten, Notar- und Gerichtskosten berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Testamentkosten, Notar- und Gerichtskosten berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="t_rechner" id="t_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="vermoegen">Vermögenswert</label>
+              <div class="fx-control">
+                <input type="text" name="vermoegen" id="vermoegen" value="300000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="300000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="schulden">Schulden</label>
+              <div class="fx-control">
+                <input type="text" name="schulden" id="schulden" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="art">Beurkundung</label>
+              <div class="fx-control">
+                <select name="art" id="art" onchange="clear_ergebnis();"><option value="Einzeltestament">Einzeltestament</option><option value="Ehegattentestament">Ehegattentestament</option><option value="Erbvertrag">Erbvertrag</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gkosten">Gesamtkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gkosten" id="gkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gwert">Geschäftswert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gwert" id="gwert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kosten">Gebühren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kosten" id="kosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="geb">Auslagen und Sicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="geb" id="geb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mwert">Mehrwertsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mwert" id="mwert" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var geb=95;
+var detailflag="false";
+
+/******************************************************************/
+
+/******************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.t_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.t_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+safeFormElem(document.t_rechner, 4).value="";
+for (i=6;i<=9;i++)safeFormElem(document.t_rechner, i).value="";
+}
+/******************************************************************/
+
+
+
+/******************************************************************/
+function berechnen()
+{
+var kosten=0;
+var kkosten=0;
+
+vermoegen=Math.round(auslesen(document.t_rechner.vermoegen.value));document.t_rechner.vermoegen.value=vermoegen;
+schulden=Math.round(auslesen(document.t_rechner.schulden.value));document.t_rechner.schulden.value=schulden;
+gwert=vermoegen-schulden;
+if (gwert<vermoegen/2)gwert=vermoegen/2;
+document.t_rechner.gwert.value=gwert.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Geschäftswert */
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+80*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+
+
+if (document.t_rechner.art.selectedIndex==0)kosten=kkosten;else kosten=2*kkosten;
+
+
+document.t_rechner.kosten.value=kosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.t_rechner.geb.value=geb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+mwst=(kosten+geb)*.19;
+document.t_rechner.mwert.value=mwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.t_rechner.gkosten.value=(kosten+geb+mwst).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+for (i=4;i<=9;i++)safeFormElem(document.t_rechner, i).value=safeFormElem(document.t_rechner, i).value.replace(".",",");
+}
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "t_rechner", calcId: "testament-notar-rechner", primaryFn: "berechnen" });
+    });
+  </script>
+</body>
+</html>

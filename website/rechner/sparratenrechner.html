@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zielsparen, Sparraten – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Zinsen &amp; Geldanlage</span>
+        <h1 class="fx-title">Zielsparen, Sparraten</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="spr_rechner" id="spr_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="kapitalwert">Sparziel</label>
+              <div class="fx-control">
+                <input type="text" name="kapitalwert" id="kapitalwert" value="100000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="startkapital">Startkapital</label>
+              <div class="fx-control">
+                <input type="text" name="startkapital" id="startkapital" value="10000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="10000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="laufzeit">Spardauer</label>
+              <div class="fx-control">
+                <input type="text" name="laufzeit" id="laufzeit" value="20" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="20" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">Jahre</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Zinssatz</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="5" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sparanteil">Monatliche Sparrate</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sparanteil" id="sparanteil" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="g_einzahlung">Summe Sparraten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="g_einzahlung" id="g_einzahlung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="g_rendite">Rendite</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="g_rendite" id="g_rendite" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+document.spr_rechner.sparanteil.value="";
+document.spr_rechner.g_einzahlung.value="";
+document.spr_rechner.g_rendite.value="";
+
+}
+/*******************************************************************/
+
+
+
+/*******************************************************************/
+
+/*******************************************************************/
+
+
+
+/*******************************************************************/
+function berechne()
+{
+p=auslesen(document.spr_rechner.zinssatz.value);document.spr_rechner.zinssatz.value=p.toFixed(2);
+if (p<=0)p=0.0000001;
+n=auslesen(document.spr_rechner.laufzeit.value);document.spr_rechner.laufzeit.value=n.toFixed(0);
+
+
+Kn=Math.round(auslesen(document.spr_rechner.kapitalwert.value));document.spr_rechner.kapitalwert.value=Kn;
+K0=Math.round(auslesen(document.spr_rechner.startkapital.value));document.spr_rechner.startkapital.value=K0;
+q=1+p/100;
+m=12;
+
+
+
+r=(Kn-K0*Math.pow(q,n))/((m+(m+1)*p/200)*(Math.pow(q,n)-1)/(q-1));
+if (r<0)r=0;
+
+r=Math.round(r);
+
+document.spr_rechner.sparanteil.value=r+" "+String.fromCharCode(8364)+" ";
+
+gz=Math.round(r*12*n);
+document.spr_rechner.g_einzahlung.value=gz+" "+String.fromCharCode(8364)+" ";
+
+gr=Math.round(Kn-K0-gz);
+document.spr_rechner.g_rendite.value=gr+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.spr_rechner, 3).value=safeFormElem(document.spr_rechner, 3).value.replace(".",",");
+}
+/*******************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "spr_rechner", calcId: "sparratenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<%-- Nicht-HTML-Template: Dynamische Nginx-VirtualHost-Konfiguration --%>
+# Automatisch on-the-fly generiert mit Euphorix Server Pages (std/esp.e)
+# Domain: <%- domain %> | Erstellt: <%- now() %>
+
+upstream <%- app_name %>_backend {
+<% foreach node in upstreams do %>
+    server <%- node.host %>:<%- node.port %> weight=<%- default(node.weight, 1) %>;
+<% end foreach %>
+}
+
+server {
+<% if enable_tls then %>
+    listen 443 ssl http2;
+    server_name <%- domain %> www.<%- domain %>;
+
+    ssl_certificate     /etc/letsencrypt/live/<%- domain %>/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/<%- domain %>/privkey.pem;
+<% else %>
+    listen 80;
+    server_name <%- domain %>;
+<% end if %>
+
+    client_max_body_size <%- default(max_body, "20M") %>;
+
+    location / {
+        proxy_pass http://<%- app_name %>_backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

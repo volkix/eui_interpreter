@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kurzarbeitergeld berechnen. Nettoeinkommen? – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Kurzarbeitergeld berechnen. Nettoeinkommen?</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="kug_rechner" id="kug_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto1">Reguläres Brutto</label>
+              <div class="fx-control">
+                <input type="text" name="brutto1" id="brutto1" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto2">Reduziertes Brutto</label>
+              <div class="fx-control">
+                <input type="text" name="brutto2" id="brutto2" value="1500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectstkl">Steuerklasse</label>
+              <div class="fx-control">
+                <select name="selectstkl" id="selectstkl" onchange="clear_ergebnis()"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="7">V</option><option value="6">VI</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder" id="kinder" value="" onclick="clear_ergebnis()">
+                <span>Kinder auf der Lohnsteuerkarte</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sollansatz">Reguläres Netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sollansatz" id="sollansatz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="istansatz">Reduziertes Netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="istansatz" id="istansatz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="differenz">Nettoverlust</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="differenz" id="differenz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kurzarbeitentgelt">Kurzarbeitergeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kurzarbeitentgelt" id="kurzarbeitentgelt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto_kurz">Netto mit Kurzarbeitergeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto_kurz" id="netto_kurz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Bemessungsgrenze Kranken- und Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var STKL=3;
+var KFB=0;
+var ZTABFB=0;
+var ZKF=0;
+var VSP=0;
+var RV=rv_satz;
+
+var ARBGRENZ;
+var KPGRENZ=kv_grenzwert;
+var steuerjahr=aktuelles_jahr;
+var KZTAB;
+var PV=pv_satz;
+var PV23=pvz_satz;
+var detailflag="false";
+var PVS=0;
+
+var kv_satz=14;
+/************************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=5;i<=9;i++)safeFormElem(document.kug_rechner, i).value="";
+
+}
+/************************************************************************************/
+
+
+
+/************************************************************************************/
+function berechne()
+{
+
+ARBGRENZ=rv_grenzwert;
+
+if (document.kug_rechner.kinder.checked==true)faktor=0.67; else faktor=0.6;
+brutto1=Math.round(auslesen(document.kug_rechner.brutto1.value));
+
+if (brutto1>ARBGRENZ/12)
+{
+alert("Das Sollentgelt wird auf Beitragsbemessungsgrenze der Rentenversicherung reduziert!");
+brutto1=ARBGRENZ/12;
+}
+
+document.kug_rechner.brutto1.value=brutto1.toFixed(0);
+
+brutto2=Math.round(auslesen(document.kug_rechner.brutto2.value));document.kug_rechner.brutto2.value=brutto2.toFixed(0);
+if (brutto2>brutto1/2)zeitraum=0;
+
+x=10;
+do
+x=x+20;
+while (x<=brutto1)
+
+
+brutto1_korr=x-10;
+if (brutto1<10)brutto1_korr=0;
+
+JBRUTTO1=brutto1_korr*12;
+STKL=document.kug_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO1,1,1);
+ZVE = JBRUTTO1-TABELLEFREI-VORSORGEFREI+72;
+JAHRESSTEUER(ZVE)
+steuer1=Math.round(ST/12);
+SOLZ=SOLIBERECHNUNG(ST);
+soli1=Math.round(SOLZ/12);
+soz1=brutto1_korr*0.2;
+netto1=brutto1_korr-steuer1-soli1-soz1;
+document.kug_rechner.sollansatz.value=netto1.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*******************************************************************************/
+
+x=10;
+do
+x=x+20;
+while (x<=brutto2)
+brutto2_korr=x-10;
+if (brutto2<10)brutto2_korr=0;
+
+if (brutto2>brutto1)
+{
+alert("Das Gehalt in der Kurzarbeitskrise kann nicht grösser sein als das Normalgehalt!!"+"\n"+"Korrigieren Sie die Eingabe!");
+document.kug_rechner.brutto2.focus();
+return;
+}
+
+JBRUTTO2=brutto2_korr*12;
+STKL=document.kug_rechner.selectstkl.selectedIndex + 1;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+VORSORGEFREI=JVS(JBRUTTO2,1,1);
+ZVE = JBRUTTO2-TABELLEFREI-VORSORGEFREI+72;
+JAHRESSTEUER(ZVE)
+steuer2=Math.round(ST/12);
+SOLZ=SOLIBERECHNUNG(ST);
+soli2=Math.round(SOLZ/12);
+soz2=brutto2_korr*0.2;
+netto2=brutto2_korr-steuer2-soli2-soz2;
+
+
+document.kug_rechner.istansatz.value=netto2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.kug_rechner.differenz.value=(netto1-netto2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.kug_rechner.kinder.checked==true)faktor=0.67; else faktor=0.6;
+kurzarbeitentgelt=Math.round(faktor*(netto1-netto2));
+document.kug_rechner.kurzarbeitentgelt.value=kurzarbeitentgelt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.kug_rechner.netto_kurz.value=(kurzarbeitentgelt+netto2).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.kug_rechner.dat0.value=aktuelles_jahr;
+document.kug_rechner.dat1.value=kv_grenzwert+" "+String.fromCharCode(8364);
+document.kug_rechner.dat2.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+}
+/************************************************************************************/
+
+
+/************************************************************************************/
+
+/************************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "kug_rechner", calcId: "kurzarbeitergeld", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

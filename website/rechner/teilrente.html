@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teilrente, Abschlag – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Teilrente, Abschlag</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rv_rechner" id="rv_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="monatsgehalt">Aktuelles Monatsgehalt (brutto)</label>
+              <div class="fx-control">
+                <input type="text" name="monatsgehalt" id="monatsgehalt" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="arente">Rentenbescheid vor Teilverrentung</label>
+              <div class="fx-control">
+                <input type="text" name="arente" id="arente" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="b_zeit">Zeit bis zur Verrentung</label>
+              <div class="fx-control">
+                <select name="b_zeit" id="b_zeit" onchange="clear_ergebnis()"><option value="0">---</option><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5" selected>5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="trs">Teilrente - Rentenanteil</label>
+              <div class="fx-control">
+                <select name="trs" id="trs" onchange="clear_ergebnis()"><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="99.99" selected>99,99%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="teilrentensatz">Teilrentenzeit</label>
+              <div class="fx-control">
+                <input type="text" name="teilrentensatz" id="teilrentensatz" value="12" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="12" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brente">Vollrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brente" id="brente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="teilrente">Rente nach Teilrentenzeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="teilrente" id="teilrente" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="teilrente_oa">Teilrente ohne Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="teilrente_oa" id="teilrente_oa" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschlag_p">- Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschlag_p" id="abschlag_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschlag">Abschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschlag" id="abschlag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="teilrente_abschlag">Teilrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="teilrente_abschlag" id="teilrente_abschlag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test1">Die Ergebnisse sind gerundet! Rentenpunkte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test1" id="test1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test2">Rente pro Jahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test2" id="test2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test3">Rente pro Monat</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test3" id="test3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test4">Rente nach Zeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test4" id="test4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test5">Vollrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test5" id="test5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test6">Rentenwert bei Vollrente</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test6" id="test6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Rentenwert aktuell</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Statistista (10 Jahre) Rentenwert +3,4% / Jahr. Rentenwert zur Verrentungszeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//-
+
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+
+
+
+/********************************************************************************/
+
+function clear_ergebnis()
+{
+for (i=6;i<=12;i++)safeFormElem(document.rv_rechner, i).value="";
+}
+
+/********************************************************************************/
+
+/********************************************************************************/
+function berechne()
+{
+/*   arente Bescheid vor Verrentung     */
+
+brente=auslesen(document.rv_rechner.arente.value);
+
+b_zeit=document.rv_rechner.b_zeit.value;
+if (b_zeit>10)b_zeit=10;
+document.rv_rechner.b_zeit.value=b_zeit;
+
+
+rentenwert_vollzeit=rentenwert+rentenwert*b_zeit*3.4/100;
+document.rv_rechner.test6.value=rentenwert_vollzeit;
+
+
+
+monatsgehalt=document.rv_rechner.monatsgehalt.value;
+zrente=(b_zeit*monatsgehalt*12/rv_durchschnitt)*rentenwert_vollzeit;
+
+brente=brente+zrente;
+document.rv_rechner.brente.value=(brente).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/**********************************************************************/
+
+/* Rente nach Teilrentenzeit */
+
+trs=document.rv_rechner.teilrentensatz.value
+if (trs>48)trs=48;document.rv_rechner.teilrentensatz.value=trs;
+if (trs<=0)trs=1;document.rv_rechner.teilrentensatz.value=trs;
+
+teilrente=brente-(trs*rentenwert_vollzeit/12);
+
+//document.rv_rechner.teilrente.value=teilrente.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*
+teilrente2=brente-(trs*rentenwert_vollzeit/12);
+document.rv_rechner.teilrente2.value=teilrente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+*/
+
+
+
+
+/*   Teilente ohne  Abschlag    */
+//tr=auslesen(document.rv_rechner.teilrente.value)
+tr=teilrente;
+
+
+teilrentensatz=document.rv_rechner.trs.value;
+teilrente=tr*teilrentensatz/100;
+document.rv_rechner.teilrente_oa.value=Math.round(teilrente)+" "+String.fromCharCode(8364)+" ";
+
+
+/*   Teilente mit  Abschlag    */
+trs=trs*0.3;
+document.rv_rechner.abschlag_p.value=trs.toFixed(1)+" %";
+
+abschlag=Math.round(teilrente*trs/100);
+document.rv_rechner.abschlag.value=Math.round(abschlag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rv_rechner.teilrente_abschlag.value=Math.round(teilrente-abschlag).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+teilrente2=brente-abschlag;
+document.rv_rechner.teilrente.value=teilrente2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+rentenpunkte=monatsgehalt*12/rv_durchschnitt;
+document.rv_rechner.test1.value=rentenpunkte.toFixed(4);
+
+document.rv_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.rv_rechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rv_rechner.dat3.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364);
+document.rv_rechner.dat4.value=rentenwert_vollzeit.toFixed(2)+" "+String.fromCharCode(8364);
+
+rentenpunkte=monatsgehalt*12/rv_durchschnitt;
+rw=rentenpunkte*rentenwert;
+document.rv_rechner.test2.value=rw.toFixed(4);
+document.rv_rechner.test3.value=(rw/12).toFixed(4);
+document.rv_rechner.test4.value=(b_zeit*rw).toFixed(4);
+document.rv_rechner.test5.value=brente;
+
+
+/* Punkt in Komma wandeln */
+for (i=5;i<=22;i++)safeFormElem(document.rv_rechner, i).value=safeFormElem(document.rv_rechner, i).value.replace(".",",");
+
+}
+/********************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rv_rechner", calcId: "teilrente", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immobilie, Nießbrauch, Schenkungssteuer – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Immobilie, Nießbrauch, Schenkungssteuer</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="alter">Alter Geschlecht</label>
+              <div class="fx-control">
+                <select name="alter" id="alter" onclick="clear_ausgabe()"><option value="50 Jahre">50 Jahre</option><option value="51 Jahre">51 Jahre</option><option value="52 Jahre">52 Jahre</option><option value="53 Jahre">53 Jahre</option><option value="54 Jahre">54 Jahre</option><option value="55 Jahre">55 Jahre</option><option value="56 Jahre">56 Jahre</option><option value="57 Jahre">57 Jahre</option><option value="58 Jahre">58 Jahre</option><option value="59 Jahre">59 Jahre</option><option value="60 Jahre">60 Jahre</option><option value="61 Jahre">61 Jahre</option><option value="62 Jahre">62 Jahre</option><option value="63 Jahre">63 Jahre</option><option value="64 Jahre">64 Jahre</option><option value="65 Jahre">65 Jahre</option><option value="66 Jahre">66 Jahre</option><option value="67 Jahre">67 Jahre</option><option value="68 Jahre">68 Jahre</option><option value="69 Jahre">69 Jahre</option><option value="70 Jahre" selected>70 Jahre</option><option value="71 Jahre">71 Jahre</option><option value="72 Jahre">72 Jahre</option><option value="73 Jahre">73 Jahre</option><option value="74 Jahre">74 Jahre</option><option value="75 Jahre">75 Jahre</option><option value="76 Jahre">76 Jahre</option><option value="77 Jahre">77 Jahre</option><option value="78 Jahre">78 Jahre</option><option value="79 Jahre">79 Jahre</option><option value="80 Jahre">80 Jahre</option><option value="81 Jahre">81 Jahre</option><option value="82 Jahre">82 Jahre</option><option value="83 Jahre">83 Jahre</option><option value="84 Jahre">84 Jahre</option><option value="85 Jahre">85 Jahre</option><option value="86 Jahre">86 Jahre</option><option value="87 Jahre">87 Jahre</option><option value="88 Jahre">88 Jahre</option><option value="89 Jahre">89 Jahre</option><option value="90 Jahre">90 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="geschlecht">Geschlecht</label>
+              <div class="fx-control">
+                <select name="geschlecht" id="geschlecht" onclick="clear_ausgabe()"><option value="m">Mann</option><option value="w">Frau</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="verkehrswert">Immobilienwert</label>
+              <div class="fx-control">
+                <input type="text" name="verkehrswert" id="verkehrswert" value="300000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="300000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kaltmiete">Ortsübliche Kaltmiete</label>
+              <div class="fx-control">
+                <input type="text" name="kaltmiete" id="kaltmiete" value="900" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="900" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="lebenserwartung">Statistische (Rest)Lebenserwartung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="lebenserwartung" id="lebenserwartung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="jahresmiete">Jahresmiete</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="jahresmiete" id="jahresmiete" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="barwert">x Barwert (Multiplikator)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="barwert" id="barwert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kapitalwert">= Kapitalwert des Nießbrauchs</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kapitalwert" id="kapitalwert" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="immobilienwert">Steuerlich relevanter Immobilienwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="immobilienwert" id="immobilienwert" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notargebuehr">Notar Gebühr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notargebuehr" id="notargebuehr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pauschale">Pauschale</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pauschale" id="pauschale" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="m_steuer">Mehrwertsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="m_steuer" id="m_steuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="notarkosten">Notar, Kosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="notarkosten" id="notarkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundbuch1">Eigentümereintrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundbuch1" id="grundbuch1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundbuch2">Nießbraucheintrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundbuch2" id="grundbuch2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundbuch3">Vormerkung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundbuch3" id="grundbuch3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="grundbuchkosten">Grundbuch, Kosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="grundbuchkosten" id="grundbuchkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe_kosten">Gesamtkosten Notar + Grundbuch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe_kosten" id="summe_kosten" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+var detailflag="false";
+
+/*
+rest_m=new Array(30.34,29.44,28.54,27.66,26.78,25.91,25.06,24.21,23.38,22.56,21.75,20.96,20.18,19.41,18.66,17.92,17.19,16.48,15.77,15.08,14.39,
+13.71,13.05,12.39,11.74,11.10,10.48,9.87,9.26,8.67,8.09,7.54,7.01,6.49,6.01,5.55,5.12,4.72,4.35,4.01,3.71
+);
+*/
+
+rest_m=new Array(30.05,29.15,28.26,27.37,26.49,25.62,24.77,23.92,23.09,22.27,21.46,20.67,19.89,19.12,18.37,17.63,16.91,16.20,15.51,14.82,14.15,
+13.48,12.83,12.18,11.55,10.92,10.32,9.71,9.12,8.54,7.97,7.43,6.90,6.39,5.90,5.43,5.00,4.59,4.22,3.87,3.56);
+bw_m=new Array(14.943,14.759,14.567,14.367,14.158,13.943,13.722,13.491,13.255,13.012,12.760,12.505,12.241,11.970,11.695,11.413,
+11.127,10.834,10.539,10.233,9.924,9.604,9.283,8.950,8.616,8.271,7.931,7.574,7.217,6.856,6.489,6.132,5.770,5.413,5.060,4.713,4.388,4.070,3.778,3.496,3.242);
+
+
+rest_w=new Array(34.30,33.37,32.43,31.50,30.58,29.66,28.75,27.85,26.95,26.06,25.18,24.30,23.44,22.58,21.74,20.90,20.07,19.25,
+18.43,17.63,16.84,16.05,15.28,14.51,13.76,13.01,12.28,11.56,10.86,10.17,9.49,8.83,8.19,7.58,6.99,6.43,5.90,5.42,4.97,4.54,4.16);
+bw_w=new Array(15.704,15.552,15.391,15.223,15.048,14.865,14.674,14.476,14.268,14.053,13.830,13.596,13.356,13.105,12.849,12.580,
+12.303,12.017,11.718,11.413,11.099,10.771,10.438,10.091,9.739,9.373,9.002,8.621,8.237,7.844,7.442,7.038,6.632,6.232,5.832,5.441,5.060,4.706,4.365,4.031,3.730);
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+function clear_ausgabe()
+{
+for (i=5;i<=9;i++)safeFormElem(document.rechner, i).value="";
+for (i=11;i<=19;i++)safeFormElem(document.rechner, i).value="";
+}
+
+
+/************************************************************************/
+function notarkosten(x)
+{
+
+gwert=x;
+if (gwert<=500)kkosten=15;
+if (gwert>500 && gwert<=2000)kkosten=15+4*Math.round((gwert-500)/500.1+0.5);
+if (gwert>2000 && gwert<=10000)kkosten=27+6*Math.round((gwert-2000)/1000.1+0.5);
+if (gwert>10000 && gwert<=25000)kkosten=75+8*Math.round((gwert-10000)/3000.1+0.5);
+if (gwert>25000 && gwert<=50000)kkosten=115+10*Math.round((gwert-25000)/5000.1+0.5);
+if (gwert>50000 && gwert<=200000)kkosten=165+27*Math.round((gwert-50000)/15000.1+0.5);
+if (gwert>200000 && gwert<=500000)kkosten=435+50*Math.round((gwert-200000)/30000.1+0.5);
+if (gwert>500000)kkosten=935+80*Math.round((gwert-500000)/50000.1+0.5);
+if (gwert==0)kkosten=0;
+return kkosten
+
+}
+
+/************************************************************************/
+function grundbuchkosten(x)
+{
+grundschuld=x;
+
+if (grundschuld<=500)gkosten=15;
+if (grundschuld>500 && grundschuld<=2000)gkosten=15+4*Math.round((grundschuld-500)/500.1+0.5);
+if (grundschuld>2000 && grundschuld<=10000)gkosten=27+6*Math.round((grundschuld-2000)/1000.1+0.5);
+if (grundschuld>10000 && grundschuld<=25000)gkosten=75+8*Math.round((grundschuld-10000)/3000.1+0.5);
+if (grundschuld>25000 && grundschuld<=50000)gkosten=115+10*Math.round((grundschuld-25000)/5000.1+0.5);
+if (grundschuld>50000 && grundschuld<=200000)gkosten=165+27*Math.round((grundschuld-50000)/15000.1+0.5);
+if (grundschuld>200000 && grundschuld<=500000)gkosten=435+50*Math.round((grundschuld-200000)/30000.1+0.5);
+if (grundschuld>500000)gkosten=935+80*Math.round((grundschuld-500000)/50000.1+0.5);
+if (grundschuld==0)gkosten=0;
+return gkosten
+
+}
+
+
+/************************************************************************/
+function berechne()
+{
+var x=parseFloat(document.rechner.alter.selectedIndex);
+var y=5;
+
+if (document.rechner.geschlecht.value=="m")
+{
+rest=rest_m[x];
+barwert=bw_m[x];
+}
+else 
+{
+rest=rest_w[x];
+barwert=bw_w[x];
+}
+
+document.rechner.barwert.value=barwert;
+
+document.rechner.lebenserwartung.value=rest+" Jahre ";
+
+
+verkehrswert=Math.round(auslesen(document.rechner.verkehrswert.value));
+document.rechner.verkehrswert.value=verkehrswert;
+km=Math.round(auslesen(document.rechner.kaltmiete.value));document.rechner.kaltmiete.value=km;
+
+document.rechner.jahresmiete.value=km*12+" "+String.fromCharCode(8364);
+
+kapitalwert=km*12*barwert;
+document.rechner.kapitalwert.value=Math.round(kapitalwert)+" "+String.fromCharCode(8364);
+
+immobilienwert=verkehrswert-kapitalwert;
+
+if (immobilienwert<=0)immobilienwert=0;
+
+
+document.rechner.immobilienwert.value=Math.round(immobilienwert)+" "+String.fromCharCode(8364);
+
+
+
+
+notargebuehr=2*notarkosten(verkehrswert)
+document.rechner.notargebuehr.value=notargebuehr+" "+String.fromCharCode(8364);
+
+
+pauschale=20;
+document.rechner.pauschale.value=pauschale+" "+String.fromCharCode(8364);
+
+
+m_steuer=Math.round((notargebuehr+pauschale)*0.19);
+document.rechner.m_steuer.value=m_steuer+" "+String.fromCharCode(8364);
+
+nb=notargebuehr+pauschale+m_steuer;
+document.rechner.notarkosten.value=nb+" "+String.fromCharCode(8364);
+
+
+
+grundbuch1=grundbuchkosten(verkehrswert)
+document.rechner.grundbuch1.value=grundbuch1+" "+String.fromCharCode(8364);
+
+
+
+grundbuch2=grundbuchkosten(kapitalwert)
+document.rechner.grundbuch2.value=grundbuch2+" "+String.fromCharCode(8364);
+
+
+grundbuch3=grundbuchkosten(kapitalwert)
+document.rechner.grundbuch3.value=grundbuch3+" "+String.fromCharCode(8364);
+
+
+
+gk=grundbuch1+grundbuch2+grundbuch3;
+document.rechner.grundbuchkosten.value=gk+" "+String.fromCharCode(8364);
+
+
+
+
+sk=nb+gk;
+document.rechner.summe_kosten.value=sk+" "+String.fromCharCode(8364);
+
+
+
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.rechner, 5).value=safeFormElem(document.rechner, 5).value.replace(".",",");
+safeFormElem(document.rechner, 7).value=safeFormElem(document.rechner, 7).value.replace(".",",");
+
+
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "niessbrauchrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

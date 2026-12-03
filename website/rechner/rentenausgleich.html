@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ausgleichszahlung Rente – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Ausgleichszahlung Rente</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="ra_rechner" id="ra_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="monate">Vorgezogener Rentenbeginn</label>
+              <div class="fx-control">
+                <select name="monate" id="monate" onchange="clear_ausgabe()"><option value="1">1 Monat</option><option value="2">2 Monate</option><option value="3">3 Monate</option><option value="4">4 Monate</option><option value="5">5 Monate</option><option value="6">6 Monate</option><option value="7">7 Monate</option><option value="8">8 Monate</option><option value="9">9 Monate</option><option value="10">10 Monat</option><option value="11">11 Monate</option><option value="12">12 Monate</option><option value="13">13 Monate</option><option value="14">14 Monate</option><option value="15">15 Monate</option><option value="16">16 Monate</option><option value="17">17 Monate</option><option value="18">18 Monate</option><option value="19">19 Monate</option><option value="20">20 Monate</option><option value="21">21 Monate</option><option value="22">22 Monate</option><option value="23">23 Monate</option><option value="24" selected>24 Monate</option><option value="25">25 Monate</option><option value="26">26 Monate</option><option value="27">27 Monate</option><option value="28">28 Monate</option><option value="29">29 Monate</option><option value="30">30 Monate</option><option value="31">31 Monate</option><option value="32">32 Monate</option><option value="33">33 Monate</option><option value="34">34 Monate</option><option value="35">35 Monate</option><option value="36">36 Monate</option><option value="37">37 Monate</option><option value="38">38 Monate</option><option value="39">39 Monate</option><option value="40">40 Monate</option><option value="41">41 Monate</option><option value="42">42 Monate</option><option value="43">43 Monate</option><option value="44">44 Monate</option><option value="45">45 Monate</option><option value="46">46 Monate</option><option value="47">47 Monate</option><option value="48">48 Monate</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="erwartung">Rentenerwartung zu diesem Zeitpunkt</label>
+              <div class="fx-control">
+                <input type="text" name="erwartung" id="erwartung" value="1200" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1200" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="steuer_e" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="jahresbrutto">Jahresbruttoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="jahresbrutto" id="jahresbrutto" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="splitting">Status</label>
+              <div class="fx-control">
+                <select name="splitting" id="splitting" onclick="clear_ausgabe()"><option value="1">ledig</option><option value="2">verheiratet</option></select>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abschlag">Rentenabschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abschlag" id="abschlag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fehlbetrag">Rentenverlust (monatlich)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fehlbetrag" id="fehlbetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sozab">Sozialabgaben (11,2%)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sozab" id="sozab" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fehlbetrag2">Realverlust (monatlich)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fehlbetrag2" id="fehlbetrag2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ausgleich">RV-Ausgleichszahlung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ausgleich" id="ausgleich" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Jahresdurchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Rentenversicherungsbeitrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rentenpunkte">Kennzahlen bei Verrentung Entgeltpunkte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rentenpunkte" id="rentenpunkte" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fehlpunkte">Fehlende (auszugleichende) Entgeltpunkte bei vorzeitiger Verrentung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fehlpunkte" id="fehlpunkte" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="faktor">Zugangsfaktor</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="faktor" id="faktor" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/*******************************************************************/
+function clear_ausgabe()
+{
+
+for (i=5;i<=9;i++)safeFormElem(document.ra_rechner, i).value="";
+for (i=14;i<=16;i++)safeFormElem(document.ra_rechner, i).value="";
+}
+/*******************************************************************/
+
+
+/*******************************************************************/
+
+/*******************************************************************/
+
+
+/*******************************************************************/
+function rechner()
+{
+
+rv_grenzwert=rv_grenzwert; 
+rv_durchschnitt=rv_durchschnitt; 
+rentenwert=rentenwert;
+
+
+rentenerwartung=auslesen(document.ra_rechner.erwartung.value);document.ra_rechner.erwartung.value=rentenerwartung;
+if (rentenerwartung>3000)
+{
+alert("Geben Sie einen realistischen Wert für die Rentenerwartung ein!");
+document.ra_rechner.erwartung.focus();
+return;
+}
+
+var monate=document.ra_rechner.monate.value;
+var fehlbetrag=rentenerwartung*monate*0.003;
+var rentenpunkte=Math.round(10000*rentenerwartung/rentenwert)/10000;
+var fehlpunkte=Math.round(10000*rentenpunkte*monate*0.003)/10000;
+
+var faktor=1-(monate*0.003);
+var korr_durchschnitt=Math.round(rv_durchschnitt/faktor);
+var ausgleich=fehlpunkte*rv_satz/100*korr_durchschnitt;
+
+document.ra_rechner.abschlag.value=(monate*0.3).toFixed(1)+" % ";
+document.ra_rechner.ausgleich.value=ausgleich.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+document.ra_rechner.rentenpunkte.value=rentenpunkte;
+document.ra_rechner.faktor.value=Math.round(1000*faktor)/1000;
+document.ra_rechner.fehlbetrag.value=fehlbetrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sozab=fehlbetrag*0.112;
+document.ra_rechner.sozab.value=sozab.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.fehlbetrag2.value=(auslesen(document.ra_rechner.fehlbetrag.value)-auslesen(document.ra_rechner.sozab.value)).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.ra_rechner.rentenpunkte.value=rentenpunkte;
+document.ra_rechner.faktor.value=Math.round(1000*faktor)/1000;
+document.ra_rechner.dat1.value=rv_durchschnitt+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.dat2.value=rentenwert.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.ra_rechner.dat3.value=rv_satz+" % ";
+document.ra_rechner.fehlpunkte.value=fehlpunkte;
+document.ra_rechner.dat0.value=aktuelles_jahr;
+
+/* Punkt in Komma wandeln*/
+for (i=5;i<=17;i++)safeFormElem(document.ra_rechner, i).value=safeFormElem(document.ra_rechner, i).value.replace(".",",");
+}
+/*******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "ra_rechner", calcId: "rentenausgleich", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

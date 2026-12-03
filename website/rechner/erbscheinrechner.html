@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erbscheinrechner, Notar- und Gerichtskosten berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Wohnen, Auto &amp; Energie</span>
+        <h1 class="fx-title">Erbscheinrechner, Notar- und Gerichtskosten berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="es_rechner" id="es_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="wert">Nachlasswert</label>
+              <div class="fx-control">
+                <input type="text" name="wert" id="wert" value="50000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="50000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gebuehr">Gebühr Erbschein</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gebuehr" id="gebuehr" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="versicherung">Eidesstattliche Versicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="versicherung" id="versicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe">Summe</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe" id="summe" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var r=1;
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+for (i=2;i<=4;i++)safeFormElem(document.es_rechner, i).value="";
+}
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function berechne()
+{
+wert=auslesen(document.es_rechner.wert.value);document.es_rechner.wert.value=wert;
+streitwert=wert;
+
+/* Tabelle B */
+
+gkosten=0;
+if (streitwert<=500)gkosten=15;
+if (streitwert>500 && streitwert<=2000)gkosten=15+4*Math.round((streitwert-500)/500.1+0.5);
+if (streitwert>2000 && streitwert<=10000)gkosten=27+6*Math.round((streitwert-2000)/1000.1+0.5);
+if (streitwert>10000 && streitwert<=25000)gkosten=75+8*Math.round((streitwert-10000)/3000.1+0.5);
+if (streitwert>25000 && streitwert<=50000)gkosten=115+10*Math.round((streitwert-25000)/5000.1+0.5);
+if (streitwert>50000 && streitwert<=200000)gkosten=165+27*Math.round((streitwert-50000)/15000.1+0.5);
+if (streitwert>200000 && streitwert<=500000)gkosten=435+50*Math.round((streitwert-200000)/30000.1+0.5);
+if (streitwert>500000 && streitwert<=5000000)gkosten=935+80*Math.round((streitwert-500000)/50000.1+0.5);
+if (streitwert>5000000 && streitwert<=10000000)gkosten=8135+130*Math.round((streitwert-5000000)/200000.1+0.5);
+if (streitwert>10000000 && streitwert<=20000000)gkosten=11385+150*Math.round((streitwert-10000000)/250000.1+0.5);
+if (streitwert>20000000 && streitwert<=30000000)gkosten=17385+280*Math.round((streitwert-20000000)/500000.1+0.5);
+if (streitwert>30000000)gkosten=22985+120*Math.round((streitwert-30000000)/1000000.1+0.5);
+
+
+document.es_rechner.gebuehr.value=gkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+versicherung=gkosten;
+document.es_rechner.versicherung.value=versicherung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=gkosten+versicherung;
+document.es_rechner.summe.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* Punkt in Komma wandeln */
+for (i=2;i<=4;i++)safeFormElem(document.es_rechner, i).value=safeFormElem(document.es_rechner, i).value.replace(".",",");
+
+}
+/*****************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "es_rechner", calcId: "erbscheinrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

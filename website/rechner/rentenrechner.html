@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rentenrechner, Rentenerwartung, Rentenlücke – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Rente &amp; Vorsorge</span>
+        <h1 class="fx-title">Rentenrechner, Rentenerwartung, Rentenlücke</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rrechner" id="rrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="geboren">Geburtsjahr</label>
+              <div class="fx-control">
+                <select name="geboren" id="geboren" onchange="clear_ausgabe()"><option value="1952">1952</option><option value="1953">1953</option><option value="1954">1954</option><option value="1955">1955</option><option value="1956">1956</option><option value="1957">1957</option><option value="1958">1958</option><option value="1959">1959</option><option value="1960">1960</option><option value="1961">1961</option><option value="1962">1962</option><option value="1963">1963</option><option value="1964">1964</option><option value="1965">1965</option><option value="1966">1966</option><option value="1967">1967</option><option value="1968">1968</option><option value="1969">1969</option><option value="1970">1970</option><option value="1971">1971</option><option value="1972">1972</option><option value="1973">1973</option><option value="1974">1974</option><option value="1975">1975</option><option value="1976">1976</option><option value="1977">1977</option><option value="1978">1978</option><option value="1979">1979</option><option value="1980">1980</option><option value="1981">1981</option><option value="1982">1982</option><option value="1983">1983</option><option value="1984">1984</option><option value="1985">1985</option><option value="1986">1986</option><option value="1987">1987</option><option value="1988">1988</option><option value="1989">1989</option><option value="1990" selected>1990</option><option value="1991">1991</option><option value="1992">1992</option><option value="1993">1993</option><option value="1994">1994</option><option value="1995">1995</option><option value="1996">1996</option><option value="1997">1997</option><option value="1998">1998</option><option value="1999">1999</option><option value="2000">2000</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto30">Aktuelles Bruttomonatseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="brutto30" id="brutto30" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rentenpunkte_bisher">Bisher erworbene Rentenpunkte</label>
+              <div class="fx-control">
+                <input type="text" name="rentenpunkte_bisher" id="rentenpunkte_bisher" value="15,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="15,0" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="steigerung">Jährliche Gehaltssteigerung</label>
+              <div class="fx-control">
+                <select name="steigerung" id="steigerung" onchange="clear_ausgabe()"><option value="0.0">keine</option><option value="0.1">0,1%</option><option value="0.2">0,2%</option><option value="0.3">0,3%</option><option value="0.4">0,4%</option><option value="0.5">0,5%</option><option value="0.6">0,6%</option><option value="0.7">0,7%</option><option value="0.8">0,8%</option><option value="0.9">0,9%</option><option value="1.0" selected>1,0%</option><option value="1.2">1,2%</option><option value="1.4">1,4%</option><option value="1.6">1,6%</option><option value="1.8">1,8%</option><option value="2.0">2,0%</option><option value="2.2">2,2%</option><option value="2.4">2,4%</option><option value="2.6">2,6%</option><option value="2.8">2,8%</option><option value="3.0">3,0%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="inflation">Jährliche Inflationsrate</label>
+              <div class="fx-control">
+                <select name="inflation" id="inflation" onchange="clear_ausgabe()"><option value="0.0">keine</option><option value="0.1">0,1%</option><option value="0.2">0,2%</option><option value="0.3">0,3%</option><option value="0.4">0,4%</option><option value="0.5">0,5%</option><option value="0.6">0,6%</option><option value="0.7">0,7%</option><option value="0.8">0,8%</option><option value="0.9">0,9%</option><option value="1.0">1,0%</option><option value="1.1">1,1%</option><option value="1.2">1,2%</option><option value="1.3">1,3%</option><option value="1.4">1,4%</option><option value="1.5" selected>1,5%</option><option value="1.6">1,6%</option><option value="1.7">1,7%</option><option value="1.8">1,8%</option><option value="1.9">1,9%</option><option value="2.0">2,0%</option><option value="2.1">2,1%</option><option value="2.2">2,2%</option><option value="2.3">2,3%</option><option value="2.4">2,4%</option><option value="2.5">2,5%</option><option value="2.6">2,6%</option><option value="2.7">2,7%</option><option value="2.8">2,8%</option><option value="2.9">2,9%</option><option value="3.0">3,0%</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anpassung">Jährliche Rentenanpassung</label>
+              <div class="fx-control">
+                <select name="anpassung" id="anpassung" onchange="clear_ausgabe()"><option value="0.0">keine</option><option value="0.1">0,1%</option><option value="0.2">0,2%</option><option value="0.3">0,3%</option><option value="0.4">0,4%</option><option value="0.5">0,5%</option><option value="0.6">0,6%</option><option value="0.7">0,7%</option><option value="0.8">0,8%</option><option value="0.9">0,9%</option><option value="1.0">1,0%</option><option value="1.1">1,1%</option><option value="1.2" selected>1,2%</option><option value="1.3">1,3%</option><option value="1.4">1,4%</option><option value="1.5">1,5%</option><option value="1.6">1,6%</option><option value="1.7">1,7%</option><option value="1.8">1,8%</option><option value="1.9">1,9%</option><option value="2.0">2,0%</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente67">Bruttorentenerwartung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente67" id="rente67" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rente67i">Gegenwartswert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rente67i" id="rente67i" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="info3">Verrentungsjahr</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="info3" id="info3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="brutto67">Bruttomonatseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="brutto67" id="brutto67" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="info1">Prognose Rentenpunkte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="info1" id="info1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="info2">Prognose Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="info2" id="info2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Durchschnittseinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Rentenwert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var detailflag="false";
+
+
+/***********************************************************************/
+function clear_ausgabe()
+{
+for (i=7;i<=8;i++)safeFormElem(document.rrechner, i).value="";
+for (i=10;i<=13;i++)safeFormElem(document.rrechner, i).value="";
+
+}
+/***********************************************************************/
+
+
+/***********************************************************************/
+
+/***********************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rrechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rrechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/***********************************************************************/
+function berechne()
+{
+var rp=0;
+var durchschnitt=0;
+var rv_grenz=0;
+var jetzt = new Date();
+var jahr = jetzt.getFullYear();
+var geb=auslesen(document.rrechner.geboren.value);
+var aj=65;
+if (geb<=1957)aj=65;
+if ((geb>=1958)&&(geb<=1963))aj=66;
+if (geb>=1964)aj=67;
+dauer=geb+aj-jahr;
+
+
+
+rp1=(jahr-geb-16)*2;
+alter=(jahr-geb);
+
+
+rv_grenz=rv_grenzwert/12;
+durchschnitt=rv_durchschnitt;
+
+
+
+brutto=Math.round(auslesen(document.rrechner.brutto30.value));document.rrechner.brutto30.value=brutto.toFixed(0);
+steigerung=auslesen(document.rrechner.steigerung.value)/100;
+inr=auslesen(document.rrechner.inflation.value)/100;
+rap=auslesen(document.rrechner.anpassung.value)/100;
+rp0=auslesen(document.rrechner.rentenpunkte_bisher.value);document.rrechner.rentenpunkte_bisher.value=rp0.toFixed(1);
+if (rp0>rp1)
+{
+alert("Sie sind jetzt "+alter+" Jahre alt und können noch keine "+rp0+" Rentenpunkte erworben haben!"+"\n"+"Auch für den unwahrscheinlichen Fall, dass Sie seit dem 16. Lebensjahr bereits den Maximalbeitrag einzahlen, hätten Sie erst "+rp1+" Rentenpunkte!"); 
+document.rrechner.rentenpunkte_bisher.focus();
+
+return;
+
+}
+
+rp=rp0;
+rw=rentenwert;
+
+
+if (dauer<0)dauer=0;
+for (i=1;i<=dauer;i++)
+{
+brutto=Math.round(brutto+brutto*steigerung);
+rvbrutto=brutto;
+durchschnitt=durchschnitt+durchschnitt*0.017;
+if (rvbrutto>=rv_grenz)rvbrutto=rv_grenz;
+
+rp=Math.round(100*(rp+12*rvbrutto/durchschnitt))/100;
+rw=Math.round(100*(rw+rw*rap))/100;
+rv_grenz=rv_grenz+rv_grenz*0.017;
+}
+
+rente67=rp*rw;
+rente67i=rente67/Math.pow(1+inr,dauer);
+document.rrechner.brutto67.value=brutto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.rente67.value=rente67.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.rente67i.value=rente67i.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.rrechner.dat0.value=aktuelles_jahr;
+document.rrechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+document.rrechner.dat2.value=rv_durchschnitt+" "+String.fromCharCode(8364);
+document.rrechner.dat3.value=rentenwert+" "+String.fromCharCode(8364);
+document.rrechner.info3.value=geb+aj;
+document.rrechner.info1.value=rp;
+document.rrechner.info2.value=rw.toFixed(2)+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.rrechner, 1).value=safeFormElem(document.rrechner, 1).value.replace(".",",");
+safeFormElem(document.rrechner, 2).value=safeFormElem(document.rrechner, 2).value.replace(".",",");
+for (i=7;i<=18;i++)safeFormElem(document.rrechner, i).value=safeFormElem(document.rrechner, i).value.replace(".",",");
+}
+/***********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rrechner", calcId: "rentenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 [![Java 25](https://img.shields.io/badge/Java-25%20(Loom%20%7C%20FFM)-orange.svg)](https://openjdk.org/)
 [![Language: OpenEuphoria](https://img.shields.io/badge/Language-OpenEuphoria%20(Procedural)-indigo.svg)](https://openeuphoria.org)
 [![AI: MCP & RAG & LLM](https://img.shields.io/badge/AI-MCP%20%7C%20RAG%20%7C%20LLM-blueviolet.svg)](#-enterprise-superpowers--ai)
+[![ESP: On-the-Fly Templates](https://img.shields.io/badge/NEW-Euphorix%20Server%20Pages%20(JSP%2FPHP)-ff6b00.svg)](#-neu-euphorix-server-pages-stdespe--on-the-fly-template-engine)
 [![LSP: 3.17 Protocol](https://img.shields.io/badge/LSP-3.17%20(NetBeans%20%26%20VS%20Code)-success.svg)](#4-ide-integration--language-server-protocol-lsp)
 [![IP Protection: Bytecode & Runtime](https://img.shields.io/badge/IP%20Protection-AOT%20Bytecode%20%26%20Runtime-red.svg)](#5-ahead-of-time-bytecode--dedicated-micro-runtime-ip-protection)
 [![Platform](https://img.shields.io/badge/Platform-Linux%2064--bit%20%7C%20Windows-green.svg)]()
@@ -23,19 +24,59 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 
 | Superpower | Module / Tool | Key Capabilities |
 |---|---|---|
+| **🔥 Euphorix Server Pages (ESP)** | `std/esp.e` | **NEU!** On-the-Fly Template-Engine im **JSP-/PHP-Stil** (`<% ... %>`, `<%= ... %>`, `<%- ... %>`, `<?eu ... ?>`): mischt Euphorix-Code direkt mit **HTML** oder **beliebigen Textformaten** (E-Mails, Rechnungen, Nginx-Configs, Markdown). Kein Vorab-Build, sofortiges Hot-Reload & direkter Live-Dateiserver (`esp:serve_dir`)! |
 | **Model Context Protocol (MCP)** | `std/mcp.e` | Voller **MCP Server & Client** über Stdio JSON-RPC. Schreibt deklarative Tools & Ressourcen für Claude Desktop, Cursor, Copilot und autonome Agenten. |
 | **Universal LLM Client** | `std/llm.e` | Direkte Inferenz & Embeddings für **Ollama** (lokal), OpenAI, Anthropic & DeepSeek mit automatischem Streaming und JSON-Output. |
 | **Hybrid RAG & Vector Search** | `std/rag.e` | Ultraschnelle semantische Vektorsuche kombiniert mit SQLite FTS5 Volltextsuche für Retrieval-Augmented Generation im Speicher. |
 | **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (Fehleranzeige), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition und Document Outline. |
 | **Quellcode-Schutz (IP-Protection)** | `euphorix --compile`<br>`euphorix-rt` | **AOT-Bytecode-Kompilierung** (`.exb`), Executable Binding (`--bind`) und dedizierte Micro-Runtime (`runtime.jar` / `euphorix-rt` ohne Compiler): Auslieferung kommerzieller Software **ohne Quellcode-Weitergabe**! |
-| **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, DIN 5008 Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, reaktive DOM-Patches) – keine Node/npm-Buildsteps! |
+| **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, echtes `vsnuminput` mit DIN-5008-Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, reaktive DOM-Patches) – keine Node/npm-Buildsteps! |
+| **Vollbild- & Retro-TUI im Browser** | `std/vstui.e`<br>`std/curses_web.e` | Vollflächige (`100vw × 100vh`) Terminal-Benutzeroberfläche mit Tastatur-/Mausbedienung, Unicode-Charts & Turbo-Vision-/CRT-Themes im Webbrowser. |
+| **Embedded JSON-Datenbank** | `std/jsondb.e` | Dateibasierte NoSQL-Dokumentendatenbank auf EDS-Basis mit Sekundärindizes ($O(\log N)$), Bereichsabfragen und deklarativer JSON-Schema-Suche. |
+| **Finanz- & Steuer-Suite** | `finanz/finanz.e`<br>`demo/finanz_portal.ex` | 6 Finanzmodule (32 Funktionen: EStG 2025–2027, Kredit, Rente, Wärmepumpe, Gehalt) plus Web-Finanzportal mit 107 Rechnern. |
+
+---
+
+## 🔥 NEU: Euphorix Server Pages (`std/esp.e`) – On-the-Fly Template-Engine
+
+Schluss mit mühsamer HTML-String-Konkatenation (`s &= "..."`) im Backend! Mit **`std/esp.e`** mischst du Euphorix-Code direkt in HTML – oder in beliebige Nicht-HTML-Textformate (E-Mails, Rechnungen, Konfigurationsdateien, Markdown) – genau wie bei **JSP** oder **PHP**. Jede `.esp`-Datei wird **erst beim Aufruf on-the-fly gerendert** (Änderungen wirken sofort nach `F5`, ohne Vorab-Build und ohne Server-Neustart).
+
+* **JSP- & PHP-Syntax:** `<% code %>` / `<?eu code ?>`, `<%= esc %>` / `<?= esc ?>` (XSS-sicher), `<%- raw %>` / `<?- raw ?>` (Rohausgabe), `<%-- Kommentar --%>`, `<%@ include "..." %>`, `<%@ layout "..." %>`.
+* **Zwei nahtlose Modi:** Ultraschnelle **In-Process-Engine** (Sub-Millisekunden, `if/elsif/else`, `for`/`foreach`/`while`, DIN 5008 `eur()`/`num()`/`pct()`, eigene Backend-Funktionen per `esp:register_func()`) **und** automatischer **Voll-Euphorix-JSP-Modus** (`<%@ page include="finanz/kredit.e" %>`, `<%! function ... %>` für 100 % Euphorix direkt in der `.esp`-Datei).
+* **Live-Dateiserver in 3 Zeilen:** `esp:serve_dir(srv, "/", "demo/views")` liefert ein ganzes Verzeichnis `.esp`-Dateien inkl. Query-Parameter-Parsing und Path-Traversal-Schutz direkt über `std/http.e` aus.
+
+```html
+<!-- HTML-Beispiel (demo/views/index.esp) -->
+<%@ layout "layouts/base.esp" %>
+<% sequence kr = calc_kredit(darlehen, monate, zins_p, 1) %>
+<h1>Monatsrate: <%= eur(kr[1]) %></h1>
+<% if zins_p <= 4.5 then %><span class="ok">Günstiger Zins</span><% end if %>
+```
+
+```nginx
+# Nicht-HTML-Beispiel (demo/views/nginx_vhost.esp) – Rohausgabe mit <%- ... %>
+upstream <%- app_name %>_backend {
+<% foreach node in upstreams do %>
+    server <%- node.host %>:<%- node.port %> weight=<%- default(node.weight, 1) %>;
+<% end foreach %>
+}
+```
+
+```bash
+# Live Web-Server starten (HTML In-Process & Voll-Euphorix JSP-Modus):
+./euphorix demo/esp_demo.ex
+
+# Nicht-HTML-Templating (Rechnungs-E-Mail, Nginx-Config, Markdown-Report):
+./euphorix examples/esp_non_html_demo.ex
+```
 
 ---
 
 ## 📖 Documentation & Tutorials
 
-* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (16 Kapitel, 886 Standardroutinen, KI-Agenten, MCP, RAG, Architektur & Tutorials).
-* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (16 chapters, complete standard library reference, AI agents, MCP & RAG).
+* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – **NEU!** Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (Built-in)** sowie **alle 1.063+ öffentlichen Prozeduren und Funktionen** aus allen 94 `eu_include/`-Modulen mit einem wirksamen Praxisbeispiel.
+* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (20 Kapitel: Sprache, **ESP Server Pages**, JSON-DB, VSTUI, Finanzsuite, KI-Agenten, MCP, RAG, Architektur & Tutorials).
+* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (20 chapters, including ESP Server Pages, JSON-DB, VSTUI, Finance Suite, AI agents, MCP & RAG).
 * 📚 **[tutorial/](tutorial/)** & **[website/tutorial.html](website/tutorial.html)** – **12 praxisnahe Kapitel** mit ausführlich erklärten, 100% lauffähigen Codebeispielen für alle Standard-Include-Dateien (`std/*.e`).
 * 🌐 **[website/](website/)** – Statische, produktionsfertige Präsentations- und Dokumentations-Webseite für Webserver (z. B. **lighttpd**), inklusive konfigurierbarem Impressum & DSGVO-Datenschutz (`make website`).
 
@@ -235,8 +276,9 @@ make website
 ## 📁 Repository Structure
 
 ```
-├── HANDBUCH.md                  # Vollständiges deutsches Handbuch (15 Kapitel, 861 Routinen)
-├── MANUAL.md                    # Comprehensive English Developer Manual (15 chapters)
+├── FUNKTIONSREFERENZ.md         # Vollständige Funktions- & Prozedur-Referenz mit Beispielen
+├── HANDBUCH.md                  # Vollständiges deutsches Handbuch (20 Kapitel)
+├── MANUAL.md                    # Comprehensive English Developer Manual (20 chapters)
 ├── README.md                    # Project overview & architectural guide
 ├── Makefile                     # Build, test, standalone & website automation
 ├── pom.xml                      # Maven build descriptor (Java 25, SQLite, PostgreSQL, FlatLaf)
@@ -245,11 +287,15 @@ make website
 ├── euphorix.jar (eui.jar)       # Executable Fat-JAR (19 MB)
 ├── euphorix-standalone          # Self-extracting single-binary with minimal JRE (53 MB)
 │
-├── html/                        # Integrated static UI assets (CSS, JS, icons)
-├── eu_include/                  # Standard library include files (OpenEuphoria compatible)
+├── html/                        # Integrated static UI assets (CSS, JS, icons & 107 calculators)
+├── eu_include/                  # Standard library include files (94 modules, 1.063+ routines)
 │   ├── std/
+│   │   ├── esp.e                # NEW: Euphorix Server Pages (On-the-Fly JSP/PHP Templates)
 │   │   ├── vsui.e               # High-Density Web-UI framework (VS-UI)
+│   │   ├── vstui.e / curses_web.e # Fullscreen & Retro Browser-TUI frameworks
 │   │   ├── ui5.e                # SAP UI5 Web Components 2.29
+│   │   ├── jsondb.e             # Embedded JSON Document Database with Indexing & Schema
+│   │   ├── mcp.e / rag.e / llm.e# Autonomous AI Agents, MCP, Hybrid RAG & LLM Client
 │   │   ├── thread.e             # Java 25 Loom Virtual Threads & Async/Await
 │   │   ├── channel.e            # Communicating Sequential Processes (CSP Channels)
 │   │   ├── sqlite.e             # Embedded SQLite 3 database engine
@@ -262,7 +308,8 @@ make website
 │   │   ├── text.e / regex.e     # String formatting & PCRE regular expressions
 │   │   ├── datetime.e           # Date, time & calendar calculations
 │   │   ├── java.e / gui.e       # JDK 25 interop & Swing/FlatLaf Desktop GUI
-│   │   └── ...                  # All 74 standard include files
+│   │   └── ...                  # All 80 standard include files
+│   ├── finanz/                  # German Finance & Tax Suite (6 modules, 32 functions)
 │   └── euphoria/                # Tokenizer, keywords, debug & compiler modules
 │
 ├── tutorial/                    # 12 runnable tutorial chapters with German explanations

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hypothekenrechner, Tilgungsplan – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Kredite &amp; Finanzierung</span>
+        <h1 class="fx-title">Hypothekenrechner, Tilgungsplan</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="hyporechner" id="hyporechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="darlehen">Darlehen</label>
+              <div class="fx-control">
+                <input type="text" name="darlehen" id="darlehen" value="270000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="270000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinssatz">Sollzinssatz pro Jahr</label>
+              <div class="fx-control">
+                <input type="text" name="zinssatz" id="zinssatz" value="2,15" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2,15" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="tilgung">Anfangstilgung</label>
+              <div class="fx-control">
+                <input type="text" name="tilgung" id="tilgung" value="1,7" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="1,7" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zinsbindung">Sollzinsbindung</label>
+              <div class="fx-control">
+                <select name="zinsbindung" id="zinsbindung" onchange="clear_ergebnis()"><option value="5 Jahre">5 Jahre</option><option value="6 Jahre">6 Jahre</option><option value="7 Jahre">7 Jahre</option><option value="8 Jahre">8 Jahre</option><option value="9 Jahre">9 Jahre</option><option value="10 Jahre">10 Jahre</option><option value="11 Jahre">11 Jahre</option><option value="12 Jahre">12 Jahre</option><option value="13 Jahre">13 Jahre</option><option value="14 Jahre">14 Jahre</option><option value="15 Jahre" selected>15 Jahre</option><option value="16 Jahre">16 Jahre</option><option value="17 Jahre">17 Jahre</option><option value="18 Jahre">18 Jahre</option><option value="19 Jahre">19 Jahre</option><option value="20 Jahre">20 Jahre</option><option value="21 Jahre">21 Jahre</option><option value="22 Jahre">22 Jahre</option><option value="23 Jahre">23 Jahre</option><option value="24 Jahre">24 Jahre</option><option value="25 Jahre">25 Jahre</option><option value="26 Jahre">26 Jahre</option><option value="27 Jahre">27 Jahre</option><option value="28 Jahre">28 Jahre</option><option value="29 Jahre">29 Jahre</option><option value="30 Jahre">30 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="sz" id="sz" value="" onclick="clear_ergebnis()">
+                <span>Jährliche Sondertilgung</span>
+              </label>
+            </div>
+<div id="sondertilgung" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="sondertilgung_jahr">Sondertilgung jahr</label>
+              <div class="fx-control">
+                <select name="sondertilgung_jahr" id="sondertilgung_jahr" onchange="clear_ergebnis()"><option value="ab dem 1.Jahr">ab dem 1.Jahr</option><option value="ab dem 2.Jahr" selected>ab dem 2.Jahr</option><option value="ab dem 3.Jahr">ab dem 3.Jahr</option><option value="ab dem 4.Jahr">ab dem 4.Jahr</option><option value="ab dem 5.Jahr">ab dem 5.Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="sondertilgung">Sondertilgung</label>
+              <div class="fx-control">
+                <input type="text" name="sondertilgung" id="sondertilgung" value="5" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="ta" id="ta" value="" onclick="clear_ergebnis()">
+                <span>Tilgungsänderung in der Laufzeit</span>
+              </label>
+            </div>
+<div id="tilgunganpassung" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="tap_jahr">Tap jahr</label>
+              <div class="fx-control">
+                <select name="tap_jahr" id="tap_jahr" onchange="clear_ergebnis()"><option value="ab dem 2.Jahr">ab dem 2.Jahr</option><option value="ab dem 3.Jahr">ab dem 3.Jahr</option><option value="ab dem 4.Jahr">ab dem 4.Jahr</option><option value="ab dem 5.Jahr">ab dem 5.Jahr</option><option value="ab dem 6.Jahr" selected>ab dem 6.Jahr</option><option value="ab dem 7.Jahr">ab dem 7.Jahr</option><option value="ab dem 8.Jahr">ab dem 8.Jahr</option><option value="ab dem 9.Jahr">ab dem 9.Jahr</option><option value="ab dem 10.Jahr">ab dem 10.Jahr</option><option value="ab dem 11.Jahr">ab dem 11.Jahr</option><option value="ab dem 12.Jahr">ab dem 12.Jahr</option><option value="ab dem 13.Jahr">ab dem 13.Jahr</option><option value="ab dem 14.Jahr">ab dem 14.Jahr</option><option value="ab dem 15.Jahr">ab dem 15.Jahr</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="tilgunganpassung">Tilgunganpassung</label>
+              <div class="fx-control">
+                <input type="text" name="tilgunganpassung" id="tilgunganpassung" value="3" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="monatslast">Monatliche Rate</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="monatslast" id="monatslast" value="0" readonly>
+                
+              </div>
+            </div>
+<div id="ml2" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="monatslast2">Monatliche Rate nach Tilgungsänderung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="monatslast2" id="monatslast2" value="0" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sondertilgung_wert">Jährliche Sondertilgung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sondertilgung_wert" id="sondertilgung_wert" value="0" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufwand">Aufwand bis Zinsbindungsfrist</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufwand" id="aufwand" value="0" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="restschuld_za">Restschuld nach Zinsbindungsfrist</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="restschuld_za" id="restschuld_za" value="0" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="laufzeit_ende">Laufzeit des Darlehens bis zur vollständigen Tilgung bei Sollzinssatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="laufzeit_ende" id="laufzeit_ende" value="0" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Tilgungsplan anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+</div>
+            <div class="fx-table-wrap">
+              <table class="fx-table">
+                <tbody id="tilgungsplan">
+                  <tr><td>Jahr</td><td>Zinsen</td><td>Tilgung</td><td>Restschuld</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var restschuld=new Array();
+var restsumme=new Array();
+var detailflag="false";
+var tabelle="false";
+
+
+/******************************************************************************/
+
+function clear_ergebnis()
+{
+
+for (i=11;i<=16;i++)safeFormElem(document.hyporechner, i).value="";
+if (document.hyporechner.sz.checked)document.getElementById("sondertilgung").style.display="block";else document.getElementById("sondertilgung").style.display="none";
+if (document.hyporechner.ta.checked)
+{
+document.getElementById("tilgunganpassung").style.display="block";
+document.getElementById("ml2").style.display="block";
+}
+else 
+{
+document.getElementById("tilgunganpassung").style.display="none";
+document.getElementById("ml2").style.display="none";
+}
+
+
+tabelle="false";
+for (i=1;i<=30;i++)document.getElementById("tilgungsplan").deleteRow(1);
+}
+
+/******************************************************************************/
+
+
+
+/******************************************************************************/
+
+function berechne()
+{
+
+if(document.hyporechner.tilgung.value <= 0)
+{
+alert("Tilgungsfreie Darlehen werden mit diesem Hypothekenrechner nicht berechnet!");
+document.hyporechner.tilgung.focus();
+return;
+}
+
+if(document.hyporechner.tilgung.value >= 50)
+{
+alert("Geben Sie einen realistischen Tilgungssatz unter 50% ein!");
+document.hyporechner.tilgung.focus();
+return;
+}
+
+darlehen=auslesen(document.hyporechner.darlehen.value);
+document.hyporechner.darlehen.value=darlehen;
+
+zinssatz=auslesen(document.hyporechner.zinssatz.value);document.hyporechner.zinssatz.value=zinssatz.toFixed(2);
+zinssatz=zinssatz/100;if(zinssatz<=0)zinssatz=0.000000001;
+tilgung=auslesen(document.hyporechner.tilgung.value);document.hyporechner.tilgung.value=tilgung.toFixed(2);
+tilgung=tilgung/100;
+
+tilgunganpassung=auslesen(document.hyporechner.tilgunganpassung.value);document.hyporechner.tilgunganpassung.value=tilgunganpassung.toFixed(2);
+if (document.hyporechner.ta.checked==false)tilgunganpassung=auslesen(document.hyporechner.tilgung.value);
+tilgunganpassung=tilgunganpassung/100;
+
+tap=document.hyporechner.tap_jahr.selectedIndex+2;
+
+sondertilgung=Math.abs(auslesen(document.hyporechner.sondertilgung.value));document.hyporechner.sondertilgung.value=sondertilgung.toFixed(2);
+if (document.hyporechner.sz.checked==false)sondertilgung=0;
+
+
+var sondertilgung_jahr=document.hyporechner.sondertilgung_jahr.selectedIndex;
+zinsbindung=parseFloat(document.hyporechner.zinsbindung.selectedIndex+5);
+
+if (sondertilgung>10)
+	{
+	alert("Geben Sie für die Sondertilgung einen realistischen Wert zwischen 0 und 10% ein!");
+	document.hyporechner.sondertilgung.focus();
+	return;
+	}
+
+sondertilgung=darlehen*sondertilgung/100;
+document.hyporechner.sondertilgung_wert.value=sondertilgung.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+monatslast=(zinssatz+tilgung)*darlehen/12;
+document.hyporechner.monatslast.value=monatslast.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+monatslast2=(zinssatz+tilgunganpassung)*darlehen/12;
+document.hyporechner.monatslast2.value=monatslast2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+jahr=1;
+saldo=darlehen;
+aufwand=0;
+
+
+do
+	{
+	jahreszinsen=0;
+	jahrestilgung=0;
+	
+	for (m=1;m<=12;m++)
+		{
+			zinsen=saldo*zinssatz/12
+			if (jahr>=tap)tilgung=monatslast2-zinsen;else tilgung=monatslast-zinsen;
+			saldo=saldo-tilgung;
+			jahreszinsen=jahreszinsen+zinsen;
+			jahrestilgung=jahrestilgung+tilgung;
+		}
+
+		if (jahr>sondertilgung_jahr)
+		{
+			jahrestilgung=jahrestilgung+sondertilgung;
+			saldo=saldo-sondertilgung;
+		}
+
+		saldo=Math.round(saldo);
+		jahreszinsen=Math.round(jahreszinsen);
+		jahrestilgung=Math.round(jahrestilgung);
+
+	
+/* Korrektur letzte Zeile, wenn Saldo negativ wird */
+		if (saldo>0)tx=saldo;
+		if (saldo<0){jahrestilgung=tx;saldo=0}
+/***************************************************/
+
+		z=jahreszinsen;
+		if (z<0)jahreszinsen=Math.round(tx*zinssatz);		
+
+		if (tabelle=="false")appendTR();
+		aufwand=aufwand+jahreszinsen+jahrestilgung
+		if (saldo<=0)break;
+		jahr=jahr+1;
+}
+while (jahr<=zinsbindung)
+
+
+if (saldo<0)saldo=0;document.hyporechner.restschuld_za.value=Math.round(saldo)+" "+String.fromCharCode(8364)+" ";
+document.hyporechner.aufwand.value=aufwand.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/**********************************************************************************************/
+/* Laufzeit ermitteln */
+
+
+saldo=darlehen;
+var j=1;
+var m=1;
+do
+	{
+	jahreszinsen=0;jahrestilgung=0;
+
+	m=m+1
+	zinsen=saldo*zinssatz/12
+	if (j>=tap)tilgung=monatslast2-zinsen;else tilgung=monatslast-zinsen;
+
+	if (m%12==0)
+		{
+		if(j>sondertilgung_jahr)tilgung=tilgung+sondertilgung;
+		j=j+1
+
+		}
+
+	saldo=saldo-tilgung;
+	}
+
+while (saldo>=0)
+
+/***********************************************************************************************/
+
+document.hyporechner.laufzeit_ende.value=(m/12).toFixed(1)+" Jahre "
+
+
+/* Punkt in Komma wandeln */
+
+
+
+safeFormElem(document.hyporechner, 1).value=safeFormElem(document.hyporechner, 1).value.replace(".",",");
+safeFormElem(document.hyporechner, 2).value=safeFormElem(document.hyporechner, 2).value.replace(".",",");
+safeFormElem(document.hyporechner, 6).value=safeFormElem(document.hyporechner, 6).value.replace(".",",");
+safeFormElem(document.hyporechner, 9).value=safeFormElem(document.hyporechner, 9).value.replace(".",",");
+
+
+for (i=11;i<=16;i++)safeFormElem(document.hyporechner, i).value=safeFormElem(document.hyporechner, i).value.replace(".",",");
+tabelle="true";
+
+}
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.hyporechner.detailbutton.value="Tilgungsplan ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.hyporechner.detailbutton.value="Tilgungsplan anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/************************************************************************/
+
+function appendTR(){
+
+var TR="";
+var TD="";
+
+
+
+  TR = document.createElement("tr");
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahr;
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahreszinsen+" "+String.fromCharCode(8364);
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahrestilgung+" "+String.fromCharCode(8364);
+
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = saldo+" "+String.fromCharCode(8364);
+
+  // Neue Tabellenzelle an Zeile "anhängen"
+  TR.appendChild(TD);
+  // Neue Zeile in Tabelle "einhängen"
+  document.getElementById("tilgungsplan").appendChild(TR);
+
+}
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "hyporechner", calcId: "hypothek", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

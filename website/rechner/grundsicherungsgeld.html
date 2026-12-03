@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundsicherungsgeld, Anspruch berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Grundsicherungsgeld, Anspruch berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="h4rechner" id="h4rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="partner" id="partner" value="" checked onclick="clear_ausgabe()">
+                <span>löschen Lebenssituation Bedarfgemeinschaft mit Partner</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder_anzeigen" id="kinder_anzeigen" value="" onclick="clear_ausgabe()">
+                <span>Kinder in der Bedarfgemeinschaft</span>
+              </label>
+            </div>
+<div id="kinder" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Alter der Kinder</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Kind</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Kind</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Kind</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Kind</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kind">Kind</label>
+              <div class="fx-control">
+                <select name="kind" id="kind" onchange="kinder_einstellen()"><option value="0" selected>---</option><option value="1">bis 1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5">5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option><option value="21">21 Jahre</option><option value="22">22 Jahre</option><option value="23">23 Jahre</option><option value="24">24 Jahre</option></select>
+              </div>
+            </div>
+</div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="schwanger" id="schwanger" value="" onclick="clear_ausgabe()">
+                <span>Schwangerschaft ab 12. Woche</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="essen" id="essen" value="" onclick="clear_ausgabe()">
+                <span>Besondere Ernährung</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kaltmiete">Ausgaben Kaltmiete und Nebenkosten</label>
+              <div class="fx-control">
+                <input type="text" name="kaltmiete" id="kaltmiete" value="900" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="900" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="heizung">Heizkosten</label>
+              <div class="fx-control">
+                <input type="text" name="heizung" id="heizung" value="100" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="warmwasser" id="warmwasser" value="" onclick="clear_ausgabe()">
+                <span>Warmwasser (Durchlauferhitzer, Gasboiler)</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="bruttoeinkommen">Einnahmen Antragsteller Brutto Antragsteller Netto</label>
+              <div class="fx-control">
+                <input type="text" name="bruttoeinkommen" id="bruttoeinkommen" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="nettoeinkommen">Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="nettoeinkommen" id="nettoeinkommen" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="einkommen_partner" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="bruttoeinkommen_p">Partner Brutto Partner Netto</label>
+              <div class="fx-control">
+                <input type="text" name="bruttoeinkommen_p" id="bruttoeinkommen_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="nettoeinkommen_p">Nettoeinkommen p</label>
+              <div class="fx-control">
+                <input type="text" name="nettoeinkommen_p" id="nettoeinkommen_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="kigeld">Kindergeld, Unterhalt</label>
+              <div class="fx-control">
+                <input type="text" name="kigeld" id="kigeld" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kindergeld_auto" id="kindergeld_auto" value="" checked onclick="clear_ausgabe()">
+                <span>Kindergeld automatisch eintragen</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf">Bedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf" id="bedarf" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="a_einkommen">Angerechnetes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="a_einkommen" id="a_einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="leistung">Monatliches Grundsicherungsgeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="leistung" id="leistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamteinkommen">Gesamteinkommen mit Grundsicherungsgeld</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamteinkommen" id="gesamteinkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_antragsteller">Bedarf Antragsteller</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_antragsteller" id="bedarf_antragsteller" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_partner">Partner</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_partner" id="bedarf_partner" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="regelbedarf_kinder">Sozialgeld (Kinder)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="regelbedarf_kinder" id="regelbedarf_kinder" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_unterkunft">Unterkunft (Miete, Heizkosten)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_unterkunft" id="bedarf_unterkunft" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_warmwasser">Warmwasser (Mehrbedarf)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_warmwasser" id="bedarf_warmwasser" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mehrbedarf_alleinerziehend_p">Alleinerziehend (Mehrbedarf)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mehrbedarf_alleinerziehend_p" id="mehrbedarf_alleinerziehend_p" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mehrbedarf_alleinerziehend">Mehrbedarf alleinerziehend</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mehrbedarf_alleinerziehend" id="mehrbedarf_alleinerziehend" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_schwanger">Schwangerschaft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_schwanger" id="bedarf_schwanger" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarf_essen">Ernährung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarf_essen" id="bedarf_essen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nettoeinkommen2">Einkommen Erwerbseinkommen netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nettoeinkommen2" id="nettoeinkommen2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag">Erwerbseinkommen Freibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag" id="freibetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kindergeld">Kindergeld, Unterhalt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kindergeld" id="kindergeld" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Alleinstehende oder alleinerziehende Leistungsberechtigte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Ehegatten und Lebenspartner sowie andere erwachsene Leistungsberechtigte, die in einem gemeinsamen Haushalt leben</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat6">Regelbedarfsstufe 3 Erwachsene Leistungsberechtigte, die keinen eigenen Haushalt führen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat6" id="dat6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Regelbedarfsstufe 4 Jugendliche von 14 bis unter 18 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Regelbedarfsstufe 5 Kinder von 6 bis unter 14 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Regelbedarfsstufe 6 Kinder bis unter 6 Jahren</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+var grundbedarf_kind=359;
+var kinderzahl=0;
+var gesamtbedarf="0";
+var detailflag="false";
+var summe_kindergeld=0;
+var mb=0;
+var bedarf_kinder;
+var bedarf_warmwasser_kinder;
+var kind=new Array();
+var steigerung=12;
+
+var alleinerziehend_p=0;
+
+
+
+/******************************************************************/
+
+
+/******************************************************************/
+
+function clear_ausgabe()
+{
+for(i=20;i<=23;i++)document.h4rechner.elements[i].value="";
+for(i=25;i<=36;i++)document.h4rechner.elements[i].value="";
+
+
+if (document.h4rechner.partner.checked==true)document.getElementById("einkommen_partner").style.display="block";else {document.getElementById("einkommen_partner").style.display="none";document.h4rechner.bruttoeinkommen_p.value=0;document.h4rechner.nettoeinkommen_p.value=0;}
+
+if (document.h4rechner.kinder_anzeigen.checked==true)document.getElementById("kinder").style.display="block";
+else 
+
+{
+document.getElementById("kinder").style.display="none";
+document.h4rechner.kigeld.value="0";
+for(i=0;i<=5;++i)document.h4rechner.kind[i].selectedIndex=0;
+}
+
+
+}
+
+/******************************************************************/
+
+function kinder_einstellen()
+{
+
+/*Bedarf Kinder Grundsicherungsgeld*/
+
+bkind1=0;wkind1=0;
+if (parseFloat(document.h4rechner.kind[0].value)>0){bkind1=regelsatz0_5;wkind1=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[0].value)>=6){bkind1=regelsatz6_13;wkind1=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[0].value)>=14){bkind1=regelsatz14_17;wkind1=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[0].value)>=18){bkind1=regelsatz18;wkind1=regelsatz18*0.023;}
+
+bkind2=0;wkind2=0;
+if (parseFloat(document.h4rechner.kind[1].value)>0){bkind2=regelsatz0_5;wkind2=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[1].value)>=6){bkind2=regelsatz6_13;wkind2=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[1].value)>=14){bkind2=regelsatz14_17;wkind2=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[1].value)>=18){bkind2=regelsatz18;wkind2=regelsatz18*0.023;}
+
+bkind3=0;wkind3=0;
+if (parseFloat(document.h4rechner.kind[2].value)>0){bkind3=regelsatz0_5;wkind3=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[2].value)>=6){bkind3=regelsatz6_13;wkind3=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[2].value)>=14){bkind3=regelsatz14_17;wkind3=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[2].value)>=18){bkind3=regelsatz18;wkind3=regelsatz18*0.023;}
+
+
+bkind4=0;wkind4=0;
+if (parseFloat(document.h4rechner.kind[3].value)>0){bkind4=regelsatz0_5;wkind4=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[3].value)>=6){bkind4=regelsatz6_13;wkind4=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[3].value)>=14){bkind4=regelsatz14_17;wkind4=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[3].value)>=18){bkind4=regelsatz18;wkind4=regelsatz18*0.023;}
+
+
+bkind5=0;wkind5=0;
+if (parseFloat(document.h4rechner.kind[4].value)>0){bkind5=regelsatz0_5;wkind5=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[4].value)>=6){bkind5=regelsatz6_13;wkind5=regelsatz6_13*0.012;}
+if (parseFloat(document.h4rechner.kind[4].value)>=14){bkind5=regelsatz14_17;wkind5=regelsatz14_17*0.014;}
+if (parseFloat(document.h4rechner.kind[4].value)>=18){bkind5=regelsatz18;wkind5=regelsatz18*0.023;}
+
+
+
+bkind6=0;wkind6=0;
+if (parseFloat(document.h4rechner.kind[5].value)>0){bkind6=regelsatz0_5;wkind6=regelsatz0_5*0.008;}
+if (parseFloat(document.h4rechner.kind[5].value)>=6){bkind6=regelsatz6_13;wkind6=regelsatz0_5*0.012;}
+if (parseFloat(document.h4rechner.kind[5].value)>=14){bkind6=regelsatz14_17;wkind6=regelsatz0_5*0.014;}
+if (parseFloat(document.h4rechner.kind[5].value)>=18){bkind6=regelsatz18;wkind6=regelsatz0_5*0.023;}
+
+
+bedarf_kinder=bkind1+bkind2+bkind3+bkind4+bkind5+bkind6;
+bedarf_warmwasser_kinder=wkind1+wkind2+wkind3+wkind4+wkind5+wkind6;
+
+
+/*Kindergeld*/
+kinderzahl=0;
+for(i=0;i<=5;++i)if (document.h4rechner.kind[i].value>0)kinderzahl=kinderzahl+1
+
+
+umme_kindergeld=0;
+if (kinderzahl==0)summe_kindergeld=0;
+if (kinderzahl==1)summe_kindergeld=kindergeld12;
+if (kinderzahl==2)summe_kindergeld=kindergeld12+kindergeld12;
+if (kinderzahl==3)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3;
+if (kinderzahl==4)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4;
+if (kinderzahl==5)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4+kindergeld4;
+if (kinderzahl==6)summe_kindergeld=kindergeld12+kindergeld12+kindergeld3+kindergeld4+kindergeld4+kindergeld4;
+
+if (document.h4rechner.kindergeld_auto.checked==true)document.h4rechner.kigeld.value=summe_kindergeld;
+
+/* Alleinerziehend Mehrbedarf Kinder*/
+mb=0;
+
+if (kinderzahl==1)
+{
+mb=0;
+for(i=0;i<=5;++i)
+{
+if((document.h4rechner.kind[i].value>0)&&(document.h4rechner.kind[i].value<7))mb=0.36;
+if((document.h4rechner.kind[i].value>6)&&(document.h4rechner.kind[i].value<=18))mb=0.12;
+}
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value<16)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.36
+}
+
+if (kinderzahl==3)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value<16)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.36
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) if((document.h4rechner.kind[i].value>15)&&(document.h4rechner.kind[i].value>0))z=z+1
+if(z==2)mb=0.24
+}
+
+if (kinderzahl==2)
+{
+z=0;
+for(i=0;i<=5;++i) 
+{
+if((document.h4rechner.kind[i].value<7)&&(document.h4rechner.kind[i].value>0))z=z+1
+if((document.h4rechner.kind[i].value>16)&&(document.h4rechner.kind[i].value>0))z=z+1
+
+if(z==2)mb=0.24
+}
+}
+
+if (kinderzahl==3)mb=0.36;
+if (kinderzahl==4)mb=0.48;
+if (kinderzahl>=5)mb=0.60;
+
+alleinerziehend_p=mb*100;
+
+clear_ausgabe();
+
+/******************* Ende Bedarf Kinder *********************************/}
+
+
+
+
+/******************************************************************/
+
+function clear_eingabe()
+{
+document.h4rechner.partner.checked=false;
+document.h4rechner.schwanger.checked=false;
+document.h4rechner.essen.checked=false;
+document.h4rechner.kinder_anzeigen.checked=false;
+document.h4rechner.kaltmiete.value=0;
+document.h4rechner.heizung.value=0;
+document.h4rechner.bruttoeinkommen.value=0;
+document.h4rechner.nettoeinkommen.value=0;
+document.h4rechner.bruttoeinkommen_p.value=0;
+document.h4rechner.nettoeinkommen_p.value=0;
+document.h4rechner.kigeld.value=0;
+
+clear_ausgabe();
+}
+
+/******************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+
+document.h4rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+
+document.h4rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+
+/******************************************************************/
+function berechne()
+{
+var brutto2=0;
+var freibetrag=0;
+var bmax;
+
+bmax=1200;
+if ((document.h4rechner.kinder_anzeigen.checked==true)&&(document.h4rechner.partner.checked==false))bmax=1500;
+
+
+
+/*kindergeld, bedarf kinder*/
+document.h4rechner.regelbedarf_kinder.value=bedarf_kinder;
+kinder_einstellen();
+summe_kindergeld=auslesen(document.h4rechner.kigeld.value);document.h4rechner.kigeld.value=summe_kindergeld;
+
+/*Unterkunft*/
+kaltmiete=Math.round(auslesen(document.h4rechner.kaltmiete.value));document.h4rechner.kaltmiete.value=kaltmiete.toFixed(0);
+heizung=Math.round(auslesen(document.h4rechner.heizung.value));document.h4rechner.heizung.value=heizung.toFixed(0);
+document.h4rechner.bedarf_unterkunft.value=(kaltmiete+heizung).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/*Einkommen*/
+brutto=auslesen(document.h4rechner.bruttoeinkommen.value);document.h4rechner.bruttoeinkommen.value=brutto.toFixed(0);
+netto=auslesen(document.h4rechner.nettoeinkommen.value);document.h4rechner.nettoeinkommen.value=netto.toFixed(0);
+brutto_p=auslesen(document.h4rechner.bruttoeinkommen_p.value);document.h4rechner.bruttoeinkommen_p.value=brutto_p.toFixed(0);
+netto_p=auslesen(document.h4rechner.nettoeinkommen_p.value);document.h4rechner.nettoeinkommen_p.value=netto_p.toFixed(0);
+
+if (netto>brutto)
+{
+alert("Ihr Nettoeinkommen ist grösser als das Bruttoeinkommen");
+document.h4rechner.nettoeinkommen.focus()
+return
+}
+
+if ((netto<=0)&&(brutto>0))
+{
+alert("Geben Sie Ihr Nettoeinkommen ein");
+return
+}
+
+if (netto_p>brutto_p)
+{
+alert("Ihr Nettoeinkommen des Partners ist grösser als sein Bruttoeinkommen");
+document.h4rechner.nettoeinkommen_p.focus()
+return
+}
+
+if ((netto_p<=0)&&(brutto_p>0))
+{
+alert("Geben Sie Ihr Nettoeinkommen beim Partner ein");
+return
+}
+
+netto=netto+netto_p;
+document.h4rechner.nettoeinkommen2.value=netto.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Mehrbedarf*/
+if (document.h4rechner.schwanger.checked==true)b_schwanger=Math.round(0.17*regelsatz1);else b_schwanger=0;
+document.h4rechner.bedarf_schwanger.value=b_schwanger+" "+String.fromCharCode(8364)+" ";
+if (document.h4rechner.essen.checked==true)b_essen=Math.round(0.1*regelsatz1); else b_essen=0;
+document.h4rechner.bedarf_essen.value=b_essen+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+/* Mehrbedarf Warmwasser*/
+bedarf_warmwasser_eltern=regelsatz1*0.023;
+
+if (document.h4rechner.partner.checked==true) 
+{
+document.h4rechner.bedarf_antragsteller.value=regelsatz2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.bedarf_partner.value=regelsatz2.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+b_alleinerziehend=0;
+bedarf_warmwasser_eltern=2*regelsatz2*0.023;
+}
+else
+{
+document.h4rechner.bedarf_antragsteller.value=Math.round(regelsatz1).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.bedarf_partner.value=0+" "+String.fromCharCode(8364)+" ";
+b_alleinerziehend=Math.round(mb*regelsatz1);
+}
+
+if (document.h4rechner.warmwasser.checked==true)bedarf_warmwasser=bedarf_warmwasser_eltern+ bedarf_warmwasser_kinder;else bedarf_warmwasser=0;
+document.h4rechner.bedarf_warmwasser.value=bedarf_warmwasser.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Mehrbedarf Alleinerziehend*/
+
+document.h4rechner.mehrbedarf_alleinerziehend.value=b_alleinerziehend+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.mehrbedarf_alleinerziehend_p.value=alleinerziehend_p+" % ";
+if (b_alleinerziehend==0)document.h4rechner.mehrbedarf_alleinerziehend_p.value="";
+
+mehrbedarf=b_schwanger+b_essen+b_alleinerziehend;
+document.h4rechner.regelbedarf_kinder.value=bedarf_kinder+" "+String.fromCharCode(8364)+" ";
+
+grundfreibetrag=0;
+grundfreibetrag_p=0;
+
+
+/* Freibetrag vom Bruttolohn */
+if (brutto<=0)grundfreibetrag=0
+if (brutto>0)grundfreibetrag=100
+
+if (brutto>=bmax)brutto=bmax;
+
+/*
+freibetrag11=0;
+if (brutto<=538)freibetrag11=100+(brutto-100)*0.2;
+if (brutto>538)freibetrag11=184+(brutto-538)*0.3;
+if (brutto>1000)freibetrag11=328+(brutto-1000)*0.1;
+if (brutto<=100)freibetrag11=100;
+if (brutto<=0)freibetrag11=0;
+
+freibetrag11p=0;
+
+if (brutto_p<=538)freibetrag11_p=100+(brutto_p-100)*0.2;
+if (brutto_p>538)freibetrag11_p=184+(brutto_p-538)*0.3;
+if (brutto_p>1000)freibetrag11_p=328+(brutto_p-1000)*0.1;
+if (brutto_p<=0)freibetrag11_p=0;
+*/
+
+freibetrag11=0;
+if (brutto<=520)freibetrag11=100+(brutto-100)*0.2;
+if (brutto>520)freibetrag11=184+(brutto-520)*0.3;
+if (brutto>1000)freibetrag11=328+(brutto-1000)*0.1;
+if (brutto<=100)freibetrag11=100;
+if (brutto<=0)freibetrag11=0;
+
+freibetrag11p=0;
+
+if (brutto_p<=520)freibetrag11_p=100+(brutto_p-100)*0.2;
+if (brutto_p>520)freibetrag11_p=184+(brutto_p-520)*0.3;
+if (brutto_p>1000)freibetrag11_p=328+(brutto_p-1000)*0.1;
+if (brutto_p<=0)freibetrag11_p=0;
+
+freibetrag=freibetrag11+freibetrag11_p;
+document.h4rechner.freibetrag.value=freibetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.h4rechner.kindergeld.value=summe_kindergeld.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+a_einkommen=netto-freibetrag;if (a_einkommen<=0)a_einkommen=0;
+a_einkommen=a_einkommen+summe_kindergeld;
+
+if (a_einkommen<=0)a_einkommen=0;
+document.h4rechner.a_einkommen.value=a_einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+/* Gesamtbedarf ermitteln */
+bedarf=auslesen(document.h4rechner.bedarf_antragsteller.value)+auslesen(document.h4rechner.bedarf_partner.value)+auslesen(document.h4rechner.regelbedarf_kinder.value)+auslesen(document.h4rechner.bedarf_unterkunft.value)
+document.h4rechner.bedarf.value=(bedarf+mehrbedarf).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+gesamtbedarf=bedarf+mehrbedarf+bedarf_warmwasser;
+
+leistung=gesamtbedarf-a_einkommen;
+if (leistung<0)leistung=0;
+
+document.h4rechner.leistung.value=leistung.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+gesamteinkommen=netto+summe_kindergeld+leistung;
+document.h4rechner.gesamteinkommen.value=gesamteinkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.h4rechner.dat1.value=regelsatz1+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat2.value=regelsatz2+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat3.value=regelsatz0_5+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat4.value=regelsatz6_13+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat5.value=regelsatz14_17+" "+String.fromCharCode(8364)+" ";
+document.h4rechner.dat6.value=regelsatz18+" "+String.fromCharCode(8364)+" ";
+
+}
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "h4rechner", calcId: "grundsicherungsgeld", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

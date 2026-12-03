@@ -1,0 +1,751 @@
+[
+  {
+    "id": "abfindungsrechner",
+    "filename": "abfindungsrechner.html",
+    "title": "Abfindungsrechner, Steuerbelastung",
+    "category": "Steuern & Abgaben",
+    "description": "Steuerbelastung und Nettobetrag einer Entlassungsabfindung inkl. Fünftelregelung (§ 34 EStG)."
+  },
+  {
+    "id": "abgabenbelastung-benzin-diesel",
+    "filename": "abgabenbelastung-benzin-diesel.html",
+    "title": "Steuern auf Benzin und Diesel",
+    "category": "Steuern & Abgaben",
+    "description": "Aufschlüsselung des Kraftstoffpreises in Warenwert, Energiesteuer, CO₂-Abgabe, Bevorratung und MwSt."
+  },
+  {
+    "id": "abgeltungsteuer",
+    "filename": "abgeltungsteuer.html",
+    "title": "Abgeltungsteuer, Kapitalertragsteuer",
+    "category": "Zinsen & Geldanlage",
+    "description": "Kapitalertragsteuer auf Zinsen, Dividenden und Kursgewinne inkl. Soli, KiSt und Sparerpauschbetrag."
+  },
+  {
+    "id": "abzinsungsrechner",
+    "filename": "abzinsungsrechner.html",
+    "title": "Abzinsungsrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Ermittlung des heutigen Barwerts einer künftigen Einmalzahlung bei gegebenem Abzinsungssatz."
+  },
+  {
+    "id": "afa-rechner",
+    "filename": "afa-rechner.html",
+    "title": "Abschreibungsrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Lineare Abschreibung (AfA) von Wirtschaftsgütern über die betriebsgewöhnliche Nutzungsdauer."
+  },
+  {
+    "id": "aktivrente",
+    "filename": "aktivrente.html",
+    "title": "Aktivrente-Rechner",
+    "category": "Rente & Vorsorge",
+    "description": "Nettoberechnung für Weiterarbeit im Rentenalter unter Berücksichtigung steuerlicher Freibeträge."
+  },
+  {
+    "id": "altersteilzeit_beamte",
+    "filename": "altersteilzeit_beamte.html",
+    "title": "Altersteilzeit für Bundesbeamte. Nettogehalt berechnen",
+    "category": "Gehalt & Arbeit",
+    "description": "Nettobezüge und Aufstockungsbetrag für Bundesbeamte in der Altersteilzeit."
+  },
+  {
+    "id": "altersteilzeitrechner",
+    "filename": "altersteilzeitrechner.html",
+    "title": "Altersteilzeit, Nettogehalt berechnen",
+    "category": "Gehalt & Arbeit",
+    "description": "Nettoeinkommen und Arbeitgeber-Aufstockung für Arbeitnehmer in Altersteilzeit."
+  },
+  {
+    "id": "altersvorsorgedepot",
+    "filename": "altersvorsorgedepot.html",
+    "title": "Altersvorsorgedepot-Rechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Vermögensentwicklung, staatliche Förderung und Auszahlung eines geförderten Altersvorsorgedepots."
+  },
+  {
+    "id": "arbeitslosengeld1",
+    "filename": "arbeitslosengeld1.html",
+    "title": "Arbeitslosengeld 1, ALG-Rechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Höhe des monatlichen und täglichen Arbeitslosengeldes I (SGB III) nach Steuerklasse und Kindern."
+  },
+  {
+    "id": "arbeitszeitrechner",
+    "filename": "arbeitszeitrechner.html",
+    "title": "Arbeitszeitrechner, Nettoarbeitszeit",
+    "category": "Gehalt & Arbeit",
+    "description": "Ermittlung der täglichen Nettoarbeitszeit nach Abzug aller Pausen gemäß Arbeitszeitgesetz."
+  },
+  {
+    "id": "asylrechner",
+    "filename": "asylrechner.html",
+    "title": "Grundleistung Asyl",
+    "category": "Recht & Sonstiges",
+    "description": "Grundleistungen nach dem Asylbewerberleistungsgesetz (AsylbLG) je Haushaltszusammensetzung."
+  },
+  {
+    "id": "autofinanzierung",
+    "filename": "autofinanzierung.html",
+    "title": "Autofinanzierung, Kredit oder Barzahlung",
+    "category": "Kredite & Finanzierung",
+    "description": "Kostenvergleich zwischen Barzahlung (mit Rabatt), Ratenkredit und Ballon-/Drei-Wege-Finanzierung."
+  },
+  {
+    "id": "autokostenvergleich",
+    "filename": "autokostenvergleich.html",
+    "title": "Betriebskosten, lohnt sich ein Elektroauto?",
+    "category": "Gehalt & Arbeit",
+    "description": "Betriebskosten- und Gesamtkostenvergleich zwischen Verbrenner (Benzin/Diesel) und Elektroauto."
+  },
+  {
+    "id": "barwertrechner",
+    "filename": "barwertrechner.html",
+    "title": "Barwertrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Heutiger Gegenwert (Barwert) eines zukünftigen Betrags unter Berücksichtigung von Inflation oder Zins."
+  },
+  {
+    "id": "bav-rechner",
+    "filename": "bav-rechner.html",
+    "title": "Betriebliche Altersvorsorge, bAV, Rentenverlust berechnen",
+    "category": "Rente & Vorsorge",
+    "description": "Entgeltumwandlung in die betriebliche Altersvorsorge (bAV) mit Nettoaufwand und Rentenauswirkung."
+  },
+  {
+    "id": "brutto-netto-rechner",
+    "filename": "brutto-netto-rechner.html",
+    "title": "Einfacher Brutto Netto Rechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Schnelle Berechnung von Nettogehalt, Lohnsteuer, Soli, Kirchensteuer und Sozialabgaben."
+  },
+  {
+    "id": "buergergeld",
+    "filename": "buergergeld.html",
+    "title": "Bürgergeld, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Anspruchsberechnung für Bürgergeld (SGB II) inkl. Regelbedarf, Mehrbedarf, Miete und Einkommensanrechnung."
+  },
+  {
+    "id": "dispokredit",
+    "filename": "dispokredit.html",
+    "title": "Dispokredit, Dispozinsen",
+    "category": "Kredite & Finanzierung",
+    "description": "Tagesgenaue Zinskostenberechnung für Kontoüberziehungen (Dispositionskredit)."
+  },
+  {
+    "id": "ehegattenunterhalt",
+    "filename": "ehegattenunterhalt.html",
+    "title": "Ehegattenunterhalt",
+    "category": "Familie & Soziales",
+    "description": "Orientierungsberechnung zum Trennungs- und nachehelichen Ehegattenunterhalt nach bereinigtem Netto."
+  },
+  {
+    "id": "einkommensteuer",
+    "filename": "einkommensteuer.html",
+    "title": "Einkommensteuer, Steuerrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Berechnung der tariflichen Einkommensteuer (§ 32a EStG), Solidaritätszuschlag, Kirchensteuer und Steuersätze."
+  },
+  {
+    "id": "elterngeldrechner",
+    "filename": "elterngeldrechner.html",
+    "title": "Elterngeldrechner, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Berechnung von Basiselterngeld und ElterngeldPlus anhand des vorangehenden Nettoeinkommens."
+  },
+  {
+    "id": "elternunterhalt",
+    "filename": "elternunterhalt.html",
+    "title": "Elternunterhalt, Leistungspflicht",
+    "category": "Familie & Soziales",
+    "description": "Prüfung der Unterhaltspflicht gegenüber pflegebedürftigen Eltern unter Berücksichtigung der 100.000-€-Grenze."
+  },
+  {
+    "id": "entnahmeplan",
+    "filename": "entnahmeplan.html",
+    "title": "Entnahmeplan",
+    "category": "Zinsen & Geldanlage",
+    "description": "Auszahlungsdauer, monatliche Rente oder Restkapital eines verzinsten Kapital-Entnahmeplans."
+  },
+  {
+    "id": "erbschaftsteuer",
+    "filename": "erbschaftsteuer.html",
+    "title": "Erbschaftsteuer, Freibeträge",
+    "category": "Steuern & Abgaben",
+    "description": "Berechnung der Erbschaft- und Schenkungsteuer nach Steuerklasse, Verwandtschaftsgrad und Freibeträgen."
+  },
+  {
+    "id": "erbscheinrechner",
+    "filename": "erbscheinrechner.html",
+    "title": "Erbscheinrechner, Notar- und Gerichtskosten berechnen",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Notar- und Gerichtskosten für die Beantragung eines Erbscheins nach dem Gerichts- und Notarkostengesetz (GNotKG)."
+  },
+  {
+    "id": "erwerbsminderungsrente",
+    "filename": "erwerbsminderungsrente.html",
+    "title": "Erwerbsminderung, Rente bei Erwerbsminderung",
+    "category": "Rente & Vorsorge",
+    "description": "Abschätzung der gesetzlichen Rente bei voller oder teilweiser Erwerbsminderung inkl. Zurechnungszeit."
+  },
+  {
+    "id": "fahrradleasing",
+    "filename": "fahrradleasing.html",
+    "title": "Fahrradleasing, Lohnumwandlung",
+    "category": "Kredite & Finanzierung",
+    "description": "Nettobelastung und Gesamtersparnis beim Dienstrad-Leasing per Gehaltsumwandlung."
+  },
+  {
+    "id": "firmenwagenrechner",
+    "filename": "firmenwagenrechner.html",
+    "title": "Firmenwagen, geldwerter Vorteil",
+    "category": "Gehalt & Arbeit",
+    "description": "Geldwerter Vorteil und monatliche Nettokosten eines Dienstwagens nach 1-%-Methode (inkl. E-Auto-Förderung)."
+  },
+  {
+    "id": "frugalisten-rechner",
+    "filename": "frugalisten-rechner.html",
+    "title": "Frugalismus, Auszeit vor Renteneintritt",
+    "category": "Zinsen & Geldanlage",
+    "description": "Benötigtes Kapital und Ansparzeit bis zur finanziellen Unabhängigkeit (FIRE / vorzeitige Auszeit)."
+  },
+  {
+    "id": "gehaltsrechner",
+    "filename": "gehaltsrechner.html",
+    "title": "Gehaltsrechner 2027, 2026, 2025",
+    "category": "Gehalt & Arbeit",
+    "description": "Umfassende Brutto-Netto-Berechnung (2025/2026/2027) inkl. PKV, Firmenwagen, Kinderfreibetrag und Sonderzahlungen."
+  },
+  {
+    "id": "gehaltsrechner_beamte",
+    "filename": "gehaltsrechner_beamte.html",
+    "title": "Besoldung Bundesbeamte, Gehaltsrechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Netto-Besoldung für Bundesbeamte nach Besoldungsgruppen (A/B/W/R), Erfahrungsstufen und Familienzuschlag."
+  },
+  {
+    "id": "gewerbesteuerrechner",
+    "filename": "gewerbesteuerrechner.html",
+    "title": "Gewerbesteuer, Steuer für Unternehmen",
+    "category": "Steuern & Abgaben",
+    "description": "Gewerbesteuer für Einzelunternehmen, Personengesellschaften und Kapitalgesellschaften nach Gemeinde-Hebesatz."
+  },
+  {
+    "id": "gleitzonenrechner",
+    "filename": "gleitzonenrechner.html",
+    "title": "Midijob, geringere Sozialabgaben in der Gleitzone",
+    "category": "Gehalt & Arbeit",
+    "description": "Reduzierte Arbeitnehmer-Sozialabgaben im Übergangsbereich (Midijob zwischen Minijob-Grenze und 2.000 €)."
+  },
+  {
+    "id": "grundbuch-notar-rechner",
+    "filename": "grundbuch-notar-rechner.html",
+    "title": "Grundbuch, Notarkosten",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Notar- und Grundbuchgebühren beim Immobilienkauf nach dem Gerichts- und Notarkostengesetz (GNotKG)."
+  },
+  {
+    "id": "grunderwerbsteuer",
+    "filename": "grunderwerbsteuer.html",
+    "title": "Grunderwerbsteuer nach Bundesländern",
+    "category": "Steuern & Abgaben",
+    "description": "Grunderwerbsteuer beim Kauf von Grundstücken und Immobilien nach Bundesland."
+  },
+  {
+    "id": "grundrente",
+    "filename": "grundrente.html",
+    "title": "Grundrente, Bruttojahreseinkommen",
+    "category": "Gehalt & Arbeit",
+    "description": "Prüfung und Abschätzung des Grundrentenzuschlags anhand von Jahresbruttoeinkommen und Versicherungsjahren."
+  },
+  {
+    "id": "grundrente_entgeltpunkte",
+    "filename": "grundrente_entgeltpunkte.html",
+    "title": "Grundrente, Berechnungsbasis: Entgeltpunkte",
+    "category": "Rente & Vorsorge",
+    "description": "Detailberechnung des Grundrentenzuschlags direkt auf Basis individueller Jahres-Entgeltpunkte."
+  },
+  {
+    "id": "grundsicherung",
+    "filename": "grundsicherung.html",
+    "title": "Grundsicherung, Leistung",
+    "category": "Familie & Soziales",
+    "description": "Anspruch auf Grundsicherung im Alter und bei voller Erwerbsminderung (SGB XII)."
+  },
+  {
+    "id": "grundsicherungsgeld",
+    "filename": "grundsicherungsgeld.html",
+    "title": "Grundsicherungsgeld, Anspruch berechnen",
+    "category": "Familie & Soziales",
+    "description": "Bedarfsermittlung und Einkommensanrechnung für Grundsicherungsgeld (SGB II) je Haushalt."
+  },
+  {
+    "id": "haushaltsnahe_dienstleistung",
+    "filename": "haushaltsnahe_dienstleistung.html",
+    "title": "Steuerbonus, Haushaltsnahe Dienstleistung",
+    "category": "Steuern & Abgaben",
+    "description": "Direkter Einkommensteuerabzug für Minijob-Haushaltshilfen, Dienstleister und Handwerker (§ 35a EStG)."
+  },
+  {
+    "id": "haushaltsrechner",
+    "filename": "haushaltsrechner.html",
+    "title": "Haushaltsrechner",
+    "category": "Familie & Soziales",
+    "description": "Monatliche Einnahmen-Ausgaben-Bilanz zur Ermittlung des frei verfügbaren Budgets."
+  },
+  {
+    "id": "hypothek",
+    "filename": "hypothek.html",
+    "title": "Hypothekenrechner, Tilgungsplan",
+    "category": "Kredite & Finanzierung",
+    "description": "Baufinanzierungsrechner mit Monatsrate, Restschuld nach Zinsbindung und jährlichem Tilgungsplan."
+  },
+  {
+    "id": "hypothekenvergleich",
+    "filename": "hypothekenvergleich.html",
+    "title": "Hypotheken vergleichen",
+    "category": "Kredite & Finanzierung",
+    "description": "Direkte Gegenüberstellung zweier Baufinanzierungsangebote nach Rate, Restschuld und Zinskosten."
+  },
+  {
+    "id": "immobilienrechner",
+    "filename": "immobilienrechner.html",
+    "title": "Immobilien, Kostenberechnung",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Gesamtkosten- und Finanzierungskalkulation für den Kauf einer Immobilie inkl. aller Nebenkosten."
+  },
+  {
+    "id": "inflationsrechner",
+    "filename": "inflationsrechner.html",
+    "title": "Inflationsrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Kaufkraftverlust von Geldvermögen und Preisentwicklung über wählbare Zeiträume."
+  },
+  {
+    "id": "kalte-progression",
+    "filename": "kalte-progression.html",
+    "title": "Kalte Progression, Reallohnverlust",
+    "category": "Steuern & Abgaben",
+    "description": "Auswirkung von Inflation und progressivem Steuertarif auf die reale Kaufkraft nach Gehaltserhöhung."
+  },
+  {
+    "id": "kapitalanlage-immobilie",
+    "filename": "kapitalanlage-immobilie.html",
+    "title": "Immobilie als Kapitalanlage",
+    "category": "Zinsen & Geldanlage",
+    "description": "Rendite-, Cashflow- und Steuerabschätzung für eine vermietete Anlageimmobilie."
+  },
+  {
+    "id": "kindergeldrechner",
+    "filename": "kindergeldrechner.html",
+    "title": "Kindergeldrechner, Familienbeihilfe",
+    "category": "Familie & Soziales",
+    "description": "Monatliches und jährliches Kindergeld nach Anzahl der Kinder sowie Abgleich mit dem Kinderfreibetrag."
+  },
+  {
+    "id": "kinderzuschlagrechner",
+    "filename": "kinderzuschlagrechner.html",
+    "title": "Kinderzuschlag, Rechner",
+    "category": "Familie & Soziales",
+    "description": "Anspruchsprüfung und Höhe des Kinderzuschlags (KiZ) für Familien mit kleinem bis mittlerem Einkommen."
+  },
+  {
+    "id": "kindesunterhalt",
+    "filename": "kindesunterhalt.html",
+    "title": "Kindesunterhalt",
+    "category": "Familie & Soziales",
+    "description": "Unterhaltsberechnung nach Düsseldorfer Tabelle je Einkommensgruppe und Altersstufe der Kinder."
+  },
+  {
+    "id": "klimahysterie",
+    "filename": "klimahysterie.html",
+    "title": "... Notstand oder Hysterie?",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Einordnung von CO₂-Kennzahlen und Energie-Vergleichswerten."
+  },
+  {
+    "id": "klimapaket_kosten",
+    "filename": "klimapaket_kosten.html",
+    "title": "Klimapaket, Kosten für Verbraucher",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Jährliche Mehrkosten durch CO₂-Bepreisung bei Kraftstoff (Benzin/Diesel) und Heizenergie (Gas/Heizöl)."
+  },
+  {
+    "id": "krankengeldrechner",
+    "filename": "krankengeldrechner.html",
+    "title": "Krankengeld, Regelleistung",
+    "category": "Gehalt & Arbeit",
+    "description": "Höhe des gesetzlichen Krankengeldes nach Ablauf der 6-wöchigen Entgeltfortzahlung."
+  },
+  {
+    "id": "krankenversicherungsbeitrag",
+    "filename": "krankenversicherungsbeitrag.html",
+    "title": "Selbstständige, Beitrag freiwillig krankenversichert",
+    "category": "Gehalt & Arbeit",
+    "description": "Monatlicher GKV- und Pflegeversicherungsbeitrag für Selbstständige und freiwillig Versicherte."
+  },
+  {
+    "id": "kreditrechner",
+    "filename": "kreditrechner.html",
+    "title": "Kreditrechner für Ratenkredite",
+    "category": "Kredite & Finanzierung",
+    "description": "Monatsrate, Zinskosten, Gesamtaufwand und Effektivzins für klassische Ratenkredite."
+  },
+  {
+    "id": "kurzarbeitergeld",
+    "filename": "kurzarbeitergeld.html",
+    "title": "Kurzarbeitergeld berechnen. Nettoeinkommen?",
+    "category": "Gehalt & Arbeit",
+    "description": "Nettoeinkommen und Kurzarbeitergeld (KUG) bei vorübergehendem Arbeitsausfall."
+  },
+  {
+    "id": "leasingrechner",
+    "filename": "leasingrechner.html",
+    "title": "Leasingrechner, Leasingrate",
+    "category": "Kredite & Finanzierung",
+    "description": "Monatliche Leasingrate und Gesamtkosten aus Kaufpreis, Anzahlung, Restwert, Laufzeit und Zinssatz."
+  },
+  {
+    "id": "leibrente",
+    "filename": "leibrente.html",
+    "title": "Immobilie verrenten, Leibrente",
+    "category": "Rente & Vorsorge",
+    "description": "Monatliche Immobilien-Leibrente (Verrentung) nach Immobilienwert, Alter, Geschlecht und Wohnrecht."
+  },
+  {
+    "id": "lohnkostenrechner",
+    "filename": "lohnkostenrechner.html",
+    "title": "Lohnkosten Arbeitgeber",
+    "category": "Gehalt & Arbeit",
+    "description": "Gesamte Arbeitgeber-Lohnkosten inkl. AG-Sozialversicherungsanteilen und Umlagen U1, U2, Insolvenzgeld."
+  },
+  {
+    "id": "mehrere-einkommen",
+    "filename": "mehrere-einkommen.html",
+    "title": "Mehrere Einkommen",
+    "category": "Recht & Sonstiges",
+    "description": "Steuerliche Gesamtauswirkung bei Zusammentreffen mehrerer Einkunftsarten (Lohn, Rente, Vermietung, Gewerbe)."
+  },
+  {
+    "id": "mehrwertsteuerrechner",
+    "filename": "mehrwertsteuerrechner.html",
+    "title": "Mehrwertsteuer einfach berechnen",
+    "category": "Steuern & Abgaben",
+    "description": "Bidirektionale Umrechnung zwischen Nettobetrag, Umsatzsteuer (19 % / 7 % / frei) und Bruttobetrag."
+  },
+  {
+    "id": "mieten-oder-kaufen",
+    "filename": "mieten-oder-kaufen.html",
+    "title": "Mieten oder kaufen, Rechner",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Langfristiger Vermögensvergleich zwischen Immobilienkauf (Kredit + Nebenkosten) und Mieten mit Geldanlage."
+  },
+  {
+    "id": "mietrechner",
+    "filename": "mietrechner.html",
+    "title": "Mietrechner, Langzeitbilanz",
+    "category": "Recht & Sonstiges",
+    "description": "Langzeit-Mietkostenbilanz über mehrere Jahre unter Berücksichtigung jährlicher Mietsteigerungen."
+  },
+  {
+    "id": "mindestlohnrechner",
+    "filename": "mindestlohnrechner.html",
+    "title": "Gesetzlicher Mindestlohn",
+    "category": "Gehalt & Arbeit",
+    "description": "Monatsbrutto, Jahresgehalt und Stundenlohn auf Basis des gesetzlichen Mindestlohns."
+  },
+  {
+    "id": "minijob",
+    "filename": "minijob.html",
+    "title": "Minijob, Nebenjob",
+    "category": "Recht & Sonstiges",
+    "description": "Abgaben für Arbeitgeber und Arbeitnehmer sowie Nettoauszahlung bei geringfügiger Beschäftigung."
+  },
+  {
+    "id": "muetterrente",
+    "filename": "muetterrente.html",
+    "title": "Mütterrente, Zusatzrente",
+    "category": "Rente & Vorsorge",
+    "description": "Zusätzliche Rentenansprüche durch Kindererziehungszeiten für vor und ab 1992 geborene Kinder."
+  },
+  {
+    "id": "mutterschaftsgeld",
+    "filename": "mutterschaftsgeld.html",
+    "title": "Mutterschaftsgeld, steuerfrei",
+    "category": "Steuern & Abgaben",
+    "description": "Höhe des Mutterschaftsgeldes von Krankenkasse und Arbeitgeber während der gesetzlichen Schutzfristen."
+  },
+  {
+    "id": "nebenkosten",
+    "filename": "nebenkosten.html",
+    "title": "Nebenkosten Immobilienkauf",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Übersicht aller Kaufnebenkosten beim Erwerb einer Immobilie (Grunderwerbsteuer, Notar, Grundbuch, Makler)."
+  },
+  {
+    "id": "niessbrauchrechner",
+    "filename": "niessbrauchrechner.html",
+    "title": "Immobilie, Nießbrauch, Schenkungssteuer",
+    "category": "Steuern & Abgaben",
+    "description": "Kapitalwert eines lebenslangen Nießbrauchrechts zur Minderung der Schenkungsteuer bei Immobilienübertragung."
+  },
+  {
+    "id": "pendlerpauschale",
+    "filename": "pendlerpauschale.html",
+    "title": "Pendlerpauschale, Kilometergeld",
+    "category": "Steuern & Abgaben",
+    "description": "Steuerlich absetzbare Entfernungspauschale für Fahrten zwischen Wohnung und erster Tätigkeitsstätte."
+  },
+  {
+    "id": "pensionsrechner",
+    "filename": "pensionsrechner.html",
+    "title": "Pensionsrechner, Besoldungsgruppen A und B",
+    "category": "Rente & Vorsorge",
+    "description": "Voraussichtliche Beamtenpension nach ruhegehaltfähigen Dienstjahren, Besoldungsgruppe und Abschlägen."
+  },
+  {
+    "id": "pfaendungsrechner",
+    "filename": "pfaendungsrechner.html",
+    "title": "Pfändungsrechner",
+    "category": "Familie & Soziales",
+    "description": "Pfändbarer Anteil des Arbeitseinkommens nach aktueller Pfändungstabelle (§ 850c ZPO)."
+  },
+  {
+    "id": "pflegegeld",
+    "filename": "pflegegeld.html",
+    "title": "Pflegegeldrechner",
+    "category": "Familie & Soziales",
+    "description": "Leistungen der sozialen Pflegeversicherung nach Pflegegrad (Pflegegeld, Pflegesachleistung, Kombinationsleistung)."
+  },
+  {
+    "id": "progressionsrechner",
+    "filename": "progressionsrechner.html",
+    "title": "Progressionsrechner, Steuermehrbelastung berechnen",
+    "category": "Steuern & Abgaben",
+    "description": "Zusätzliche Einkommensteuer durch steuerfreie Lohnersatzleistungen im Progressionsvorbehalt (§ 32b EStG)."
+  },
+  {
+    "id": "renditerechner",
+    "filename": "renditerechner.html",
+    "title": "Renditerechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Jährliche Effektivrendite (CAGR) einer Geldanlage aus Startkapital, Endkapital und Laufzeit."
+  },
+  {
+    "id": "rente-steuer",
+    "filename": "rente-steuer.html",
+    "title": "Rente, Einkommensteuer?",
+    "category": "Steuern & Abgaben",
+    "description": "Schnellprüfung, ob und in welcher Höhe auf eine gesetzliche Rente Einkommensteuer anfällt."
+  },
+  {
+    "id": "rente_mit_63",
+    "filename": "rente_mit_63.html",
+    "title": "Rente mit 63, Abschlag",
+    "category": "Rente & Vorsorge",
+    "description": "Regelaltersgrenze, frühestmöglicher Rentenbeginn und Abschlag bei vorzeitigem Ruhestand nach Geburtsjahr."
+  },
+  {
+    "id": "rentenausgleich",
+    "filename": "rentenausgleich.html",
+    "title": "Ausgleichszahlung Rente",
+    "category": "Rente & Vorsorge",
+    "description": "Ausgleichszahlung (§ 187a SGB VI) zum Ausgleich von Rentenabschlägen bei vorzeitigem Rentenbeginn."
+  },
+  {
+    "id": "rentenbesteuerung",
+    "filename": "rentenbesteuerung.html",
+    "title": "Rentenrechner, Rentenbesteuerung",
+    "category": "Steuern & Abgaben",
+    "description": "Detailberechnung der Einkommensteuer für Rentner mit gesetzlicher Rente, Betriebs-, Riester-, Basis- und Privatrente."
+  },
+  {
+    "id": "rentenrechner",
+    "filename": "rentenrechner.html",
+    "title": "Rentenrechner, Rentenerwartung, Rentenlücke",
+    "category": "Rente & Vorsorge",
+    "description": "Prognose der künftigen gesetzlichen Altersrente, Rentenlücke und Kaufkraft unter Berücksichtigung der Inflation."
+  },
+  {
+    "id": "rentenverlust",
+    "filename": "rentenverlust.html",
+    "title": "Vorzeitige Rente, Verluste",
+    "category": "Rente & Vorsorge",
+    "description": "Finanzielle Auswirkung eines vorzeitigen Renteneintritts (Abschlag + fehlende Beitragsjahre)."
+  },
+  {
+    "id": "riesterrechner",
+    "filename": "riesterrechner.html",
+    "title": "Riesterrechner",
+    "category": "Rente & Vorsorge",
+    "description": "Zulagen, Eigenbeitrag und Steuervorteil eines Riester-Altersvorsorgevertrags."
+  },
+  {
+    "id": "rueruprechner",
+    "filename": "rueruprechner.html",
+    "title": "Rüruprechner, Sonderausgabenabzug",
+    "category": "Rente & Vorsorge",
+    "description": "Steuerersparnis durch Sonderausgabenabzug von Beiträgen in eine Basisrente (Rürup-Rente)."
+  },
+  {
+    "id": "scheidungskosten",
+    "filename": "scheidungskosten.html",
+    "title": "Scheidungskosten-Rechner",
+    "category": "Familie & Soziales",
+    "description": "Geschätzte Gerichts- und Anwaltskosten einer Ehescheidung nach Verfahrenswert (RVG / FamGKG)."
+  },
+  {
+    "id": "solarrechner",
+    "filename": "solarrechner.html",
+    "title": "Solarrechner, Photovoltaikanlage, Amortisation",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Stromertrag, Eigenverbrauch, Einspeisevergütung und Amortisationsdauer einer Photovoltaikanlage."
+  },
+  {
+    "id": "solirechner",
+    "filename": "solirechner.html",
+    "title": "Soli-Rechner",
+    "category": "Steuern & Abgaben",
+    "description": "Berechnung des Solidaritätszuschlags auf die Einkommensteuer unter Berücksichtigung der Freigrenze und Milderungszone."
+  },
+  {
+    "id": "sparratenrechner",
+    "filename": "sparratenrechner.html",
+    "title": "Zielsparen, Sparraten",
+    "category": "Zinsen & Geldanlage",
+    "description": "Erforderliche monatliche Sparrate zum Erreichen eines festgelegten Kapitalziels."
+  },
+  {
+    "id": "sparrechner",
+    "filename": "sparrechner.html",
+    "title": "Sparrechner, ETF-Sparplan",
+    "category": "Zinsen & Geldanlage",
+    "description": "Endkapital, Einzahlungen und Zinsertrag eines regelmäßigen Sparplans (z. B. Tagesgeld oder ETF-Sparplan)."
+  },
+  {
+    "id": "steuer",
+    "filename": "steuer.html",
+    "title": "Steuerrechner, Einkommensteuer",
+    "category": "Steuern & Abgaben",
+    "description": "Umfassender Einkommensteuerrechner für die jährliche Steuererklärung inkl. Werbungskosten, Sonderausgaben und Kindern."
+  },
+  {
+    "id": "steuerklassenrechner",
+    "filename": "steuerklassenrechner.html",
+    "title": "Steuerklassenrechner",
+    "category": "Steuern & Abgaben",
+    "description": "Optimale Steuerklassenkombination für Ehepaare (IV/IV, III/V oder IV/IV mit Faktor) im Monatsvergleich."
+  },
+  {
+    "id": "stromkostenrechner",
+    "filename": "stromkostenrechner.html",
+    "title": "Stromkostenrechner, Vergleich, Sparpotenzial?",
+    "category": "Zinsen & Geldanlage",
+    "description": "Stromverbrauch (kWh) und Betriebskosten elektrischer Geräte pro Tag, Monat und Jahr."
+  },
+  {
+    "id": "stundenlohnrechner",
+    "filename": "stundenlohnrechner.html",
+    "title": "Stundenlohnrechner",
+    "category": "Gehalt & Arbeit",
+    "description": "Umrechnung zwischen Brutto-Monatsgehalt, Wochenarbeitszeit und effektivem Stundenlohn."
+  },
+  {
+    "id": "tagesgeldrechner",
+    "filename": "tagesgeldrechner.html",
+    "title": "Tagesgeldrechner",
+    "category": "Zinsen & Geldanlage",
+    "description": "Zinsertrag einer kurz- bis mittelfristigen Tagesgeldanlage nach Anlagedauer in Tagen."
+  },
+  {
+    "id": "teilrente",
+    "filename": "teilrente.html",
+    "title": "Teilrente, Abschlag",
+    "category": "Rente & Vorsorge",
+    "description": "Flexible Kombination aus vorgezogener Teilrente (10 % bis 99,99 %) und Weiterarbeit im Übergang zum Ruhestand."
+  },
+  {
+    "id": "teilzeitrechner",
+    "filename": "teilzeitrechner.html",
+    "title": "Teilzeitrechner, Brutto, Netto",
+    "category": "Gehalt & Arbeit",
+    "description": "Direkter Vergleich von Vollzeit- und Teilzeit-Nettogehalt bei reduzierter Wochenarbeitszeit."
+  },
+  {
+    "id": "testament-notar-rechner",
+    "filename": "testament-notar-rechner.html",
+    "title": "Testamentkosten, Notar- und Gerichtskosten berechnen",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Notar- und Gerichtskosten für ein notarielles Einzeltestament, gemeinschaftliches Testament oder einen Erbvertrag."
+  },
+  {
+    "id": "uebergangsgeldrechner",
+    "filename": "uebergangsgeldrechner.html",
+    "title": "Übergangsgeld",
+    "category": "Gehalt & Arbeit",
+    "description": "Höhe des Übergangsgeldes während medizinischer oder beruflicher Rehabilitation (DRV / Unfallversicherung)."
+  },
+  {
+    "id": "umschuldungsrechner",
+    "filename": "umschuldungsrechner.html",
+    "title": "Umschuldung von Ratenkrediten",
+    "category": "Kredite & Finanzierung",
+    "description": "Zinsersparnis und neue Monatsrate bei Ablösung eines bestehenden Ratenkredits durch einen günstigeren Kredit."
+  },
+  {
+    "id": "verletztengeldrechner",
+    "filename": "verletztengeldrechner.html",
+    "title": "Verletztengeld, Leistung bei Arbeitsunfähigkeit",
+    "category": "Gehalt & Arbeit",
+    "description": "Höhe des Verletztengeldes der gesetzlichen Unfallversicherung nach Arbeits- oder Wegeunfall."
+  },
+  {
+    "id": "vermietungsrechner",
+    "filename": "vermietungsrechner.html",
+    "title": "Vermietungsrechner, Immobilie",
+    "category": "Wohnen, Auto & Energie",
+    "description": "Steuerliche Überschussrechnung und Nach-Steuer-Cashflow einer vermieteten Immobilie."
+  },
+  {
+    "id": "waermepumpe",
+    "filename": "waermepumpe.html",
+    "title": "Wärmepumpe, lohnt sich der Umstieg?",
+    "category": "Gehalt & Arbeit",
+    "description": "Heizkostenvergleich zwischen Gas-/Ölheizung und Wärmepumpe inkl. JAZ, Förderung und Amortisation."
+  },
+  {
+    "id": "witwenrente",
+    "filename": "witwenrente.html",
+    "title": "Witwenrente - Deutsche Rentenversicherung",
+    "category": "Rente & Vorsorge",
+    "description": "Höhe der großen und kleinen Witwen-/Witwerrente inkl. Einkommensanrechnung oberhalb des Freibetrags."
+  },
+  {
+    "id": "zeitwertkonto",
+    "filename": "zeitwertkonto.html",
+    "title": "Zeitwertkonto",
+    "category": "Gehalt & Arbeit",
+    "description": "Guthabenentwicklung und Nettoauswirkung beim Ansparen eines Lebensarbeitszeitkontos (Wertguthaben)."
+  },
+  {
+    "id": "zinsrechner",
+    "filename": "zinsrechner.html",
+    "title": "Zinsrechner, Zinsertrag, Abgeltungssteuer",
+    "category": "Zinsen & Geldanlage",
+    "description": "Endkapital und Zinsertrag einer Einmalanlage mit Zinseszins und optionaler Abgeltungsteuer."
+  },
+  {
+    "id": "zumutbare_belastung",
+    "filename": "zumutbare_belastung.html",
+    "title": "Zumutbare Belastung",
+    "category": "Steuern & Abgaben",
+    "description": "Eigenanteil (zumutbare Belastung) bei außergewöhnlichen Belastungen nach § 33 EStG (z. B. Krankheitskosten)."
+  },
+  {
+    "id": "zuzahlungsrechner",
+    "filename": "zuzahlungsrechner.html",
+    "title": "Zuzahlung bei Krankheit",
+    "category": "Familie & Soziales",
+    "description": "Persönliche Belastungsgrenze für gesetzliche Zuzahlungen (Medikamente, Krankenhaus, Heilmittel)."
+  }
+]

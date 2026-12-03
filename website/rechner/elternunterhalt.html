@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elternunterhalt, Leistungspflicht – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Elternunterhalt, Leistungspflicht</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="eu_rechner" id="eu_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="u" id="u" value="" onclick="clear_ausgabe()">
+                <span>Unterhaltspflichtiger Jahresbruttoeinkommen über 100.000 €</span>
+              </label>
+            </div>
+<div id="leistungspflichtiger" class="fx-cond-group" style="display:none">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="status" id="status" value="" onclick="clear_ausgabe()">
+                <span>Sie sind verheiratet?</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einnahme1_u">Unterhaltspflichtiger (Ehe)partner Bereinigtes Monatseinkommen (netto)</label>
+              <div class="fx-control">
+                <input type="text" name="einnahme1_u" id="einnahme1_u" value="5000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="5000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einnahme1_p">Einnahme1 p</label>
+              <div class="fx-control">
+                <input type="text" name="einnahme1_p" id="einnahme1_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einnahme2_u">Sonstige Einkünfte</label>
+              <div class="fx-control">
+                <input type="text" name="einnahme2_u" id="einnahme2_u" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einnahme2_p">Einnahme2 p</label>
+              <div class="fx-control">
+                <input type="text" name="einnahme2_p" id="einnahme2_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="aufwand1_u">Abziehbare Aufwendungen</label>
+              <div class="fx-control">
+                <input type="text" name="aufwand1_u" id="aufwand1_u" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="aufwand1_p">Aufwand1 p</label>
+              <div class="fx-control">
+                <input type="text" name="aufwand1_p" id="aufwand1_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wohnvorteil_u">Wohnvorteil</label>
+              <div class="fx-control">
+                <input type="text" name="wohnvorteil_u" id="wohnvorteil_u" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wohnvorteil_p">Wohnvorteil p</label>
+              <div class="fx-control">
+                <input type="text" name="wohnvorteil_p" id="wohnvorteil_p" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wmiete">Warmmiete</label>
+              <div class="fx-control">
+                <input type="text" name="wmiete" id="wmiete" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahresbrutto1">Jahresbruttoeinkommen (angestellt)</label>
+              <div class="fx-control">
+                <input type="text" name="jahresbrutto1" id="jahresbrutto1" value="100000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100000" inputmode="decimal" autocomplete="off" onclick="clear_ausgabe2()">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="berufsjahre1">Berufsjahre (angestellt)</label>
+              <div class="fx-control">
+                <input type="text" name="berufsjahre1" id="berufsjahre1" value="20" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="20" inputmode="numeric" autocomplete="off" onclick="clear_ausgabe2()">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="jahresbrutto2">Jahresbruttoeinkommen (selbständig)</label>
+              <div class="fx-control">
+                <input type="text" name="jahresbrutto2" id="jahresbrutto2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off" onclick="clear_ausgabe2()">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="berufsjahre2">Berufsjahre (selbständig)</label>
+              <div class="fx-control">
+                <input type="text" name="berufsjahre2" id="berufsjahre2" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off" onclick="clear_ausgabe2()">
+                
+              </div>
+            </div>
+<div id="berechnen" class="fx-cond-group">
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="unterhalt">Möglicher Unterhaltsanspruch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="unterhalt" id="unterhalt" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen_u">Ihr bereinigtes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen_u" id="einkommen_u" value="" readonly>
+                
+              </div>
+            </div>
+<div id="partner2" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen_p">+ bereinigtes Partnereinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen_p" id="einkommen_p" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen">= bereinigtes Gesamteinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen" id="einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="selbstbehalt">- Familienselbstbehalt</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="selbstbehalt" id="selbstbehalt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wohnkosten">- erhöhte Wohnkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wohnkosten" id="wohnkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rest1">= Zwischenergebnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rest1" id="rest1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="haushaltsersparnis">- Haushaltsersparnis 10%</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="haushaltsersparnis" id="haushaltsersparnis" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rest2">= Berechnungsgrundlage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rest2" id="rest2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="korr_50">Berechnung Familienbedarf 50% der Berechnungsgrundlage</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="korr_50" id="korr_50" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="selbstbehalt1">+ Selbstbehalt und erhöhte Wohnkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="selbstbehalt1" id="selbstbehalt1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="famselbst">= Familienbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="famselbst" id="famselbst" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anteilselbstbehalt">Ihr Anteil am Familienbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anteilselbstbehalt" id="anteilselbstbehalt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen_u1">Berechnung Unterhaltsleistung Ihr Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen_u1" id="einkommen_u1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anteilselbstbehalt1">- Ihr Anteil am Familienbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anteilselbstbehalt1" id="anteilselbstbehalt1" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Selbstbehalt des Unterhaltpflichtigen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Selbstbehalt des Partners des Unterhaltpflichtigen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Pauschalwert Unterhaltspflichtiger</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Pauschalwert Ehegatte</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag">Schonvermögen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag" id="freibetrag" value="61938 € " readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+
+/* 60 bis 85 */
+var mann_faktor=new Array(12.703,12.448,12.182,11.912,11.635,11.346,11.054,10.750,10.438,10.119,9.792,9.457,9.115,8.766,8.415,8.057,7.698,7.345,6.994,6.645,6.298,5.962,5.631,5.306,4.987,4.676);
+var frau_faktor=new Array(13,79113.555,13.313,13.060,12.798,12.528,12.245,11.952,11.650,11.331,11.005,10.664,10.309,9.947,9.580,9.202,8.813,8.425,8.034,7.645,7.248,6.862,6.476,6.091,5.722,5.356);
+
+
+var sume_u=0;
+var sume_p=0;
+var split=1;
+var i=0;
+var detailflag="false";
+
+
+/*************************************************************/
+function clear_ausgabe2()
+{
+document.eu_rechner.freibetrag.value="";
+document.eu_rechner.kfaktor.value="";
+
+}
+/*************************************************************/
+
+/*************************************************************/
+function clear_ausgabe3()
+{
+document.eu_rechner.frente.value="";
+document.eu_rechner.kfaktor.value="";
+}
+/*************************************************************/
+
+
+
+
+/*************************************************************/
+function clear_ausgabe()
+{
+safeFormElem(document.eu_rechner, 12).value="";
+for (i=14;i<=27;i++)safeFormElem(document.eu_rechner, i).value="";
+
+
+
+if (document.eu_rechner.status.checked) 
+{
+
+document.eu_rechner.einnahme1_p.style.color="maroon";
+document.eu_rechner.aufwand1_p.style.color="maroon";
+document.eu_rechner.einnahme2_p.style.color="maroon";
+document.eu_rechner.wohnvorteil_p.style.color="maroon";
+document.eu_rechner.einnahme1_p.disabled=false;
+document.eu_rechner.aufwand1_p.disabled=false;
+document.eu_rechner.einnahme2_p.disabled=false;
+document.eu_rechner.wohnvorteil_p.disabled=false;
+}
+else
+{
+document.eu_rechner.einnahme1_p.style.color="#DDD";
+document.eu_rechner.aufwand1_p.style.color="#DDD";
+document.eu_rechner.einnahme2_p.style.color="#DDD";
+document.eu_rechner.wohnvorteil_p.style.color="#DDD";
+
+document.eu_rechner.einnahme1_p.disabled=true;
+document.eu_rechner.aufwand1_p.disabled=true;
+document.eu_rechner.einnahme2_p.disabled=true;
+document.eu_rechner.wohnvorteil_p.disabled=true;
+}
+
+
+if (document.eu_rechner.u.checked==true) 
+{
+document.getElementById("leistungspflichtiger").style.display="";
+document.eu_rechner.detailbutton.style.display="";
+}
+else
+{
+document.getElementById("leistungspflichtiger").style.display="none";
+document.getElementById("detail").style.display="none";
+document.eu_rechner.detailbutton.style.display="none";
+}
+
+
+if ((document.eu_rechner.status.checked)&&(document.eu_rechner.u.checked==true))
+{document.getElementById("partner2").style.display="";}
+else
+{document.getElementById("partner2").style.display="none";}
+
+}
+/*************************************************************/
+
+
+/*************************************************************/
+
+/*************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.eu_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.eu_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*************************************************************/
+function berechne()
+{
+
+var einnahmen_u=0;
+var einnahmen_p=0;
+var anteilselbstbehalt=0;
+var anteil_u=0;
+var einkommen_u=0
+
+clear_ausgabe();
+
+/* eingaben prüfen und automatisch runden */
+einnahme1_u=Math.abs(auslesen(document.eu_rechner.einnahme1_u.value)); document.eu_rechner.einnahme1_u.value=einnahme1_u;
+if (einnahme1_u<=0)einnahme1_u=0.001;
+
+einnahme2_u=Math.abs(auslesen(document.eu_rechner.einnahme2_u.value)); document.eu_rechner.einnahme2_u.value=einnahme2_u;
+
+einnahme1_p=Math.abs(auslesen(document.eu_rechner.einnahme1_p.value)); document.eu_rechner.einnahme1_p.value=einnahme1_p;
+einnahme2_p=Math.abs(auslesen(document.eu_rechner.einnahme2_p.value)); document.eu_rechner.einnahme2_p.value=einnahme2_p;
+
+aufwand1_u=Math.abs(auslesen(document.eu_rechner.aufwand1_u.value)); document.eu_rechner.aufwand1_u.value=aufwand1_u;
+aufwand1_p=Math.abs(auslesen(document.eu_rechner.aufwand1_p.value)); document.eu_rechner.aufwand1_p.value=aufwand1_p;
+wmiete=Math.abs(auslesen(document.eu_rechner.wmiete.value));document.eu_rechner.wmiete.value=wmiete;
+
+if (document.eu_rechner.status.checked==false)
+{
+warmmiete=warmmiete_u;
+wmiete=wmiete-warmmiete;
+split=1;
+}
+else
+{
+warmmiete=warmmiete_u+warmmiete_p;
+wmiete=wmiete-warmmiete;
+split=2;
+}
+
+if (wmiete<0)wmiete=0;
+document.eu_rechner.wohnkosten.value=wmiete+" "+String.fromCharCode(8364)+" ";
+
+wohnvorteil_u=auslesen(document.eu_rechner.wohnvorteil_u.value);document.eu_rechner.wohnvorteil_u.value=wohnvorteil_u;
+wohnvorteil_p=auslesen(document.eu_rechner.wohnvorteil_p.value);document.eu_rechner.wohnvorteil_p.value=wohnvorteil_p;
+
+einkommen_u=einnahme1_u+einnahme2_u-aufwand1_u+wohnvorteil_u;if (einkommen_u<0)einkommen_u=0;
+
+document.eu_rechner.einkommen_u.value=einkommen_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.einkommen_u1.value=einkommen_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+einkommen_p=einnahme1_p+einnahme2_p-aufwand1_p+wohnvorteil_p;
+
+if (document.eu_rechner.status.checked==false)einkommen_p=0;
+document.eu_rechner.einkommen_p.value=einkommen_p+" "+String.fromCharCode(8364)+" ";
+
+einkommen=einkommen_u+einkommen_p;document.eu_rechner.einkommen.value=einkommen.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+anteil_u=einkommen_u/einkommen;
+
+if (document.eu_rechner.status.checked==false)selbstbehalt=selbst_u;else selbstbehalt=selbst_u+selbst_p;
+document.eu_rechner.selbstbehalt.value=selbstbehalt+" "+String.fromCharCode(8364)+" ";
+
+rest1=einkommen-selbstbehalt-wmiete;if (rest1<0)rest1=0;document.eu_rechner.rest1.value=rest1+" "+String.fromCharCode(8364)+" ";
+if (document.eu_rechner.status.checked==true)haushaltsersparnis=Math.round(rest1*0.1);else haushaltsersparnis=0;
+document.eu_rechner.haushaltsersparnis.value=haushaltsersparnis+" "+String.fromCharCode(8364)+" ";
+
+rest2=rest1-haushaltsersparnis;document.eu_rechner.rest2.value=rest2+" "+String.fromCharCode(8364)+" ";
+
+korr_50=Math.round(rest2/2);
+document.eu_rechner.korr_50.value=korr_50+" "+String.fromCharCode(8364)+" ";
+
+document.eu_rechner.selbstbehalt1.value=(selbstbehalt+wmiete)+" "+String.fromCharCode(8364)+" ";
+
+famselbst=selbstbehalt+korr_50+wmiete;
+document.eu_rechner.famselbst.value=famselbst+" "+String.fromCharCode(8364)+" ";
+
+anteilselbstbehalt=Math.round(famselbst*anteil_u);
+document.eu_rechner.anteilselbstbehalt.value=anteilselbstbehalt+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.anteilselbstbehalt1.value=anteilselbstbehalt+" "+String.fromCharCode(8364)+" ";
+
+unterhalt=einkommen_u-anteilselbstbehalt; if (unterhalt<0)unterhalt=0;
+document.eu_rechner.unterhalt.value=unterhalt+" "+String.fromCharCode(8364)+" ";
+
+document.eu_rechner.dat0.value=aktuelles_jahr;
+document.eu_rechner.dat1.value=selbst_u+" "+String.fromCharCode(8364);
+document.eu_rechner.dat2.value=warmmiete_u+" "+String.fromCharCode(8364);
+document.eu_rechner.dat3.value=selbst_p+" "+String.fromCharCode(8364);
+document.eu_rechner.dat4.value=warmmiete_p+" "+String.fromCharCode(8364);
+
+if (document.eu_rechner.u.checked==false)
+{
+document.eu_rechner.unterhalt.value="0"+" "+String.fromCharCode(8364)+" ";
+document.eu_rechner.detailbutton.style.display="none";
+}
+else document.eu_rechner.detailbutton.style.display="";
+}
+/*************************************************************/
+
+
+/*************************************************************/
+function berechne2()
+{
+jahresbrutto1=Math.round(auslesen(document.eu_rechner.jahresbrutto1.value));document.eu_rechner.jahresbrutto1.value=jahresbrutto1;
+jbe=jahresbrutto1;
+berufsjahre1=Math.round(auslesen(document.eu_rechner.berufsjahre1.value));document.eu_rechner.berufsjahre1.value=berufsjahre1;
+jahresbrutto1=jahresbrutto1*0.05;
+
+jahresbrutto2=Math.round(auslesen(document.eu_rechner.jahresbrutto2.value));document.eu_rechner.jahresbrutto2.value=jahresbrutto2;
+jbs=jahresbrutto2;
+
+
+berufsjahre2=Math.round(auslesen(document.eu_rechner.berufsjahre2.value));document.eu_rechner.berufsjahre2.value=berufsjahre2;
+jahresbrutto2=jahresbrutto2*0.25;
+
+freibetrag1=jahresbrutto1*1.04*(Math.pow(1.04,berufsjahre1)-1)/0.04;
+freibetrag2=jahresbrutto2*1.04*(Math.pow(1.04,berufsjahre2)-1)/0.04;
+
+freibetrag=freibetrag1+freibetrag2;
+
+//freibetrag=Math.round(freibetrag/1000)*1000;
+document.eu_rechner.freibetrag.value=freibetrag.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/*************************************************************/
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "eu_rechner", calcId: "elternunterhalt", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

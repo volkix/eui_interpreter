@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steuerbonus, Haushaltsnahe Dienstleistung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Steuerbonus, Haushaltsnahe Dienstleistung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="stb" id="stb" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="mj">Minijob</label>
+              <div class="fx-control">
+                <input type="text" name="mj" id="mj" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="dl">Dienstleister</label>
+              <div class="fx-control">
+                <input type="text" name="dl" id="dl" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hl">Handwerker</label>
+              <div class="fx-control">
+                <input type="text" name="hl" id="hl" value="8000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="8000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mjb">Steuerbonus Minijob</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mjb" id="mjb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dlb">Steuerbonus Dienstleister</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dlb" id="dlb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="hlb">Steuerbonus Handwerker</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="hlb" id="hlb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sb">Steuerersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sb" id="sb" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/************************************************************************/
+function clear_ausgabe()
+{
+document.stb.mjb.value="";
+document.stb.dlb.value="";
+document.stb.hlb.value="";
+document.stb.sb.value="";
+
+}
+/************************************************************************/
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+/************************************************************************/
+function rechner()
+{
+mj=auslesen(document.stb.mj.value);
+document.stb.mj.value=mj;
+if (mj>2550)mj=2550;mjb=Math.round(mj/5);document.stb.mjb.value=mjb+" "+String.fromCharCode(8364)+" ";
+
+dl=auslesen(document.stb.dl.value);
+document.stb.dl.value=dl;
+if (dl>20000)dl=20000;dlb=Math.round(dl/5);document.stb.dlb.value=dlb+" "+String.fromCharCode(8364)+" ";
+
+hl=auslesen(document.stb.hl.value);
+document.stb.hl.value=hl;
+if (hl>6000)hl=6000;hlb=Math.round(hl/5);document.stb.hlb.value=hlb+" "+String.fromCharCode(8364)+" ";
+
+document.stb.sb.value=(mjb+dlb+hlb)+" "+String.fromCharCode(8364)+" ";
+}
+/************************************************************************/
+
+// //
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "stb", calcId: "haushaltsnahe_dienstleistung", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

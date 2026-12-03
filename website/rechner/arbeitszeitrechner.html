@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbeitszeitrechner, Nettoarbeitszeit – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Arbeitszeitrechner, Nettoarbeitszeit</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="az_rechner" id="az_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="beginn_s">Arbeitsbeginn</label>
+              <div class="fx-control">
+                <select name="beginn_s" id="beginn_s" onchange="clear_ausgabe()"><option value="00 :">00 :</option><option value="01 :">01 :</option><option value="02 :">02 :</option><option value="03 :">03 :</option><option value="04 :">04 :</option><option value="05 :">05 :</option><option value="06 :">06 :</option><option value="07 :">07 :</option><option value="08 :" selected>08 :</option><option value="09 :">09 :</option><option value="10 :">10 :</option><option value="11 :">11 :</option><option value="12 :">12 :</option><option value="13 :">13 :</option><option value="14 :">14 :</option><option value="15 :">15 :</option><option value="16 :">16 :</option><option value="17 :">17 :</option><option value="18 :">18 :</option><option value="19 :">19 :</option><option value="20 :">20 :</option><option value="21 :">21 :</option><option value="22 :">22 :</option><option value="23 :">23 :</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="beginn_m">Beginn m</label>
+              <div class="fx-control">
+                <select name="beginn_m" id="beginn_m" onchange="clear_ausgabe()"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="pause1">Uhr 1. Pause</label>
+              <div class="fx-control">
+                <input type="text" name="pause1" id="pause1" value="15" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="15" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="pause2">Minuten 2. Pause</label>
+              <div class="fx-control">
+                <input type="text" name="pause2" id="pause2" value="30" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="30" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="pause3">Minuten 3. Pause</label>
+              <div class="fx-control">
+                <input type="text" name="pause3" id="pause3" value="0" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="0" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ende_s">Minuten Arbeitsende</label>
+              <div class="fx-control">
+                <select name="ende_s" id="ende_s" onchange="clear_ausgabe()"><option value="00 :">00 :</option><option value="01 :">01 :</option><option value="02 :">02 :</option><option value="03 :">03 :</option><option value="04 :">04 :</option><option value="05 :">05 :</option><option value="06 :">06 :</option><option value="07 :">07 :</option><option value="08 :">08 :</option><option value="09 :">09 :</option><option value="10 :">10 :</option><option value="11 :">11 :</option><option value="12 :">12 :</option><option value="13 :">13 :</option><option value="14 :">14 :</option><option value="15 :">15 :</option><option value="16 :" selected>16 :</option><option value="17 :">17 :</option><option value="18 :">18 :</option><option value="19 :">19 :</option><option value="20 :">20 :</option><option value="21 :">21 :</option><option value="22 :">22 :</option><option value="23 :">23 :</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ende_m">Ende m</label>
+              <div class="fx-control">
+                <select name="ende_m" id="ende_m" onchange="clear_ausgabe()"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15" selected>15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="arbeitszeit_brutto">Arbeitzeit brutto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="arbeitszeit_brutto" id="arbeitszeit_brutto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pausenzeit">Pausenzeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pausenzeit" id="pausenzeit" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="arbeitszeit_netto">Arbeitzeit netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="arbeitszeit_netto" id="arbeitszeit_netto" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="arbeitszeit_netto_sm">Arbeitszeit netto sm</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="arbeitszeit_netto_sm" id="arbeitszeit_netto_sm" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+/**********************************************************************/
+function clear_ausgabe()
+{
+for (i=8;i<=11;i++)safeFormElem(document.az_rechner, i).value="";
+}
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+
+/**********************************************************************/
+
+
+
+/**********************************************************************/
+function rechner()
+{
+
+p1=auslesen(document.az_rechner.pause1.value);document.az_rechner.pause1.value=p1;
+p2=auslesen(document.az_rechner.pause2.value);document.az_rechner.pause2.value=p2;
+p3=auslesen(document.az_rechner.pause3.value);document.az_rechner.pause3.value=p3;
+
+pausenzeit=(p1+p2+p3)/60;
+document.az_rechner.pausenzeit.value=pausenzeit.toFixed(2)+" Stunden"
+
+anfang=document.az_rechner.beginn_s.selectedIndex+document.az_rechner.beginn_m.selectedIndex/60;
+
+ende=document.az_rechner.ende_s.selectedIndex+document.az_rechner.ende_m.selectedIndex/60;
+
+az_brutto=ende-anfang;
+
+if (ende<anfang)
+{
+anfang=24-anfang;
+az_brutto=anfang+ende;
+}
+
+
+document.az_rechner.arbeitszeit_brutto.value=az_brutto.toFixed(2)+" Stunden";
+az_netto=az_brutto-pausenzeit;
+if (az_netto<0)az_netto=0;
+document.az_rechner.arbeitszeit_netto.value=az_netto.toFixed(2)+" Stunden";
+
+
+/*Wandlung in Stunde und Minuten*/
+az_netto_h=Math.floor(az_netto);
+if (az_netto_h<0)az_netto_h=0;
+
+
+az_netto_m=(az_netto-az_netto_h)*60;
+document.az_rechner.arbeitszeit_netto_sm.value=az_netto_h+" Stunden " +az_netto_m.toFixed(0)+" Minuten ";
+
+
+/* Punkt in Komma wandeln */
+for (i=8;i<=10;i++)safeFormElem(document.az_rechner, i).value=safeFormElem(document.az_rechner, i).value.replace(".",",");
+
+}
+/**********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "az_rechner", calcId: "arbeitszeitrechner", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

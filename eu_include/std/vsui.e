@@ -214,62 +214,42 @@ window._vs_numinput = vsnuminput;
 window._vs_vsevent = vsevent;
 window._vs_number = vsnumber;
 
-// Initialize and wire up lib2 vsnuminput fields (supporting German formatting & nk precision)
+// Initialize and mount genuine lib2 vsnuminput components (German DIN 5008 formatting & nk precision)
 window.initVsNumInputs = function(root) {
   var scope = root || document;
   var elems = (scope.querySelectorAll) ? scope.querySelectorAll('input.vs-number, input[data-vs-type="vsnuminput"]') : [];
   elems.forEach(function(elem) {
     if (elem._vs_num_init) return;
-    elem._vs_num_init = true;
-    var nk = parseInt(elem.getAttribute('data-nk') || (elem.nk !== undefined ? elem.nk : 2), 10);
-    elem.nk = nk;
-    elem.oldvalue = elem.value;
+    var rawNk = elem.getAttribute('data-nk');
+    var nk = (rawNk !== null && rawNk !== '' && !isNaN(rawNk))
+             ? parseInt(rawNk, 10)
+             : (elem.nk !== undefined && !isNaN(elem.nk) ? parseInt(elem.nk, 10) : 2);
+    var id = elem.id || elem.getAttribute('name') || ('vsnum_' + Math.random().toString(36).slice(2, 8));
+    var initialVal = (elem.value !== undefined && elem.value !== null) ? String(elem.value) : '0';
 
-    elem.addEventListener('blur', function(e) {
-      if (typeof vsnumber !== 'undefined' && typeof vsnumber.fz === 'function') {
-        e.target.value = vsnumber.fz(e.target.value, nk);
-      }
-      if (e.target.value !== e.target.oldvalue) {
-        vsevent.send('changevalue', {
-          id: e.target.id,
-          type: 'vs-number' + nk,
-          oldvalue: e.target.oldvalue,
-          newvalue: e.target.value
-        });
-        e.target.oldvalue = e.target.value;
-      }
+    var numEl = vsnuminput(id, initialVal, nk);
+    numEl._vs_num_init = true;
+    numEl._vs_mounted = true;
+
+    // Preserve classes (e.g. vs-input vs-number) and relevant attributes
+    var origClasses = (elem.className || '').split(/\s+/).filter(Boolean);
+    origClasses.forEach(function(cls) {
+      if (cls && !numEl.classList.contains(cls)) numEl.classList.add(cls);
     });
+    if (!numEl.classList.contains('vs-number')) numEl.classList.add('vs-number');
+    numEl.setAttribute('data-vs-type', 'vsnuminput');
+    numEl.setAttribute('data-nk', String(nk));
 
-    elem.setValue = function(v) {
-      var strVal = (v !== null && v !== undefined) ? String(v) : '';
-      var formatted = (typeof vsnumber !== 'undefined' && typeof vsnumber.fz === 'function')
-                      ? vsnumber.fz(strVal, elem.nk)
-                      : strVal;
-      elem.value = formatted;
-      vsevent.send('changevalue', {
-        id: elem.id,
-        type: 'vs-number' + elem.nk,
-        oldvalue: elem.oldvalue,
-        newvalue: elem.value
-      });
-      elem.oldvalue = elem.value;
-    };
-    elem.getValue = function() {
-      return elem.value;
-    };
-    elem.setNumValue = function(v) {
-      if (typeof vsnumber !== 'undefined' && typeof vsnumber.n2s === 'function') {
-        elem.setValue(vsnumber.n2s(v, elem.nk));
-      } else {
-        elem.setValue(v);
-      }
-    };
-    elem.getNumValue = function() {
-      if (typeof vsnumber !== 'undefined' && typeof vsnumber.s2n === 'function') {
-        return vsnumber.s2n(elem.value, elem.nk);
-      }
-      return parseFloat(elem.value || 0);
-    };
+    var copyAttrs = ['name', 'placeholder', 'style', 'min', 'max', 'step', 'title', 'autocomplete', 'data-action', 'data-vs-tooltip'];
+    copyAttrs.forEach(function(attr) {
+      if (elem.hasAttribute(attr)) numEl.setAttribute(attr, elem.getAttribute(attr));
+    });
+    if (elem.hasAttribute('readonly')) numEl.readOnly = true;
+    if (elem.hasAttribute('disabled')) numEl.disabled = true;
+
+    if (elem.parentNode) {
+      elem.parentNode.replaceChild(numEl, elem);
+    }
   });
 };
 

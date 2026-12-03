@@ -568,8 +568,10 @@ function render_portal_assets()
   .fp-wissen-summary { padding: 12px 14px; border-left: 3px solid var(--vs-blau, #2c4a8c); background: rgba(44,74,140,0.07); border-radius: 6px; margin-bottom: 16px; font-weight: 500; }
   .fp-wissen-placeholder { color: var(--vs-text-muted, #64748b); font-size: 14px; }
   .vs-panel input[type=text], .vs-panel input[type=number], .vs-panel select { width: 100%; min-height: 44px; font-size: 16px; box-sizing: border-box; }
-  .vs-tabs-header { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 4px; }
-  .vs-tab-btn { white-space: nowrap; flex-shrink: 0; min-height: 42px; }
+  .vs-tabs-header { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 4px; background: transparent !important; border-bottom: 1px solid var(--vs-border, #e2e8f0) !important; padding: 0 !important; margin-bottom: 18px; }
+  .vs-tab-btn { white-space: nowrap; flex-shrink: 0; min-height: 44px; background: transparent !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; padding: 10px 16px !important; font-size: 14px !important; font-weight: 600 !important; color: var(--vs-text-muted, #64748b) !important; transition: color 0.15s, border-color 0.15s; }
+  .vs-tab-btn:hover { color: var(--vs-text, #0f172a) !important; border-bottom-color: var(--vs-border, #cbd5e1) !important; }
+  .vs-tab-btn.active { color: #0a5c84 !important; border-bottom-color: #0a5c84 !important; background: transparent !important; font-weight: 700 !important; }
   @media (max-width: 900px) {
     .fp-grid, .fp-wissen-grid { grid-template-columns: 1fr; }
     .fp-wissen-list { max-height: 260px; }
@@ -708,33 +710,47 @@ function render_portal_assets()
     var sel = document.getElementById('cmb_calc_select');
     if (sel) sel.addEventListener('change', fpLoadSelectedCalc);
     fpEnsureWissen(function() { fpSelectWissen('zinsrechner'); });
+    var fpAutoCalcMap = {};
     function wireAutoCalc(ids, btnId) {
-      ids.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('blur', function() {
-            var b = document.getElementById(btnId);
-            if (b) setTimeout(function(){ b.click(); }, 10);
-          });
-          el.addEventListener('change', function() {
-            var b = document.getElementById(btnId);
-            if (b) b.click();
-          });
-          el.addEventListener('keydown', function(ev) {
-            if (ev.key === 'Enter') {
-              ev.preventDefault();
-              var b = document.getElementById(btnId);
-              if (b) b.click();
-            }
-          });
-        }
-      });
+      ids.forEach(function(id) { fpAutoCalcMap[id] = btnId; });
     }
     wireAutoCalc(['kred_summe', 'kred_monate', 'kred_zins', 'kred_art'], 'btn_calc_kredit');
     wireAutoCalc(['sp_start', 'sp_rate', 'sp_zins', 'sp_dauer'], 'btn_calc_sparen');
     wireAutoCalc(['est_zve', 'est_split', 'est_kist', 'est_jahr', 'est_abf'], 'btn_calc_est');
     wireAutoCalc(['wp_gas', 'wp_brenn', 'wp_strom', 'wp_jaz', 'wp_preis', 'wp_foerd'], 'btn_calc_wp');
     wireAutoCalc(['ren_ep', 'ren_wert', 'ren_abschlag'], 'btn_calc_ren');
+
+    document.addEventListener('blur', function(ev) {
+      var el = ev.target;
+      var btnId = el && el.id ? fpAutoCalcMap[el.id] : null;
+      if (btnId) {
+        var b = document.getElementById(btnId);
+        if (b) setTimeout(function(){ b.click(); }, 15);
+      }
+    }, true);
+    document.addEventListener('change', function(ev) {
+      var el = ev.target;
+      var btnId = el && el.id ? fpAutoCalcMap[el.id] : null;
+      if (btnId) {
+        var b = document.getElementById(btnId);
+        if (b) b.click();
+      }
+    });
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Enter') return;
+      var el = ev.target;
+      var btnId = el && el.id ? fpAutoCalcMap[el.id] : null;
+      if (btnId) {
+        ev.preventDefault();
+        if (el.classList && el.classList.contains('vs-number') && window._vs_number && typeof window._vs_number.fz === 'function') {
+          var nk = parseInt(el.getAttribute('data-nk') || (el.nk !== undefined ? el.nk : 2), 10);
+          el.value = window._vs_number.fz(el.value, nk);
+          el.oldvalue = el.value;
+        }
+        var b = document.getElementById(btnId);
+        if (b) b.click();
+      }
+    });
   });
 </script>
 `

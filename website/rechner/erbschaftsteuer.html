@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erbschaftsteuer, Freibeträge – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Erbschaftsteuer, Freibeträge</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="erbrechner" id="erbrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="verwandt">Verwandtschaftsverhältnis zum Erblasser</label>
+              <div class="fx-control">
+                <select name="verwandt" id="verwandt" onchange="clear_ergebnis()"><option value="1" selected>Ehegatte (Lebenspartner)</option><option value="2">Kind bis 5 Jahre</option><option value="3">Kind 5-10 Jahre</option><option value="4">Kind 10-15 Jahre</option><option value="5">Kind 15-20 Jahre</option><option value="6">Kind 20-27 Jahre</option><option value="7">Kind ab 27 Jahre</option><option value="8">Enkel</option><option value="9">Eltern</option><option value="10">Grosseltern</option><option value="11">Geschwister</option><option value="12">Neffen, Nichten</option><option value="15">andere Berechtigte</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="vermoegen">Privatvermögen</label>
+              <div class="fx-control">
+                <input type="text" name="vermoegen" id="vermoegen" value="500000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="500000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="immo1">Immobilie</label>
+              <div class="fx-control">
+                <select name="immo1" id="immo1" onchange="clear_ergebnis()"><option value="keine">keine</option><option value="selbstgenutzt">selbstgenutzt</option><option value="vermietet">vermietet</option><option value="sonstige">sonstige</option></select>
+              </div>
+            </div>
+<div id="i_wert" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="immo1_wert">Wert</label>
+              <div class="fx-control">
+                <input type="text" name="immo1_wert" id="immo1_wert" value="300000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="300000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="abzug">Nachlassverbindlichkeiten</label>
+              <div class="fx-control">
+                <input type="text" name="abzug" id="abzug" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bruttoerbe">Wert des Erbes</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bruttoerbe" id="bruttoerbe" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="abzug2">- Nachlassverbindlichkeiten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="abzug2" id="abzug2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag">- Persönlicher Freibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag" id="freibetrag" value="" readonly>
+                
+              </div>
+            </div>
+<div id="v_frei" class="fx-cond-group">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="versorgungsfreibetrag">- Versorgungsfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="versorgungsfreibetrag" id="versorgungsfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+<div id="m_frei" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag_vermietet">- 10% der vermieteten Immobilie</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag_vermietet" id="freibetrag_vermietet" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="zve">= Steuerpflichtiger Erbanteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="zve" id="zve" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="steuersatz">Erbschaftsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="steuersatz" id="steuersatz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="erbschaftssteuer">Erbschaftssteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="erbschaftssteuer" id="erbschaftssteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nettovermoegen">Geerbtes Vermögen (netto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nettovermoegen" id="nettovermoegen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test1">Test1</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test1" id="test1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test2">Test2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test2" id="test2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test4">Test4</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test4" id="test4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test6">Test6</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test6" id="test6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="test7">Test7</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="test7" id="test7" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+pers_fr2010=new Array(500000,400000,400000,400000,400000,400000,400000,200000,100000, 100000,20000,20000,20000);
+vers_fr=new Array(256000,52000,41000,30700,20500,10300,0,0,0,0,0,0,0,0,0,0);
+zw1=new Array(75000,300000,600000,6000000,13000000,26000000);
+zw2=new Array(52000,256000,512000,5113000,12783000,25565000);
+
+var zwv=0;
+var zw=0;
+
+/*********************************************************************************/
+function neu()
+{
+}
+/*********************************************************************************/
+
+/*********************************************************************************/
+
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_alles()
+{
+document.erbrechner.verwandt.selectedIndex=0;
+document.erbrechner.vermoegen.value="";
+clear_ergebnis();
+}
+/*********************************************************************************/
+
+
+
+/*********************************************************************************/
+function clear_ergebnis()
+{
+for (i=6;i<=14;i++)document.erbrechner.elements[i].value="";
+
+if (document.erbrechner.immo1.selectedIndex>0)document.getElementById("i_wert").style.display="";else document.getElementById("i_wert").style.display="none";
+if (document.erbrechner.immo1.selectedIndex==2)document.getElementById("m_frei").style.display="";else document.getElementById("m_frei").style.display="none";
+
+
+
+
+}
+/*********************************************************************************/
+
+
+/*********************************************************************************/
+function berechne()
+{
+var i=0;
+var st=0;
+var zwsumme=0;
+var esteuer=0;
+var versorgungsfreibetrag=0;
+var freibetrag_vermietet=0;
+
+
+clear_ergebnis();
+
+
+vermoegen=auslesen(document.erbrechner.vermoegen.value);document.erbrechner.vermoegen.value=vermoegen;
+
+imw=0;
+if (document.erbrechner.immo1.selectedIndex>=2)imw=auslesen(document.erbrechner.immo1_wert.value);
+vermoegen=vermoegen+imw;
+if (document.erbrechner.immo1.selectedIndex==2)
+{
+freibetrag_vermietet=imw*0.1;
+document.erbrechner.freibetrag_vermietet.value=freibetrag_vermietet+" "+String.fromCharCode(8364)+" ";
+}
+else
+document.erbrechner.freibetrag_vermietet.value=0+" "+String.fromCharCode(8364)+" ";
+
+
+nachlass=auslesen(document.erbrechner.abzug.value);document.erbrechner.abzug.value=nachlass;
+document.erbrechner.abzug2.value=nachlass+" "+String.fromCharCode(8364)+" ";
+
+bruttoerbe=vermoegen;
+
+document.erbrechner.bruttoerbe.value=bruttoerbe+" "+String.fromCharCode(8364)+" ";
+
+i=document.erbrechner.verwandt.selectedIndex;
+document.erbrechner.freibetrag.value=pers_fr2010[i]+" "+String.fromCharCode(8364)+" ";
+versorgungsfreibetrag=vers_fr[i];
+
+zwsumme=bruttoerbe-pers_fr2010[i]-versorgungsfreibetrag-nachlass-freibetrag_vermietet;
+
+if (zwsumme<0)zwsumme=0;
+
+if (i<=9)
+	{
+	if (zwsumme<=zw1[0]){st = 0.07;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.11;zwv=zw1[0]*0.07;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.15;zwv=zw1[1]*0.11;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.19;zwv=zw1[2]*0.15;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.23;zwv=zw1[3]*0.19;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.27;zwv=zw1[4]*0.23;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.30;zwv=zw1[5]*0.27;zw=zw1[5];}
+	}
+
+if (i>9 && i<12)
+ 	{
+	if (zwsumme<=zw1[0]){st = 0.15;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.2;zwv=zw1[0]*0.15;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.25;zwv=zw1[1]*0.2;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.3;zwv=zw1[2]*0.25;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.35;zwv=zw1[3]*0.3;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.4;zwv=zw1[4]*0.35;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.43;zwv=zw1[5]*0.4;zw=zw1[5];}
+	}
+
+if (i>=12)
+ 	{
+	if (zwsumme<=zw1[0]){st = 0.3;zwv=0;zw=0;}
+      	if (zwsumme>zw1[0]){st = 0.3;zwv=zw1[0]*0.3;zw=zw1[0];}
+      	if (zwsumme>zw1[1]){st = 0.3;zwv=zw1[1]*0.3;zw=zw1[1];}
+	if (zwsumme>zw1[2]){st = 0.3;zwv=zw1[2]*0.3;zw=zw1[2];}
+      	if (zwsumme>zw1[3]){st = 0.5;zwv=zw1[3]*0.3;zw=zw1[3];}
+      	if (zwsumme>zw1[4]){st = 0.5;zwv=zw1[4]*0.5;zw=zw1[4];}
+	if (zwsumme>zw1[5]){st = 0.5;zwv=zw1[5]*0.5;zw=zw1[5];}
+	}
+
+	document.erbrechner.test1.value="vorherige Wertgrenze: "+zw;
+	document.erbrechner.test2.value="Steuer auf diese Wertgrenze: "+zwv;
+	uw=zwsumme-zw;
+
+	document.erbrechner.test4.value="Oberhalb der Wertgrenze: "+uw;
+
+	/* neue Steuer nach §19 ErbStG Absatz 3 */
+	if (st<=0.3) faktor=0.5;else faktor=0.75;
+	nSt=zwv+faktor*uw;
+	document.erbrechner.test6.value="Steuer plus 0.5 oder 0,75 des Oberhalbwerts: "+nSt;
+	esteuer=zwsumme*st;
+	/* alte Steuer normale Rechnung x% esteuer */
+	document.erbrechner.test7.value="Normaler prozentualer Steuerwert: "+esteuer;
+
+	if (esteuer<=nSt)ksteuer=esteuer; else ksteuer=nSt;
+
+document.erbrechner.versorgungsfreibetrag.value=versorgungsfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.erbrechner.zve.value=zwsumme+" "+String.fromCharCode(8364)+" ";
+document.erbrechner.steuersatz.value=(st*100).toFixed(0)+" % ";
+
+/* §22 ErbStG Kleinbetragsgrenze 50 Euro */
+if (ksteuer<50)ksteuer=0;
+nettoerbe=bruttoerbe-ksteuer;
+if (esteuer==0)esteuer=0;
+/*
+document.erbrechner.erbschaftssteuer_r.value=esteuer+" "+String.fromCharCode(8364)+" ";
+*/
+
+if (ksteuer==0)ksteuer=0;
+
+ksteuer=Math.round(ksteuer);
+document.erbrechner.erbschaftssteuer.value=ksteuer+" "+String.fromCharCode(8364)+" ";
+
+
+nettovermoegen=bruttoerbe-ksteuer;
+document.erbrechner.nettovermoegen.value=nettovermoegen+" "+String.fromCharCode(8364)+" ";
+
+}
+/*********************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "erbrechner", calcId: "erbschaftsteuer", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

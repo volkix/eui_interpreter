@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abschreibungsrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Abschreibungsrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="afa_rechner" id="afa_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="anschaffungsmonat">Anschaffungszeitpunkt</label>
+              <div class="fx-control">
+                <select name="anschaffungsmonat" id="anschaffungsmonat" onchange="clear_ergebnis()"><option value="12">Januar</option><option value="11">Februar</option><option value="10">März</option><option value="9">April</option><option value="8" selected>Mai</option><option value="7">Juni</option><option value="6">Juli</option><option value="5">August</option><option value="4">September</option><option value="3">Oktober</option><option value="2">November</option><option value="1">Dezember</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anschaffungsjahr">Anschaffungsjahr</label>
+              <div class="fx-control">
+                <select name="anschaffungsjahr" id="anschaffungsjahr" onchange="clear_ergebnis()"><option value="">2010</option><option value="">2011</option><option value="">2012</option><option value="">2013</option><option value="">2014</option><option value="">2015</option><option value="">2016</option><option value="">2017</option><option value="">2018</option><option value="">2019</option><option value="">2020</option><option value="">2021</option><option value="" selected>2022</option><option value="">2023</option><option value="">2024</option><option value="">2025</option><option value="">2026</option><option value="">2027</option><option value="">2028</option><option value="">2029</option><option value="">2030</option><option value="">2031</option><option value="">2032</option><option value="">2033</option><option value="">2034</option><option value="">2035</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="bn">Anschaffungskosten</label>
+              <div class="fx-control">
+                <select name="bn" id="bn" onchange="clear_ergebnis()"><option value="Brutto">Brutto</option><option value="Netto">Netto</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="akosten">Akosten</label>
+              <div class="fx-control">
+                <input type="text" name="akosten" id="akosten" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="dauer">Nutzungsdauer</label>
+              <div class="fx-control">
+                <select name="dauer" id="dauer" onchange="clear_ergebnis()"><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5" selected>5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option><option value="13">13 Jahre</option><option value="14">14 Jahre</option><option value="15">15 Jahre</option><option value="16">16 Jahre</option><option value="17">17 Jahre</option><option value="18">18 Jahre</option><option value="19">19 Jahre</option><option value="20">20 Jahre</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-table-wrap">
+              <table class="fx-table">
+                <tbody id="afatabelle">
+                  <tr><td>Jahr</td><td>Abschreibung</td><td>Restwert</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var n;
+var i=1;
+var startjahr;
+var jahr;
+var restbuchwert;
+var restbuchwert_text;
+var abschreibung;
+var tabelle="false";
+
+
+/*********************************************************************/
+function clear_ergebnis()
+{
+tabelle="false";
+for (i=1;i<=21;i++)document.getElementById("afatabelle").deleteRow(1);
+}
+/*********************************************************************/
+
+
+/*********************************************************************/
+
+/*********************************************************************/
+
+
+
+
+/************************************************************************/
+
+function appendTR(){
+
+var TR="";
+var TD="";
+
+  TR = document.createElement("tr");
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = jahr;
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = abschreibung.toFixed(2).replace(".",",")+" "+String.fromCharCode(8364);
+  TR.appendChild(TD);
+  TD = document.createElement("td");
+  // HTML einfügen
+  TD.innerHTML = restbuchwert.toFixed(2).replace(".",",")+" "+String.fromCharCode(8364);
+
+  // Neue Tabellenzelle an Zeile "anhängen"
+  TR.appendChild(TD);
+  // Neue Zeile in Tabelle "einhängen"
+  document.getElementById("afatabelle").appendChild(TR);
+
+}
+
+/*********************************************************************/
+function rechner()
+{
+
+n=auslesen(document.afa_rechner.dauer.value);
+c=auslesen(document.afa_rechner.akosten.value);document.afa_rechner.akosten.value=c;
+if (document.afa_rechner.bn.selectedIndex==0)c=c-c/(1+1/0.19);
+
+ajahr=2010+document.afa_rechner.anschaffungsjahr.selectedIndex;
+amonat=document.afa_rechner.anschaffungsmonat.value;
+abschreibung0=Math.round(100*c/n)/100;
+
+abschreibung1=abschreibung0;
+abschreibung_m=abschreibung0/12;
+
+restbuchwert=c;
+if (amonat<12)n=n+1;
+
+var i=0;
+
+
+do
+{
+	i=i+1;
+	abschreibung=abschreibung0;
+	if (i==1)abschreibung=abschreibung_m*amonat;
+	if (amonat<12 && i==n)abschreibung=abschreibung0-abschreibung_m*amonat;
+	restbuchwert=restbuchwert-abschreibung;
+	jahr=ajahr+i-1;
+	if (tabelle=="false")appendTR();
+}
+while (i<=n-2)
+
+jahr=jahr+1;
+abschreibung=restbuchwert;restbuchwert=0;
+if (tabelle=="false")appendTR();
+
+
+
+
+tabelle="true";
+
+}
+/*********************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "afa_rechner", calcId: "afa-rechner", primaryFn: "rechner" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundsicherung, Leistung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Grundsicherung, Leistung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="grusi" id="grusi" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+<div id="voreinstellung" class="fx-cond-group">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="riesterrente" id="riesterrente" value="" checked onclick="voreinstellung()">
+                <span>Weitere Einkünfte hinzufügen! Privatrenten (Riester)</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="riesterrente" id="riesterrente_2" value="" onclick="voreinstellung()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="erwerbseinkommen" id="erwerbseinkommen" value="" checked onclick="voreinstellung()">
+                <span>ja Erwerbseinkommen</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="erwerbseinkommen" id="erwerbseinkommen_2" value="" onclick="voreinstellung()">
+                <span>nein</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="sonstige_einkommen" id="sonstige_einkommen" value="" checked onclick="voreinstellung()">
+                <span>ja Sonstige Einkünfte</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="radio" name="sonstige_einkommen" id="sonstige_einkommen_2" value="" onclick="voreinstellung()">
+                <span>nein</span>
+              </label>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="partner">Bedarfsgemeinschaft</label>
+              <div class="fx-control">
+                <select name="partner" id="partner" onchange="clear_ergebnis()"><option value="ohne Partner">ohne Partner</option><option value="mit Partner">mit Partner</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="ukosten">Unterkunftskosten</label>
+              <div class="fx-control">
+                <input type="text" name="ukosten" id="ukosten" value="600" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="600" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="ww" id="ww" value="" checked onclick="clear_ergebnis()">
+                <span>Unterkunftskosten mit Warmwasser</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="vkosten">Versicherungsbeiträge</label>
+              <div class="fx-control">
+                <input type="text" name="vkosten" id="vkosten" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="behinderung_selbst" id="behinderung_selbst" value="" onclick="clear_ergebnis()">
+                <span>Antragsteller Behinderung</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="rentenjahre_selbst" id="rentenjahre_selbst" value="" onclick="clear_ergebnis()">
+                <span>Mindestens 33 Rentenbeitragsjahre</span>
+              </label>
+            </div>
+<div id="brente1_anzeigen" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="33s">Gesetzliche Bruttorente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="brente1" id="33s" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="nrente1">Gesetzliche Nettorente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="nrente1" id="nrente1" value="450" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="450" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="riester1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="riester1">Privatrente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="riester1" id="riester1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="erwerbseinkommen1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="erwerbseinkommen1">Erwerbseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="erwerbseinkommen1" id="erwerbseinkommen1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="sonstige1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="sonstige1">Sonstige Einkünfte</label>
+              <div class="fx-control">
+                <input type="text" name="sonstige1" id="sonstige1" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="partner" class="fx-cond-group" style="display:none">
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="behinderung_partner" id="behinderung_partner" value="" onclick="clear_ergebnis()">
+                <span>Partner Behinderung</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="rentenjahre_partner" id="rentenjahre_partner" value="" onclick="clear_ergebnis()">
+                <span>Mindestens 33 Rentenbeitragsjahre</span>
+              </label>
+            </div>
+<div id="brente2_anzeigen" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="33p">Gesetzliche Bruttorente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="brente2" id="33p" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+            <div class="fx-field">
+              <label class="fx-label" for="nrente2">Gesetzliche Nettorente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="nrente2" id="nrente2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="riester2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="riester2">Privatrente(n)</label>
+              <div class="fx-control">
+                <input type="text" name="riester2" id="riester2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="erwerbseinkommen2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="erwerbseinkommen2">Erwerbseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="erwerbseinkommen2" id="erwerbseinkommen2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+<div id="sonstige2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="sonstige2">Sonstige Einkünfte</label>
+              <div class="fx-control">
+                <input type="text" name="sonstige2" id="sonstige2" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+</div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="leistung">Grundsicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="leistung" id="leistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamtnetto">Nettoeinkommen mit Grundsicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamtnetto" id="gesamtnetto" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="regelbedarf">Regelbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="regelbedarf" id="regelbedarf" value="" readonly>
+                
+              </div>
+            </div>
+<div id="am" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="mehrbedarf">+ Mehrbedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="mehrbedarf" id="mehrbedarf" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="unterkunft">+ Kosten für Unterkunft</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="unterkunft" id="unterkunft" value="" readonly>
+                
+              </div>
+            </div>
+<div id="aw" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="warmwasser">+ Warmwasser</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="warmwasser" id="warmwasser" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="versicherungen">+ Versicherungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="versicherungen" id="versicherungen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="bedarfssumme">= Bedarf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="bedarfssumme" id="bedarfssumme" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="einkommen">Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="einkommen" id="einkommen" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rentenfreibetrag">- Rentenfreibeträge</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rentenfreibetrag" id="rentenfreibetrag" value="" readonly>
+                
+              </div>
+            </div>
+<div id="ae" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag_erwerbseinkommen">- Nicht anzurechnendes Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag_erwerbseinkommen" id="freibetrag_erwerbseinkommen" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anrechenbares_einkommen">= anrechenbares Einkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anrechenbares_einkommen" id="anrechenbares_einkommen" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Regelleistungen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Regelleistung für einen Alleinstehenden</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Regelleistung für Ehepaare oder zusammenlebende Paare</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Der Freibetrag ist begrenzt auf</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Auch hier gilt eine Begrenzung von</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+
+var detailflag="false";
+var regelsatz1;
+
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function voreinstellung()
+{
+clear_ergebnis();
+
+if (document.grusi.riesterrente[1].checked==true)
+{
+document.getElementById("riester1").style.display="";
+document.getElementById("riester2").style.display="";
+}
+else 
+{
+document.getElementById("riester1").style.display="none";
+document.getElementById("riester2").style.display="none";
+
+document.grusi.riester1.value="";
+document.grusi.riester2.value="";
+}
+
+
+if (document.grusi.erwerbseinkommen[1].checked==true)
+{
+document.getElementById("erwerbseinkommen1").style.display="";
+document.getElementById("erwerbseinkommen2").style.display="";
+}
+else
+{
+document.getElementById("erwerbseinkommen1").style.display="none";
+document.getElementById("erwerbseinkommen2").style.display="none";
+document.grusi.erwerbseinkommen1.value="";
+document.grusi.erwerbseinkommen2.value="";
+}
+
+
+if (document.grusi.sonstige_einkommen[1].checked==true)
+{
+document.getElementById("sonstige1").style.display="";
+document.getElementById("sonstige2").style.display="";
+}
+else 
+{
+document.getElementById("sonstige1").style.display="none";
+document.getElementById("sonstige2").style.display="none";
+document.grusi.sonstige1.value="";
+document.grusi.sonstige2.value="";
+}
+
+}
+
+/*****************************************************************************/
+
+
+/*****************************************************************************/
+function freibetrag(x)
+{
+
+y=0;
+if (x<=100)y=x;
+if (x>100)y=100+(x-100)*0.3;
+if (y>regelsatz1/2)y=regelsatz1/2;
+return y;
+
+
+}
+/*****************************************************************************/
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+if (document.grusi.rentenjahre_selbst.checked==true)document.getElementById("brente1_anzeigen").style.display="block";else document.getElementById("brente1_anzeigen").style.display="none";
+if (document.grusi.rentenjahre_partner.checked==true)document.getElementById("brente2_anzeigen").style.display="block";else document.getElementById("brente2_anzeigen").style.display="none";
+
+if ((document.grusi.behinderung_selbst.checked==true)||(document.grusi.behinderung_partner.checked==true))document.getElementById("am").style.display="block";else document.getElementById("am").style.display="none";
+if (document.grusi.ww.checked==true)document.getElementById("aw").style.display="none";else document.getElementById("aw").style.display="block";
+if (document.grusi.erwerbseinkommen[1].checked==true)document.getElementById("ae").style.display="block";else document.getElementById("ae").style.display="none";
+
+if (document.grusi.partner.selectedIndex==0)document.getElementById("partner").style.display="none";else document.getElementById("partner").style.display="";
+
+safeFormElem(document.grusi, 25).value="";
+safeFormElem(document.grusi, 26).value="";
+for (i=28;i<=37;i++)safeFormElem(document.grusi, i).value="";
+}
+/*****************************************************************************/
+
+
+
+/*****************************************************************************/
+function berechne()
+{
+
+rentenfreibetrag=0;
+
+unterkunft=auslesen(document.grusi.ukosten.value);document.grusi.ukosten.value=unterkunft;
+brente1=auslesen(document.grusi.brente1.value);document.grusi.brente1.value=brente1;
+if (brente1<=0)document.grusi.brente1.value="";
+brente2=auslesen(document.grusi.brente2.value);document.grusi.brente2.value=brente2;
+if (brente2<=0)document.grusi.brente2.value="";
+nrente1=auslesen(document.grusi.nrente1.value);document.grusi.nrente1.value=nrente1;
+nrente2=auslesen(document.grusi.nrente2.value);document.grusi.nrente2.value=nrente2;
+riester1=auslesen(document.grusi.riester1.value);document.grusi.riester1.value=riester1;
+riester2=auslesen(document.grusi.riester2.value);document.grusi.riester2.value=riester2;
+erwerbseinkommen1=auslesen(document.grusi.erwerbseinkommen1.value);document.grusi.erwerbseinkommen1.value=erwerbseinkommen1;
+erwerbseinkommen2=auslesen(document.grusi.erwerbseinkommen2.value);document.grusi.erwerbseinkommen2.value=erwerbseinkommen2;
+sonstige1=auslesen(document.grusi.sonstige1.value);document.grusi.sonstige1.value=sonstige1;
+sonstige2=auslesen(document.grusi.sonstige2.value);document.grusi.sonstige2.value=sonstige2;
+versicherungen=auslesen(document.grusi.vkosten.value);document.grusi.vkosten.value=versicherungen;
+
+
+if ((brente1<nrente1)&&(document.grusi.rentenjahre_selbst.checked==true))
+{
+alert("Die eigene Bruttorente kann nicht kleiner als Nettorente sein!")
+document.grusi.brente1.focus();
+return;
+}
+
+if ((brente2<nrente2)&&(document.grusi.rentenjahre_partner.checked==true))
+{
+alert("Die Bruttorente des Partners kann nicht kleiner als seine Nettorente sein!")
+document.grusi.brente2.focus();
+return;
+}
+
+
+if (document.grusi.partner.selectedIndex==0)
+{
+regelsatz=regelsatz1;regelbedarf=regelsatz;}
+else 
+{
+regelsatz=regelsatz2;regelbedarf=2*regelsatz;
+}
+
+
+/*Mehrbedarf bei Behinderung*/
+if (document.grusi.behinderung_selbst.checked==true)mehrbedarf_selbst=Math.ceil(regelsatz*0.17);else mehrbedarf_selbst=0;
+if (document.grusi.behinderung_partner.checked==true)mehrbedarf_partner=Math.ceil(regelsatz*0.17);else mehrbedarf_partner=0;
+mehrbedarf=mehrbedarf_selbst+mehrbedarf_partner;
+
+
+/*Rentenfreibetrag*/
+if (document.grusi.rentenjahre_selbst.checked==true)rentenfreibetrag_selbst=freibetrag(brente1);else rentenfreibetrag_selbst=0;
+if (document.grusi.rentenjahre_partner.checked==true)rentenfreibetrag_partner=freibetrag(brente2);else rentenfreibetrag_partner=0;
+if (document.grusi.partner.selectedIndex==0)rentenfreibetrag_partner=0;
+rentenfreibetrag=rentenfreibetrag_selbst+rentenfreibetrag_partner;
+
+
+/*Unterkunft, Warmwasser*/
+if (document.grusi.ww.checked==true)
+{
+warmwasser=0;
+}
+else
+{
+if (document.grusi.partner.selectedIndex==0)warmwasser=Math.round(regelsatz*0.023);
+if (document.grusi.partner.selectedIndex==1)warmwasser=Math.round(2*regelsatz*0.023);
+}
+document.grusi.warmwasser.value=warmwasser+" "+String.fromCharCode(8364)+" ";;
+
+
+if (document.grusi.partner.selectedIndex==0)riester2=0;
+riester=riester1+riester2;
+
+
+riesterfreibetrag_selbst=freibetrag(riester1);
+riesterfreibetrag_partner=freibetrag(riester2);
+riesterfreibetrag=riesterfreibetrag_selbst+riesterfreibetrag_partner;
+
+
+rentenfreibetrag=Math.round(rentenfreibetrag+riesterfreibetrag);
+
+
+/*Freibetrag Erwerbseinkommen*/
+if (document.grusi.partner.selectedIndex==0)erwerbseinkommen2=0;
+freibetrag_erwerbseinkommen_selbst=erwerbseinkommen1*0.3;
+if(freibetrag_erwerbseinkommen_selbst>regelsatz1/2)freibetrag_erwerbseinkommen_selbst=regelsatz1/2;
+freibetrag_erwerbseinkommen_partner=erwerbseinkommen2*0.3;
+if(freibetrag_erwerbseinkommen_partner>regelsatz1/2)freibetrag_erwerbseinkommen_partner=regelsatz1/2;
+freibetrag_erwerbseinkommen=freibetrag_erwerbseinkommen_selbst+freibetrag_erwerbseinkommen_partner;
+
+
+erwerbseinkommen=erwerbseinkommen1+erwerbseinkommen2;
+
+if (document.grusi.partner.selectedIndex==0)sonstige2=0
+sonstige=sonstige1+sonstige2;
+
+
+if (document.grusi.partner.selectedIndex==0)nrente2=0;
+einkommen=Math.round(nrente1+nrente2+riester+sonstige+erwerbseinkommen);
+
+anrechenbares_einkommen=einkommen-freibetrag_erwerbseinkommen-rentenfreibetrag
+
+leistung=Math.round(regelbedarf+mehrbedarf+warmwasser+unterkunft+versicherungen-anrechenbares_einkommen);
+if (leistung<0)leistung=0;
+
+document.grusi.regelbedarf.value=regelbedarf+" "+String.fromCharCode(8364)+" ";
+document.grusi.mehrbedarf.value=mehrbedarf+" "+String.fromCharCode(8364)+" ";
+document.grusi.unterkunft.value=unterkunft+" "+String.fromCharCode(8364)+" ";
+document.grusi.versicherungen.value=versicherungen+" "+String.fromCharCode(8364)+" ";
+document.grusi.bedarfssumme.value=(regelbedarf+mehrbedarf+unterkunft+warmwasser+versicherungen)+" "+String.fromCharCode(8364)+" ";
+document.grusi.einkommen.value=einkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.anrechenbares_einkommen.value=anrechenbares_einkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.rentenfreibetrag.value=rentenfreibetrag+" "+String.fromCharCode(8364)+" ";
+document.grusi.freibetrag_erwerbseinkommen.value=freibetrag_erwerbseinkommen+" "+String.fromCharCode(8364)+" ";
+document.grusi.leistung.value=leistung+" "+String.fromCharCode(8364)+" ";
+document.grusi.gesamtnetto.value=(leistung+einkommen)+" "+String.fromCharCode(8364)+" ";
+
+
+document.grusi.dat0.value=aktuelles_jahr;
+document.grusi.dat1.value=regelsatz1+" "+String.fromCharCode(8364);
+document.grusi.dat2.value=2*regelsatz2+" "+String.fromCharCode(8364);
+document.grusi.dat3.value=(regelsatz1/2).toFixed(0)+" "+String.fromCharCode(8364)+".";
+document.grusi.dat4.value=(regelsatz1/2).toFixed(0)+" "+String.fromCharCode(8364)+".";
+
+
+/* Punkt in Komma wandeln */
+for (i=0;i<=16;i++)safeFormElem(document.grusi, i).value=safeFormElem(document.grusi, i).value.replace(".",",");
+}
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.grusi.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.grusi.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "grusi", calcId: "grundsicherung", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

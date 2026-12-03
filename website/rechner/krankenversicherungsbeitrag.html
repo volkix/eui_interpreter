@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selbstständige, Beitrag freiwillig krankenversichert – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Selbstständige, Beitrag freiwillig krankenversichert</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="kvrechner" id="kvrechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen">Monatseinkommen ... mit Kapitalerträgen und Mieteinnahmen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen" id="einkommen" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zusatzbeitrag">KV-Zusatzbeitrag</label>
+              <div class="fx-control">
+                <input type="text" name="zusatzbeitrag" id="zusatzbeitrag" value="2,5" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anzahl_kinder">Kinder</label>
+              <div class="fx-control">
+                <select name="anzahl_kinder" id="anzahl_kinder" onchange="clear_ausgabe()"><option value="0">nein</option><option value="1">ja</option><optgroup label="Kinder unter 25 Jahre"><option value="1">1 Kind</option><option value="2">2 Kinder</option><option value="3">3 Kinder</option><option value="4">4 Kinder</option><option value="5">5 oder mehr Kinder</option></optgroup></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="krankengeld" id="krankengeld" value="" onclick="clear_ausgabe()">
+                <span>Krankengeld</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="krankenversicherung">Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="krankenversicherung" id="krankenversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="z_krankenversicherung">Zusatzbeitrag zur KV</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="z_krankenversicherung" id="z_krankenversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pflegeversicherung">Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pflegeversicherung" id="pflegeversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe">Gesamtbeitrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe" id="summe" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rahmendaten Beitragsbemessungsgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Fiktives monatliches Mindesteinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+// 
+
+
+
+/*---------------------------------------------------------------*/
+
+
+
+/*---------------------------------------------------------------*/
+function clear_ausgabe()
+{
+for (i=6;i<=9;i++)safeFormElem(document.kvrechner, i).value="";
+}
+
+
+
+/*---------------------------------------------------------------*/
+function berechne()
+{
+var fiktives_mindesteinkommen=1248.33;
+
+brutto=Math.round(auslesen(document.kvrechner.einkommen.value));document.kvrechner.einkommen.value=brutto;
+if (brutto>kv_grenzwert/12)brutto=kv_grenzwert/12;
+if (brutto<fiktives_mindesteinkommen)brutto=fiktives_mindesteinkommen;
+
+
+
+kvz=auslesen(document.kvrechner.zusatzbeitrag.value);document.kvrechner.zusatzbeitrag.value=kvz.toFixed(2);
+
+if (document.kvrechner.krankengeld.checked==true)kvsatz=0.146; else kvsatz=0.14;
+kv=brutto*kvsatz;
+document.kvrechner.krankenversicherung.value=kv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+zusatzbeitrag=brutto*kvz/100;
+document.kvrechner.z_krankenversicherung.value=zusatzbeitrag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+if (document.kvrechner.anzahl_kinder.value==0)pvsatz=4.2;
+if (document.kvrechner.anzahl_kinder.value==1)pvsatz=3.6;
+if (document.kvrechner.anzahl_kinder.value==2)pvsatz=3.35;
+if (document.kvrechner.anzahl_kinder.value==3)pvsatz=3.1;
+if (document.kvrechner.anzahl_kinder.value==4)pvsatz=2.85;
+if (document.kvrechner.anzahl_kinder.value>=5)pvsatz=2.6;
+
+
+pv=brutto*pvsatz/100;
+document.kvrechner.pflegeversicherung.value=pv.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=kv+zusatzbeitrag+pv;
+document.kvrechner.summe.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+document.kvrechner.dat1.value=kv_grenzwert+" "+String.fromCharCode(8364);
+document.kvrechner.dat2.value=fiktives_mindesteinkommen+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.kvrechner, 1).value=safeFormElem(document.kvrechner, 1).value.replace(".",",");
+for (i=5;i<=12;i++)safeFormElem(document.kvrechner, i).value=safeFormElem(document.kvrechner, i).value.replace(".",",");
+
+
+}
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "kvrechner", calcId: "krankenversicherungsbeitrag", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

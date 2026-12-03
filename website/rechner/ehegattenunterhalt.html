@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ehegattenunterhalt – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Ehegattenunterhalt</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="u_rechner" id="u_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto_u">Unterhaltspflichtiger , Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="netto_u" id="netto_u" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="aufwendung_u">Anrechenbare Aufwendungen</label>
+              <div class="fx-control">
+                <input type="text" name="aufwendung_u" id="aufwendung_u" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto_e">Unterhaltsempfänger , Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="netto_e" id="netto_e" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="aufwendung_e">Anrechenbare Aufwendungen</label>
+              <div class="fx-control">
+                <input type="text" name="aufwendung_e" id="aufwendung_e" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto_u_anrechenbar">Netto Unterhaltspflichtiger (anrechenbar)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto_u_anrechenbar" id="netto_u_anrechenbar" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto_am">Netto Unterhaltsempfänger (anrechenbar)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto_am" id="netto_am" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="unterhalt">Unterhaltsleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="unterhalt" id="unterhalt" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nettoverbleib_u">Netto Unterhaltspflichtiger</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nettoverbleib_u" id="nettoverbleib_u" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="nettoverbleib_e">Netto Unterhaltsempfänger</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="nettoverbleib_e" id="nettoverbleib_e" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Eigenbedarf des erwerbstätigen Unterhaltpflichtigen (Existenzminimum)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Eigenbedarf des nicht erwerbstätigen Unterhaltpflichtigen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var faktor=new Array(0,1,1.05,1.1,1.15,1.2,1.28,1.36,1.44,1.52,1.6,1.68,1.76,1.84,1.92,2.0);
+var grundbedarf=new Array(0,698,653,558,486);
+
+var netto;
+var detailflag="false";
+
+
+/****************************************************************/
+function clear_ausgabe()
+{
+for (i=5;i<=9;i++)safeFormElem(document.u_rechner, i).value="";
+
+}
+
+/****************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.u_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.u_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/****************************************************************/
+
+/****************************************************************/
+
+
+
+/****************************************************************/
+function berechne()
+{
+
+clear_ausgabe();
+
+
+netto_u=auslesen(document.u_rechner.netto_u.value);document.u_rechner.netto_u.value=netto_u.toFixed(0);
+netto_e=auslesen(document.u_rechner.netto_e.value);document.u_rechner.netto_e.value=netto_e.toFixed(0);
+
+if (netto_e>netto_u)
+{
+alert("Mit dem Bruttoeinkommen wären Sie unterhaltspflichtige! Korrigieren Sie die Eingabe oder tragen Sie sich als Unterhaltspflichtiger ein. ")
+document.u_rechner.netto_e.focus();
+return
+}
+
+
+aufwendung_u=auslesen(document.u_rechner.aufwendung_u.value);document.u_rechner.aufwendung_u.value=aufwendung_u.toFixed(0);
+//netto_u=auslesen(document.u_rechner.netto_u.value);document.u_rechner.netto_u.value=netto_u.toFixed(0);
+aufwand1=netto_u*0.05;
+eigenbedarf_u=1600;
+
+if (aufwand1<50)aufwand1=50;
+if (aufwand1>150)aufwand1=150;
+netto_u_anrechenbar=netto_u-aufwand1-aufwendung_u;
+if (netto_u_anrechenbar<0)netto_u_anrechenbar=0;
+document.u_rechner.netto_u_anrechenbar.value=netto_u_anrechenbar.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+aufwendung_e=auslesen(document.u_rechner.aufwendung_e.value);document.u_rechner.aufwendung_e.value=aufwendung_e.toFixed(0);
+//netto_e=auslesen(document.u_rechner.netto_e.value);document.u_rechner.netto_e.value=netto_e.toFixed(0);
+aufwand2=netto_e*0.05;
+netto_e=netto_e-aufwand2-aufwendung_e;
+if (netto_e<0)netto_e=0;
+document.u_rechner.netto_am.value=netto_e.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+
+
+unterhalt=0.45*(netto_u_anrechenbar-netto_e);
+if (unterhalt<0)unterhalt=0;
+
+
+x=netto_u_anrechenbar-1600;
+if (unterhalt>x)unterhalt=x
+if (unterhalt<=0)unterhalt=0;
+
+
+document.u_rechner.unterhalt.value=unterhalt.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nettoverbleib_u=netto_u_anrechenbar-unterhalt;
+document.u_rechner.nettoverbleib_u.value=nettoverbleib_u.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+nettoverbleib_e=netto_e+unterhalt;
+document.u_rechner.nettoverbleib_e.value=nettoverbleib_e.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+}
+/****************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "u_rechner", calcId: "ehegattenunterhalt", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

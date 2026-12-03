@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zumutbare Belastung – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Zumutbare Belastung</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="zb_rechner" id="zb_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="brutto">Gesamtbetrag der Einkünfte</label>
+              <div class="fx-control">
+                <input type="text" name="brutto" id="brutto" value="24000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="24000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kinder">Familienstatus</label>
+              <div class="fx-control">
+                <select name="kinder" id="kinder" onchange="clear_ergebnis()"><option value="ledig, keine Kinder">ledig, keine Kinder</option><option value="verheiratet, keine Kinder">verheiratet, keine Kinder</option><option value="1 - 2 Kinder">1 - 2 Kinder</option><option value="3 oder mehr Kinder">3 oder mehr Kinder</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="z_belastung">Zumutbare Belastung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="z_belastung" id="z_belastung" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+/******************************************************************/
+
+/******************************************************************/
+
+
+
+/******************************************************************/
+function clear_ergebnis()
+{
+safeFormElem(document.zb_rechner, 3).value="";
+}
+/******************************************************************/
+
+/******************************************************************/
+function berechne()
+{
+var brutto=auslesen(document.zb_rechner.brutto.value);
+document.zb_rechner.brutto.value=brutto;
+
+
+
+
+if (document.zb_rechner.kinder.selectedIndex==0)
+	{
+	if (brutto<=15340)zb=brutto*0.05;
+	if (brutto>15340)zb=15340*0.05+(brutto-15340)*0.06;
+	if (brutto>51130)zb=15340*0.05+(51130-15340)*0.06+(brutto-51130)*0.07;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==1)
+	{
+	if (brutto<=15340)zb=brutto*0.04;
+	if (brutto>15340)zb=15340*0.04+(brutto-15340)*0.05;
+	if (brutto>51130)zb=15340*0.04+(51130-15340)*0.05+(brutto-51130)*0.06;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==2)
+	{
+	if (brutto<=15340)zb=brutto*0.02;
+	if (brutto>15340)zb=15340*0.02+(brutto-15340)*0.03;
+	if (brutto>51130)zb=15340*0.02+(51130-15340)*0.03+(brutto-51130)*0.04;
+	}
+
+if (document.zb_rechner.kinder.selectedIndex==3)
+	{
+	if (brutto<=15340)zb=brutto*0.01;
+	if (brutto>15340)zb=15340*0.01+(brutto-15340)*0.01;
+	if (brutto>51130)zb=15340*0.01+(51130-15340)*0.01+(brutto-51130)*0.02;
+	}
+
+
+
+
+document.zb_rechner.z_belastung.value=zb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.zb_rechner, 3).value=safeFormElem(document.zb_rechner, 3).value.replace(".",",");
+
+}
+/******************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "zb_rechner", calcId: "zumutbare_belastung", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

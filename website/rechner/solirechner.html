@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soli-Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Soli-Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="st_rechner" id="st_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="steuerjahr">Steuerjahr</label>
+              <div class="fx-control">
+                <select name="steuerjahr" id="steuerjahr" onclick="clear_ausgabe()"><option value="2025">2025</option><option value="2026">2026</option><option value="2027" selected>2027</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="einkommen">Zu versteuerndes Jahreseinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="einkommen" id="einkommen" value="100000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="100000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="splitting">Steuerveranlagung</label>
+              <div class="fx-control">
+                <select name="splitting" id="splitting" onclick="clear_ausgabe()"><option value="1">Grundtarif</option><option value="2">Splittingtarif</option></select>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="est">Einkommensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="est" id="est" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli">Solidaritätszuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli" id="soli" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="berechnungsjahr">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="berechnungsjahr" id="berechnungsjahr" value="jahr" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Grundfreibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Freibetrag Soli</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var steuer=0;
+var zve=0;
+var split=1;
+
+
+/************************************************************************/
+function clear_ausgabe()
+{
+for (i=4;i<=8;i++)safeFormElem(document.st_rechner, i).value="";
+}
+/************************************************************************/
+
+
+/************************************************************************/
+
+/************************************************************************/
+
+
+function steuer_2025()
+
+{
+grundfreibetrag=12096;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17444){y = (x - grundfreibetrag) / 10000;
+steuer = (932.30*y+1400)*y;}
+
+else if (x < 68481){z = (x - 17443) / 10000;
+steuer=(176.64*z+2397)*z+1015.13;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 10911.92;
+
+else steuer = x * 0.45 - 19246.67;
+return Math.floor(steuer)
+}
+
+
+function steuer_2026()
+
+{
+grundfreibetrag=12348;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (914.51*y+1400)*y;}
+
+else if (x < 69879){z = (x - 17799) / 10000;
+steuer=(173.10*z+2397)*z+1034.87;}
+
+else if (x <  277826)
+steuer = x * 0.42 - 11135.63;
+
+else steuer = x * 0.45 - 19970.38;
+return Math.floor(steuer)
+}
+
+
+function steuer_2027()
+
+{
+grundfreibetrag=12564;
+x=Math.floor(zve);
+
+if (x < grundfreibetrag+1)steuer = 0;
+
+else if (x < 17799){y = (x - grundfreibetrag) / 10000;
+steuer = (952.24*y+1400)*y;}
+
+else if (x < 70600){z = (x - 17799) / 10000;
+steuer=(170.74*z+2397)*z+993.86;}
+
+else if (x < 249999)
+steuer = x * 0.42 - 11241.33;
+
+else if (x < 279999)
+steuer = x * 0.45 - 18741.70;
+
+else steuer = x * 0.47 - 24341.68;
+
+return Math.floor(steuer)
+}
+
+
+
+
+
+/************************************************************************/
+
+
+/************************************************************************/
+function berechne()
+{
+
+jahr=eval(document.st_rechner.steuerjahr.value);
+e=auslesen(document.st_rechner.einkommen.value);document.st_rechner.einkommen.value=e;
+
+split=eval(document.st_rechner.splitting.value);
+
+zve=e/split;
+if (jahr==2025)steuer=steuer_2025();
+if (jahr==2026)steuer=steuer_2026();
+if (jahr==2027)steuer=steuer_2027();
+
+steuer=split*(steuer);
+document.st_rechner.est.value=steuer.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (jahr==2025)
+{
+freigrenze=19950;
+minfaktor=0.119;
+}
+
+if (jahr>=2026)
+{
+freigrenze=20350;
+minfaktor=0.119;
+}
+
+
+
+SOLZFREI = freigrenze * split;
+
+if (steuer> SOLZFREI)
+	{
+	SOLZJ =(steuer * 0.055);
+	SOLZMIN = (steuer - SOLZFREI) *minfaktor;
+		
+	if (SOLZMIN < SOLZJ) SOLZJ = SOLZMIN;
+}
+else
+SOLZJ=0;
+soli=SOLZJ;
+soli2=soli;
+
+document.st_rechner.soli.value=soli.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.st_rechner.dat1.value=grundfreibetrag+" "+String.fromCharCode(8364);
+document.st_rechner.dat2.value=SOLZFREI+" "+String.fromCharCode(8364);
+
+
+
+document.st_rechner.berechnungsjahr.value=jahr;
+
+/* Punkt in Komma wandeln */
+for (i=4;i<=6;i++)safeFormElem(document.st_rechner, i).value=safeFormElem(document.st_rechner, i).value.replace(".",",");
+}
+
+// //
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "st_rechner", calcId: "solirechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

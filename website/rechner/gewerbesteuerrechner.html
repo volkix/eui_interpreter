@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gewerbesteuer, Steuer für Unternehmen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Steuern &amp; Abgaben</span>
+        <h1 class="fx-title">Gewerbesteuer, Steuer für Unternehmen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="gwst_rechner" id="gwst_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="rechtsform">Rechtsform</label>
+              <div class="fx-control">
+                <select name="rechtsform" id="rechtsform" onchange="clear_ergebnis()"><option value="Einzelunternehmen">Einzelunternehmen</option><option value="Personengesellschaft">Personengesellschaft</option><option value="Kapitalgesellschaft">Kapitalgesellschaft</option><option value="Rechtsfähiger Verein">Rechtsfähiger Verein</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="gewerbeertrag">Gewerbeertrag</label>
+              <div class="fx-control">
+                <input type="text" name="gewerbeertrag" id="gewerbeertrag" value="70000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="70000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hinzubetrag">Hinzurechnungsbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="hinzubetrag" id="hinzubetrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kuerzungsbetrag">Kürzungsbetrag</label>
+              <div class="fx-control">
+                <input type="text" name="kuerzungsbetrag" id="kuerzungsbetrag" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="hebesatz">Hebesatz</label>
+              <div class="fx-control">
+                <input type="text" name="hebesatz" id="hebesatz" value="320" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="320" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gwst">Gewerbesteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gwst" id="gwst" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gewerbeertrag2">Gewerbeertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gewerbeertrag2" id="gewerbeertrag2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="hinzubetrag2">+ Hinzurechnungsbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="hinzubetrag2" id="hinzubetrag2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kuerzungsbetrag2">- Kürzungsbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kuerzungsbetrag2" id="kuerzungsbetrag2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="freibetrag">- Freibetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="freibetrag" id="freibetrag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="vgw">= Verbleibender Gewerbeertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="vgw" id="vgw" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="agw">Abgerundeter Gewerbeertrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="agw" id="agw" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gstm">&amp;#215; Gewerbesteuer-Messzahl</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gstm" id="gstm" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="stmb">= Steuermessbetrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="stmb" id="stmb" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="hebesatz2">&amp;#215; Hebesatz</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="hebesatz2" id="hebesatz2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gwst2">= Gewerbesteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gwst2" id="gwst2" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var kapital=1;
+var personen=0;
+var GewE=0;
+var GewSt=0;
+var zve=0;
+var steuer=0;
+var split=1;
+var detailflag="false";
+
+/********************************************************************************/
+
+/********************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.gwst_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.gwst_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+function clear_ergebnis()
+{
+document.gwst_rechner.elements[6].value="";
+for (i=8;i<=17;i++)document.gwst_rechner.elements[i].value="";
+
+if (document.gwst_rechner.rechtsform.selectedIndex>1)document.getElementById("einkommensteuerdetail").style.display="none";else document.getElementById("einkommensteuerdetail").style.display="";
+
+
+}
+/********************************************************************************/
+
+
+/********************************************************************************/
+function berechne()
+{
+MZ=0.035;
+gwe=auslesen(document.gwst_rechner.gewerbeertrag.value);
+document.gwst_rechner.gewerbeertrag.value=gwe;
+document.gwst_rechner.gewerbeertrag2.value=gwe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+hzb=auslesen(document.gwst_rechner.hinzubetrag.value);
+document.gwst_rechner.hinzubetrag.value=hzb;
+document.gwst_rechner.hinzubetrag2.value=hzb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kzb=auslesen(document.gwst_rechner.kuerzungsbetrag.value);
+if (kzb>(gwe+hzb))
+{
+alert("Der Kürzungsbetrag ist zu hoch!");
+gwst_rechner.kuerzungsbetrag.focus();
+return;
+}
+document.gwst_rechner.kuerzungsbetrag.value=kzb;
+document.gwst_rechner.kuerzungsbetrag2.value=kzb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+if (document.gwst_rechner.rechtsform.selectedIndex==0)FB=24500;
+if (document.gwst_rechner.rechtsform.selectedIndex==1)FB=24500;
+if (document.gwst_rechner.rechtsform.selectedIndex==2)FB=0;
+if (document.gwst_rechner.rechtsform.selectedIndex==3)FB=5000;
+document.gwst_rechner.freibetrag.value=FB.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+hs=auslesen(document.gwst_rechner.hebesatz.value);
+document.gwst_rechner.hebesatz.value=hs;
+document.gwst_rechner.hebesatz2.value=hs+" % ";
+vgw=gwe+hzb-kzb-FB;if (vgw<0)vgw=0;
+document.gwst_rechner.vgw.value=vgw.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+/* auf volle 100 Euro abrunden */
+agw=100*Math.floor(vgw/100);
+document.gwst_rechner.agw.value=agw.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.gwst_rechner.gstm.value=(MZ*100).toFixed(1)+" % ";
+stmb=Math.floor(agw*MZ);if (stmb<0)stmb=0;
+document.gwst_rechner.stmb.value=stmb.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+gwst=stmb*hs/100;
+document.gwst_rechner.gwst.value=gwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.gwst_rechner.gwst2.value=gwst.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+for (i=6;i<=19;i++)safeFormElem(document.gwst_rechner, i).value=safeFormElem(document.gwst_rechner, i).value.replace(".",",");
+}
+/********************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "gwst_rechner", calcId: "gewerbesteuerrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

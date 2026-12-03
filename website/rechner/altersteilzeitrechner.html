@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Altersteilzeit, Nettogehalt berechnen – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Altersteilzeit, Nettogehalt berechnen</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="atz_rechner" id="atz_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="lohn">Bruttomonatsgehalt (Vollzeit)</label>
+              <div class="fx-control">
+                <input type="text" name="lohn" id="lohn" value="3000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="3000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectstkl">Steuerklasse</label>
+              <div class="fx-control">
+                <select name="selectstkl" id="selectstkl" onclick="clear_ergebnis()"><option value="1" selected>I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="selectKind">Kinder</label>
+              <div class="fx-control">
+                <select name="selectKind" id="selectKind" onclick="clear_ergebnis()"><option value="-1" selected>nein</option><option value="0">ja</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="bundesland">Bundesland</label>
+              <div class="fx-control">
+                <select name="bundesland" id="bundesland" onclick="clear_ergebnis()"><option value="01">Baden-Württemberg</option><option value="02">Bayern</option><option value="03">Berlin-West</option><option value="04">Berlin-Ost</option><option value="05">Brandenburg</option><option value="06">Bremen</option><option value="07">Hamburg</option><option value="08">Hessen</option><option value="09">Mecklenburg-Vorpom.</option><option value="10">Niedersachsen</option><option value="11">Nordrhein-Westfalen</option><option value="12">Rheinland-Pfalz</option><option value="13">Saarland</option><option value="14">Sachsen</option><option value="15">Sachsen-Anhalt</option><option value="16">Schleswig-Holstein</option><option value="17">Thüringen</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kvz">KV-Zusatzbeitragsatz</label>
+              <div class="fx-control">
+                <input type="text" name="kvz" id="kvz" value="2,5" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kist" id="kist" value="" onclick="clear_ergebnis()">
+                <span>Kirchensteuer</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="rv" id="rv" value="" checked onclick="clear_ergebnis()">
+                <span>Rentenversicherungspflicht</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kv" id="kv" value="" checked onclick="clear_ergebnis()">
+                <span>Krankenversicherungspflicht</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="aufstockung_p">Aufstockung durch Arbeitgeber</label>
+              <div class="fx-control">
+                <input type="text" name="aufstockung_p" id="aufstockung_p" value="20" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="20" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gehalt50">Altersteilzeit (brutto)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gehalt50" id="gehalt50" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="netto_tz">Netto</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="netto_tz" id="netto_tz" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="aufstockung_ag">+ Aufstockung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="aufstockung_ag" id="aufstockung_ag" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gehalt_atz">Nettolohn in der Altersteilzeit</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gehalt_atz" id="gehalt_atz" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="lohnst">Lohnsteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="lohnst" id="lohnst" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="soli">Solidaritätszuschlag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="soli" id="soli" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kirchensteuer">Kirchensteuer</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kirchensteuer" id="kirchensteuer" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="krankenversicherung">Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="krankenversicherung" id="krankenversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pflegeversicherung">Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pflegeversicherung" id="pflegeversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rentenversicherung">Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rentenversicherung" id="rentenversicherung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="arbeitslosenversicherung">Arbeitslosenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="arbeitslosenversicherung" id="arbeitslosenversicherung" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat0">Rahmendaten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat0" id="dat0" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Bemessungsgrenze Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var PFZ, PV23;
+var GWV;
+var ZKF;
+var KISTEU;
+var KISTFLAG, RVFLAG, KVFLAG;
+var BULAND;
+var STKL;
+var KV=kv_satz;
+var RV=rv_satz;
+var ALV=av_satz;
+var PV=pv_satz;
+var PV23=0;
+var KVZ=0;
+var SOLZ=0;
+var STEUER=0;
+var ARBGRENZ=rv_grenzwert;
+var KPGRENZ=kv_grenzwert;
+var JBRUTTO=0;
+var pauschal=true;
+var PVS=0;
+
+var detailflag="false";
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=10;i<=13;i++)safeFormElem(document.atz_rechner, i).value="";
+for (i=15;i<=21;i++)safeFormElem(document.atz_rechner, i).value="";
+}
+/***************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.atz_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.atz_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+
+
+/********************************************************************************/
+function berechne()
+{
+
+auf_p=auslesen(document.atz_rechner.aufstockung_p.value);
+if (auf_p<20)auf_p=20;
+if (auf_p>40)auf_p=40;
+document.atz_rechner.aufstockung_p.value=auf_p.toFixed(0);
+
+
+KVZ=auslesen(document.atz_rechner.kvz.value);document.atz_rechner.kvz.value=KVZ.toFixed(2);
+kvz_satz=KVZ;
+
+
+BRUTTO=auslesen(document.atz_rechner.lohn.value);document.atz_rechner.lohn.value=BRUTTO.toFixed(2);
+BRUTTO=BRUTTO/2;
+document.atz_rechner.gehalt50.value=BRUTTO.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+ZKF=(document.atz_rechner.selectKind.value);
+if (ZKF<0)PV23=pvz_satz;else PV23=0;
+if (ZKF<=0)ZKF=0;
+
+
+STKL=document.atz_rechner.selectstkl.selectedIndex + 1;
+
+if ((ZKF==0)&&(STKL==2))
+	{
+	alert("Steuerklassse II nur mit Kinderfreibetrag.\n Auswahl im Feld [Kinder] !");
+	document.atz_rechner.selectKind.focus();
+	return;
+	}
+
+
+
+if (document.atz_rechner.kist.checked==true)KISTFLAG=1;else KISTFLAG=0;
+if (document.atz_rechner.rv.checked==true)RVFLAG=1;else RVFLAG=0;
+if (document.atz_rechner.kv.checked==true)KVFLAG=1;else KVFLAG=0;
+
+
+BULAND=document.atz_rechner.bundesland.selectedIndex + 1;
+switch(BULAND)
+	{
+	case 1:KISTEU=0.08;break; /* Baden-Württemberg */
+	case 2:KISTEU=0.08;break; /* Bayern */
+	case 3:KISTEU=0.09;break; /* Berlin-West */
+	case 4:KISTEU=0.09;break; /* Berlin-Ost */	
+	case 5:KISTEU=0.09;break; /* Brandenburg */
+	case 6:KISTEU=0.09;break; /* Bremen */
+	case 7:KISTEU=0.09;break; /* Hamburg */
+	case 8:KISTEU=0.09;break; /* Hessen */
+	case 9:KISTEU=0.09;break; /* Mecklemburg-Vorp. */
+	case 10:KISTEU=0.09;break; /* Niedersachsen */
+	case 11:KISTEU=0.09;break; /* Nordrhein-Westfalen */
+	case 12:KISTEU=0.09;break; /* Rheinland-Pfalz */
+	case 13:KISTEU=0.09;break; /* Saarland */
+	case 14:KISTEU=0.09;break; /* Sachsen */
+	case 15:KISTEU=0.09;break; /* Sachsen-Anhalt */
+	case 16:KISTEU=0.09;break; /* Schleswig-Holstein */
+	case 17:KISTEU=0.09;break; /* Thüringen */
+}
+
+if (KISTFLAG==false)KISTEU=0;
+
+
+
+/************************1. Berechnung ohne geldwerten Vorteil ********************************/
+JBRUTTO=12*BRUTTO;
+TABELLEFREI=TABELLENFREIBETRAEGE()
+
+
+VORSORGEFREI=JVS(JBRUTTO,KVFLAG,RVFLAG);
+
+
+/* Steuer */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI;
+JAHRESSTEUER()
+STEUER=Math.floor(ST*100/12)/100;
+
+/* Steuer für Soli (mit Kinderfreibetrag) */
+ZVE = JBRUTTO-TABELLEFREI-VORSORGEFREI-KFB;
+JAHRESSTEUER()
+STEUERSOZ=Math.floor(ST*100/12)/100;
+SOLZ=SOLIBERECHNUNG(STEUERSOZ*12)/12;
+
+
+JBRUTTO_KV=JBRUTTO;if (JBRUTTO_KV>KPGRENZ)JBRUTTO_KV=KPGRENZ;
+JBRUTTO_RV=JBRUTTO;if (JBRUTTO_RV>ARBGRENZ)JBRUTTO_RV=ARBGRENZ;
+if (KISTFLAG==1)KIRCHENSTEUER=Math.floor(100*STEUER*KISTEU)/100;else KIRCHENSTEUER=0;
+if (KVFLAG==1)KRANKENVERSICHERUNG=JBRUTTO_KV*(KVZ/2+KV/2)/1200;else KRANKENVERSICHERUNG=0;
+if (RVFLAG==1)RENTENVERSICHERUNG=JBRUTTO_RV*RV/1200/2;else RENTENVERSICHERUNG=0;
+if (RVFLAG==1)ARBEITSLOSENVERSICHERUNG=JBRUTTO_RV*ALV/1200/2;else ARBEITSLOSENVERSICHERUNG=0;
+if (KVFLAG==1)PFLEGEVERSICHERUNG=JBRUTTO_KV*(PV/2+PV23)/1200;else PFLEGEVERSICHERUNG=0;
+NETTO1=BRUTTO-STEUER-SOLZ-KIRCHENSTEUER-KRANKENVERSICHERUNG-RENTENVERSICHERUNG-ARBEITSLOSENVERSICHERUNG-PFLEGEVERSICHERUNG;
+/****************************************************************************************/
+
+
+aufstockung_ag=BRUTTO*auf_p/100;
+
+
+if (aufstockung_ag>ARBGRENZ/12)aufstockung_ag=ARBGRENZ/12;
+
+document.atz_rechner.aufstockung_ag.value=aufstockung_ag.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.netto_tz.value=NETTO1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.gehalt_atz.value=(NETTO1+aufstockung_ag).toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Ausgabe*/
+document.atz_rechner.lohnst.value=STEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.soli.value=SOLZ.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.kirchensteuer.value=KIRCHENSTEUER.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.krankenversicherung.value=KRANKENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.rentenversicherung.value=RENTENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.arbeitslosenversicherung.value=ARBEITSLOSENVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.atz_rechner.pflegeversicherung.value=PFLEGEVERSICHERUNG.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+document.atz_rechner.dat0.value=aktuelles_jahr;
+document.atz_rechner.dat1.value=rv_grenzwert+" "+String.fromCharCode(8364);
+
+/* Punkt in Komma wandeln */
+safeFormElem(document.atz_rechner, 0).value=safeFormElem(document.atz_rechner, 0).value.replace(".",",");
+safeFormElem(document.atz_rechner, 4).value=safeFormElem(document.atz_rechner, 4).value.replace(".",",");
+
+for (i=9;i<=21;i++)safeFormElem(document.atz_rechner, i).value=safeFormElem(document.atz_rechner, i).value.replace(".",",");
+}
+/********************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "atz_rechner", calcId: "altersteilzeitrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

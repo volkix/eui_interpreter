@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pflegegeldrechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Pflegegeldrechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="rechner" id="rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="test">Pflegebedürftigkeit</label>
+              <div class="fx-control">
+                <select name="pflegegrad" id="test" onclick="clear_ergebnis()"><option value="0">Pflegegrad 1</option><option value="1">Pflegegrad 2</option><option value="2" selected>Pflegegrad 3</option><option value="3">Pflegegrad 4</option><option value="4">Pflegegrad 5</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rechnung">Rechnungsbetrag ambulanter Pflegedienst</label>
+              <div class="fx-control">
+                <input type="text" name="rechnung" id="rechnung" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anspruch">Anspruch</label>
+              <div class="fx-control">
+                <input type="text" name="anspruch" id="anspruch" value="" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pflegegeldanspruch">Ihr Pflegegeldanspruch</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pflegegeldanspruch" id="pflegegeldanspruch" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sachleistung">Anspruch teilstationäre Pflege</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sachleistung" id="sachleistung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sachleistung2">Anspruch vollstationäre Pflege</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sachleistung2" id="sachleistung2" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pflegekosten">Ambulanter Pflegedienst</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pflegekosten" id="pflegekosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="verbrauch">Sachleistungsverbrauch des Pflegedienstes</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="verbrauch" id="verbrauch" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="b_pflegegeld">Maximales Pflegegeld bei Eigenleistung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="b_pflegegeld" id="b_pflegegeld" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anteil">Pflegegeldkürzung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anteil" id="anteil" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+
+var pgeld17=new Array(0,347,599,800,990);
+var pgeld22=new Array(131,796,1497,1859,2999);
+var p_teilstat=new Array(0,721,1357,1685,2085);
+var p_vollstat=new Array(0,805,1319,1855,2096);
+
+var grad=1;
+var pflegegeld=0;
+var pflegesachleistung=0;
+var sachleistung=0;
+var glossarflag=false;
+var detailflag="false";
+var anspruch22=0;
+
+/******************************************************************************/
+
+/******************************************************************************/
+
+
+function clear_ergebnis()
+{
+for (i=4;i<=6;i++)safeFormElem(document.rechner, i).value="";
+for (i=8;i<=11;i++)safeFormElem(document.rechner, i).value="";
+
+
+
+
+anspruch22=pgeld22[document.rechner.pflegegrad.selectedIndex];
+document.rechner.anspruch.value="Anspruch max. "+anspruch22.toFixed(0)+" "+String.fromCharCode(8364);
+}
+/******************************************************************************/
+
+
+/******************************************************************************/
+function berechne()
+{
+clear_ergebnis()
+
+grad=document.rechner.pflegegrad.selectedIndex;
+pflegegeld=pgeld17[grad];
+sachleistung=p_teilstat[grad];
+sachleistung2=p_vollstat[grad];
+
+grad=grad+1;
+document.rechner.b_pflegegeld.value=pflegegeld.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.rechner.sachleistung.value=sachleistung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.rechner.sachleistung2.value=sachleistung2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+rechnung=auslesen(document.rechner.rechnung.value);
+if (rechnung<0)rechnung=0; 
+
+
+if (rechnung>anspruch22)
+{
+clear_ergebnis()
+alert("Der Rechnungsbetrag darf "+anspruch22+String.fromCharCode(8364)+" nicht überschreiten!");
+document.rechner.rechnung.focus();
+return;
+}
+
+
+document.rechner.rechnung.value=rechnung.toFixed(2);
+document.rechner.pflegekosten.value=rechnung.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+sachleistung=anspruch22;
+
+verbrauch=1-(sachleistung-rechnung)/sachleistung;
+verbrauch=verbrauch.toFixed(4);
+
+
+
+if (verbrauch>1)verbrauch=1;
+document.rechner.verbrauch.value=(verbrauch*100).toFixed(2)+" %";
+document.rechner.anteil.value=(verbrauch*100).toFixed(2)+" %";
+
+anspruch=pflegegeld*(1-verbrauch);
+if (grad==1)anspruch=0;
+document.rechner.pflegegeldanspruch.value=anspruch.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+safeFormElem(document.rechner, 1).value=safeFormElem(document.rechner, 1).value.replace(".",",");
+for (i=4;i<=11;i++)safeFormElem(document.rechner, i).value=safeFormElem(document.rechner, i).value.replace(".",",");
+
+}
+
+
+/******************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "rechner", calcId: "pflegegeld", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

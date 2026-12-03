@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheidungskosten-Rechner – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Familie &amp; Soziales</span>
+        <h1 class="fx-title">Scheidungskosten-Rechner</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="sch_rechner" id="sch_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto1">Eigenes Nettoeinkommen</label>
+              <div class="fx-control">
+                <input type="text" name="netto1" id="netto1" value="2500" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="2500" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto2">Nettoeinkommen des Ehegatten</label>
+              <div class="fx-control">
+                <input type="text" name="netto2" id="netto2" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="netto_verm">Anrechenbares Vermögen</label>
+              <div class="fx-control">
+                <input type="text" name="netto_verm" id="netto_verm" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="anzahl_kinder">Gemeinsame Kinder</label>
+              <div class="fx-control">
+                <select name="anzahl_kinder" id="anzahl_kinder" onchange="clear_ergebnis()"><option value="0">keine</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="v_ausgleich" id="v_ausgleich" value="" onclick="clear_ergebnis()">
+                <span>Versorgungsausgleich</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="e_trennung" id="e_trennung" value="" checked onclick="clear_ergebnis()">
+                <span>Einvernehmliche Trennung</span>
+              </label>
+            </div>
+<div id="v1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="anzahl_rent">Anzahl der Altersversorgungen</label>
+              <div class="fx-control">
+                <select name="anzahl_rent" id="anzahl_rent" onchange="clear_ergebnis()"><option value="0">keine</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wert_scheidung">Verfahrenswert</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wert_scheidung" id="wert_scheidung" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="anwaltkosten">Anwaltskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="anwaltkosten" id="anwaltkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gerichtskosten">Gerichtskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gerichtskosten" id="gerichtskosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamtkosten">Scheidungskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamtkosten" id="gesamtkosten" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rvg">Rahmendaten Rechtsstand ab Juni 2025 Wertgebühr nach RVG §13 (Rechtsanwaltvergütungsgesetz)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rvg" id="rvg" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gvg">Wertgebühr nach GKG §34 (Gerichtskostengesetz)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gvg" id="gvg" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+
+
+var detailflag="false";
+
+
+/*****************************************************************************/
+
+/*****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.sch_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.sch_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+/*****************************************************************************/
+function clear_ergebnis()
+{
+
+for (i=8;i<=11;i++)safeFormElem(document.sch_rechner, i).value="";
+for (i=13;i<=14;i++)safeFormElem(document.sch_rechner, i).value="";
+
+if (document.sch_rechner.v_ausgleich.checked==false)
+{
+document.getElementById("v1").style.display="none";
+document.getElementById("v2").style.display="none";
+}
+else
+{
+document.getElementById("v1").style.display="";
+document.getElementById("v2").style.display="";
+}
+
+}
+/*****************************************************************************/
+
+
+/*************************************************************************/
+
+function a_tabelle(streitwert)
+{
+
+if (streitwert<=500)akosten=51.5;
+if (streitwert>500 && streitwert<=2000)akosten=51.5+41.5*Math.round((streitwert-500)/500.1+0.5);
+if (streitwert>2000 && streitwert<=10000)akosten=176+59.5*Math.round((streitwert-2000)/1000.1+0.5);
+if (streitwert>10000 && streitwert<=25000)akosten=652+55*Math.round((streitwert-10000)/3000.1+0.5);
+if (streitwert>25000 && streitwert<=50000)akosten=927+86*Math.round((streitwert-25000)/5000.1+0.5);
+if (streitwert>50000 && streitwert<=200000)akosten=1357+99.5*Math.round((streitwert-50000)/15000.1+0.5);
+if (streitwert>200000 && streitwert<=500000)akosten=2352+140*Math.round((streitwert-200000)/30000.1+0.5);
+if (streitwert>500000)akosten=3752+175*Math.round((streitwert-500000)/50000.1+0.5);
+return akosten
+}
+
+
+function g_tabelle(streitwert)
+{
+if (streitwert<=500)gkosten=40;
+if (streitwert>500 && streitwert<=2000)gkosten=40+21*Math.round((streitwert-500)/500.1+0.0);
+if (streitwert>2000 && streitwert<=10000)gkosten=103+22.5*Math.round((streitwert-2000)/1000.1+0.0);
+if (streitwert>10000 && streitwert<=25000)gkosten=283+30.5*Math.round((streitwert-10000)/3000.1+0.0);
+if (streitwert>25000 && streitwert<=50000)gkosten=436+40.5*Math.round((streitwert-25000)/5000.1+0.0);
+if (streitwert>50000 && streitwert<=200000)gkosten=639+140*Math.round((streitwert-50000)/15000.1+0.0);
+if (streitwert>200000 && streitwert<=500000)gkosten=2029+210*Math.round((streitwert-200000)/30000.1+0.0);
+if (streitwert>500000)gkosten=3901+210*Math.round((streitwert-500000)/50000.1+0.5);
+return gkosten
+}
+
+/*****************************************************************************/
+function berechnen()
+{
+netto1=auslesen(document.sch_rechner.netto1.value);document.sch_rechner.netto1.value=netto1;
+netto2=auslesen(document.sch_rechner.netto2.value);document.sch_rechner.netto2.value=netto2;
+netto_verm=auslesen(document.sch_rechner.netto_verm.value);document.sch_rechner.netto_verm.value=netto_verm;
+anzahl_rent=document.sch_rechner.anzahl_rent.value;
+anzahl_kinder=document.sch_rechner.anzahl_kinder.value;
+
+verfahrenswert_vermoegen=(netto_verm)*0.05;
+if (verfahrenswert_vermoegen<0)verfahrenswert_vermoegen=0;
+verfahrenswert_ehe=(netto1+netto2-anzahl_kinder*250)*3;
+verfahrenswert_versorgung=verfahrenswert_ehe*anzahl_rent*0.1;
+if (document.sch_rechner.v_ausgleich.checked==false)verfahrenswert_versorgung=0;
+
+
+streitwert=verfahrenswert_ehe+verfahrenswert_versorgung+verfahrenswert_vermoegen;
+if (streitwert<3000)streitwert=3000;
+if (streitwert>1000000)streitwert=1000000;
+
+document.sch_rechner.wert_scheidung.value=streitwert.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+akosten=0;
+akosten=a_tabelle(streitwert)
+document.sch_rechner.rvg.value=akosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+akosten=akosten*2.5+20;
+akosten=akosten*1.19;
+
+if (document.sch_rechner.e_trennung.checked==false)akosten=2*akosten;
+
+document.sch_rechner.anwaltkosten.value=akosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+gkosten=0;
+gkosten=g_tabelle(streitwert)
+document.sch_rechner.gvg.value=gkosten.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+gkosten=gkosten*2;
+
+document.sch_rechner.gerichtskosten.value=gkosten.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.sch_rechner.gesamtkosten.value=(akosten+gkosten).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Punkt in Komma wandeln */
+
+for (i=12;i<=13;i++)safeFormElem(document.sch_rechner, i).value=safeFormElem(document.sch_rechner, i).value.replace(".",",");
+
+
+}
+/*****************************************************************************/
+
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "sch_rechner", calcId: "scheidungskosten", primaryFn: "berechnen" });
+    });
+  </script>
+</body>
+</html>

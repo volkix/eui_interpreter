@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Midijob, geringere Sozialabgaben in der Gleitzone – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Midijob, geringere Sozialabgaben in der Gleitzone</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="midi_rechner" id="midi_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="lohn">Bruttomonatslohn</label>
+              <div class="fx-control">
+                <input type="text" name="lohn" id="lohn" value="1000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="kvz">KV Zusatzbeitrag</label>
+              <div class="fx-control">
+                <input type="text" name="kvz" id="kvz" value="2,5" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="2,5" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">%</span>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="sachsen" id="sachsen" value="" onclick="clear_ergebnis()">
+                <span>Arbeitsplatz in Sachsen</span>
+              </label>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="kinder" id="kinder" value="" onclick="clear_ergebnis()">
+                <span>Kinderlos und über 23 Jahre</span>
+              </label>
+            </div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kv_an1">mit Midijob ohne Midijob Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kv_an1" id="kv_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kv_an2">Kv an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kv_an2" id="kv_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kvz_an1">KV-Zusatzbeitrag</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kvz_an1" id="kvz_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kvz_an2">Kvz an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kvz_an2" id="kvz_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pv_an1">Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pv_an1" id="pv_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="pv_an2">Pv an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="pv_an2" id="pv_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rv_an1">Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rv_an1" id="rv_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="rv_an2">Rv an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="rv_an2" id="rv_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="av_an1">Arbeitslosenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="av_an1" id="av_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="av_an2">Av an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="av_an2" id="av_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe_an1">Summen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe_an1" id="summe_an1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="summe_an2">Summe an2</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="summe_an2" id="summe_an2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="ersparnis">Ersparnis</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="ersparnis" id="ersparnis" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat1">Rahmendaten Beitragssatz Rentenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat1" id="dat1" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat6">Beitragssatz Arbeitslosenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat6" id="dat6" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat2">Beitragssatz Krankenversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat2" id="dat2" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat3">Beitragssatz Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat3" id="dat3" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat4">Zuschlag Pflegeversicherung</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat4" id="dat4" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat5">Obergrenze der Gleitzone</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat5" id="dat5" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="dat7">Geringfügigkeitsgrenze</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="dat7" id="dat7" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sozpfl">Fiktives Bruttoeinkommen</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sozpfl" id="sozpfl" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="sozpfl_an">Sozialversichungspflichtiger Arbeitnehmeranteil</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="sozpfl_an" id="sozpfl_an" value="" readonly>
+                
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var av_an=0;
+var pv_an=0;
+var kv_an=0;
+var rv_an=0;
+
+
+/***************************************************************************/
+function clear_ergebnis()
+{
+for (i=5;i<=17;i++)safeFormElem(document.midi_rechner, i).value="";
+}
+/***************************************************************************/
+
+
+
+/********************************************************************************/
+
+/********************************************************************************/
+
+
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.midi_rechner.detailbutton.value="Sozialabgaben AG ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.midi_rechner.detailbutton.value="Sozialabgaben AG anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+
+
+/********************************************************************************/
+function berechne()
+{
+
+mg2=midigrenze;
+mg1=minigrenze;
+F=gl_faktor;
+av_satz=2.6;
+
+
+
+
+kvz_satz=auslesen(document.midi_rechner.kvz.value);document.midi_rechner.kvz.value=kvz_satz.toFixed(2);
+BRUTTO=auslesen(document.midi_rechner.lohn.value);document.midi_rechner.lohn.value=BRUTTO.toFixed(2);
+
+if (BRUTTO>mg2)
+{
+alert("Das eingegebene Bruttoeinkommen von "+BRUTTO+String.fromCharCode(8364)+" liegt oberhalb des Gleitzonenbereichs von "+mg1+".01"+String.fromCharCode(8364)+" bis "+mg2+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe!");
+document.midi_rechner.lohn.focus();
+return;
+}
+
+if (BRUTTO<(mg1+0.01))
+{
+alert("Das eingegebene Bruttoeinkommen von "+BRUTTO+String.fromCharCode(8364)+" liegt unterhalb des Gleitzonenbereichs von "+mg1+".01"+String.fromCharCode(8364)+" bis "+mg2+String.fromCharCode(8364)+"\nKorrigieren Sie die Eingabe oder nutzen Sie meinen Minijobrechner!");
+document.midi_rechner.lohn.focus();
+return;
+}
+
+
+
+/*Bemessungsgrundlage für die zu beurteilende Beschäftigung*/
+brutto_soz= mg2/(mg2-mg1)*(BRUTTO-mg1);
+
+/*Bemessungsgrundlage für den Arbeitnehmer-Beitragsanteil*/
+brutto_fix=F * mg1 + ((mg2/(mg2-mg1)) - (mg1/(mg2-mg1)) * F) * (BRUTTO - mg1)
+
+
+document.midi_rechner.sozpfl.value=brutto_fix.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+document.midi_rechner.sozpfl_an.value=brutto_soz.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+if (document.midi_rechner.kinder.checked==true)pvz=pvz_satz;else pvz=0;
+if(document.midi_rechner.sachsen.checked==true)pvs=1;else pvs=0;
+
+
+/* Krankenversicherung*/
+
+kv_an1=brutto_soz*(kv_satz)/200;
+document.midi_rechner.kv_an1.value=kv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kv_an2=BRUTTO*(kv_satz)/200;
+document.midi_rechner.kv_an2.value=kv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Zusatz Krankenversicherung*/
+
+kvz_an1=brutto_soz*(kvz_satz)/200;
+document.midi_rechner.kvz_an1.value=kvz_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+kvz_an2=BRUTTO*(kvz_satz)/200;
+document.midi_rechner.kvz_an2.value=kvz_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Pflegeversicherung*/
+
+pv_an1=brutto_soz*(pv_satz+pvs)/200+brutto_fix*(pvz)/100;
+document.midi_rechner.pv_an1.value=pv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+pv_an2=BRUTTO*(pv_satz)/200;
+document.midi_rechner.pv_an2.value=pv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+/* Rentenversicherung*/
+
+rv_an1=brutto_soz*(rv_satz)/200;
+document.midi_rechner.rv_an1.value=rv_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+rv_an2=BRUTTO*(rv_satz)/200;
+document.midi_rechner.rv_an2.value=rv_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+/* Arbeitslosenversicherung*/
+
+av_an1=brutto_soz*(av_satz)/200;
+document.midi_rechner.av_an1.value=av_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+av_an2=BRUTTO*(av_satz)/200;
+document.midi_rechner.av_an2.value=av_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe_an1=kv_an1+kvz_an1+pv_an1+rv_an1+av_an1;
+document.midi_rechner.summe_an1.value=summe_an1.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+summe_an2=kv_an2+kvz_an2+pv_an2+rv_an2+av_an2;
+document.midi_rechner.summe_an2.value=summe_an2.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+summe=summe_an2-summe_an1;
+if (summe<=0)summe=0;
+
+document.midi_rechner.ersparnis.value=summe.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+
+
+document.midi_rechner.dat1.value=rv_satz+"%";
+document.midi_rechner.dat6.value=av_satz+"%";
+document.midi_rechner.dat2.value=kv_satz+"%";
+document.midi_rechner.dat3.value=(pv_satz+pvs).toFixed(2)+"%";
+document.midi_rechner.dat4.value=pvz+"%";
+document.midi_rechner.dat5.value=mg2+" "+String.fromCharCode(8364)+" ";
+document.midi_rechner.dat7.value=mg1+" "+String.fromCharCode(8364)+" ";
+
+
+/* Punkt in Komma wandeln */
+
+
+safeFormElem(document.midi_rechner, 0).value=safeFormElem(document.midi_rechner, 0).value.replace(".",",");
+safeFormElem(document.midi_rechner, 1).value=safeFormElem(document.midi_rechner, 1).value.replace(".",",");
+
+for (i=5;i<=26;i++)safeFormElem(document.midi_rechner, i).value=safeFormElem(document.midi_rechner, i).value.replace(".",",");
+}
+/********************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "midi_rechner", calcId: "gleitzonenrechner", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>

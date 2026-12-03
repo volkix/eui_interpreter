@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Betriebskosten, lohnt sich ein Elektroauto? – Euphorix Finanzsuite</title>
+  <link rel="stylesheet" href="calc-ui.css">
+</head>
+<body>
+  <div class="fx-shell">
+    <header class="fx-topbar">
+      <div class="fx-topbar-left">
+        <span class="fx-cat-tag">Gehalt &amp; Arbeit</span>
+        <h1 class="fx-title">Betriebskosten, lohnt sich ein Elektroauto?</h1>
+      </div>
+      <div class="fx-topbar-actions">
+        <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.reset()" title="Zurücksetzen" aria-label="Zurücksetzen">↺ <span class="fx-btn-text">Reset</span></button>
+        <button type="button" class="fx-icon-btn fx-help-btn" onclick="EuphorixCalc.openHelp()" title="Erläuterungen öffnen" aria-label="Erläuterungen öffnen">? <span class="fx-btn-text">Hilfe</span></button>
+      </div>
+    </header>
+
+    <form name="av_rechner" id="av_rechner" action="" onsubmit="EuphorixCalc.trigger(); return false;">
+      <div class="fx-grid">
+        <section class="fx-card">
+          <div class="fx-section-head"><span>Eingaben</span></div>
+            <div class="fx-field">
+              <label class="fx-label" for="jfl">Jahresfahrleistung</label>
+              <div class="fx-control">
+                <input type="text" name="jfl" id="jfl" value="15000" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="15000" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">km</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="zeitraum">Nutzungszeitraum</label>
+              <div class="fx-control">
+                <select name="zeitraum" id="zeitraum" onclick="clear_ergebnis()"><option value="1">1 Jahr</option><option value="2">2 Jahre</option><option value="3">3 Jahre</option><option value="4">4 Jahre</option><option value="5" selected>5 Jahre</option><option value="6">6 Jahre</option><option value="7">7 Jahre</option><option value="8">8 Jahre</option><option value="9">9 Jahre</option><option value="10">10 Jahre</option><option value="11">11 Jahre</option><option value="12">12 Jahre</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="wertverlust">Mittlerer Wertverlust</label>
+              <div class="fx-control">
+                <select name="wertverlust" id="wertverlust" onclick="clear_ergebnis()"><option value="0">keiner</option><option value="0.16">16% pro Jahr</option><option value="0.18" selected>18% pro Jahr</option><option value="0.20">20% pro Jahr</option><option value="1">Totalschaden</option></select>
+              </div>
+            </div>
+            <div class="fx-choice">
+              <label class="fx-choice-label">
+                <input type="checkbox" name="wartung" id="wartung" value="" onclick="clear_ergebnis()">
+                <span>Jährliche Wartungskosten 2%</span>
+              </label>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="art_A">Fahrzeug A Fahrzeug B Motor</label>
+              <div class="fx-control">
+                <select name="art_A" id="art_A" onclick="clear_ergebnis()"><option value="Benzin">Benzin</option><option value="Diesel">Diesel</option><option value="Elektro">Elektro</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="art_B">Art B</label>
+              <div class="fx-control">
+                <select name="art_B" id="art_B" onclick="clear_ergebnis()"><option value="Benzin">Benzin</option><option value="Diesel">Diesel</option><option value="Elektro" selected>Elektro</option></select>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="preis_a">Kaufpreis</label>
+              <div class="fx-control">
+                <input type="text" name="preis_a" id="preis_a" value="24000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="24000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="preis_b">Preis b</label>
+              <div class="fx-control">
+                <input type="text" name="preis_b" id="preis_b" value="36000" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="36000" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rabatt_a">Rabatt, Umweltbonus</label>
+              <div class="fx-control">
+                <input type="text" name="rabatt_a" id="rabatt_a" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="rabatt_b">Rabatt b</label>
+              <div class="fx-control">
+                <input type="text" name="rabatt_b" id="rabatt_b" value="0" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">€</span>
+              </div>
+            </div>
+<div id="vb1" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="verbrauch_a">Verbrauch a</label>
+              <div class="fx-control">
+                <input type="text" name="verbrauch_a" id="verbrauch_a" value="8,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="8,0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">Liter</span>
+              </div>
+            </div>
+</div>
+<div id="ve1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kw_a">Kw a</label>
+              <div class="fx-control">
+                <input type="text" name="kw_a" id="kw_a" value="20" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="20" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">kWh</span>
+              </div>
+            </div>
+</div>
+<div id="vb2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="verbrauch_b">Verbrauch b</label>
+              <div class="fx-control">
+                <input type="text" name="verbrauch_b" id="verbrauch_b" value="8,0" class="vs-number" data-vs-num="1" data-nk="1" data-default-val="8,0" inputmode="decimal" autocomplete="off">
+                <span class="fx-unit">Liter</span>
+              </div>
+            </div>
+</div>
+<div id="ve2" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="kw_b">Kw b</label>
+              <div class="fx-control">
+                <input type="text" name="kw_b" id="kw_b" value="20" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="20" inputmode="numeric" autocomplete="off">
+                <span class="fx-unit">kWh</span>
+              </div>
+            </div>
+</div>
+<div id="pb1" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="sprit_a">Sprit a</label>
+              <div class="fx-control">
+                <input type="text" name="sprit_a" id="sprit_a" value="1,90" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1,90" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+</div>
+<div id="pe1" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="kwh_a">Kwh a</label>
+              <div class="fx-control">
+                <input type="text" name="kwh_a" id="kwh_a" value="54" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="54" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+</div>
+<div id="pb2" class="fx-cond-group" style="display:none">
+            <div class="fx-field">
+              <label class="fx-label" for="sprit_b">Sprit b</label>
+              <div class="fx-control">
+                <input type="text" name="sprit_b" id="sprit_b" value="1,90" class="vs-number" data-vs-num="1" data-nk="2" data-default-val="1,90" inputmode="decimal" autocomplete="off">
+                
+              </div>
+            </div>
+</div>
+<div id="pe2" class="fx-cond-group">
+            <div class="fx-field">
+              <label class="fx-label" for="kwh_b">Kwh b</label>
+              <div class="fx-control">
+                <input type="text" name="kwh_b" id="kwh_b" value="50" class="vs-number" data-vs-num="1" data-nk="0" data-default-val="50" inputmode="numeric" autocomplete="off">
+                
+              </div>
+            </div>
+</div>
+          <button type="button" class="fx-btn-primary" onclick="EuphorixCalc.trigger()">Berechnen</button>
+        </section>
+
+        <section class="fx-card fx-card-results" id="fx_results_card">
+          <div class="fx-section-head"><span>Ergebnis</span><span>Live</span></div>
+          <div class="fx-kpi">
+            <div class="fx-kpi-label" id="kpi_primary_lbl">Hauptergebnis</div>
+            <div class="fx-kpi-value" id="kpi_primary_val">—</div>
+            <div class="fx-kpi-sub">Automatische Aktualisierung bei Eingabe</div>
+          </div>
+          <div class="fx-result-list">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fa">Fahrzeug A</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fa" id="fa" value="Benzin" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="fb">Fahrzeug B</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="fb" id="fb" value="Elektro" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kpm_a">Monatskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kpm_a" id="kpm_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kpm_b">Kpm b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kpm_b" id="kpm_b" value="" readonly>
+                
+              </div>
+            </div>
+            <button type="button" class="fx-btn-detail" id="detailbutton" name="detail" onclick="detail_anzeigen()">Detailergebnisse anzeigen!</button>
+<div id="detail" class="fx-cond-group" style="display:none">
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="knjahr_a">Kostenbilanz im Nutzungszeitraum Energiekosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="knjahr_a" id="knjahr_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="knjahr_b">Knjahr b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="knjahr_b" id="knjahr_b" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wartung_a">Wartungskosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wartung_a" id="wartung_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="wartung_b">Wartung b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="wartung_b" id="wartung_b" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamt_a">Gesamtkosten (mit Rabatt und Bonus)</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamt_a" id="gesamt_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="gesamt_b">Gesamt b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="gesamt_b" id="gesamt_b" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kkm_a">Kilometerkosten</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kkm_a" id="kkm_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="kkm_b">Kkm b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="kkm_b" id="kkm_b" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="restwert_a">Restwert nach Nutzungszeitraum</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="restwert_a" id="restwert_a" value="" readonly>
+                
+              </div>
+            </div>
+            <div class="fx-result-row">
+              <label class="fx-result-label" for="restwert_b">Restwert b</label>
+              <div class="fx-result-value">
+                <input type="text" class="fx-result-input" name="restwert_b" id="restwert_b" value="" readonly>
+                
+              </div>
+            </div>
+</div>
+          </div>
+        </section>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sticky-Ergebnisleiste -->
+  <div class="fx-mobile-bar">
+    <div class="fx-mobile-bar-info">
+      <span class="fx-mobile-bar-lbl" id="mob_kpi_lbl">Ergebnis</span>
+      <span class="fx-mobile-bar-val" id="mob_kpi_val">—</span>
+    </div>
+    <button type="button" class="fx-mobile-bar-btn" onclick="EuphorixCalc.scrollToResults()">Ergebnisse ↓</button>
+  </div>
+
+  <!-- Zentraler Hilfe-Drawer (Inhalt aus wissen.json) -->
+  <div class="fx-drawer-backdrop" id="fx_drawer_backdrop" onclick="EuphorixCalc.closeHelp()"></div>
+  <aside class="fx-drawer" id="fx_drawer" aria-label="Erläuterungen">
+    <div class="fx-drawer-head">
+      <h2 id="fx_drawer_title">Erläuterungen</h2>
+      <button type="button" class="fx-icon-btn" onclick="EuphorixCalc.closeHelp()" aria-label="Schließen">✕</button>
+    </div>
+    <div class="fx-drawer-body" id="fx_drawer_body"></div>
+  </aside>
+
+  <script src="calc-runtime.js"></script>
+  <script type="module" src="calc-vsnum-bridge.js"></script>
+  <script>
+
+
+//
+
+var st_benzin=6.75;
+var st_diesel=15.44;
+var x=0;
+var y=0;
+var restwert_a=0;
+var restwert_b=0;
+var verlust=0;
+var detailflag="false";
+
+/****************************************************************************/
+
+/****************************************************************************/
+
+
+/****************************************************************************/
+function clear_ergebnis()
+{
+
+if (document.av_rechner.art_A.selectedIndex==2)
+{
+document.getElementById("ve1").style.display="";
+document.getElementById("vb1").style.display="none";
+}
+else
+{
+document.getElementById("ve1").style.display="none";
+document.getElementById("vb1").style.display=""
+}
+
+
+if (document.av_rechner.art_B.selectedIndex==2)
+{
+document.getElementById("ve2").style.display="";
+document.getElementById("vb2").style.display="none";
+}
+else
+{
+document.getElementById("ve2").style.display="none";
+document.getElementById("vb2").style.display=""
+}
+
+
+if (document.av_rechner.art_A.selectedIndex==2)
+{
+document.getElementById("pe1").style.display="";
+document.getElementById("pb1").style.display="none";
+}
+else
+{
+document.getElementById("pe1").style.display="none";
+document.getElementById("pb1").style.display=""
+}
+
+
+if (document.av_rechner.art_B.selectedIndex==2)
+{
+document.getElementById("pe2").style.display="";
+document.getElementById("pb2").style.display="none";
+}
+else
+{
+document.getElementById("pe2").style.display="none";
+document.getElementById("pb2").style.display=""
+}
+
+for (i=21;i<=22;i++)safeFormElem(document.av_rechner, i).value="";
+for (i=24;i<=33;i++)safeFormElem(document.av_rechner, i).value="";
+
+document.av_rechner.fa.value=document.av_rechner.art_A.value;
+document.av_rechner.fb.value=document.av_rechner.art_B.value;
+
+}
+/****************************************************************************/
+
+
+
+/****************************************************************************/
+function berechne()
+{
+fahrleistung=Math.round(auslesen(document.av_rechner.jfl.value));document.av_rechner.jfl.value=fahrleistung.toFixed(0);
+
+if (fahrleistung<100) 
+{
+alert("Sie brauchen kein Auto! Mindestens 100km eintragen");
+return;
+}
+
+nz=auslesen(document.av_rechner.zeitraum.value);
+
+wert_a=Math.round(auslesen(document.av_rechner.preis_a.value));document.av_rechner.preis_a.value=wert_a.toFixed(0);
+wert_b=Math.round(auslesen(document.av_rechner.preis_b.value));document.av_rechner.preis_b.value=wert_b.toFixed(0);
+rabatt_a=Math.round(auslesen(document.av_rechner.rabatt_a.value));document.av_rechner.rabatt_a.value=rabatt_a.toFixed(0);
+rabatt_b=Math.round(auslesen(document.av_rechner.rabatt_b.value));document.av_rechner.rabatt_b.value=rabatt_b.toFixed(0);
+
+if (document.av_rechner.wartung.checked)wt=0.02;else wt=0;
+wartung_a=Math.round(wert_a*wt*nz);document.av_rechner.wartung_a.value=wartung_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+wartung_b=Math.round(wert_b*wt*nz);document.av_rechner.wartung_b.value=wartung_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+restwert_a=wert_a;restwert_b=wert_b;
+
+verlust=auslesen(document.av_rechner.wertverlust.value);
+
+for (i=1;i<=nz;i++)
+{
+restwert_a=restwert_a-restwert_a*verlust;
+restwert_b=restwert_b-restwert_b*verlust;
+}
+restwert_a=Math.round(restwert_a);
+restwert_b=Math.round(restwert_b);
+
+if (document.av_rechner.art_A.selectedIndex==0)
+{
+benzinpreis_a=auslesen(document.av_rechner.sprit_a.value);document.av_rechner.sprit_a.value=benzinpreis_a.toFixed(2);
+benzinverbrauch_a=auslesen(document.av_rechner.verbrauch_a.value);document.av_rechner.verbrauch_a.value=benzinverbrauch_a.toFixed(1);
+if (benzinverbrauch_a<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_a=benzinpreis_a*benzinverbrauch_a*fahrleistung/100;
+}
+else
+{
+strompreis_a=auslesen(document.av_rechner.kwh_a.value);document.av_rechner.kwh_a.value=strompreis_a.toFixed(2);
+stromverbrauch_a=auslesen(document.av_rechner.kw_a.value);document.av_rechner.kw_a.value=stromverbrauch_a.toFixed(1);
+if (stromverbrauch_a<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_a=strompreis_a/100*stromverbrauch_a*fahrleistung/100;
+}
+
+if (document.av_rechner.art_B.selectedIndex==0)
+{
+benzinpreis_b=auslesen(document.av_rechner.sprit_b.value);document.av_rechner.sprit_b.value=benzinpreis_b.toFixed(2);
+benzinverbrauch_b=auslesen(document.av_rechner.verbrauch_b.value);document.av_rechner.verbrauch_b.value=benzinverbrauch_b.toFixed(1);
+if (benzinverbrauch_b<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_b=benzinpreis_b*benzinverbrauch_b*fahrleistung/100;
+}
+else
+{
+strompreis_b=auslesen(document.av_rechner.kwh_b.value);document.av_rechner.kwh_b.value=strompreis_b.toFixed(2);
+stromverbrauch_b=auslesen(document.av_rechner.kw_b.value);document.av_rechner.kw_b.value=stromverbrauch_b.toFixed(1);
+if (stromverbrauch_b<=1){alert("Unrealistischer Verbrauch!");return;}
+kosten_b=strompreis_b/100*stromverbrauch_b*fahrleistung/100;
+}
+
+knjahr_a=Math.round(nz*kosten_a);document.av_rechner.knjahr_a.value=knjahr_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+knjahr_b=Math.round(nz*kosten_b);document.av_rechner.knjahr_b.value=knjahr_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.restwert_a.value=restwert_a.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.restwert_b.value=restwert_b.toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.gesamt_a.value=(wert_a+knjahr_a+wartung_a-restwert_a).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.gesamt_b.value=(wert_b-rabatt_b+knjahr_b+wartung_b-restwert_b).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+kkm_a=auslesen(document.av_rechner.gesamt_a.value)/(nz*fahrleistung);
+document.av_rechner.kkm_a.value=kkm_a.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+kkm_b=auslesen(document.av_rechner.gesamt_b.value)/(nz*fahrleistung);
+document.av_rechner.kkm_b.value=kkm_b.toFixed(2)+" "+String.fromCharCode(8364)+" ";
+
+document.av_rechner.kpm_a.value=(auslesen(document.av_rechner.gesamt_a.value)/nz/12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+document.av_rechner.kpm_b.value=(auslesen(document.av_rechner.gesamt_b.value)/nz/12).toFixed(0)+" "+String.fromCharCode(8364)+" ";
+
+
+/*Punkt in Komma wandeln */
+
+for (i=10;i<=17;i++)safeFormElem(document.av_rechner, i).value=safeFormElem(document.av_rechner, i).value.replace(".",",");
+
+
+safeFormElem(document.av_rechner, 30).value=safeFormElem(document.av_rechner, 30).value.replace(".",",");
+safeFormElem(document.av_rechner, 31).value=safeFormElem(document.av_rechner, 31).value.replace(".",",");
+
+}
+/****************************************************************************/
+
+/************************************************************************/
+function detail_anzeigen()
+{
+
+if (detailflag=="false")
+{
+document.getElementById("detail").style.display="block";
+document.av_rechner.detailbutton.value="Detailergebnisse ausblenden!";
+detailflag="true";
+
+}
+else 
+{
+document.getElementById("detail").style.display="none";
+document.av_rechner.detailbutton.value="Detailergebnisse anzeigen!";
+detailflag="false";
+}
+
+}
+/************************************************************************/
+
+// //
+
+    document.addEventListener('DOMContentLoaded', function() {
+      EuphorixCalc.init({ formName: "av_rechner", calcId: "autokostenvergleich", primaryFn: "berechne" });
+    });
+  </script>
+</body>
+</html>
