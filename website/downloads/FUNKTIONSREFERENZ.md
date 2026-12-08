@@ -2,7 +2,7 @@
 
 > 📘 **Handbuch (DE):** [HANDBUCH.md](HANDBUCH.md) | 🇬🇧 **Manual (EN):** [MANUAL.md](MANUAL.md) | 📄 **Übersicht:** [README.md](README.md)
 
-Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **83 fest eingebaute Standard-Routinen (Built-ins)** sowie **1063 öffentliche Routinen aus allen 94 Include-Modulen** unter `eu_include/` (**1146 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
+Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **79 fest eingebaute Standard-Routinen (Built-ins)** sowie **989 öffentliche Routinen aus allen 75 Include-Modulen** unter `eu_include/` (**1068 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
 
 > [!TIP]
 > **Automatisch synchronisierbar:** Diese Referenz lässt sich nach Erweiterungen der Standardbibliothek jederzeit mit `python3 tools/generate_referenz.py` vollständig neu erzeugen.
@@ -18,16 +18,16 @@ Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Fun
 - [1.3 Konsole, Formatierung & Datei-I/O (14 Routinen)](#13-konsole-formatierung--datei-io)
 - [1.4 Mathematik, Bit-Operationen, Zufall & Hashing (15 Routinen)](#14-mathematik-bit-operationen-zufall--hashing)
 - [1.5 Zeit, System, Kommandozeile & Prozesssteuerung (11 Routinen)](#15-zeit-system-kommandozeile--prozesssteuerung)
-- [1.6 Dynamische Aufrufe, C-FFI, Speicher & Kooperatives Multitasking (23 Routinen)](#16-dynamische-aufrufe-c-ffi-speicher--kooperatives-multitasking)
+- [1.6 Dynamische Aufrufe, C-FFI, Speicher & Kooperatives Multitasking (19 Routinen)](#16-dynamische-aufrufe-c-ffi-speicher--kooperatives-multitasking)
 
 ### Teil 2: Alle Include-Module (`eu_include/`)
 
-- [2.1 Template-Engine, Web-UI, TUI & Desktop-GUI (6 Module, 232 Routinen)](#21-template-engine-web-ui-tui--desktop-gui)
-  - [`std/esp.e`](#stdespe) (22) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/curses_web.e`](#stdcurses_webe) (15) · [`std/ui5.e`](#stdui5e) (65) · [`std/gui.e`](#stdguie) (36)
+- [2.1 Template-Engine, Web-UI, TUI & Desktop-GUI (5 Module, 217 Routinen)](#21-template-engine-web-ui-tui--desktop-gui)
+  - [`std/esp.e`](#stdespe) (22) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65) · [`std/gui.e`](#stdguie) (36)
 - [2.2 Künstliche Intelligenz: MCP, RAG & LLM (3 Module, 39 Routinen)](#22-künstliche-intelligenz-mcp-rag--llm)
   - [`std/mcp.e`](#stdmcpe) (24) · [`std/rag.e`](#stdrage) (11) · [`std/llm.e`](#stdllme) (4)
-- [2.3 Finanz- & Steuer-Suite (finanz/*.e) (7 Module, 32 Routinen)](#23-finanz---steuer-suite-finanze)
-  - [`finanz/finanz.e`](#finanzfinanze) (0) · [`finanz/kredit.e`](#finanzkredite) (6) · [`finanz/zins_anlage.e`](#finanzzins_anlagee) (5) · [`finanz/steuern.e`](#finanzsteuerne) (7) · [`finanz/gehalt.e`](#finanzgehalte) (6) · [`finanz/rente.e`](#finanzrentee) (4) · [`finanz/wohnen_energie.e`](#finanzwohnen_energiee) (4)
+- [2.3 Finanz- & Steuer-Suite (finanz/*.e) (8 Module, 76 Routinen)](#23-finanz---steuer-suite-finanze)
+  - [`finanz/finanz.e`](#finanzfinanze) (0) · [`finanz/engine.e`](#finanzenginee) (2) · [`finanz/kredit.e`](#finanzkredite) (10) · [`finanz/zins_anlage.e`](#finanzzins_anlagee) (11) · [`finanz/steuern.e`](#finanzsteuerne) (18) · [`finanz/gehalt.e`](#finanzgehalte) (17) · [`finanz/rente.e`](#finanzrentee) (10) · [`finanz/wohnen_energie.e`](#finanzwohnen_energiee) (8)
 - [2.4 Datenbanken & Dokumentenformate (12 Module, 144 Routinen)](#24-datenbanken--dokumentenformate)
   - [`std/sqlite.e`](#stdsqlitee) (15) · [`std/pgsql.e`](#stdpgsqle) (19) · [`std/eds.e`](#stdedse) (30) · [`std/jsondb.e`](#stdjsondbe) (19) · [`std/json.e`](#stdjsone) (22) · [`std/json_schema.e`](#stdjson_schemae) (3) · [`std/xml.e`](#stdxmle) (20) · [`std/csv.e`](#stdcsve) (5) · [`std/excel.e`](#stdexcele) (3) · [`std/pdf_report.e`](#stdpdf_reporte) (2) · [`std/serialize.e`](#stdserializee) (4) · [`std/base64.e`](#stdbase64e) (2)
 - [2.5 Web, Netzwerk, Sicherheit & Realtime (8 Module, 61 Routinen)](#25-web-netzwerk-sicherheit--realtime)
@@ -36,16 +36,16 @@ Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Fun
   - [`std/thread.e`](#stdthreade) (9) · [`std/channel.e`](#stdchannele) (9) · [`std/task.e`](#stdtaske) (2) · [`std/cron.e`](#stdcrone) (6) · [`std/pipeio.e`](#stdpipeioe) (7)
 - [2.7 Datenstrukturen, Suche, Sortierung & Typen (9 Module, 111 Routinen)](#27-datenstrukturen-suche-sortierung--typen)
   - [`std/sequence.e`](#stdsequencee) (39) · [`std/map.e`](#stdmape) (26) · [`std/stack.e`](#stdstacke) (14) · [`std/search.e`](#stdsearche) (18) · [`std/sort.e`](#stdsorte) (5) · [`std/types.e`](#stdtypese) (4) · [`std/utils.e`](#stdutilse) (3) · [`std/flags.e`](#stdflagse) (2) · [`std/hash.e`](#stdhashe) (0)
-- [2.8 Textverarbeitung, UTF-8, Regex & Lokalisierung (10 Module, 85 Routinen)](#28-textverarbeitung-utf-8-regex--lokalisierung)
-  - [`std/text.e`](#stdtexte) (15) · [`std/utf8.e`](#stdutf8e) (16) · [`std/regex.e`](#stdregexe) (17) · [`std/wildcard.e`](#stdwildcarde) (1) · [`std/convert.e`](#stdconverte) (15) · [`std/get.e`](#stdgete) (3) · [`std/pretty.e`](#stdprettye) (2) · [`std/locale.e`](#stdlocalee) (13) · [`std/localeconv.e`](#stdlocaleconve) (3) · [`std/lcid.e`](#stdlcide) (0)
-- [2.9 I/O, Dateisystem, Konsole, Grafik & Datum/Zeit (9 Module, 114 Routinen)](#29-io-dateisystem-konsole-grafik--datumzeit)
-  - [`std/io.e`](#stdioe) (19) · [`std/filesys.e`](#stdfilesyse) (37) · [`std/console.e`](#stdconsolee) (20) · [`std/os.e`](#stdose) (7) · [`std/cmdline.e`](#stdcmdlinee) (4) · [`std/datetime.e`](#stddatetimee) (17) · [`std/graphics.e`](#stdgraphicse) (7) · [`std/graphcst.e`](#stdgraphcste) (1) · [`std/image.e`](#stdimagee) (2)
-- [2.10 Mathematik, Statistik, Primzahlen & Zufall (7 Module, 76 Routinen)](#210-mathematik-statistik-primzahlen--zufall)
-  - [`std/math.e`](#stdmathe) (38) · [`std/mathcons.e`](#stdmathconse) (0) · [`std/stats.e`](#stdstatse) (20) · [`std/rand.e`](#stdrande) (8) · [`std/primes.e`](#stdprimese) (3) · [`std/scinot.e`](#stdscinote) (4) · [`std/fenv.e`](#stdfenve) (3)
-- [2.11 Java-Interoperabilität, C-FFI & Speicher (7 Module, 56 Routinen)](#211-java-interoperabilität-c-ffi--speicher)
-  - [`std/java.e`](#stdjavae) (9) · [`std/dll.e`](#stddlle) (5) · [`std/machine.e`](#stdmachinee) (16) · [`std/memory.e`](#stdmemorye) (8) · [`std/memconst.e`](#stdmemconste) (3) · [`std/safe.e`](#stdsafee) (12) · [`std/eumem.e`](#stdeumeme) (3)
-- [2.12 Fehlerbehandlung, Testing, Windows & Euphoria-Interna (11 Module, 80 Routinen)](#212-fehlerbehandlung-testing-windows--euphoria-interna)
-  - [`std/error.e`](#stderrore) (5) · [`std/unittest.e`](#stdunitteste) (12) · [`std/win32/msgbox.e`](#stdwin32msgboxe) (1) · [`std/win32/sounds.e`](#stdwin32soundse) (1) · [`euphoria/debug/debug.e`](#euphoriadebugdebuge) (23) · [`euphoria/info.e`](#euphoriainfoe) (17) · [`euphoria/keywords.e`](#euphoriakeywordse) (0) · [`euphoria/stddebug.e`](#euphoriastddebuge) (0) · [`euphoria/symstruct.e`](#euphoriasymstructe) (0) · [`euphoria/syncolor.e`](#euphoriasyncolore) (6) · [`euphoria/tokenize.e`](#euphoriatokenizee) (15)
+- [2.8 Textverarbeitung, UTF-8 & Regex (7 Module, 69 Routinen)](#28-textverarbeitung-utf-8--regex)
+  - [`std/text.e`](#stdtexte) (15) · [`std/utf8.e`](#stdutf8e) (16) · [`std/regex.e`](#stdregexe) (17) · [`std/wildcard.e`](#stdwildcarde) (1) · [`std/convert.e`](#stdconverte) (15) · [`std/get.e`](#stdgete) (3) · [`std/pretty.e`](#stdprettye) (2)
+- [2.9 I/O, Dateisystem, Konsole & Datum/Zeit (6 Module, 107 Routinen)](#29-io-dateisystem-konsole--datumzeit)
+  - [`std/io.e`](#stdioe) (19) · [`std/filesys.e`](#stdfilesyse) (37) · [`std/console.e`](#stdconsolee) (23) · [`std/os.e`](#stdose) (7) · [`std/cmdline.e`](#stdcmdlinee) (4) · [`std/datetime.e`](#stddatetimee) (17)
+- [2.10 Mathematik, Statistik, Primzahlen & Zufall (6 Module, 73 Routinen)](#210-mathematik-statistik-primzahlen--zufall)
+  - [`std/math.e`](#stdmathe) (38) · [`std/mathcons.e`](#stdmathconse) (0) · [`std/stats.e`](#stdstatse) (20) · [`std/rand.e`](#stdrande) (8) · [`std/primes.e`](#stdprimese) (3) · [`std/scinot.e`](#stdscinote) (4)
+- [2.11 Java-Interoperabilität & Speicher (3 Module, 25 Routinen)](#211-java-interoperabilität--speicher)
+  - [`std/java.e`](#stdjavae) (11) · [`std/machine.e`](#stdmachinee) (11) · [`std/eumem.e`](#stdeumeme) (3)
+- [2.12 Fehlerbehandlung, Testing & System-Info (3 Module, 34 Routinen)](#212-fehlerbehandlung-testing--system-info)
+  - [`std/error.e`](#stderrore) (5) · [`std/unittest.e`](#stdunitteste) (12) · [`euphoria/info.e`](#euphoriainfoe) (17)
 
 ---
 
@@ -663,35 +663,6 @@ Ruft eine interne VM-Maschinenprozedur über ihre numerische ID auf.
 -- machine_proc(M_SLEEP, 1)
 ```
 
-#### `function c_func(integer rid, sequence args = {})`
-
-Ruft eine per `dll:define_c_func()` gebundene native C-Funktion aus einer `.so`/`.dll` (via Java 25 FFM API) auf.
-
-```euphoria
-include std/dll.e as dll
-atom libc = dll:open_dll("libc.so.6")
-integer c_abs = dll:define_c_func(libc, "abs", {dll:C_INT}, dll:C_INT)
-integer r = c_func(c_abs, {-42}) -- 42
-```
-
-#### `procedure c_proc(integer rid, sequence args = {})`
-
-Ruft eine per `dll:define_c_proc()` gebundene native C-Prozedur ohne Rückgabewert auf.
-
-```euphoria
--- Nach dll:define_c_proc(...) Aufruf der nativen C-Prozedur:
--- c_proc(my_c_proc_id, {arg1, arg2})
-```
-
-#### `function sizeof(atom data_type)`
-
-Gibt die Byte-Größe eines C-Datentyps (`C_CHAR`, `C_INT`, `C_DOUBLE`, `C_POINTER`) für FFI-Strukturen zurück.
-
-```euphoria
-include std/dll.e as dll
-printf(1, "C_DOUBLE = %d Bytes\n", {sizeof(dll:C_DOUBLE)}) -- 8
-```
-
 #### `function peek(object addr_n_length) / peeks / peek2s / peek2u / peek4s / peek4u / peek8s / peek8u / peek_longs / peek_longu / peek_string / peek_pointer`
 
 Liest Bytes, 16-/32-/64-Bit-Ganzzahlen, C-Strings oder Pointer direkt aus einem mit `machine:allocate()` reservierten nativen Speicherblock.
@@ -738,14 +709,6 @@ include std/machine.e as m
 atom buf = m:allocate(16)
 mem_set(buf, 0, 16) -- Kompletten Block nullen
 m:free(buf)
-```
-
-#### `procedure call(atom addr)`
-
-Springt zu einer nativen Maschinenadresse (Legacy-Low-Level-Hook; für moderne C-Bibliotheken `std/dll.e` + `c_func` bevorzugen).
-
-```euphoria
--- Low-Level-Aufruf einer Maschinenadresse (für C-Libs stattdessen c_func/c_proc nutzen)
 ```
 
 #### `function delete_routine(object x, integer rid)`
@@ -1800,132 +1763,6 @@ Rendert eine vollwertige, moderne Vollbild-Webseite (100vw x 100vh) ohne Ränder
 ```euphoria
 include std/vstui.e as vstui
 object res = vstui:render_page(tui)
-```
-
-#### `std/curses_web.e`
-
-**Curses Web: Zeichenbasierte Benutzeroberfläche (TUI) im Webbrowser** · Namespace: `curses_web` · **Routinen:** 15 · Quelle: [std/curses_web.e](eu_include/std/curses_web.e)
-
-Inspiriert von Turbo Vision (Borland Pascal), Norton Commander, Curses und VT100. Bietet eine vollwertige, tastatur- und mausgesteuerte Zeichenzellen-Oberfläche (80x25, 120x40 etc.) direkt im modernen Webbrowser ohne externe Abhängigkeiten.
-
-##### `function new_screen(integer width = 80, integer height = 25, sequence fg = WHITE, sequence bg = BLUE)`
-Erzeugt einen neuen Screen-Puffer mit angegebener Zeichenbreite und -höhe. Standardmäßig 80x25 (klassische DOS-Auflösung) im Turbo-Vision-Blau.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:new_screen(80, 25)
-```
-
-##### `function clear(sequence screen, sequence bg = BLUE)`
-Löscht den gesamten Screen-Puffer mit der angegebenen Hintergrundfarbe.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:clear(tui)
-```
-
-##### `function set_char(sequence screen, integer x, integer y, sequence ch, sequence fg = "", sequence bg = "", sequence action = "")`
-Setzt ein einzelnes Zeichen an Koordinate (x, y). (1-basiert)
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:set_char(tui, 10, 10, "")
-```
-
-##### `function print_at(sequence screen, integer x, integer y, sequence text, sequence fg = "", sequence bg = "", sequence action = "")`
-Schreibt einen Text ab Position (x, y). Verwendet Unicode-Codepoints, damit UTF-8-Zeichen (╔, ═, ║, ä, ö, ü, € etc.) exakt EINE Zelle belegen! Unterstützt Tilde-Hotkeys wie "~D~atei" (der Buchstabe zwischen den Tilden wird hervorgehoben).
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:print_at(tui, 10, 10, "Euphorix")
-```
-
-##### `function draw_box(sequence screen, integer x, integer y, integer w, integer h, integer border_style = BORDER_DOUBLE, sequence title = "", sequence fg = "", sequence bg = "")`
-Zeichnet einen Rahmen (Single, Double oder ASCII) mit optionalem Titel.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_box(tui, 10, 10, 80, 25)
-```
-
-##### `function draw_shadow(sequence screen, integer x, integer y, integer w, integer h)`
-Zeichnet einen DOS-typischen 3D-Halbton-Schatten (░) rechts und unterhalb eines Fensters.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_shadow(tui, 10, 10, 80, 25)
-```
-
-##### `function fill_rect(sequence screen, integer x, integer y, integer w, integer h, sequence ch = " ", sequence fg = "", sequence bg = "")`
-Füllt einen rechteckigen Bereich mit Zeichen und Farben.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:fill_rect(tui, 10, 10, 80, 25)
-```
-
-##### `function draw_window(sequence screen, sequence id, sequence title, integer x, integer y, integer w, integer h, sequence options = {})`
-Zeichnet ein vollwertiges Fenster mit Hintergrund, Rahmen, Titel und 3D-Schatten.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_window(tui, "elem_1", "Euphorix Demo", 10, 10, 80, 25)
-```
-
-##### `function draw_button(sequence screen, sequence id, sequence text, integer x, integer y, integer is_focused = 0, sequence options = {})`
-Zeichnet einen interaktiven Button: [ OK ] oder < Abbrechen >
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_button(tui, "elem_1", "Euphorix", 10, 10)
-```
-
-##### `function draw_input(sequence screen, sequence id, sequence label_text, sequence value, integer x, integer y, integer field_w, integer is_focused = 0)`
-Zeichnet ein Eingabefeld mit Label: "Kundennummer: [K-1001       ]"
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_input(tui, "elem_1", "Euphorix Demo", "", 10, 10, 80)
-```
-
-##### `function draw_table(sequence screen, sequence id, sequence headers, sequence rows, integer x, integer y, integer w, integer h, integer selected_row = 1)`
-Zeichnet eine tabellarische Datenübersicht (DataGrid) im Curses-Look mit Auswahbalken.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_table(tui, "elem_1", "Euphorix Demo", {}, 10, 10, 80, 25)
-```
-
-##### `function draw_menubar(sequence screen, sequence menu_items, integer active_idx = 0)`
-Zeichnet die klassische Turbo-Vision-Menüleiste am oberen Bildschirmrand (Zeile 1).
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_menubar(tui, {})
-```
-
-##### `function draw_statusbar(sequence screen, sequence fkeys)`
-Zeichnet die klassische Funktionstastenleiste am unteren Bildschirmrand (Zeile 25). z.B. "1 Hilfe  2 Speichern  3 Suchen  7 Filter  10 Beenden"
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:draw_statusbar(tui, "status")
-```
-
-##### `function render_screen_html(sequence screen, sequence theme = THEME_DOS_BLUE)`
-Rendert den Screen-Puffer in einen reaktiven HTML-Block (z.B. für Patches oder iframe). WICHTIG: Keine Zeilenumbrüche zwischen den HTML-Tags, damit keine unerwünschten Zwischenräume entstehen!
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:render_screen_html(tui)
-```
-
-##### `function render_page(sequence screen, sequence title, sequence theme = THEME_DOS_BLUE, sequence options = {})`
-Rendert eine vollständige, autarke HTML5-Webseite mit Tastatur-Engine, CRT-Scanlines und Audio-Feedback.
-
-```euphoria
-include std/curses_web.e as curses_web
-object res = curses_web:render_page(tui, "Euphorix Demo")
 ```
 
 #### `std/ui5.e`
@@ -3086,7 +2923,7 @@ object res = llm:embeddings("", "Euphorix")
 
 **finanz/finanz.e** · **Routinen:** 0 · Quelle: [finanz/finanz.e](eu_include/finanz/finanz.e)
 
-Hauptmodul: finanz/finanz.e Vollständige Euphorix Finanzrechner Suite
+Hauptmodul: finanz/finanz.e Vollständige Euphorix Finanzrechner Suite (100% Clean-Room, 47 Rechner)
 
 *Dieses Modul exportiert Konstanten/Typen oder bündelt Submodule per `include` (keine eigenen Prozeduren/Funktionen).*
 
@@ -3096,14 +2933,36 @@ include finanz/finanz.e
 sequence kr = calc_kredit(50000.0, 60, 4.5, 1)
 ```
 
+#### `finanz/engine.e`
+
+**finanz/engine.e** · **Routinen:** 2 · Quelle: [finanz/engine.e](eu_include/finanz/engine.e)
+
+Modul: finanz/engine.e Euphorix Finanzrechner Suite (Clean-Room): Einheitliche JSON-Rechenengine Verarbeitet JSON-Eingaben für alle 47 Finanz- & Steuerrechner direkt in der
+
+##### `function finanz_supported_ids()`
+Liste aller 47 unterstützten Clean-Room-Rechner-IDs der Euphorix-Engine.
+
+```euphoria
+include finanz/engine.e
+object res = finanz_supported_ids()
+```
+
+##### `function finanz_calculate_json(sequence calc_id, sequence req_json)`
+Führt eine beliebige Berechnung der 47 Clean-Room-Finanzrechner anhand ihrer ID und eines JSON-Eingabeobjekts aus und liefert das strukturierte Ergebnis als JSON.
+
+```euphoria
+include finanz/engine.e
+object res = finanz_calculate_json("elem_1", `{"name":"Euphorix","aktiv":true}`)
+```
+
 #### `finanz/kredit.e`
 
-**finanz/kredit.e** · **Routinen:** 6 · Quelle: [finanz/kredit.e](eu_include/finanz/kredit.e)
+**finanz/kredit.e** · **Routinen:** 10 · Quelle: [finanz/kredit.e](eu_include/finanz/kredit.e)
 
-Modul: finanz/kredit.e Euphorix Finanzrechner Suite: Kredite & Darlehen Kredite, Annuitäten, Restschuld, Dispo, Umschuldung, Leasing
+Modul: finanz/kredit.e Euphorix Finanzrechner Suite (Clean-Room): Kredite, Darlehen & Leasing Ratenkredit, Tilgungsplan, Baufinanzierung/Hypothek, Dispokredit,
 
 ##### `function format_waehrung(atom betrag)`
-Formatierungshilfe
+Formatierungshilfe für Währungsbeträge
 
 ```euphoria
 include finanz/kredit.e
@@ -3111,7 +2970,7 @@ object res = format_waehrung(50000.0)
 ```
 
 ##### `function calc_kredit(atom kreditsumme, atom laufzeit_monate, atom zinssatz_prozent, integer art = 1)`
-1. Kreditrechner (kreditrechner.html) art: 1 = Sparkassenformel (nominal), 2 = Effektivzinsformel
+1. Ratenkredit / Annuitätendarlehen art: 1 = Nominalzins (monatliche Verzinsung), 2 = Effektivzinsformel (PAngV) **Rückgabe:** {monatsrate, gesamtaufwand, zinsaufwand}
 
 ```euphoria
 include finanz/finanz.e
@@ -3119,8 +2978,16 @@ sequence kr = calc_kredit(50000.0, 60, 4.5, 1)
 printf(1, "Rate: %s | Zinsen: %s\n", {format_waehrung(kr[1]), format_waehrung(kr[3])})
 ```
 
+##### `function calc_kredit_tilgungsplan(atom kreditsumme, integer laufzeit_monate, atom zinssatz_prozent)`
+Ratenkredit inkl. Jahres-Tilgungsplan **Rückgabe:** {monatsrate, gesamtaufwand, zinsaufwand, tilgungsplan} tilgungsplan: Liste aus {jahr, anfangsschuld, jahreszins, jahrestilgung, restschuld}
+
+```euphoria
+include finanz/kredit.e
+object res = calc_kredit_tilgungsplan(50000.0, 60, 4.5)
+```
+
 ##### `function calc_hypothek(atom darlehen, atom sollzins_prozent, atom anfaengliche_tilgung_prozent, integer zinsbindung_jahre)`
-2. Hypothekenrechner / Baufinanzierung (hypothek.html) Berechnet Monatsrate, Zins/Tilgung im 1. Jahr und Restschuld nach Zinsbindung
+2. Baufinanzierung / Hypothekenrechner **Rückgabe:** {monats_rate, restschuld, gesamt_zins, gesamt_tilgung}
 
 ```euphoria
 include finanz/finanz.e
@@ -3128,8 +2995,16 @@ sequence hyp = calc_hypothek(300000.0, 3.8, 2.0, 10)
 printf(1, "Monatsrate: %.2f € | Restschuld nach 10 J.: %.2f €\n", {hyp[1], hyp[2]})
 ```
 
+##### `function calc_hypothek_plan(atom darlehen, atom sollzins_prozent, atom anfaengliche_tilgung_prozent, integer zinsbindung_jahre, atom jaehrliche_sondertilgung = 0.0)`
+Baufinanzierung mit Sondertilgung & Jahres-Tilgungsplan **Rückgabe:** {monats_rate, restschuld, gesamt_zins, gesamt_tilgung, tilgungsplan}
+
+```euphoria
+include finanz/kredit.e
+object res = calc_hypothek_plan(50000.0, 4.5, 4.5, 4.5)
+```
+
 ##### `function calc_dispo(atom betrag, atom zinssatz_prozent, integer tage)`
-3. Dispokreditrechner (dispokredit.html) Deutsche Zinsmethode (30/360 Tage)
+3. Dispokreditrechner (deutsche Zinsmethode 30/360)
 
 ```euphoria
 include finanz/kredit.e
@@ -3137,29 +3012,45 @@ object res = calc_dispo(50000.0, 4.5, 30)
 ```
 
 ##### `function calc_umschuldung(atom restbetrag, atom restlaufzeit_monate, atom alt_zins_prozent, atom neu_zins_prozent)`
-4. Umschuldungsrechner (umschuldungsrechner.html) Vergleich Altkredit vs Neukredit mit Zinsersparnis
+4. Umschuldungsrechner (Kompakt & Detail mit Vorfälligkeitsentschädigung)
 
 ```euphoria
 include finanz/kredit.e
 object res = calc_umschuldung(50000.0, 60, 4.5, 4.5)
 ```
 
+##### `function calc_umschuldung_detail(atom restbetrag, integer restlaufzeit_monate, atom alt_zins_prozent, atom neu_zins_prozent, atom vorfaelligkeit_prozent = 1.0)`
+**Rückgabe:** {alt_rate, neu_rate, vorfaelligkeit, netto_ersparnis, monats_ersparnis}
+
+```euphoria
+include finanz/kredit.e
+object res = calc_umschuldung_detail(50000.0, 60, 4.5, 4.5)
+```
+
 ##### `function calc_leasing(atom kaufpreis, atom anzahlung, atom restwert, atom laufzeit_monate, atom jahreszins_prozent)`
-5. Leasingrechner (leasingrechner.html) Berechnung der monatlichen Leasingrate aus Anschaffungspreis, Anzahlung, Restwert und Zins
+5. Leasingrechner
 
 ```euphoria
 include finanz/kredit.e
 object res = calc_leasing(10000.0, 10000.0, 10000.0, 60, 4.5)
 ```
 
+##### `function calc_leasing_detail(atom kaufpreis, atom anzahlung, atom restwert, integer laufzeit_monate, atom jahreszins_prozent)`
+**Rückgabe:** {monatsrate, gesamtkosten, leasingfaktor}
+
+```euphoria
+include finanz/kredit.e
+object res = calc_leasing_detail(10000.0, 10000.0, 10000.0, 60, 4.5)
+```
+
 #### `finanz/zins_anlage.e`
 
-**finanz/zins_anlage.e** · **Routinen:** 5 · Quelle: [finanz/zins_anlage.e](eu_include/finanz/zins_anlage.e)
+**finanz/zins_anlage.e** · **Routinen:** 11 · Quelle: [finanz/zins_anlage.e](eu_include/finanz/zins_anlage.e)
 
-Modul: finanz/zins_anlage.e Euphorix Finanzrechner Suite: Zinsen & Geldanlage Zinseszins, Sparplan, Barwert, Inflation, Rendite, Frugalismus
+Modul: finanz/zins_anlage.e Euphorix Finanzrechner Suite (Clean-Room): Zinsen, Sparen & Geldanlage Zinseszins, Sparplan mit Verlauf, Entnahmeplan, Ziel-Sparrate, Effektivrendite,
 
-##### `function calc_barwert(atom zukuenftige_zahlung, atom laufzeit_jahre, atom inflationsrate_prozent)`
-1. Barwertrechner (barwertrechner.html) Kn = r * (1 / (1 + i)^n)
+##### `function calc_barwert(atom zukuenftige_zahlung, atom laufzeit_jahre, atom zinssatz_prozent)`
+1. Barwertrechner (Abzinsung künftiger Zahlungen)
 
 ```euphoria
 include finanz/zins_anlage.e
@@ -3167,7 +3058,7 @@ object res = calc_barwert(10.5, 2026, 4.5)
 ```
 
 ##### `function calc_inflation(atom startbetrag, atom jahre, atom inflationsrate_prozent)`
-2. Inflationsrechner (inflationsrechner.html) Kaufkraftverlust und zukünftiger Preis
+2. Inflationsrechner (Kaufkraftverlust & künftiger Preis) **Rückgabe:** {kaufkraft, kuenftiger_preis, verlust}
 
 ```euphoria
 include finanz/zins_anlage.e
@@ -3175,15 +3066,23 @@ object res = calc_inflation(50000.0, 2026, 4.5)
 ```
 
 ##### `function calc_zinseszins(atom anfangskapital, atom jahreszins_prozent, atom laufzeit_jahre)`
-3. Zins- und Zinseszinsrechner (zinsrechner.html)
+3. Zins- und Zinseszinsrechner
 
 ```euphoria
 include finanz/zins_anlage.e
 object res = calc_zinseszins(50000.0, 4.5, 2026)
 ```
 
+##### `function calc_zinseszins_detail(atom anfangskapital, atom jahreszins_prozent, atom laufzeit, integer einheit_monate = 0, integer mit_steuer = 0, atom freibetrag = 1000.0, atom steuersatz_prozent = 26.375)`
+Erweiterter Zinseszinsrechner (Jahre/Monate + optionale Abgeltungsteuer & Freibetrag) einheit_monate: 0 = Jahre, 1 = Monate **Rückgabe:** {startkapital, zinsen_gesamt, steuer_gesamt, endkapital}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_zinseszins_detail(50000.0, 4.5, 10.5)
+```
+
 ##### `function calc_sparen(atom anfangskapital, atom monatsrate, atom jahreszins_prozent, integer jahre, atom steuersatz_prozent = 0.0, atom freibetrag = 1000.0)`
-4. Sparrechner mit Monatsrate & Abgeltungsteuer (sparrechner.html)
+4. Sparplanrechner (Kompakt & mit Jahresverlauf)
 
 ```euphoria
 include finanz/finanz.e
@@ -3191,38 +3090,78 @@ sequence sp = calc_sparen(10000.0, 250.0, 5.0, 15)
 printf(1, "Endkapital: %.2f € | Zinsgewinn: %.2f €\n", {sp[1], sp[3]})
 ```
 
+##### `function calc_sparplan_verlauf(atom anfangskapital, atom monatsrate, atom jahreszins_prozent, integer jahre, integer mit_steuer = 0, atom freibetrag = 1000.0)`
+Sparplan mit jährlicher Verlaufstabelle **Rückgabe:** {endkapital, einzahlungen, zinsertrag, steuer_gesamt, tabelle}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_sparplan_verlauf(50000.0, 4.5, 4.5, 2026)
+```
+
+##### `function calc_entnahmeplan(atom startkapital, atom monatsentnahme, atom jahreszins_prozent, integer jahre)`
+5. Entnahmeplan / Auszahlplan **Rückgabe:** {restkapital, gesamt_entnommen, reichweite_jahre, ewige_rente_monat}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_entnahmeplan(50000.0, 60, 4.5, 2026)
+```
+
+##### `function calc_sparrate_ziel(atom zielkapital, atom startkapital, atom jahreszins_prozent, integer jahre)`
+6. Ziel-Sparratenrechner **Rückgabe:** {monats_sparrate, einzahlungen_gesamt, zinsgewinn}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_sparrate_ziel(50000.0, 50000.0, 4.5, 2026)
+```
+
+##### `function calc_rendite(atom startkapital, atom endkapital, atom jahre)`
+7. Renditerechner (Effektivrendite p. a. / CAGR) **Rückgabe:** {jahresrendite_pct, gesamtgewinn, gesamtrendite_pct}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_rendite(50000.0, 50000.0, 2026)
+```
+
 ##### `function calc_frugalist(atom monatlicher_bedarf, integer auszahl_jahre, integer spar_jahre, atom zins_sparen, atom zins_auszahlung)`
-5. Frugalisten-Rechner / Entnahmephase (frugalisten-rechner.html) Ermittelt nötiges Ersparniskapital und monatliche Sparrate bis zum Renteneintritt
+8. Frugalisten- & FIRE-Rechner
 
 ```euphoria
 include finanz/zins_anlage.e
 object res = calc_frugalist(60, 2026, 2026, 4.5, 4.5)
 ```
 
+##### `function calc_frugalist_fire(atom monatsausgaben, atom aktuelles_kapital, atom monats_sparrate, atom jahresrendite_pct, atom entnahmerate_pct = 4.0)`
+FIRE-Rechner nach Entnahmerate (4 %-Regel etc.) **Rückgabe:** {zielkapital, jahre_bis_freiheit, erreichbar}
+
+```euphoria
+include finanz/zins_anlage.e
+object res = calc_frugalist_fire(60, 50000.0, 4.5, 2026)
+```
+
 #### `finanz/steuern.e`
 
-**finanz/steuern.e** · **Routinen:** 7 · Quelle: [finanz/steuern.e](eu_include/finanz/steuern.e)
+**finanz/steuern.e** · **Routinen:** 18 · Quelle: [finanz/steuern.e](eu_include/finanz/steuern.e)
 
-Modul: finanz/steuern.e Euphorix Finanzrechner Suite: Steuern & Abgaben ESt 2025/2026/2027 (§ 32a EStG), Soli, KiSt, Abfindung (§ 34), Firmenwagen,
+Modul: finanz/steuern.e Euphorix Finanzrechner Suite (Clean-Room): Steuern & Abgaben ESt 2025/2026/2027 (§ 32a EStG), Soli, KiSt, Abfindung (§ 34), Abgeltung,
 
 ##### `function calc_grundtarif(atom zve, integer jahr = 2026)`
-1. Einkommensteuertarif (§ 32a EStG) für Jahre 2025, 2026, 2027
+1. Einkommensteuertarif (§ 32a EStG) für Veranlagungsjahre 2025, 2026, 2027
 
 ```euphoria
 include finanz/steuern.e
 object res = calc_grundtarif(50000.0)
 ```
 
-##### `function calc_soli(atom steuer, integer jahr = 2026, integer split = 1)`
-2. Solidaritätszuschlag mit Freigrenze und Milderungszone
+##### `function calc_soli(atom einkommensteuer, integer jahr = 2026, integer split = 1)`
+2. Solidaritätszuschlag mit Freigrenze und Milderungszone (SolZG)
 
 ```euphoria
 include finanz/steuern.e
-object res = calc_soli(10.5)
+object res = calc_soli(2)
 ```
 
 ##### `function calc_einkommensteuer(atom zve, integer split = 1, atom kirchensteuer_satz = 0.0, integer jahr = 2026)`
-3. Komplette Einkommensteuerberechnung
+3. Einkommensteuerberechnung (Kompakt-Signatur) **Rückgabe:** {est, soli, kist, gesamtsteuer, durchschnitts_prozent}
 
 ```euphoria
 include finanz/finanz.e
@@ -3230,8 +3169,16 @@ sequence est = calc_einkommensteuer(65000.0, 1, 9.0, 2026)
 printf(1, "ESt: %.2f € | Soli: %.2f € | KiSt: %.2f € | Gesamt: %.2f €\n", est[1..4])
 ```
 
+##### `function calc_einkommensteuer_detail(atom zve, integer split = 1, atom kirchensteuer_satz = 0.0, integer jahr = 2026)`
+Erweiterte Einkommensteuerberechnung inkl. Netto, Durchschnitts- & Grenzsteuersatz **Rückgabe:** {est, soli, kist, gesamt, netto, schnitt_est_pct, grenzsteuersatz_pct}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_einkommensteuer_detail(50000.0)
+```
+
 ##### `function calc_abfindung(atom normales_zve, atom abfindungssumme, integer split = 1, integer jahr = 2026)`
-4. Abfindungsrechner / Fünftelregelung § 34 EStG
+4. Abfindungsrechner / Fünftelregelung (§ 34 EStG) **Rückgabe:** {steuer_ohne, steuer_abfindung, steuer_gesamt, ersparnis}
 
 ```euphoria
 include finanz/finanz.e
@@ -3239,38 +3186,126 @@ sequence abf = calc_abfindung(50000.0, 30000.0, 1, 2026)
 printf(1, "Steuerersparnis § 34: %.2f €\n", {abf[4]})
 ```
 
-##### `function calc_firmenwagen(atom bruttolistenpreis, atom entfernung_km, atom elektro_faktor = 1.0)`
-5. Firmenwagenrechner / Geldwerter Vorteil (firmenwagenrechner.html) 1%-Regelung + 0,03% pro Entfernungskilometer Wohnung-Arbeitsstätte
+##### `function calc_abfindung_detail(atom normales_zve, atom abfindungssumme, integer split = 1, atom kirchensteuer_satz = 0.0, integer jahr = 2026)`
+Erweiterte Abfindungsberechnung inkl. Soli, KiSt und Netto-Abfindung **Rückgabe:** {est_abfindung, soli_abfindung, kist_abfindung, gesamt_abzug, netto_abfindung, ersparnis_fuenftel}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_abfindung_detail(50000.0, 50000.0)
+```
+
+##### `function calc_abgeltungsteuer(atom gewinn, atom freibetrag = 1000.0, atom kirchensteuer_satz = 0.0)`
+5. Abgeltungsteuer (§ 32d EStG) inkl. Sparer-Pauschbetrag und Kirchensteuer-Ermäßigung **Rückgabe:** {steuerpflichtig, abgeltungsteuer, soli, kist, gesamtsteuer, netto_gewinn, effektiv_prozent}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_abgeltungsteuer(handle)
+```
+
+##### `function calc_mehrwertsteuer(atom betrag, atom steuersatz_prozent = 19.0, integer modus = 1)`
+6. Mehrwertsteuerrechner (UStG) modus: 1 = Netto -> Brutto, 2 = Brutto -> Netto, 3 = MwSt -> Netto/Brutto **Rückgabe:** {netto, mwst, brutto}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_mehrwertsteuer(50000.0)
+```
+
+##### `function calc_firmenwagen(atom bruttolistenpreis, atom entfernung_km, atom antriebs_faktor = 1.0)`
+7. Firmenwagen / Geldwerter Vorteil (§ 6 Abs. 1 Nr. 4 EStG) **Rückgabe:** {monatswert_pauschal, monatswert_fahrten, vorteil_monat, vorteil_jahr}
 
 ```euphoria
 include finanz/steuern.e
 object res = calc_firmenwagen({}, 10.5)
 ```
 
+##### `function get_grunderwerbsteuer_satz(sequence bundesland_code)`
+8. Grunderwerbsteuer nach Bundesland (GrEStG)
+
+```euphoria
+include finanz/steuern.e
+object res = get_grunderwerbsteuer_satz("")
+```
+
 ##### `function calc_grunderwerbsteuer(atom kaufpreis, atom steuersatz_prozent)`
-6. Grunderwerbsteuer (grunderwerbsteuer.html)
+Öffentliche Funktion `calc_grunderwerbsteuer` aus `finanz/steuern.e`.
 
 ```euphoria
 include finanz/steuern.e
 object res = calc_grunderwerbsteuer(10000.0, 4.5)
 ```
 
-##### `function calc_gewerbesteuer(atom gewerbeertrag, atom hebesatz_prozent, integer ist_juristische_person = 0)`
-7. Gewerbesteuerrechner (gewerbesteuerrechner.html)
+##### `function calc_gewerbesteuer(atom gewerbeertrag, atom hebesatz_prozent, integer ist_kapitalgesellschaft = 0)`
+9. Gewerbesteuer (GewStG) + ESt-Anrechnung (§ 35 EStG) **Rückgabe:** {messbetrag, gewerbesteuer}
 
 ```euphoria
 include finanz/steuern.e
 object res = calc_gewerbesteuer(10.5, 4.5)
 ```
 
+##### `function calc_gewerbesteuer_detail(atom gewerbeertrag, atom hebesatz_prozent, integer ist_kapitalgesellschaft = 0)`
+Erweiterte Gewerbesteuer inkl. Freibetrag, Anrechnung (§ 35 EStG) & Effektivbelastung **Rückgabe:** {freibetrag, steuerpflichtig, messbetrag, gewerbesteuer, est_anrechnung, effektiv_belastung}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_gewerbesteuer_detail(10.5, 4.5)
+```
+
+##### `function calc_erbschaftsteuer(atom nachlass_netto, sequence verwandtschaft = "child")`
+10. Erbschaft- & Schenkungsteuer (§ 15, § 16, § 19 ErbStG) verwandtschaft: "spouse", "child", "grandchild", "parent", "sibling", "other" **Rückgabe:** {steuerklasse, freibetrag, steuerpflichtig, steuersatz_pct, steuer, netto_erbe}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_erbschaftsteuer(10.5)
+```
+
+##### `function calc_afa_linear(atom anschaffungskosten, integer nutzungsdauer_jahre, integer startmonat = 1)`
+11. Lineare Abschreibung (AfA nach § 7 Abs. 1 EStG, pro rata temporis) **Rückgabe:** {jahres_afa, erstjahr_afa, nutzungsmonate, tabelle} tabelle: Liste aus {jahr_nr, afa_betrag, restbuchwert}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_afa_linear(10.5, 2026)
+```
+
+##### `function calc_haushaltsnahe(atom kosten_minijob, atom kosten_dienstleistungen, atom kosten_handwerker_lohn)`
+12. Haushaltsnahe Dienstleistungen & Handwerkerleistungen (§ 35a EStG) **Rückgabe:** {ermaessigung_minijob, ermaessigung_dienst, ermaessigung_handwerk, gesamt_ermaessigung}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_haushaltsnahe(10.5, 10.5, 50000.0)
+```
+
+##### `function calc_progressionsvorbehalt(atom regulaeres_zve, atom progressions_leistungen, integer split = 1, integer jahr = 2026)`
+13. Progressionsvorbehalt (§ 32b EStG) **Rückgabe:** {regulaere_est, besonderer_steuersatz_pct, est_mit_progression, mehrbelastung}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_progressionsvorbehalt(50000.0, 10.5)
+```
+
+##### `function calc_kraftstoff_abgaben(atom liter, sequence kraftstoff = "benzin", atom bruttopreis_liter = 1.78)`
+14. Kraftstoff-Abgabenrechner (Energiesteuer, CO2-Abgabe, EBV, MwSt) kraftstoff: "benzin" oder "diesel" **Rückgabe:** {brutto_gesamt, mwst, energiesteuer, co2_abgabe, ebv_beitrag, staat_gesamt, warenwert, staatsanteil_pct}
+
+```euphoria
+include finanz/steuern.e
+object res = calc_kraftstoff_abgaben(10.5)
+```
+
 #### `finanz/gehalt.e`
 
-**finanz/gehalt.e** · **Routinen:** 6 · Quelle: [finanz/gehalt.e](eu_include/finanz/gehalt.e)
+**finanz/gehalt.e** · **Routinen:** 17 · Quelle: [finanz/gehalt.e](eu_include/finanz/gehalt.e)
 
-Modul: finanz/gehalt.e Euphorix Finanzrechner Suite: Gehalt & Lohn Gehalt, Stundenlohn, Teilzeit, Minijob/Gleitzone, Pendlerpauschale, Fahrradleasing
+Modul: finanz/gehalt.e Euphorix Finanzrechner Suite (Clean-Room): Gehalt, Lohn & Arbeit Brutto-Netto, Stundenlohn, Teilzeit, Midijob/Minijob, Pendlerpauschale,
+
+##### `function calc_brutto_netto(atom monatsbrutto, integer steuerklasse = 1, atom kirchensteuer_satz = 0.0, atom kv_zusatzbeitrag = SV_KV_ZUSATZ_STANDARD, integer kinder_anzahl = 0, integer ueber_23 = 1, integer jahr = 2026)`
+1. Brutto-Netto-Gehaltsrechner (Lohnsteuer + SV 2026) **Rückgabe:** {brutto_m, netto_m, netto_j, lst_m, soli_m, kist_m, steuern_m, rv_an, av_an, kv_an, pv_an, sv_an_gesamt, ag_gesamtkosten_m}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_brutto_netto(50000.0)
+```
 
 ##### `function calc_stundenlohn(atom monatsgehalt, atom wochenstunden)`
-1. Stundenlohnrechner (stundenlohnrechner.html) Gesetzliche Formel: Monatsgehalt = Wochenstunden * 13 / 3 * Stundenlohn = Stunden * 4.33333 * Stundenlohn
+2. Stundenlohn- & Monatsgehaltsrechner (13/3-Formel)
 
 ```euphoria
 include finanz/gehalt.e
@@ -3285,46 +3320,126 @@ include finanz/gehalt.e
 object res = calc_monatsgehalt(50000.0, 10.5)
 ```
 
+##### `function calc_stundenlohn_detail(atom monatsgehalt, atom wochenstunden)`
+**Rückgabe:** {monatsstunden, stundenlohn_brutto, jahresbrutto, ueber_mindestlohn}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_stundenlohn_detail(50000.0, 10.5)
+```
+
 ##### `function calc_teilzeit(atom vollzeit_gehalt, atom vollzeit_stunden, atom teilzeit_stunden)`
-2. Teilzeitrechner (teilzeitrechner.html)
+3. Teilzeitrechner
 
 ```euphoria
 include finanz/gehalt.e
 object res = calc_teilzeit(50000.0, 10.5, 10.5)
 ```
 
-##### `function calc_uebergangsbereich(atom brutto, atom faktor_f = 0.6865)`
-3. Minijob und Übergangsbereich / Gleitzone (minijob.html, gleitzonenrechner.html) Minijob-Grenze: 538 € (bzw. 556 € ab 2025/2026 je nach Mindestlohn) Übergangsbereich bis 2.000 € mit Faktor F
+##### `function calc_teilzeit_detail(atom vollzeit_brutto, atom vollzeit_stunden, atom teilzeit_stunden, integer steuerklasse = 1, atom kirchensteuer_satz = 0.0)`
+**Rückgabe:** {arbeitszeit_pct, vollzeit_netto, teilzeit_brutto, teilzeit_netto, netto_differenz, netto_erhalt_pct}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_teilzeit_detail(50000.0, 10.5, 10.5)
+```
+
+##### `function calc_uebergangsbereich(atom brutto, atom faktor_f = SV_MIDIJOB_FAKTOR_F)`
+4. Übergangsbereich / Midijob (603,01 € – 2.000,00 €)
 
 ```euphoria
 include finanz/gehalt.e
 object res = calc_uebergangsbereich(50000.0)
 ```
 
+##### `function calc_midijob_detail(atom monatsbrutto)`
+**Rückgabe:** {im_uebergangsbereich, an_bemessung, gesamt_bemessung, an_beitrag, ersparnis_monat, netto_schaetzung}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_midijob_detail(50000.0)
+```
+
+##### `function calc_minijob(atom monatsbrutto, integer privathaushalt = 0, integer rv_befreiung = 0)`
+5. Minijob-Rechner (Gewerbe & Privathaushalt) **Rückgabe:** {innerhalb_grenze, an_rv_abzug, an_netto, ag_abgaben, ag_gesamtkosten}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_minijob(50000.0)
+```
+
 ##### `function calc_pendlerpauschale(atom einfache_entfernung_km, integer arbeitstage = 220)`
-4. Pendlerpauschale (pendlerpauschale.html) 30 Cent für die ersten 20 km, 38 Cent ab dem 21. km
+6. Pendlerpauschale (Entfernungspauschale 0,38 €/km ab 2026)
 
 ```euphoria
 include finanz/gehalt.e
 object res = calc_pendlerpauschale(10.5)
 ```
 
+##### `function calc_pendlerpauschale_detail(atom einfache_entfernung_km, integer arbeitstage = 220)`
+**Rückgabe:** {jahrespauschale, wk_pauschbetrag, ueberschuss}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_pendlerpauschale_detail(10.5)
+```
+
 ##### `function calc_fahrradleasing(atom uvp_fahrrad, atom monatsrate_leasing, atom steuersatz_prozent = 35.0)`
-5. Fahrradleasing / Dienstrad (fahrradleasing.html) Gehaltsumwandlung: Leasingrate wird vom Brutto abgezogen, 0.25% des UVP geldwerter Vorteil
+7. Fahrradleasing / Dienstrad (0,25 %-Regel)
 
 ```euphoria
 include finanz/gehalt.e
 object res = calc_fahrradleasing(10.5, 4.5)
 ```
 
+##### `function calc_fahrradleasing_detail(atom uvp_fahrrad, atom monatsrate_leasing, atom steuersatz_prozent = 35.0)`
+**Rückgabe:** {geldwerter_vorteil, netto_monat, gesamt_36_monate, ersparnis_vs_barkauf}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_fahrradleasing_detail(10.5, 4.5)
+```
+
+##### `function calc_alg1(atom monatsbrutto, integer steuerklasse = 1, integer mit_kind = 0)`
+8. Arbeitslosengeld I (SGB III) **Rückgabe:** {gedeckeltes_brutto, leistungsentgelt, leistungssatz_pct, alg_monat, alg_tag}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_alg1(50000.0)
+```
+
+##### `function calc_kurzarbeitergeld(atom soll_brutto, atom ist_brutto, integer steuerklasse = 1, integer mit_kind = 0)`
+9. Kurzarbeitergeld (SGB III) **Rückgabe:** {soll_netto, ist_netto, kug_monat, gesamt_netto, netto_verlust}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_kurzarbeitergeld(50000.0, 50000.0)
+```
+
+##### `function calc_krankengeld(atom monatsbrutto)`
+10. Krankengeld (§ 47 SGB V) **Rückgabe:** {brutto_krankengeld, sv_abzug, netto_monat, netto_tag}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_krankengeld(50000.0)
+```
+
+##### `function calc_arbeitszeit(atom start_stunde, atom ende_stunde, atom pause_minuten)`
+11. Arbeitszeit- & Pausenrechner (§ 4 ArbZG) **Rückgabe:** {anwesenheit_std, netto_std, netto_min, mindestpause_min, pause_konform}
+
+```euphoria
+include finanz/gehalt.e
+object res = calc_arbeitszeit(10.5, 10.5, 10.5)
+```
+
 #### `finanz/rente.e`
 
-**finanz/rente.e** · **Routinen:** 4 · Quelle: [finanz/rente.e](eu_include/finanz/rente.e)
+**finanz/rente.e** · **Routinen:** 10 · Quelle: [finanz/rente.e](eu_include/finanz/rente.e)
 
-Modul: finanz/rente.e Euphorix Finanzrechner Suite: Rente & Altersvorsorge Gesetzliche Rente, Rentenwert, Vorzeitiger Ruhestand/Abschläge, Rentenbesteuerung,
+Modul: finanz/rente.e Euphorix Finanzrechner Suite (Clean-Room): Rente, Familie & Soziales Gesetzliche Rente, Abschläge, Rentenbesteuerung, Rentenlücke,
 
 ##### `function calc_rente(atom entgeltpunkte, atom zugangsfaktor = 1.0, atom rentenartfaktor = 1.0, atom rentenwert = RENTENWERT_AKTUELL)`
-1. Gesetzlicher Rentenrechner (rentenrechner.html) Formel: Monatsrente = EP * ZF * RAF * aRW
+1. Gesetzliche Rente (Rentenformel: EP * ZF * RAF * aRW) **Rückgabe:** {bruttorente, kv_pv_abzug, nettorente}
 
 ```euphoria
 include finanz/finanz.e
@@ -3333,37 +3448,85 @@ printf(1, "Brutto: %.2f € | Netto: %.2f €\n", {r[1], r[3]})
 ```
 
 ##### `function calc_rentenabschlag(atom entgeltpunkte, integer monate_vorzeitig)`
-2. Rente mit Abschlägen / Vorzeitiger Eintritt (rente_mit_63.html, rentenverlust.html) 0,3 % Abschlag pro vorzeitigem Monat (max. 14,4 % bei 48 Monaten)
+2. Vorzeitiger Renteneintritt / Abschläge (0,3 % pro Monat, max. 14,4 % bei 48 Monaten) **Rückgabe:** {regulaer_brutto, mit_abschlag_brutto, abschlag_pct, monatsverlust}
 
 ```euphoria
 include finanz/rente.e
 object res = calc_rentenabschlag(2, 60)
 ```
 
+##### `function calc_rente_detail(atom entgeltpunkte, integer monate_vorzeitig = 0, atom rentenwert = RENTENWERT_AKTUELL)`
+Detail-Rentenberechnung inkl. Abschlag & Jahresrente **Rückgabe:** {abschlag_pct, bruttorente, kv_pv_abzug, nettorente_vor_steuer, jahres_brutto}
+
+```euphoria
+include finanz/rente.e
+object res = calc_rente_detail(2)
+```
+
 ##### `function calc_rentensteuer_anteil(integer renteneintritt_jahr)`
-3. Rentenbesteuerung (rentenbesteuerung.html) Besteuerungsanteil nach Renteneintrittsjahr
+3. Rentenbesteuerung: Besteuerungsanteil nach Renteneintrittsjahr (§ 22 EStG)
 
 ```euphoria
 include finanz/rente.e
 object res = calc_rentensteuer_anteil(2026)
 ```
 
-##### `function calc_buergergeld(integer anzahl_erwachsene, integer anzahl_kinder, atom kosten_unterkunft_kalt, atom heizkosten)`
-4. Bürgergeld / Grundsicherung (buergergeld.html, grundsicherung.html) Regelbedarfsstufen: Alleinstehend (563 €), Partner (506 €), Kind bis 5 (357 €), 6-13 (390 €), 14-17 (471 €)
+##### `function calc_rentenluecke(atom aktuelles_netto, atom erwartete_nettorente, atom jahre_bis_rente, atom inflation_pct = 2.0)`
+4. Rentenlückenrechner (nominal & inflationsbereinigt) **Rückgabe:** {nominale_luecke, reale_rente_heute, inflationsbereinigte_luecke}
+
+```euphoria
+include finanz/rente.e
+object res = calc_rentenluecke(10.5, 10.5, 2026)
+```
+
+##### `function calc_elterngeld(atom monatsnetto_vorher, integer elterngeld_plus = 0, integer geschwisterbonus = 0)`
+5. Elterngeldrechner (BEEG: Basiselterngeld & ElterngeldPlus + Geschwisterbonus) **Rückgabe:** {ersatzrate_pct, auszahlung_monat, summe_basiszeitraum}
+
+```euphoria
+include finanz/rente.e
+object res = calc_elterngeld(60)
+```
+
+##### `function calc_kindergeld(integer anzahl_kinder)`
+6. Kindergeldrechner (2026: 259 € pro Kind) **Rückgabe:** {monatlich, jaehrlich, satz_pro_kind}
+
+```euphoria
+include finanz/rente.e
+object res = calc_kindergeld(1)
+```
+
+##### `function calc_buergergeld(integer anzahl_erwachsene, integer anzahl_kinder, atom kaltmiete, atom heizkosten)`
+7. Bürgergeld / Grundsicherung (SGB II) **Rückgabe:** {regelbedarf, kosten_unterkunft, gesamtanspruch}
 
 ```euphoria
 include finanz/rente.e
 object res = calc_buergergeld(1, 1, 10.5, 10.5)
 ```
 
+##### `function calc_buergergeld_detail(integer erwachsene, integer kinder_0_5, integer kinder_6_13, integer kinder_14_17, atom kaltmiete, atom heizkosten, atom anrechenbares_einkommen = 0.0)`
+Erweiterter Bürgergeldrechner nach Altersstufen und Einkommen **Rückgabe:** {regelbedarf, kdu, gesamtbedarf, auszahlungsanspruch}
+
+```euphoria
+include finanz/rente.e
+object res = calc_buergergeld_detail(1, 1, 1, 1, 10.5, 10.5)
+```
+
+##### `function calc_pfaendung(atom monatsnetto, integer unterhaltspflichten = 0)`
+8. Pfändungsfreigrenzenrechner (§ 850c ZPO) **Rückgabe:** {freigrenze, pfaendbarer_betrag, unpfaendbares_netto}
+
+```euphoria
+include finanz/rente.e
+object res = calc_pfaendung(60)
+```
+
 #### `finanz/wohnen_energie.e`
 
-**finanz/wohnen_energie.e** · **Routinen:** 4 · Quelle: [finanz/wohnen_energie.e](eu_include/finanz/wohnen_energie.e)
+**finanz/wohnen_energie.e** · **Routinen:** 8 · Quelle: [finanz/wohnen_energie.e](eu_include/finanz/wohnen_energie.e)
 
-Modul: finanz/wohnen_energie.e Euphorix Finanzrechner Suite: Wohnen & Energie Wärmepumpe, Solaranlage / PV, Stromkosten, Mieten vs. Kaufen
+Modul: finanz/wohnen_energie.e Euphorix Finanzrechner Suite (Clean-Room): Wohnen, Immobilien & Energie Wärmepumpe, Photovoltaik, Stromkosten, Kaufnebenkosten, Mieten vs. Kaufen
 
 ##### `function calc_waermepumpe(atom gas_oel_verbrauch_kwh, atom brennstoffpreis_cent, atom strompreis_cent, atom jaz, atom anschaffungspreis, atom foerderung_prozent)`
-1. Wärmepumpen-Rechner (waermepumpe.html) Vergleich bisherige Heizkosten (Gas/Öl) mit Wärmepumpe (JAZ, Strompreis, Ersparnis, Amortisation)
+1. Wärmepumpen-Wirtschaftlichkeitsrechner **Rückgabe:** {nettokosten, kosten_bisher, wp_strom_kwh, kosten_wp, jahresersparnis, amortisation_jahre}
 
 ```euphoria
 include finanz/finanz.e
@@ -3372,27 +3535,59 @@ printf(1, "Ersparnis/Jahr: %.2f € | Amortisation: %.1f Jahre\n", {wp[5], wp[6]
 ```
 
 ##### `function calc_photovoltaik(atom kwp_leistung, atom sonnenstunden_jahr, atom strompreis_cent, atom einspeise_cent, atom eigenverbrauch_prozent)`
-2. Solaranlagen- & Photovoltaik-Rechner (solarrechner.html) Berechnung Jahresertrag, Eigenverbrauchsersparnis, Einspeisevergütung
+2. Photovoltaik- & Solaranlagenrechner **Rückgabe:** {jahresertrag_kwh, eigenverbrauch_kwh, einspeisung_kwh, strom_ersparnis, einspeise_erloes, jahresvorteil}
 
 ```euphoria
 include finanz/wohnen_energie.e
 object res = calc_photovoltaik(10.5, 2026, "Euphorix", 10.5, {})
 ```
 
+##### `function calc_photovoltaik_detail(atom kwp_leistung, atom sonnenstunden_jahr, atom strompreis_cent, atom einspeise_cent, atom eigenverbrauch_prozent, atom investitionskosten)`
+Erweiterte Photovoltaik-Berechnung inkl. Amortisationszeit **Rückgabe:** {jahresertrag_kwh, strom_ersparnis, einspeise_erloes, jahresvorteil, amortisation_jahre}
+
+```euphoria
+include finanz/wohnen_energie.e
+object res = calc_photovoltaik_detail(10.5, 2026, "Euphorix", 10.5, {}, 10.5)
+```
+
 ##### `function calc_stromkosten(atom kwh_jahr, atom arbeitspreis_cent, atom grundpreis_euro_monat)`
-3. Stromkostenrechner (stromkostenrechner.html)
+3. Stromkostenrechner (Tarif & Einzelgerät)
 
 ```euphoria
 include finanz/wohnen_energie.e
 object res = calc_stromkosten(2026, 50000.0, 50000.0)
 ```
 
+##### `function calc_geraet_stromkosten(atom leistung_watt, atom stunden_pro_tag, atom strompreis_cent)`
+Geräte-Stromkosten nach Leistung (Watt) & täglicher Laufzeit **Rückgabe:** {tag_kwh, jahr_kwh, kosten_monat, kosten_jahr}
+
+```euphoria
+include finanz/wohnen_energie.e
+object res = calc_geraet_stromkosten(10.5, 30, "Euphorix")
+```
+
+##### `function calc_kaufnebenkosten(atom kaufpreis, sequence bundesland_code = "NI", atom makler_prozent = 3.57, integer mit_grundschuld = 1)`
+4. Kaufnebenkostenrechner für Immobilien (Grunderwerbsteuer, Notar, Grundbuch, Makler) **Rückgabe:** {grunderwerbsteuer, grest_satz_pct, notarkosten, grundbuchkosten, maklerkosten, nebenkosten_gesamt, nebenkosten_pct, gesamtkosten}
+
+```euphoria
+include finanz/wohnen_energie.e
+object res = calc_kaufnebenkosten(10000.0)
+```
+
 ##### `function calc_mieten_kaufen(atom kaltmiete, atom mietsteigerung_prozent, atom kaufpreis, atom kaufnebenkosten_prozent, integer jahre)`
-4. Mieten oder Kaufen (mieten-oder-kaufen.html)
+5. Mieten oder Kaufen (Kompakt & Vollvergleich inkl. Darlehen & Instandhaltung)
 
 ```euphoria
 include finanz/wohnen_energie.e
 object res = calc_mieten_kaufen(10.5, 4.5, 10000.0, handle, 2026)
+```
+
+##### `function calc_mieten_kaufen_detail(atom kaltmiete, atom mietsteigerung_prozent, atom kaufpreis, atom kaufnebenkosten_prozent, atom eigenkapital, atom darlehenszins_prozent, integer jahre)`
+**Rückgabe:** {gesamtmiete, end_kaltmiete, darlehensbedarf, monatsrate_kredit, kauf_gesamtabfluss, kostendifferenz}
+
+```euphoria
+include finanz/wohnen_energie.e
+object res = calc_mieten_kaufen_detail(10.5, 4.5, 10000.0, handle, 50000.0, 4.5, 2026)
 ```
 
 ### 2.4 Datenbanken & Dokumentenformate
@@ -7118,7 +7313,7 @@ include std/hash.e as h
 atom crc = hash("Euphorix", h:ADLER32)
 ```
 
-### 2.8 Textverarbeitung, UTF-8, Regex & Lokalisierung
+### 2.8 Textverarbeitung, UTF-8 & Regex
 
 #### `std/text.e`
 
@@ -7952,168 +8147,7 @@ include std/pretty.e as pretty
 object res = pretty:pretty_sprint(10)
 ```
 
-#### `std/locale.e`
-
-**Locale Routines** · Namespace: `locale` · **Routinen:** 13 · Quelle: [std/locale.e](eu_include/std/locale.e)
-
-##### `procedure set_lang_path(object pp)`
-Sets the language path.
-
-```euphoria
-include std/locale.e as locale
-locale:set_lang_path(wert)
-```
-
-##### `function get_lang_path()`
-Gets the language path. **Rückgabe:** An **object**, the current language path.
-
-```euphoria
-include std/locale.e as locale
-object res = locale:get_lang_path()
-```
-
-##### `function lang_load(sequence filename)`
-Loads a language file. **Rückgabe:** A language **map**, if successful. This is to be used when calling `translate`. If the load fails it returns a zero.
-
-```euphoria
-include std/locale.e as locale
-object res = locale:lang_load("beispiel.txt")
-```
-
-##### `procedure set_def_lang(object langmap)`
-Sets the default language (translation) map.
-
-```euphoria
-include std/locale.e as locale
-set_def_lang( lang_load("appmsgs") )
-```
-
-##### `function get_def_lang()`
-Gets the default language (translation) map. **Rückgabe:** An **object**, a language map, or zero if there is no default language map yet.
-
-```euphoria
-include std/locale.e as locale
-object langmap = get_def_lang()
-```
-
-##### `function translate(sequence word, object langmap = 0, object defval="", integer mode = 0)`
-Translates a word, using the current language file. **Rückgabe:** A **sequence**, the value associated with `word`, or `defval` if there is no association.
-
-```euphoria
-include std/locale.e as locale
-sequence newword
-newword = translate(msgtext)
-if length(msgtext) = 0 then
-   error_message(msgtext)
-else
-   error_message(newword)
-end if
-```
-
-##### `function trsprintf(sequence fmt, sequence data, object langmap = 0)`
-Returns a formatted string with automatic translation performed on the parameters. **Rückgabe:** A **sequence**, the formatted result.
-
-```euphoria
-include std/locale.e as locale
--- Assuming a language has been loaded and
---   "greeting" translates as '%s %s, %s'
---   "hello"  translates as "G'day"
---   "how are you today" translates as "How's the family?"
-sequence UserName = "Bob"
-sequence result = trsprintf( "greeting", {"hello", "__" & UserName, "how are you today"})
-   --> "G'day Bob, How's the family?"
-```
-
-##### `function set(sequence new_locale)`
-Sets the computer locale, and possibly loads an appropriate translation file. **Rückgabe:** An **integer**, either 0 on failure or 1 on success.
-
-```euphoria
-include std/locale.e as locale
-object res = locale:set("")
-```
-
-##### `function get()`
-Gets the current locale string. **Rückgabe:** A **sequence**, a locale string.
-
-```euphoria
-include std/locale.e as locale
-object res = locale:get()
-```
-
-##### `function money(object amount)`
-Converts an amount of currency into a string representing that amount. **Rückgabe:** A **sequence**, a string that writes out `amount` of current currency.
-
-```euphoria
-include std/locale.e as locale
--- Assuming an en_US locale
-money(1020.5) -- returns"$1,020.50"
-```
-
-##### `function number(object num)`
-Converts a number into a string representing that number. **Rückgabe:** A **sequence**, a string that writes out `num`.
-
-```euphoria
-include std/locale.e as locale
--- Assuming an en_US locale
-number(1020.5) -- returns "1,020.50"
-```
-
-##### `function datetime(sequence fmt, datetime:datetime dtm)`
-Formats a date according to current locale. **Rückgabe:** A **sequence**, representing the formatted date.
-
-```euphoria
-include std/datetime.e
-
-datetime("Today is a %A", datetime:now())
-```
-
-##### `function get_text(integer MsgNum, sequence LocalQuals = {}, sequence DBBase = "teksto")`
-Gets the text associated with the message number in the requested locale. **Rückgabe:** A string **sequence**, the text associated with the message number and locale.\\ The **integer** zero, if associated text can not be found for any reason.
-
-```euphoria
-include std/locale.e as locale
-object res = locale:get_text("Euphorix")
-```
-
-#### `std/localeconv.e`
-
-**std/localeconv.e** · Namespace: `localconv` · **Routinen:** 3 · Quelle: [std/localeconv.e](eu_include/std/localeconv.e)
-
-##### `function canonical(sequence new_locale)`
-Get canonical name for a locale. **Rückgabe:** A **sequence**, either the translated locale on success or `new_locale` on failure.
-
-```euphoria
-include std/localeconv.e as localconv
-object res = localconv:canonical("")
-```
-
-##### `function decanonical(sequence new_locale)`
-Gets the translation of a locale string for current platform. **Rückgabe:** A **sequence**, either the translated locale on success or `new_locale` on failure.
-
-```euphoria
-include std/localeconv.e as localconv
-object res = localconv:decanonical("")
-```
-
-##### `function canon2win(sequence new_locale)`
-Gets the translation of a canoncial locale string for the *Windows* platform. **Rückgabe:** A **sequence**, either the Windows native locale name on success or "C" on failure.
-
-```euphoria
-include std/localeconv.e as localconv
-object res = localconv:canon2win("")
-```
-
-#### `std/lcid.e`
-
-**std/lcid.e** · Namespace: `lcid` · **Routinen:** 0 · Quelle: [std/lcid.e](eu_include/std/lcid.e)
-
-*Dieses Modul exportiert Konstanten/Typen oder bündelt Submodule per `include` (keine eigenen Prozeduren/Funktionen).*
-
-```euphoria
-include std/lcid.e
-```
-
-### 2.9 I/O, Dateisystem, Konsole, Grafik & Datum/Zeit
+### 2.9 I/O, Dateisystem, Konsole & Datum/Zeit
 
 #### `std/io.e`
 
@@ -8808,7 +8842,15 @@ Returns a checksum value for the specified file. **Rückgabe:** A **sequence** c
 
 #### `std/console.e`
 
-**Console** · Namespace: `console` · **Routinen:** 20 · Quelle: [std/console.e](eu_include/std/console.e)
+**Console** · Namespace: `console` · **Routinen:** 23 · Quelle: [std/console.e](eu_include/std/console.e)
+
+##### `function video_config()`
+Returns a description of the current console/video configuration.
+
+```euphoria
+include std/console.e as console
+object res = console:video_config()
+```
 
 ##### `function has_console()`
 Determines if the process has a console (terminal) window. **Rückgabe:** An **atom**, * `1` if there is more than one process attached to the current console, * `0` if a console does not exist or only one process (Euphoria) is attached to the current console.
@@ -9019,6 +9061,22 @@ display("The answer to [1] was [2]", {"'why'", 42})
        -- formats these with a new line.
 display("",2)
 display({51,362,71}, {1})
+```
+
+##### `procedure text_color(color c)`
+Sets the foreground text color on the console.
+
+```euphoria
+include std/console.e as console
+console:text_color(wert)
+```
+
+##### `procedure bk_color(color c)`
+Sets the background text color on the console.
+
+```euphoria
+include std/console.e as console
+console:bk_color(wert)
 ```
 
 #### `std/os.e`
@@ -9323,116 +9381,6 @@ sleep(15)  -- sleep for 15 seconds
 d2 = now()
 
 i = diff(d1, d2) -- i is 15
-```
-
-#### `std/graphics.e`
-
-**Graphics - Cross Platform** · Namespace: `graphics` · **Routinen:** 7 · Quelle: [std/graphics.e](eu_include/std/graphics.e)
-
-##### `function get_position()`
-Returns the current line and column position of the cursor. **Rückgabe:** A **sequence**, `{line, column}`, the current position of the text mode cursor.
-
-```euphoria
-include std/graphics.e as graphics
-object res = graphics:get_position()
-```
-
-##### `procedure text_color(color c)`
-Sets the foreground text color.
-
-```euphoria
-include std/graphics.e as graphics
-text_color(BRIGHT_BLUE)
-```
-
-##### `procedure bk_color(color c)`
-Sets the background color to one of the sixteen standard colors.
-
-```euphoria
-include std/graphics.e as graphics
-bk_color(BLACK)
-```
-
-##### `function console_colors(sequence colorset = {})`
-Sets the codes for the colors used in `text_color` and `bk_color`. **Rückgabe:** A sequence: This contains two sets of sixteen color values currently in use for foreground and background respectively.
-
-```euphoria
-include std/graphics.e as graphics
-sequence cs
-cs = console_colors() -- Get the current FG and BG color values.
-cs[FGSET][RED + 1] = 4 -- set RED to 4
-cs[FGSET][BLUE + 1] = 1 -- set BLUE to 1
-cs[BGSET][RED + 1] = 4 -- set RED to 4
-cs[BGSET][BLUE + 1] = 1 -- set BLUE to 1
-console_colors(cs)
-```
-
-##### `procedure wrap(object on = 1)`
-Determines whether text will wrap when hitting the rightmost column.
-
-```euphoria
-include std/graphics.e as graphics
-puts(1, repeat('x', 100) & "\n\n")
--- now have a line of 80 'x' followed a line of 20 more 'x'
-wrap(0)
-puts(1, repeat('x', 100) & "\n\n")
--- creates just one line of 80 'x'
-```
-
-##### `procedure scroll(integer amount, console:positive_int top_line, console:positive_int bottom_line)`
-Scrolls a region of text on the screen.
-
-```euphoria
-include std/graphics.e as graphics
-graphics:scroll(1, wert, wert)
-```
-
-##### `function graphics_mode(object m = -1)`
-Attempts to set up a new graphics mode. **Rückgabe:** An **integer**, always returns zero.
-
-```euphoria
-include std/graphics.e as graphics
-object res = graphics:graphics_mode(-1)
-```
-
-#### `std/graphcst.e`
-
-**Graphics Constants** · Namespace: `graphcst` · **Routinen:** 1 · Quelle: [std/graphcst.e](eu_include/std/graphcst.e)
-
-##### `function video_config()`
-Returns a description of the current video configuration. **Rückgabe:** A **sequence**, of 10 non-negative integers, laid out as follows: # color monitor? -- 0 if monochrome, 1 otherwise # current video mode # number of text rows in console buffer # number of text columns in console buffer # screen width in pixels # screen height in pixels # number of colors # number of display pages # number of text rows for current screen size # number of text columns for current screen size
-
-```euphoria
-include std/graphcst.e as graphcst
-vc = video_config()
--- vc could be {1, 3, 300, 132, 0, 0, 32, 8, 37, 90}
-```
-
-#### `std/image.e`
-
-**Graphics - Image Routines** · Namespace: `image` · **Routinen:** 2 · Quelle: [std/image.e](eu_include/std/image.e)
-
-##### `function read_bitmap(sequence file_name)`
-Reads a bitmap (`.BMP`) file into a 2-d sequence of sequences (image) **Rückgabe:** An **object**, on success, a sequence of the form `{palette,image}`. On failure, an error code is returned.
-
-```euphoria
-include std/image.e as image
-public constant
-    BMP_OPEN_FAILED = 1,
-    BMP_UNEXPECTED_EOF = 2,
-    BMP_UNSUPPORTED_FORMAT = 3
-```
-
-##### `function save_bitmap(two_seq palette_n_image, sequence file_name)`
-Create a `.BMP` bitmap file, given a palette and a 2-d sequence of sequences of colors. **Rückgabe:** An **integer**, 0 on success.
-
-```euphoria
-include std/image.e as image
-public constant
-    BMP_SUCCESS = 0,
-    BMP_OPEN_FAILED = 1,
-    BMP_INVALID_MODE = 4 -- invalid graphics mode
-                         -- or invalid argument
 ```
 
 ### 2.10 Mathematik, Statistik, Primzahlen & Zufall
@@ -10300,39 +10248,11 @@ include std/scinot.e
 object res = scientific_to_atom("")
 ```
 
-#### `std/fenv.e`
-
-**std/fenv.e** · **Routinen:** 3 · Quelle: [std/fenv.e](eu_include/std/fenv.e)
-
-##### `function clear(object e_p)`
-Clears a single exception or a sequence of exceptions
-
-```euphoria
-include std/fenv.e
-object res = clear(wert)
-```
-
-##### `function raise(object e_p)`
-Öffentliche Funktion `raise` aus `std/fenv.e`.
-
-```euphoria
-include std/fenv.e
-object res = raise(wert)
-```
-
-##### `function test(object e_p)`
-Öffentliche Funktion `test` aus `std/fenv.e`.
-
-```euphoria
-include std/fenv.e
-object res = test(wert)
-```
-
-### 2.11 Java-Interoperabilität, C-FFI & Speicher
+### 2.11 Java-Interoperabilität & Speicher
 
 #### `std/java.e`
 
-**Java Interoperability** · Namespace: `java` · **Routinen:** 9 · Quelle: [std/java.e](eu_include/std/java.e)
+**Java Interoperability** · Namespace: `java` · **Routinen:** 11 · Quelle: [std/java.e](eu_include/std/java.e)
 
 Exposes Java Virtual Machine reflection, dynamic JAR loading, object creation, method invocation, and field manipulation to Euphorix (OpenEuphoria syntax).
 
@@ -10408,120 +10328,70 @@ include std/java.e as java
 object res = java:create_listener("Euphorix", routine_id("mein_handler"))
 ```
 
-#### `std/dll.e`
-
-**Dynamic Linking to External Code** · Namespace: `dll` · **Routinen:** 5 · Quelle: [std/dll.e](eu_include/std/dll.e)
-
-##### `function open_dll(sequence file_name)`
-Opens a *Windows* dynamic link library (`.dll`) file, or a *Unix* shared library (`.so`) file. **Rückgabe:** An **atom**, actually a 32-bit address. 0 is returned if the `.dll` can not be found.
+##### `function free(atom obj_handle)`
+Releases a Java object handle from the VM object registry so the JVM garbage collector can reclaim the underlying Java instance. **Rückgabe:** 1 if the handle existed and was released, 0 otherwise.
 
 ```euphoria
-include std/dll.e as dll
-atom user32
-user32 = open_dll("user32.dll")
-if user32 = 0 then
-   puts(1, "Couldn't open user32.dll!\n")
-end if
+include std/java.e as java
+object res = java:free(handle)
 ```
 
-##### `function define_c_var(atom lib, sequence variable_name)`
-Gets the address of a symbol in a shared library or in RAM. **Rückgabe:** An **atom**, the memory address of `variable_name`.
+##### `function last_error()`
+Returns the last error message recorded by any `std/java.e` call on the current thread, or an empty string `""` if the last call succeeded. **Rückgabe:** UTF-8 error description string.
 
 ```euphoria
-include std/dll.e as dll
-object res = dll:define_c_var(10.5, "Euphorix")
-```
-
-##### `function define_c_proc(object lib, object routine_name, sequence arg_types)`
-Defines the characteristics of either a C function, or a machine-code routine that you wish to call as a procedure from your Euphoria program. **Rückgabe:** A small **integer**, known as a routine id, will be returned.
-
-```euphoria
-include std/dll.e as dll
-atom user32
-integer ShowWindow
-
--- open user32.dll - it contains the ShowWindow C function
-user32 = open_dll("user32.dll")
-
--- It has 2 parameters that are both C int.
-ShowWindow = define_c_proc(user32, "ShowWindow", {C_INT, C_INT})
--- If ShowWindow used the cdecl convention,
--- we would have coded "+ShowWindow" here
-
-if ShowWindow = -1 then
-    puts(1, "ShowWindow not found!\n")
-end if
-```
-
-##### `function define_c_func(object lib, object routine_name, sequence arg_types, atom return_type)`
-Defines the characteristics of either a C function, or a machine-code routine that returns a value. **Rückgabe:** A small **integer**, known as a routine id, will be returned.
-
-```euphoria
-include std/dll.e as dll
-atom user32
-integer LoadIcon
-
--- open user32.dll - it contains the LoadIconA C function
-user32 = open_dll("user32.dll")
-
--- It takes a C pointer and a C int as parameters.
--- It returns a C int as a result.
-LoadIcon = define_c_func(user32, "LoadIconA",
-                         {C_POINTER, C_INT}, C_INT)
--- We use "LoadIconA" here because we know that LoadIconA
--- needs the stdcall convention, as do
--- all standard .dll routines in the WINDOWS API.
--- To specify the cdecl convention, we would have used "+LoadIconA".
-
-if LoadIcon = -1 then
-    puts(1, "LoadIconA could not be found!\n")
-end if
-```
-
-##### `function call_back(object id)`
-Gets a machine address for an Euphoria procedure. **Rückgabe:** An **atom**, the address of the machine code of the routine. It can be used by *Windows*, an external C routine in a *Windows* `.dll`,  or *Unix* shared library (`.so`), as a 32-bit "call-back" address for calling your Euphoria routine.
-
-```euphoria
-include std/dll.e as dll
-object res = dll:call_back(handle)
+include std/java.e as java
+object res = java:last_error()
 ```
 
 #### `std/machine.e`
 
-**Machine Level Access** · Namespace: `machine` · **Routinen:** 16 · Quelle: [std/machine.e](eu_include/std/machine.e)
+**Machine Level Access** · Namespace: `machine` · **Routinen:** 11 · Quelle: [std/machine.e](eu_include/std/machine.e)
 
-Warning: Some of these routines require a knowledge of machine-level programming. You could crash your system! These routines, along with `peek`, `poke` and `call`, let you access all
+Low-level memory buffer allocation and string/pointer helpers for the 64-bit Euphorix JVM runtime (powered by `M_ALLOC`/`M_FREE` and built-in `peek`/`poke` operations).
 
-##### `function allocate(memory:positive_int n, types:boolean cleanup = 0)`
-** === Memory Allocation This does the same as `allocate_data` but allows the DATA_EXECUTE defined word to cause it to return executable memory.
+##### `function allocate(positive_int n, types:boolean cleanup = 0)`
+** === Memory Allocation Allocate a contiguous block of memory. **Rückgabe:** An **atom**, the address of the allocated memory or 0 if allocation failed.
 
 ```euphoria
 include std/machine.e as machine
 object res = machine:allocate(10)
 ```
 
-##### `function allocate_data(memory:positive_int n, types:boolean cleanup = 0)`
-Allocate a contiguous block of data memory. **Rückgabe:** An **atom**, the address of the allocated memory or 0 if the memory can't be allocated. **NOTE** you must use either an atom or object to receive the returned value as sometimes the returned memory address is too larger for an integer to hold.
+##### `function allocate_data(positive_int n, types:boolean cleanup = 0)`
+Allocate a contiguous block of data memory. Alias for `allocate`.
 
 ```euphoria
 include std/machine.e as machine
-buffer = allocate(100)
-for i = 0 to 99 do
-    poke(buffer+i, 0)
-end for
+object res = machine:allocate_data(10)
+```
+
+##### `function allocate_string(sequence s, types:boolean cleanup = 0)`
+Allocate a C-style null-terminated string in memory. **Rückgabe:** An **atom**, the address of the allocated string, or 0 on failure.
+
+```euphoria
+include std/machine.e as machine
+object res = machine:allocate_string("")
+```
+
+##### `function allocate_wstring(sequence s, types:boolean cleanup = 0)`
+Create a C-style null-terminated UTF-16 (2-byte) string in memory. **Rückgabe:** An **atom**, the address of the allocated string, or 0 on failure.
+
+```euphoria
+include std/machine.e as machine
+object res = machine:allocate_wstring("")
 ```
 
 ##### `function allocate_pointer_array(sequence pointers, types:boolean cleanup = 0)`
-Allocate a NULL terminated pointer array.
+Allocate a NULL-terminated pointer array.
 
 ```euphoria
 include std/machine.e as machine
-atom pa
-pa = allocate_pointer_array({ allocate_string("1"), allocate_string("2") })
+object res = machine:allocate_pointer_array("")
 ```
 
 ##### `procedure free_pointer_array(atom pointers_array)`
-Free a NULL terminated pointers array.
+Free a NULL-terminated pointer array allocated by `allocate_pointer_array`.
 
 ```euphoria
 include std/machine.e as machine
@@ -10529,24 +10399,15 @@ machine:free_pointer_array(10.5)
 ```
 
 ##### `function allocate_string_pointer_array(object string_list, types:boolean cleanup = 0)`
-Allocate a C-style null-terminated array of strings in memory **Rückgabe:** An **atom**, the address of the memory block where the string pointer array was stored.
+Allocate a NULL-terminated array of strings in memory.
 
 ```euphoria
 include std/machine.e as machine
-atom p = allocate_string_pointer_array({ "One", "Two", "Three" })
--- Same as C: char *p = { "One", "Two", "Three", NULL };
-```
-
-##### `function allocate_wstring(sequence s, types:boolean cleanup = 0)`
-Create a C-style null-terminated wchar_t string in memory **Rückgabe:** An **atom**, the address of the allocated string, or 0 on failure.
-
-```euphoria
-include std/machine.e as machine
-object res = machine:allocate_wstring("")
+object res = machine:allocate_string_pointer_array("Euphorix")
 ```
 
 ##### `function peek_wstring(atom addr)`
-Returns a unicode (utf16) string that are stored at machine address a. **Rückgabe:** The **string**, at the memory position.  The terminator is the null word (two bytes equal to 0).
+** === String Helpers Read a null-terminated 2-byte (UTF-16) string from memory.
 
 ```euphoria
 include std/machine.e as machine
@@ -10554,287 +10415,27 @@ object res = machine:peek_wstring(10.5)
 ```
 
 ##### `function poke_string(atom buffaddr, integer buffsize, sequence s)`
-Stores a C-style null-terminated ANSI string in memory **Rückgabe:** An atom. If this is zero, then nothing was stored, otherwise it is the address of the first byte after the stored string.
+Store a null-terminated ASCII/UTF-8 string into an already allocated buffer. **Rückgabe:** The address of the null terminator, or 0 if the buffer is invalid/too small.
 
 ```euphoria
 include std/machine.e as machine
-atom title
-
-title = allocate(1000)
-if poke_string(title, 1000, "The Wizard of Oz") then
-    -- successful
-else
-    -- failed
-end if
+object res = machine:poke_string(10.5, 1, "")
 ```
 
 ##### `function poke_wstring(atom buffaddr, integer buffsize, sequence s)`
-Stores a C-style null-terminated Double-Byte string in memory. **Rückgabe:** An atom. If this is zero, then nothing was stored, otherwise it is the address of the first byte after the stored string.
+Store a null-terminated 2-byte (UTF-16) string into an already allocated buffer. **Rückgabe:** The address of the null terminator, or 0 if the buffer is invalid/too small.
 
 ```euphoria
 include std/machine.e as machine
-atom title
-
-title = allocate(1000)
-if poke_wstring(title, 1000, "The Wizard of Oz") then
-    -- successful
-else
-    -- failed
-end if
-```
-
-##### `function is_DEP_supported()`
-@nodoc@
-
-```euphoria
-include std/machine.e as machine
-object res = machine:is_DEP_supported()
-```
-
-##### `function is_using_DEP()`
-@nodoc@
-
-```euphoria
-include std/machine.e as machine
-object res = machine:is_using_DEP()
-```
-
-##### `procedure DEP_on(integer value)`
-@nodoc@
-
-```euphoria
-include std/machine.e as machine
-machine:DEP_on(1)
-```
-
-##### `function allocate_code(object data, memconst:valid_wordsize wordsize = 1)`
-** === Allocating and Writing to memory: allocates and copies data into executable memory. **Rückgabe:** An **address**, The function returns the address in memory of the code, that can be safely executed whether DEP is enabled or not or 0 if it fails.  On the other hand, if you try to execute a code address returned by `allocate` with DEP enabled the program will receive a machine exception.
-
-```euphoria
-include std/machine.e as machine
-object res = machine:allocate_code({})
-```
-
-##### `function allocate_string(sequence s, types:boolean cleanup = 0)`
-Allocate a C-style null-terminated string in memory **Rückgabe:** An **atom**, the address of the memory block where the string was stored, or 0 on failure.
-
-```euphoria
-include std/machine.e as machine
-atom title
-
-title = allocate_string("The Wizard of Oz")
-```
-
-##### `function allocate_protect(object data, memconst:valid_wordsize wordsize = 1, valid_memory_protection_constant protection)`
-Allocates and copies data into memory and gives it protection using `Standard Library Memory Protection Constants` or `Microsoft Windows Memory Protection Constants`.  The user may only pass in one of these constants.  If you only wish to execute a sequence as machine code use `allocate_code`. If you only want to read and write data into memory use `allocate`. See `http://msdn.microsoft.com/en-us/library/aa366786(VS.85).aspx "MSDN: Microsoft's Memory Protection Constants"` **Rückgabe:** An **address**, The function returns the address to the required memory or 0 if it fails.  This function is guaranteed to return memory on the 8 byte boundary.  It also guarantees that the memory returned with at least the protection given (but you may get more). If you want to call `allocate_protect( data, PAGE_READWRITE )`, you can use `allocate` instead.  It is more efficient and simpler. If you want to call `allocate_protect( data, PAGE_EXECUTE )`, you can use `allocate_code` instead.  It is simpler. You must not use `free` on memory returned from this function, instead use `free_code`.
-
-```euphoria
-include std/machine.e as machine
-object res = machine:allocate_protect({}, wert)
+object res = machine:poke_wstring(10.5, 1, "")
 ```
 
 ##### `procedure free(object addr)`
-Frees up a previously allocated block of memory.
+** === Memory Disposal Frees up a previously allocated block (or sequence of blocks) of memory. A zero address is safely ignored.
 
 ```euphoria
 include std/machine.e as machine
 machine:free(wert)
-```
-
-#### `std/memory.e`
-
-**Memory Management - Low-Level** · Namespace: `memory` · **Routinen:** 8 · Quelle: [std/memory.e](eu_include/std/memory.e)
-
-##### `procedure deallocate(atom addr)`
-@nodoc@ Internal use of the library only.  free() calls this.  It works with only atoms and in the SAFE implementation is different. @nodoc@
-
-```euphoria
-include std/memory.e as memory
-memory:deallocate(10.5)
-```
-
-##### `procedure register_block(atom block_addr, atom block_len, integer protection)`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-memory:register_block(10.5, 10.5, 1)
-```
-
-##### `procedure unregister_block(atom block_addr)`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-memory:unregister_block(10.5)
-```
-
-##### `function safe_address(atom start, integer len, positive_int action)`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-object res = memory:safe_address(10, 10, wert)
-```
-
-##### `procedure check_all_blocks()`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-memory:check_all_blocks()
-```
-
-##### `function prepare_block(atom addr, integer a, integer protection)`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-object res = memory:prepare_block(10.5, 10, 1)
-```
-
-##### `function dep_works()`
-@nodoc@ Returns 1 if the DEP executing data only memory would cause an exception @nodoc@
-
-```euphoria
-include std/memory.e as memory
-object res = memory:dep_works()
-```
-
-##### `procedure free_code(atom addr, integer size, valid_wordsize wordsize = 1)`
-@nodoc@
-
-```euphoria
-include std/memory.e as memory
-memory:free_code(10.5, 10)
-```
-
-#### `std/memconst.e`
-
-**Memory Constants** · Namespace: `memconst` · **Routinen:** 3 · Quelle: [std/memconst.e](eu_include/std/memconst.e)
-
-##### `function test_read(valid_memory_protection_constant protection)`
-@nodoc@
-
-```euphoria
-include std/memconst.e as memconst
-object res = memconst:test_read(wert)
-```
-
-##### `function test_write(valid_memory_protection_constant protection)`
-@nodoc@
-
-```euphoria
-include std/memconst.e as memconst
-object res = memconst:test_write(wert)
-```
-
-##### `function test_exec(valid_memory_protection_constant protection)`
-@nodoc@
-
-```euphoria
-include std/memconst.e as memconst
-object res = memconst:test_exec(wert)
-```
-
-#### `std/safe.e`
-
-**Safe Machine Level Access** · Namespace: `safe` · **Routinen:** 12 · Quelle: [std/safe.e](eu_include/std/safe.e)
-
-##### `function safe_address(machine_addr start, natural len, positive_int action)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:safe_address(10, 10, wert)
-```
-
-##### `procedure show_block(sequence block_info)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:show_block("")
-```
-
-##### `procedure check_all_blocks()`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:check_all_blocks()
-```
-
-##### `procedure register_block(machine_addr block_addr, positive_int block_len, valid_memory_protection_constant memory_protection = PAGE_READ_WRITE)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:register_block(wert, wert)
-```
-
-##### `procedure unregister_block(machine_addr block_addr)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:unregister_block(wert)
-```
-
-##### `function prepare_block(int_addr iaddr, positive_int n, natural protection)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:prepare_block(wert, 10, wert)
-```
-
-##### `procedure deallocate(atom a)`
-@devdoc@ Internal use of the library only.  `free` calls this.  It works with only atoms and in the unSAFE implementation is different. @nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:deallocate(10)
-```
-
-##### `function dep_works()`
-@devdoc@ Returns 1 if the DEP executing data only memory would cause an exception @nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:dep_works()
-```
-
-##### `procedure free_code(atom addr, integer size, valid_wordsize wordsize = 1)`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-safe:free_code(10.5, 10)
-```
-
-##### `function info()`
-Shawn's custom stuff: @nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:info()
-```
-
-##### `function memory_used()`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:memory_used()
-```
-
-##### `function allocations()`
-@nodoc@
-
-```euphoria
-include std/safe.e as safe
-object res = safe:allocations()
 ```
 
 #### `std/eumem.e`
@@ -10876,7 +10477,7 @@ my_spot = malloc()
  end if
 ```
 
-### 2.12 Fehlerbehandlung, Testing, Windows & Euphoria-Interna
+### 2.12 Fehlerbehandlung, Testing & System-Info
 
 #### `std/error.e`
 
@@ -11037,218 +10638,6 @@ include std/unittest.e as unittest
 unittest:test_pass("Euphorix")
 ```
 
-#### `std/win32/msgbox.e`
-
-**Windows Message Box** · Namespace: `msgbox` · **Routinen:** 1 · Quelle: [std/win32/msgbox.e](eu_include/std/win32/msgbox.e)
-
-##### `function message_box(sequence text, sequence title, object style)`
-Displays a window with a title, message, buttons and an icon, usually known as a message box. **Rückgabe:** An **integer**, the button which was clicked to close the message box, or 0 on failure.
-
-```euphoria
-include std/win32/msgbox.e as msgbox
-object res = msgbox:message_box("Euphorix", "Euphorix Demo", wert)
-```
-
-#### `std/win32/sounds.e`
-
-**Windows Sound** · Namespace: `sound` · **Routinen:** 1 · Quelle: [std/win32/sounds.e](eu_include/std/win32/sounds.e)
-
-##### `procedure sound(atom sound_type = SND_DEFAULT)`
-Makes a sound.
-
-```euphoria
-include std/win32/sounds.e as sound
-sound( SND_EXCLAMATION )
-```
-
-#### `euphoria/debug/debug.e`
-
-**euphoria/debug/debug.e** · Namespace: `debug` · **Routinen:** 23 · Quelle: [euphoria/debug/debug.e](eu_include/euphoria/debug/debug.e)
-
-##### `function call_stack()`
-** === Debugging Routines Description: Returns information about the call stack of the code currently running. **Rückgabe:** A sequence where each element represents one level in the call stack.  See the `Call Stack Constants` for constants that can be used to access the call stack information. # routine name # file name # line number
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:call_stack()
-```
-
-##### `procedure initialize_debugger(atom init_ptr)`
-Description: Initializes an external debugger.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:initialize_debugger(10.5)
-```
-
-##### `procedure set_debug_rid(DEBUG_ROUTINE rtn, integer rid)`
-Description: Used to initialize the external debuggers handlers.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:set_debug_rid(wert, routine_id("mein_handler"))
-```
-
-##### `function read_object(atom sym)`
-Öffentliche Funktion `read_object` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:read_object(10.5)
-```
-
-##### `procedure trace_off()`
-Öffentliche Prozedur `trace_off` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:trace_off()
-```
-
-##### `procedure disable_trace()`
-Öffentliche Prozedur `disable_trace` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:disable_trace()
-```
-
-##### `procedure step_over()`
-Öffentliche Prozedur `step_over` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:step_over()
-```
-
-##### `procedure abort_program()`
-Öffentliche Prozedur `abort_program` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-debug:abort_program()
-```
-
-##### `function get_current_line()`
-Öffentliche Funktion `get_current_line` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_current_line()
-```
-
-##### `function symbol_lookup(sequence name, integer line = get_current_line(), atom pc = get_pc())`
-Öffentliche Funktion `symbol_lookup` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:symbol_lookup("Euphorix")
-```
-
-##### `function get_pc()`
-Öffentliche Funktion `get_pc` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_pc()
-```
-
-##### `function is_novalue(atom sym_ptr)`
-Öffentliche Funktion `is_novalue` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:is_novalue(10.5)
-```
-
-##### `function debugger_call_stack()`
-Öffentliche Funktion `debugger_call_stack` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:debugger_call_stack()
-```
-
-##### `function break_routine(atom routine_sym, integer enable)`
-Öffentliche Funktion `break_routine` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:break_routine(routine_id("mein_handler"), 1)
-```
-
-##### `function get_name(atom sym)`
-Öffentliche Funktion `get_name` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_name(10.5)
-```
-
-##### `function get_source(integer line)`
-Öffentliche Funktion `get_source` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_source(1)
-```
-
-##### `function get_file_no(integer line)`
-Öffentliche Funktion `get_file_no` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_file_no(1)
-```
-
-##### `function get_file_name(integer file_no)`
-Öffentliche Funktion `get_file_name` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_file_name("beispiel.txt")
-```
-
-##### `function get_file_line(integer line)`
-Öffentliche Funktion `get_file_line` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_file_line(1)
-```
-
-##### `function get_next(atom sym)`
-Öffentliche Funktion `get_next` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_next(10.5)
-```
-
-##### `function is_variable(atom sym_ptr)`
-Öffentliche Funktion `is_variable` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:is_variable(10.5)
-```
-
-##### `function get_parameter_syms(atom rtn_sym)`
-Öffentliche Funktion `get_parameter_syms` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_parameter_syms(10.5)
-```
-
-##### `function get_symbol_table()`
-Öffentliche Funktion `get_symbol_table` aus `euphoria/debug/debug.e`.
-
-```euphoria
-include euphoria/debug/debug.e as debug
-object res = debug:get_symbol_table()
-```
-
 #### `euphoria/info.e`
 
 **Euphoria Information** · Namespace: `info` · **Routinen:** 17 · Quelle: [euphoria/info.e](eu_include/euphoria/info.e)
@@ -11396,216 +10785,4 @@ Euphoria start time. This time represents the time Euphoria itself started. This
 ```euphoria
 include euphoria/info.e as info
 object res = info:start_time()
-```
-
-#### `euphoria/keywords.e`
-
-**Keyword Data** · Namespace: `keywords` · **Routinen:** 0 · Quelle: [euphoria/keywords.e](eu_include/euphoria/keywords.e)
-
-Keywords and routines built in to Euphoria.
-
-*Dieses Modul exportiert Konstanten/Typen oder bündelt Submodule per `include` (keine eigenen Prozeduren/Funktionen).*
-
-```euphoria
-include euphoria/keywords.e
-```
-
-#### `euphoria/stddebug.e`
-
-**euphoria/stddebug.e** · Namespace: `stddebug` · **Routinen:** 0 · Quelle: [euphoria/stddebug.e](eu_include/euphoria/stddebug.e)
-
-TODO: document this file, i.e. what is it for, how is it used, do we have tests using it, is it up to date, etc...
-
-*Dieses Modul exportiert Konstanten/Typen oder bündelt Submodule per `include` (keine eigenen Prozeduren/Funktionen).*
-
-```euphoria
-include euphoria/stddebug.e
-```
-
-#### `euphoria/symstruct.e`
-
-**euphoria/symstruct.e** · Namespace: `symstruct` · **Routinen:** 0 · Quelle: [euphoria/symstruct.e](eu_include/euphoria/symstruct.e)
-
-*Dieses Modul exportiert Konstanten/Typen oder bündelt Submodule per `include` (keine eigenen Prozeduren/Funktionen).*
-
-```euphoria
-include euphoria/symstruct.e
-```
-
-#### `euphoria/syncolor.e`
-
-**Syntax Coloring** · Namespace: `syncolor` · **Routinen:** 6 · Quelle: [euphoria/syncolor.e](eu_include/euphoria/syncolor.e)
-
-Syntax Color Break Euphoria statements into words with multiple colors. The editor and pretty printer (eprint.ex) both use this file.
-
-##### `procedure set_colors(sequence pColorList)`
-** === Routines
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-syncolor:set_colors("kunden")
-```
-
-##### `procedure init_class()`
-Öffentliche Prozedur `init_class` aus `euphoria/syncolor.e`.
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-syncolor:init_class()
-```
-
-##### `function new()`
-Create a new colorizer state
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-object res = syncolor:new()
-```
-
-##### `procedure reset(atom state = g_state)`
-Öffentliche Prozedur `reset` aus `euphoria/syncolor.e`.
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-syncolor:reset(10.5)
-```
-
-##### `procedure keep_newlines(integer val = 1, atom state = g_state)`
-Öffentliche Prozedur `keep_newlines` aus `euphoria/syncolor.e`.
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-syncolor:keep_newlines(1, 10.5)
-```
-
-##### `function SyntaxColor(sequence pline, atom state=g_state, multiline_token multi = 0)`
-Parse Euphoria code into tokens of like colors. **Rückgabe:** A sequence that looks like:
-
-```euphoria
-include euphoria/syncolor.e as syncolor
-{{color1, "text1"}, {color2, "text2"}, ... }
-```
-
-#### `euphoria/tokenize.e`
-
-**Euphoria Source Tokenizer** · Namespace: `tokenize` · **Routinen:** 15 · Quelle: [euphoria/tokenize.e](eu_include/euphoria/tokenize.e)
-
-##### `function error_string(integer err)`
-Get an error message string for a given error code.
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-object res = tokenize:error_string(1)
-```
-
-##### `function new()`
-Create a new tokenizer state
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-object res = tokenize:new()
-```
-
-##### `procedure reset(atom state = g_state)`
-Reset the state to begin parsing a new file
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:reset(10.5)
-```
-
-##### `procedure keep_builtins(integer val = 1, atom state = g_state)`
-Specify whether to identify builtins specially or not default is FALSE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:keep_builtins(1, 10.5)
-```
-
-##### `procedure keep_keywords(integer val = 1, atom state = g_state)`
-Specify whether to identify keywords specially or not default is TRUE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:keep_keywords(1, 10.5)
-```
-
-##### `procedure keep_whitespace(integer val = 1, atom state = g_state)`
-Return white space (other than newlines) as tokens. default is FALSE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:keep_whitespace(1, 10.5)
-```
-
-##### `procedure keep_newlines(integer val = 1, atom state = g_state)`
-Return new lines as tokens. default is FALSE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:keep_newlines(1, 10.5)
-```
-
-##### `procedure keep_comments(integer val = 1, atom state = g_state)`
-Return comments as tokens default is FALSE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:keep_comments(1, 10.5)
-```
-
-##### `procedure return_literal_string(integer val = 1, atom state = g_state)`
-When returning string tokens, we have the option to process them and return their value, or to return the literal text that made up the original string. Right now, this option only affects the processing of hex strings. default is FALSE - process the string and return its value
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:return_literal_string(1, 10.5)
-```
-
-##### `procedure string_strip_quotes(integer val = 1, atom state = g_state)`
-When returning string tokens, we have the option to strip the quotes. default is TRUE
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:string_strip_quotes(1, 10.5)
-```
-
-##### `procedure string_numbers(integer val = 1, atom state = g_state)`
-Return TDATA for all T_NUMBER tokens in "string" format. Defaults: * T_NUMBER tokens return atoms * T_CHAR tokens return single integer chars * T_EOF tokens return undefined data * Other tokens return strings
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:string_numbers(1, 10.5)
-```
-
-##### `function last_multiline_token()`
-**Rückgabe:** One of 0, TF_COMMENT_MULTIPLE, TF_STRING_BACKTICK, TF_STRING_TRIPLE.
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-object res = tokenize:last_multiline_token()
-```
-
-##### `function tokenize_string(sequence code, atom state = g_state, integer stop_on_error = TRUE, multiline_token multi = 0)`
-Tokenize euphoria source code **Rückgabe:** Sequence of tokens
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-object res = tokenize:tokenize_string("")
-```
-
-##### `function tokenize_file(sequence fname, atom state = g_state, integer mode = io:BINARY_MODE)`
-Tokenize euphoria source code **Rückgabe:** Sequence of tokens
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-object res = tokenize:tokenize_file("beispiel.txt")
-```
-
-##### `procedure show_tokens(integer fh, sequence tokens)`
-Print token names and data for each token in `tokens` to the file handle `fh`
-
-```euphoria
-include euphoria/tokenize.e as tokenize
-tokenize:show_tokens(1, "")
 ```

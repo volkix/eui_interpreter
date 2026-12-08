@@ -6,10 +6,6 @@
 
 namespace wildcard
 
-ifdef not UNIX then
-	include std/text.e
-end ifdef
-
 --****
 -- === Routines
 

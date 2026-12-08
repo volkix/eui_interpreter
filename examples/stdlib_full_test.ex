@@ -6,7 +6,8 @@ include std/types.e
 include std/text.e
 include std/search.e
 include std/convert.e
-include std/dll.e
+include std/java.e as java
+include std/machine.e
 include std/os.e
 include std/filesys.e
 include std/datetime.e as dt
@@ -69,12 +70,10 @@ object tracked = delete_routine({100, 200, 300}, routine_id("on_cleanup"))
 delete(tracked)
 assert_eq("delete_routine and delete()", deleted_log, {3})
 
--- 5. C-FFI (std/dll.e, open_dll, define_c_func, c_func, sizeof)
-assert_eq("sizeof(C_POINTER)", sizeof(C_POINTER), 8)
-atom libc = open_dll("")
-integer c_strlen = define_c_func(libc, "strlen", {C_POINTER}, C_LONG)
-atom str_ptr = allocate_string("OpenEuphoria C-FFI!")
-assert_eq("c_func strlen via dlopen/dlsym", c_func(c_strlen, {str_ptr}), 19)
+-- 5. Java-Interop & Memory (std/java.e, std/machine.e)
+assert_eq("java Math.abs(-42)", java:call_static("java.lang.Math", "abs", {-42}), 42)
+atom str_ptr = allocate_string("Euphorix Java VM!")
+assert_eq("allocate_string / peek_string", peek_string(str_ptr), "Euphorix Java VM!")
 free(str_ptr)
 
 -- 6. euphoria/info.e & std/os.e

@@ -1,16 +1,17 @@
 -- =============================================================================
--- Euphorix Tutorial - Kapitel 7: Relationale & Embedded Datenbanken
--- Behandelte Module: std/sqlite.e, std/pgsql.e, std/eds.e
+-- Euphorix Tutorial - Kapitel 7: Relationale, Embedded & JSON-Dokumentendatenbanken
+-- Behandelte Module: std/sqlite.e, std/pgsql.e, std/eds.e, std/jsondb.e
 -- Ausführen mit: ./euphorix tutorial/07_datenbanken.ex
 -- =============================================================================
 
 include std/sqlite.e as sqlite
 include std/pgsql.e as pgsql
 include std/eds.e as eds
+include std/jsondb.e as jdb
 include std/filesys.e
 
 puts(1, "=====================================================================\n")
-puts(1, "  KAPITEL 7: Relationale Datenbanken (SQLite, PostgreSQL) & EDS\n")
+puts(1, "  KAPITEL 7: Datenbanken (SQLite, PostgreSQL, EDS & JSON-DB)\n")
 puts(1, "=====================================================================\n\n")
 
 -- -----------------------------------------------------------------------------
@@ -81,5 +82,30 @@ if eds:db_create(eds_datei) = eds:DB_OK then
 
     eds:db_close()
     delete_file(eds_datei)
-    puts(1, "EDS Datenbank erfolgreich getestet und bereinigt.\n")
+    puts(1, "EDS Datenbank erfolgreich getestet und bereinigt.\n\n")
 end if
+
+
+-- -----------------------------------------------------------------------------
+-- 4. std/jsondb.e - Embedded JSON-Dokumentendatenbank mit Sekundärindizes
+-- NoSQL-Collections auf EDS-Basis mit Schema-Validierung & Index-Suche.
+-- -----------------------------------------------------------------------------
+puts(1, "--- 4. std/jsondb.e ---\n")
+sequence jdb_datei = "/tmp/tutorial_jsondb.edb"
+delete_file(jdb_datei)
+
+sequence jdb_res = jdb:create_db(jdb_datei)
+if jdb_res[1] = 1 then
+    jdb:create_collection("produkte")
+    jdb:create_index("produkte", "kategorie")
+
+    jdb:insert("produkte", `{"sku":"HW-100","name":"Euphorix Server","kategorie":"Hardware","preis":1890.0}`, "HW-100")
+    jdb:insert("produkte", `{"sku":"SW-200","name":"Enterprise Lizenz","kategorie":"Software","preis":490.0}`, "SW-200")
+    jdb:insert("produkte", `{"sku":"HW-101","name":"NVMe Storage Array","kategorie":"Hardware","preis":950.0}`, "HW-101")
+
+    sequence hw_treffer = jdb:find_by("produkte", "kategorie", "Hardware")
+    printf(1, "JSON-DB Index-Suche (kategorie='Hardware'): %d Treffer\n", {length(hw_treffer)})
+    jdb:close_db()
+end if
+delete_file(jdb_datei)
+puts(1, "JSON-DB erfolgreich getestet und bereinigt.\n")

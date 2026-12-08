@@ -31,9 +31,9 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 | **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (Fehleranzeige), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition und Document Outline. |
 | **Quellcode-Schutz (IP-Protection)** | `euphorix --compile`<br>`euphorix-rt` | **AOT-Bytecode-Kompilierung** (`.exb`), Executable Binding (`--bind`) und dedizierte Micro-Runtime (`runtime.jar` / `euphorix-rt` ohne Compiler): Auslieferung kommerzieller Software **ohne Quellcode-Weitergabe**! |
 | **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, echtes `vsnuminput` mit DIN-5008-Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, reaktive DOM-Patches) – keine Node/npm-Buildsteps! |
-| **Vollbild- & Retro-TUI im Browser** | `std/vstui.e`<br>`std/curses_web.e` | Vollflächige (`100vw × 100vh`) Terminal-Benutzeroberfläche mit Tastatur-/Mausbedienung, Unicode-Charts & Turbo-Vision-/CRT-Themes im Webbrowser. |
+| **Vollbild-TUI im Browser (VS-TUI)** | `std/vstui.e` | Vollflächige (`100vw × 100vh`) Terminal-Benutzeroberfläche im Webbrowser mit Tastatur-/Mausbedienung (ohne F-Tasten-Konflikte), DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Charts, Bildern & Kalender-Modal. |
 | **Embedded JSON-Datenbank** | `std/jsondb.e` | Dateibasierte NoSQL-Dokumentendatenbank auf EDS-Basis mit Sekundärindizes ($O(\log N)$), Bereichsabfragen und deklarativer JSON-Schema-Suche. |
-| **Finanz- & Steuer-Suite** | `finanz/finanz.e`<br>`demo/finanz_portal.ex` | 6 Finanzmodule (32 Funktionen: EStG 2025–2027, Kredit, Rente, Wärmepumpe, Gehalt) plus Web-Finanzportal mit 107 Rechnern. |
+| **Finanz- & Steuer-Suite** | `finanz/finanz.e`<br>`finanz/engine.e` | 8 Clean-Room Finanzmodule (EStG 2025–2027, Gehalt, Kredit, Zins, Rente, Energie) plus Web-Portal mit 47 typisierten Rechnern (`website/rechner.html` & `demo/website_server.ex`). |
 
 ---
 
@@ -74,7 +74,7 @@ upstream <%- app_name %>_backend {
 
 ## 📖 Documentation & Tutorials
 
-* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – **NEU!** Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (Built-in)** sowie **alle 1.063+ öffentlichen Prozeduren und Funktionen** aus allen 94 `eu_include/`-Modulen mit einem wirksamen Praxisbeispiel.
+* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – **NEU!** Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (83 Built-ins)** sowie **alle 1.025 öffentlichen Prozeduren und Funktionen** aus allen 81 `eu_include/`-Modulen mit einem wirksamen Praxisbeispiel.
 * 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (20 Kapitel: Sprache, **ESP Server Pages**, JSON-DB, VSTUI, Finanzsuite, KI-Agenten, MCP, RAG, Architektur & Tutorials).
 * 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (20 chapters, including ESP Server Pages, JSON-DB, VSTUI, Finance Suite, AI agents, MCP & RAG).
 * 📚 **[tutorial/](tutorial/)** & **[website/tutorial.html](website/tutorial.html)** – **12 praxisnahe Kapitel** mit ausführlich erklärten, 100% lauffähigen Codebeispielen für alle Standard-Include-Dateien (`std/*.e`).
@@ -111,7 +111,8 @@ upstream <%- app_name %>_backend {
   * **XML**: DOM parser, W3C XPath 1.0 evaluations, and XSD schema validation (`std/xml.e`).
   * **HTTP Client & Microservice Server**: Built-in REST client and microservice HTTP server (`std/http.e`, `std/socket.e`, `std/net/url.e`).
 * **Java Interoperability & Desktop GUI**:
-  * Seamless reflection-free JDK 25 interop (`std/java.e`).
+  * Hardened JDK 25 interop (`std/java.e` with reflection caching, `java:free`, `java:last_error`, recursive `Sequence <-> List/Array/Map`).
+  * Modular `eu.machine.*` VM architecture (`MachineModule` O(1) dispatch + `ServiceLoader` plugin extensibility).
   * Desktop GUI with Swing/AWT and FlatLaf dark/light themes (`std/gui.e`).
 
 ---
@@ -287,12 +288,12 @@ make website
 ├── euphorix.jar (eui.jar)       # Executable Fat-JAR (19 MB)
 ├── euphorix-standalone          # Self-extracting single-binary with minimal JRE (53 MB)
 │
-├── html/                        # Integrated static UI assets (CSS, JS, icons & 107 calculators)
-├── eu_include/                  # Standard library include files (94 modules, 1.063+ routines)
+├── html/                        # Integrated static UI assets (CSS, JS, icons & 47 Clean-Room calculators)
+├── eu_include/                  # Standard library include files (75 modules, 989 routines)
 │   ├── std/
 │   │   ├── esp.e                # NEW: Euphorix Server Pages (On-the-Fly JSP/PHP Templates)
 │   │   ├── vsui.e               # High-Density Web-UI framework (VS-UI)
-│   │   ├── vstui.e / curses_web.e # Fullscreen & Retro Browser-TUI frameworks
+│   │   ├── vstui.e              # Fullscreen Browser-TUI framework (100vw × 100vh)
 │   │   ├── ui5.e                # SAP UI5 Web Components 2.29
 │   │   ├── jsondb.e             # Embedded JSON Document Database with Indexing & Schema
 │   │   ├── mcp.e / rag.e / llm.e# Autonomous AI Agents, MCP, Hybrid RAG & LLM Client
@@ -308,39 +309,47 @@ make website
 │   │   ├── text.e / regex.e     # String formatting & PCRE regular expressions
 │   │   ├── datetime.e           # Date, time & calendar calculations
 │   │   ├── java.e / gui.e       # JDK 25 interop & Swing/FlatLaf Desktop GUI
-│   │   └── ...                  # All 80 standard include files
-│   ├── finanz/                  # German Finance & Tax Suite (6 modules, 32 functions)
-│   └── euphoria/                # Tokenizer, keywords, debug & compiler modules
+│   │   └── ...                  # All 66 standard include files
+│   ├── finanz/                  # German Finance & Tax Suite (8 modules)
+│   └── euphoria/                # Runtime version & platform metadata (info.e)
 │
-├── tutorial/                    # 12 runnable tutorial chapters with German explanations
-│   ├── 01_datenstrukturen.ex    # Sequenzen, Slicing, Maps, Stacks, Sort, Search, Serialize
+├── tutorial/                    # 15 runnable tutorial chapters covering all 75 modules
+│   ├── 01_datenstrukturen.ex    # Sequenzen, Slicing, Maps, Stacks, Sort, Search, Serialize, Eumem
 │   ├── 02_text_und_regex.ex     # Strings, Formatierung, Regex, UTF-8, Wildcards, Pretty
 │   ├── 03_dateisystem_und_io.ex # Datei-IO, Filesystem-Checks, Pipes
-│   ├── 04_mathematik_und_statistik.ex # Mathe, Potenzen, Statistik, Primzahlen, Scinot, Fenv
+│   ├── 04_mathematik_und_statistik.ex # Mathe, Potenzen, Statistik, Primzahlen, Scinot
 │   ├── 05_datum_und_uhrzeit.ex  # Timestamps, ISO-Formatierung, Fristen, Differenzen
 │   ├── 06_json_und_xml.ex       # JSON, JSONPath, Schema-Validierung, XML/XPath
-│   ├── 07_datenbanken.ex        # SQLite Transaktionen, PostgreSQL, EDS NoSQL DB
-│   ├── 08_netzwerk_und_web.ex   # URLs, HTTP-REST Client/Server, Sockets, DNS
-│   ├── 09_nebenlaeufigkeit.ex   # Loom Virtual Threads, CSP Channels, Tasks
-│   ├── 10_web_und_gui.ex        # VS-UI Web-Anwendung, SAP UI5, Swing GUI
-│   ├── 11_system_und_cli.ex     # OS-Umgebung, ANSI-Konsole, CLI-Options-Parser
-│   ├── 12_interop_und_testing.ex# Java JDK 25, Hex, Base64, Hashes, Memory & Testing
-│   └── alle_beispiele_ausfuehren.ex # Master test runner executing all 12 chapters
+│   ├── 07_datenbanken.ex        # SQLite Transaktionen, PostgreSQL, EDS & JSON-DB
+│   ├── 08_netzwerk_und_web.ex   # URLs, HTTP-REST, Sockets, DNS, Auth/JWT, Sessions & SSE
+│   ├── 09_nebenlaeufigkeit.ex   # Loom Virtual Threads, CSP Channels, Tasks & Cron-Scheduler
+│   ├── 10_web_und_gui.ex        # ESP Server Pages, VS-UI, VS-TUI, SAP UI5 & Swing GUI
+│   ├── 11_system_und_cli.ex     # OS-Umgebung, ANSI-Konsole, CLI-Parser, Info & Error
+│   ├── 12_interop_und_testing.ex# Java JDK 25, Hex, Base64, Hashes, Machine & Testing
+│   ├── 13_office_und_reporting.ex # CSV, native Excel (.xlsx) & PDF 1.4 Geschäftsberichte
+│   ├── 14_ki_mcp_rag_llm.ex     # MCP Server, Hybrid-RAG (FTS5 + Vektoren) & LLM-Client
+│   ├── 15_finanzsuite.ex        # 47 deutsche Clean-Room Finanz- & Steuerrechner (finanz/*)
+│   └── alle_beispiele_ausfuehren.ex # Master test runner executing all 15 chapters
 │
 ├── website/                     # Production-ready static website (lighttpd ready)
-│   ├── index.html               # Main website with feature matrix, code tabs & downloads
-│   ├── tutorial.html            # Interactive library cookbook with live search & filter
+│   ├── index.html               # VS IT-Solutions portal homepage (Framework & 47 calculators)
+│   ├── framework.html           # Euphorix Framework showcase, ESP code tabs & downloads
+│   ├── rechner.html             # Interactive portal of 47 Clean-Room German finance & tax calculators
+│   ├── tutorial.html            # Interactive library cookbook (incl. ESP, MCP/RAG & Finanzsuite)
+│   ├── referenz.html            # Complete interactive API reference (75 modules, 1,068 routines)
 │   ├── impressum.html           # Centralized legal notice & GDPR privacy policy
-│   ├── css/style.css            # Responsive, dark/navy themed stylesheet
+│   ├── css/style.css            # Responsive, modern flat stylesheet
 │   ├── js/main.js               # Search filter, code copy & tab controller
-│   ├── downloads/               # Self-contained binaries, JAR, PDFs & tutorial code
+│   ├── downloads/               # Self-contained binaries, JAR, PDFs, manuals & tutorial code
 │   └── lighttpd_sample.conf     # Server configuration template for lighttpd
 │
 ├── website_config.json          # Central configuration for site metadata, downloads & legal info
 ├── tools/                       # Build tools & generators
 │   ├── build_website.ex         # Native Euphoria website builder (`make website`)
-│   ├── generate_tutorial.py     # Tutorial HTML generator
-│   ├── generate_pdf.py          # Headless Chrome PDF manual generator
+│   ├── generate_tutorial.py     # Tutorial HTML generator (14 chapters incl. ESP & Finanzsuite)
+│   ├── generate_referenz.py     # Auto-generator for FUNKTIONSREFERENZ.md (75 modules)
+│   ├── generate_referenz_web_pdf.py # Generator for website/referenz.html & FUNKTIONSREFERENZ.pdf
+│   ├── generate_pdf.py          # Headless Chrome PDF manual generator (HANDBUCH/MANUAL.pdf)
 │   └── build_standalone.sh      # Minimal JRE bundler via jlink
 │
 ├── java/src/main/java/eu/       # Java 25 Register VM implementation

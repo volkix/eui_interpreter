@@ -9,9 +9,6 @@ constant M_EU_INFO=75
 
 enum MAJ_VER, MIN_VER, PAT_VER, VER_TYPE, NODE, REVISION, REVISION_DATE, START_TIME
 
-include std/dll.e
-include std/machine.e
-
 constant version_info = machine_func(M_EU_INFO, {})
 
 --****
@@ -53,10 +50,6 @@ public function platform_name()
 		return "OS X"
 	elsifdef FREEBSD then
 		return "FreeBSD"
-	elsifdef OPENBSD then
-		return "OpenBSD"
-	elsifdef NETBSD then
-		return "NetBSD"
 	elsedef
 		return "Unknown"
 	end ifdef
@@ -69,7 +62,7 @@ end function
 --   A **sequence** in the form of "%d-bit", where %d is the word size for the
 --   architecture for which this version of euphoria was built.
 public function arch_bits()
-	return sprintf( "%d-bit", 8 * sizeof( C_POINTER ) )
+	return "64-bit"
 end function
 
 

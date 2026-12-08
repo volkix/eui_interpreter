@@ -6,7 +6,6 @@
 namespace serialize
 
 include std/convert.e
-include std/dll.e
 include std/error.e
 include std/machine.e
 

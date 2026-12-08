@@ -20,8 +20,8 @@ flowchart TD
 
     subgraph Euphorix["Euphorix 1.0 Framework"]
         EX_VM["Register-VM (Java 25 Loom CoW)<br/>(Rein prozedural, Null-Magic, Deterministisch)"]
-        EX_Data["Integrierte DB-Engines<br/>(SQLite 3.47 JDBC, PostgreSQL, EDS NoSQL)"]
-        EX_GUI["3 Native GUI-Optionen:<br/>1. Desktop Swing/FlatLaf (std/gui.e)<br/>2. High-Density ERP Web (std/vsui.e)<br/>3. SAP UI5 Fiori Web (std/ui5.e)"]
+        EX_Data["Integrierte DB-Engines<br/>(SQLite 3.47 JDBC, PostgreSQL, EDS, JSON-DB)"]
+        EX_GUI["4 Native UI- & Template-Optionen:<br/>1. Desktop Swing/FlatLaf (std/gui.e)<br/>2. High-Density ERP Web (std/vsui.e) & TUI (std/vstui.e)<br/>3. SAP UI5 Fiori Web (std/ui5.e)<br/>4. ESP On-the-Fly Templates (std/esp.e, JSP/PHP)"]
         EX_Run["Zero-Build / Standalone-Binary<br/>(53 MB Single-Binary, 0 KB externe Abhängigkeiten)"]
         EX_VM --> EX_Data
         EX_VM --> EX_GUI
@@ -42,7 +42,7 @@ flowchart TD
 | **Build-Zwang** | **Keiner** (Skripte sofort startbar; optional Bytecode-Kompilierung) | **Zwingend** (Maven/Gradle-Build, Annotation-Processing, Fat-JAR) |
 | **Framework-Größe** | **53 MB** komplett autark (Standalone) oder **19 MB** JAR | **50 – 120 MB** pro Fat-JAR + **1 – 3 GB** lokaler Dependency-Cache |
 | **Lernkurve** | **Sehr flach** (Produktiv nach 1–2 Tagen) | **Steil bis sehr steil** (Wochen bis Monate für das Gesamtökosystem) |
-| **GUI-Ökosystem** | **3 integrierte Optionen:**<br>1. Native Desktop-GUI (Swing/FlatLaf)<br>2. High-Density ERP Web (VS-UI, Zero-Build)<br>3. SAP UI5 Fiori Enterprise Web | **Kein nativer Standard:**<br>Headless REST + externes SPA-Frontend (React/Angular) oder veraltete SSR-Engines (Thymeleaf) |
+| **UI- & Template-Ökosystem** | **4 integrierte Optionen:**<br>1. Native Desktop-GUI (Swing/FlatLaf)<br>2. High-Density ERP Web (`std/vsui.e`) & Browser-TUI (`std/vstui.e`)<br>3. SAP UI5 Fiori Enterprise Web (`std/ui5.e`)<br>4. **Euphorix Server Pages (`std/esp.e`)** – On-the-Fly JSP/PHP-Templates für HTML & Nicht-HTML | **Kein nativer Standard:**<br>Headless REST + externes SPA-Frontend (React/Angular) oder SSR-Engines (Thymeleaf/JSP mit Build- & Reload-Overhead) |
 
 ---
 
@@ -53,7 +53,7 @@ Ein wesentliches Unterscheidungsmerkmal ist der Footprint auf Festplatte, im Arb
 ### 2.1 Festplattenbedarf & Artefaktgrößen
 
 * **Euphorix:**
-  * **Standalone Single-Binary (`euphorix-standalone`):** Exakt **54,6 MB**. Beinhaltet die komplette Java 25 Runtime (stripped via `jlink`), die Register-VM, Compiler, SQLite 3.47 JDBC, PostgreSQL 42.7 JDBC, Swing/FlatLaf, Webserver, VS-UI Hypermedia und alle 49 Standardmodule. **Keine JDK-Installation auf dem Zielsystem erforderlich.**
+  * **Standalone Single-Binary (`euphorix-standalone`):** Exakt **54,6 MB**. Beinhaltet die komplette Java 25 Runtime (stripped via `jlink`), die Register-VM, Compiler, SQLite 3.47 JDBC, PostgreSQL 42.7 JDBC, Swing/FlatLaf, Webserver, ESP Template-Engine, VS-UI Hypermedia und alle 81 Include-Module. **Keine JDK-Installation auf dem Zielsystem erforderlich.**
   * **Kompakter Wrapper (`euphorix.jar`):** **19,5 MB** (wenn Java 25 auf dem Host vorhanden ist).
   * **Micro-Runtime (`runtime.jar` / `euphorix-rt`):** **19,0 MB** (ohne Compiler/Parser, rein für vorkompilierten Bytecode zum Schutz geistigen Eigentums).
   * **Projekt-Abhängigkeiten:** **0 MB**. Euphorix benötigt kein Verzeichnis wie `node_modules` oder `~/.m2/repository`. Alles ist in der Standardbibliothek enthalten.
@@ -120,27 +120,29 @@ Spring Boot abstrahiert enorme Komplexität durch **Convention over Configuratio
 
 ---
 
-## 4. Die drei GUI-Möglichkeiten von Euphorix im Vergleich zu Spring Boot
+## 4. Die UI- & Template-Möglichkeiten von Euphorix im Vergleich zu Spring Boot
 
-Einer der markantesten Unterschiede zwischen beiden Ökosystemen ist die Benutzeroberflächen-Strategie. Während Spring Boot fast ausschließlich als Headless-Backend konzipiert ist und Benutzeroberflächen an externe Ökosysteme auslagert, liefert Euphorix **drei vollständig integrierte GUI-Paradigmen** direkt in der Standardbibliothek mit:
+Einer der markantesten Unterschiede zwischen beiden Ökosystemen ist die Benutzeroberflächen- und Templating-Strategie. Während Spring Boot fast ausschließlich als Headless-Backend konzipiert ist und Benutzeroberflächen an externe Ökosysteme auslagert, liefert Euphorix **vier vollständig integrierte UI- und Template-Paradigmen** direkt in der Standardbibliothek mit:
 
 ```mermaid
 flowchart TD
-    subgraph Euphorix_GUI["3 Native GUI-Architekturen in Euphorix"]
+    subgraph Euphorix_GUI["4 Native UI- & Template-Architekturen in Euphorix"]
         GUI1["1. Native Desktop-GUI<br/>(std/gui.e)<br/>Java Swing, FlatLaf & GTK+"]
-        GUI2["2. High-Density ERP Web-UI<br/>(std/vsui.e)<br/>HTMX/Vaadin Fusion, Zero-Build"]
+        GUI2["2. High-Density ERP Web-UI & TUI<br/>(std/vsui.e / std/vstui.e)<br/>HTMX/Vaadin Fusion, Zero-Build"]
         GUI3["3. Enterprise Web Components<br/>(std/ui5.e)<br/>SAP UI5 2.29 / Fiori Horizon"]
+        GUI4["4. Euphorix Server Pages<br/>(std/esp.e)<br/>On-the-Fly JSP/PHP-Templates (HTML & Text)"]
     end
 
     subgraph SpringBoot_GUI["GUI-Ansatz in Spring Boot"]
         SB_NoDesktop["Kein nativer Desktop-Support<br/>(Electron nötig: +150 MB RAM/Chromium)"]
         SB_SPA["REST Backend + Externe SPA<br/>(Node.js, npm, Webpack, React/Angular)"]
-        SB_Thymeleaf["Klassisches Server-Rendering<br/>(Thymeleaf: Stateless, Page-Reloads)"]
+        SB_Thymeleaf["Klassisches Server-Rendering<br/>(Thymeleaf / JSP: Build & Reload-Overhead)"]
     end
 
     GUI1 -.->|Echter Desktop ohne Electron| SB_NoDesktop
     GUI2 -.->|Zero-Build & Reactive Patches| SB_SPA
-    GUI3 -.->|Offizielles Fiori Design| SB_Thymeleaf
+    GUI3 -.->|Offizielles Fiori Design| SB_SPA
+    GUI4 -.->|Instant Hot-Reload & Nicht-HTML| SB_Thymeleaf
 ```
 
 ---
@@ -208,15 +210,30 @@ Wenn Anwendungen standardkonforme Großkonzern-Ästhetik und zertifizierte Barri
 
 ---
 
-### Zusammenfassung der GUI-Möglichkeiten
+### 4.4 Möglichkeit 4: On-the-Fly Server-Templates mit Euphorix Server Pages (`std/esp.e`)
 
-| Kriterium | Euphorix Desktop (`std/gui.e`) | Euphorix ERP Web (`std/vsui.e`) | Euphorix SAP Web (`std/ui5.e`) | Spring Boot Standard |
-| :--- | :--- | :--- | :--- | :--- |
-| **Zielplattform** | Nativer Desktop (Linux / Win) | Webbrowser (Desktop & Mobil) | Webbrowser (Enterprise) | Nur Headless REST / GraphQL |
-| **Design-Sprache** | FlatLaf / GTK+ / Nord | High-Density ERP / DIN 5008 | SAP Fiori Horizon | Kein Standard (vom Frontend bestimmt) |
-| **Frontend-Buildstep** | **Keiner** | **Keiner (Zero-Build)** | **Keiner (Zero-Build)** | Zwingend Node.js, npm, Vite/Webpack |
-| **Programmiersprache** | 100% OpenEuphoria | 100% OpenEuphoria | 100% OpenEuphoria | Java (Backend) + TypeScript (Frontend) |
-| **Client-Footprint** | 0 MB (nutzt VM) | Sehr gering (Vanilla CSS/JS) | Gering (Web Components) | Hoch (1–5 MB JS-Bundle im Browser) |
+Für klassisches Server-Side Rendering, dynamische Webseiten, Dashboards sowie die Generierung von **Nicht-HTML-Textformaten** (E-Mails, Rechnungen, Nginx-Konfigurationen, Markdown-Berichte) integriert Euphorix mit `std/esp.e` eine vollwertige **On-the-Fly Template-Engine im JSP-/PHP-Stil**:
+
+* **Kein Vorab-Build, sofortiges Hot-Reload (`F5`):**
+  * Jede `.esp`-Datei (`<% ... %>`, `<%= ... %>` mit automatischem XSS-Escaping, `<%- ... %>` für Rohausgabe, `<?eu ... ?>`, `<%@ layout "..." %>`, `<%@ include "..." %>`) wird erst beim Aufruf on-the-fly gerendert. Änderungen im Editor wirken unmittelbar beim nächsten Browser-Refresh ohne Server-Neustart.
+* **Zwei nahtlose Ausführungsmodi:**
+  * Ultraschneller **In-Process-Interpreter** (Sub-Millisekunden, DIN-5008-Helper `eur()`/`num()`/`pct()`, eigene Backend-Funktionen per `esp:register_func()`) sowie automatischer **Voll-Euphorix-JSP-Modus** (`<%@ page include="finanz/kredit.e" %>`, `<%! function ... %>`) mit Inhalts-Hash-Caching.
+* **Live-Dateiserver in 3 Zeilen:**
+  * `esp:serve_dir(srv, "/", "demo/views")` liefert ein ganzes Verzeichnis `.esp`-Dateien inkl. Query-Parsing und Path-Traversal-Schutz direkt aus.
+* **Vergleich zu Spring Boot:**
+  * In Spring Boot erfordert Server-Side Rendering mit **Thymeleaf** oder **FreeMarker** separate Starter-Dependencies, strikte Controller/Model-Klassen, Spring-EL-Ausdruckssyntax und für Live-Reload zusätzlich `spring-boot-devtools`. Klassisches JSP wird von Spring Boot mit eingebetteten Fat-JARs sogar offiziell nicht mehr empfohlen. Mit `std/esp.e` läuft universelles HTML- und Text-Templating ohne jede Zusatzbibliothek.
+
+---
+
+### Zusammenfassung der UI- & Template-Möglichkeiten
+
+| Kriterium | Desktop (`std/gui.e`) | ERP Web (`std/vsui.e`) | SAP Web (`std/ui5.e`) | Server Pages (`std/esp.e`) | Spring Boot Standard |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Zielplattform** | Nativer Desktop (Linux / Win) | Webbrowser (Desktop & Mobil) | Webbrowser (Enterprise) | Webbrowser & beliebige Textformate | Nur Headless REST / GraphQL (oder Thymeleaf) |
+| **Design / Paradigma** | FlatLaf / GTK+ / Nord | High-Density ERP / DIN 5008 | SAP Fiori Horizon | JSP-/PHP-Templates, Layouts, Partials | Kein Standard (externes Frontend) |
+| **Frontend-Buildstep** | **Keiner** | **Keiner (Zero-Build)** | **Keiner (Zero-Build)** | **Keiner (On-the-Fly, F5 Hot-Reload)** | Zwingend Node.js, npm, Vite/Webpack |
+| **Programmiersprache** | 100 % OpenEuphoria | 100 % OpenEuphoria | 100 % OpenEuphoria | HTML/Text + 100 % OpenEuphoria | Java (Backend) + TypeScript / Thymeleaf |
+| **Client-Footprint** | 0 MB (nutzt VM) | Sehr gering (Vanilla CSS/JS) | Gering (Web Components) | **Minimal (reines HTML / Text)** | Hoch (1–5 MB JS-Bundle im Browser) |
 
 ---
 
@@ -253,7 +270,7 @@ flowchart TD
 ### Wann Euphorix die überlegene Wahl ist:
 1. **Hohe Agilität & kleine bis mittlere Teams:** Anwendungen können von einem einzelnen Entwickler in einem Bruchteil der Zeit fertiggestellt werden, da keine Schichten-Bürokratie existiert.
 2. **Desktop-, Edge- & On-Premises-Auslieferung:** Das 53-MB-Single-Binary läuft auf jedem Linux- oder Windows-Rechner ohne Installation von Java oder Abhängigkeiten.
-3. **Flexible Benutzeroberflächen ohne Schichtenbruch:** Egal ob nativer Desktop (`std/gui.e` mit Swing/FlatLaf ohne Electron-Ballast), dichte kaufmännische Web-Apps (`std/vsui.e` mit DIN 5008 und reaktiven Patches) oder barrierefreie Enterprise-Portale (`std/ui5.e` mit SAP Fiori) – alles wird deklarativ und konsistent in OpenEuphoria entwickelt.
+3. **Flexible Benutzeroberflächen & Templates ohne Schichtenbruch:** Egal ob nativer Desktop (`std/gui.e` mit Swing/FlatLaf ohne Electron-Ballast), dichte kaufmännische Web-Apps (`std/vsui.e` mit DIN 5008 und reaktiven Patches), barrierefreie Enterprise-Portale (`std/ui5.e` mit SAP Fiori) oder On-the-Fly Server-Templates (`std/esp.e` für HTML, E-Mails, Rechnungen und Configs) – alles wird konsistent in OpenEuphoria entwickelt.
 4. **Schutz geistigen Eigentums:** Vorkompilierte `.exb`-Bytecode-Dateien auf einer schlanken Runtime verhindern, dass Kunden oder Dritte den Quellcode einsehen.
 5. **KI- und Agenten-Werkzeuge:** Wenn Sie spezialisierte Werkzeuge (Tools) für autonome LLMs oder Desktop-Assistenten (Claude, Cursor) via MCP schreiben möchten.
 

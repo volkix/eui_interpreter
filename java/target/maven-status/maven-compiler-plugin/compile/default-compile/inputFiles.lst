@@ -1,6 +1,5 @@
 /home/volkix/prj/intpret/java/src/main/java/eu/Bytecode.java
 /home/volkix/prj/intpret/java/src/main/java/eu/Compiler.java
-/home/volkix/prj/intpret/java/src/main/java/eu/DataEngines.java
 /home/volkix/prj/intpret/java/src/main/java/eu/JavaInterop.java
 /home/volkix/prj/intpret/java/src/main/java/eu/Lexer.java
 /home/volkix/prj/intpret/java/src/main/java/eu/LspServer.java
@@ -12,3 +11,17 @@
 /home/volkix/prj/intpret/java/src/main/java/eu/VM.java
 /home/volkix/prj/intpret/java/src/main/java/eu/Value.java
 /home/volkix/prj/intpret/java/src/main/java/eu/VarType.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/ConcurrencyModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/CryptoModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/FileSystemModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/HttpModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/JavaInteropModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/JsonModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/MachineModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/OfficeModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/PgSqlModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/RegexModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/SocketModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/SqliteModule.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/Utf8Module.java
+/home/volkix/prj/intpret/java/src/main/java/eu/machine/XmlModule.java

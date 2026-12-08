@@ -2,7 +2,7 @@
 -- Euphorix Tutorial - Kapitel 12: Interop, Java, Testing, Crypto & Speicher
 -- Behandelte Module: std/unittest.e, std/java.e, std/convert.e, std/base64.e,
 --                    std/hash.e, std/types.e, std/flags.e, std/utils.e,
---                    std/machine.e, std/memory.e
+--                    std/machine.e
 -- Ausführen mit: ./euphorix tutorial/12_interop_und_testing.ex
 -- =============================================================================
 
@@ -14,7 +14,6 @@ include std/types.e
 include std/flags.e
 include std/utils.e
 include std/machine.e
-include std/memory.e
 include std/unittest.e
 
 puts(1, "=====================================================================\n")
@@ -77,10 +76,10 @@ printf(1, "Bit 4 aktiv:           %d\n\n", {and_bits(maske, 8) != 0})
 
 
 -- -----------------------------------------------------------------------------
--- 6. std/machine.e & std/memory.e - Maschinenspeicher & Raw Pointers
+-- 6. std/machine.e - Maschinenspeicher & Raw Pointers
 -- Low-Level Pointers, Speicherallokationen (allocate/free) und Peek/Poke.
 -- -----------------------------------------------------------------------------
-puts(1, "--- 6. std/machine.e & std/memory.e ---\n")
+puts(1, "--- 6. std/machine.e ---\n")
 atom speicher_ptr = allocate(16)
 poke(speicher_ptr, 123)
 printf(1, "Speicher-Adresse:      #%08x\n", {speicher_ptr})

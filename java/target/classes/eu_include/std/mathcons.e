@@ -74,17 +74,10 @@ public constant
 	SQRTE        = 1.64872_12707_00128_14684,
 	$
 	
-ifdef EU4_0 then
-	public constant
-		--**
-		-- Positive Infinity
-		PINF     = 1E308 * 1000
-elsedef
-	public constant
-		--**
-		-- Positive Infinity
-		PINF     = machine_func( M_INFINITY, {})
-end ifdef
+public constant
+	--**
+	-- Positive Infinity
+	PINF     = machine_func( M_INFINITY, {})
 
 public constant
 		--**

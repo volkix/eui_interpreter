@@ -1285,13 +1285,6 @@ public function db_open(sequence path, integer lock_method = DB_LOCK_NO)
 		db = open(path, "rb")
 	end if
 
-ifdef WINDOWS then
-	if lock_method = DB_LOCK_SHARED then
-		lock_method = DB_LOCK_EXCLUSIVE
-	end if
-
-end ifdef
-
 	if db = -1 then
 		return DB_OPEN_FAIL
 	end if

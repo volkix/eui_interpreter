@@ -1139,13 +1139,11 @@ public function read_lines(object file)
 	while sequence(y) with entry do
 		if y[$] = '\n' then
 			y = y[1..$-1]
-			ifdef UNIX then
-				if length(y) then
-					if y[$] = '\r' then
-						y = y[1..$-1]
-					end if
+			if length(y) then
+				if y[$] = '\r' then
+					y = y[1..$-1]
 				end if
-			end ifdef
+			end if
 		end if
 		ret = append(ret, y)
 		if fn = 0 then
@@ -1226,13 +1224,11 @@ public function process_lines(object file, integer proc, object user_data = 0)
 		if length(aLine) then
 			if aLine[$] = '\n' then
 				aLine = aLine[1 .. $-1]
-				ifdef UNIX then
-					if length(aLine) then
-						if aLine[$] = '\r' then
-							aLine = aLine[1 .. $-1]
-						end if
+				if length(aLine) then
+					if aLine[$] = '\r' then
+						aLine = aLine[1 .. $-1]
 					end if
-				end ifdef
+				end if
 			end if
 		end if
 		res = call_func(proc, {aLine, line_no, user_data})
@@ -1413,19 +1409,6 @@ public function read_file(object file, integer as_text = BINARY_MODE)
 	if sequence(file) then
 		close(fn)
 	end if
-
-	ifdef WINDOWS then
-		-- Remove any extra -1 (EOF) characters in case file
-		-- had been opened in Windows 'text mode'.
-		for i = len to 1 by -1 do
-			if ret[i] != -1 then
-				if i != len then
-					ret = ret[1 .. i]
-				end if
-				exit
-			end if
-		end for
-	end ifdef
 
 	if as_text = BINARY_MODE then
 		return ret

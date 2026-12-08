@@ -6,8 +6,6 @@
 
 namespace os
 
-include std/machine.e
-
 public constant CMD_SWITCHES = "-"
 
 constant
@@ -58,10 +56,6 @@ constant M_INSTANCE = 55
 public function instance()
 	return machine_func(M_INSTANCE, 0)
 end function
-
-ifdef WINDOWS then
-	atom cur_pid = -1
-end ifdef
 
 --**
 -- returns the ID of the current Process (pid).

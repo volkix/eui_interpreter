@@ -221,7 +221,7 @@ def build_web_html(all_files, cats, parsed):
       <ul class="nav-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
-        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
         <li><a href="referenz.html" class="active">Funktionsreferenz</a></li>
         <li><a href="impressum.html">Impressum</a></li>
@@ -279,7 +279,7 @@ def build_web_html(all_files, cats, parsed):
       <ul class="footer-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
-        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="downloads/FUNKTIONSREFERENZ.pdf" download>PDF-Download</a></li>
         <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
       </ul>

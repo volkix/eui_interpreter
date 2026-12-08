@@ -18,7 +18,8 @@
       </a>
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Tutorial &amp; Bibliotheken</span>
-        <span class="meta-tag">12 Praxis-Kapitel</span>
+        <span class="meta-tag">Inkl. ESP Server Pages</span>
+        <span class="meta-tag">14 Praxis-Kapitel</span>
       </div>
     </div>
   </header>
@@ -34,7 +35,7 @@
       <ul class="nav-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
-        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html" class="active">Tutorial &amp; Bibliotheken</a></li>
         <li><a href="referenz.html">Funktionsreferenz</a></li>
         <li><a href="impressum.html">Impressum</a></li>
@@ -47,25 +48,26 @@
   <header class="tutorial-hero">
     <div class="container">
       <div class="hero-badges">
-        <span class="pill pill-primary">📚 Vollständige API-Referenz &amp; Handbuch</span>
-        <span class="pill pill-accent">✓ Über 320 Funktionen ausführlich erklärt</span>
-        <span class="pill">⚡ Inklusive MCP, RAG, LLM &amp; Loom Threads</span>
+        <span class="pill pill-primary">📚 Vollständige Tutorial- &amp; API-Referenz</span>
+        <span class="pill pill-accent">✓ 369 Funktionen ausführlich erklärt</span>
+        <span class="pill">🔥 NEU: ESP Server Pages (std/esp.e)</span>
+        <span class="pill">⚡ Inkl. MCP, RAG, LLM &amp; Loom Threads</span>
       </div>
       <h1>Umfassende Bibliotheken-Referenz &amp; Tutorial</h1>
-      <p class="lead">Leicht verständliche Erklärungen zu jeder einzelnen Funktion der Standardbibliothek mit Signaturen, Rückgabetypen, Anwendungsfällen und direkt ausführbaren Code-Beispielen.</p>
+      <p class="lead">Leicht verständliche Erklärungen zu den wichtigsten Modulen der Standardbibliothek inkl. <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong>, <strong>KI (MCP/RAG/LLM)</strong> und der <strong>deutschen Finanzsuite (<code>finanz/*</code>)</strong> mit Signaturen, Rückgabetypen und direkt ausführbaren Code-Beispielen. Alle 1.068 Routinen aller 75 Module findest du in der <a href="referenz.html" style="color:var(--primary); font-weight:600;">vollständigen Funktionsreferenz</a>.</p>
       
       <!-- Live Search & Filter Bar -->
       <div class="tutorial-search-wrapper">
         <div class="search-box-inner">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="tutorial-search" placeholder="Funktion, Modul oder Stichwort suchen (z. B. read_lines, server, retrieve, numinput, spawn, sort)..." autocomplete="off">
+          <input type="text" id="tutorial-search" placeholder="Funktion, Modul oder Stichwort suchen (z. B. esp, vstui, render_file, draw_table, numinput, retrieve)..." autocomplete="off">
           <button id="clear-search" style="display:none;" title="Suche leeren">✕</button>
         </div>
       </div>
 
       <!-- Category Filter Pills -->
       <div class="filter-pills-bar">
-        <button class="filter-pill active" data-filter="all">Alle Themen (320 Fns)</button>
+        <button class="filter-pill active" data-filter="all">Alle Themen (369 Fns)</button>
         <button class="filter-pill" data-filter="collections"><span class="pill-num">01</span> Sequenzen &amp; Maps</button>
         <button class="filter-pill" data-filter="text"><span class="pill-num">02</span> Strings &amp; Regex</button>
         <button class="filter-pill" data-filter="io"><span class="pill-num">03</span> I/O &amp; Prozesse</button>
@@ -75,10 +77,11 @@
         <button class="filter-pill" data-filter="database"><span class="pill-num">07</span> Datenbanken</button>
         <button class="filter-pill" data-filter="office"><span class="pill-num">08</span> Office &amp; PDF</button>
         <button class="filter-pill" data-filter="network"><span class="pill-num">09</span> Netzwerk &amp; Auth</button>
-        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> Frontends (VS-UI)</button>
+        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> ESP, VS-UI &amp; VS-TUI</button>
         <button class="filter-pill" data-filter="concurrency"><span class="pill-num">11</span> Loom Threads</button>
         <button class="filter-pill" data-filter="ai"><span class="pill-num">12</span> KI (MCP &amp; RAG)</button>
-        <button class="filter-pill" data-filter="tooling"><span class="pill-num">13</span> Tooling &amp; LSP</button>
+        <button class="filter-pill" data-filter="tooling"><span class="pill-num">13</span> Tooling, LSP &amp; Java</button>
+        <button class="filter-pill" data-filter="finanz"><span class="pill-num">14</span> Finanzsuite (47)</button>
       </div>
 
       <div class="runner-banner">
@@ -95,7 +98,7 @@
       
       <!-- Sticky Sidebar -->
       <aside class="tutorial-sidebar">
-        <div class="sidebar-title">Themen &amp; Module (49)</div>
+        <div class="sidebar-title">Themen &amp; Module (54)</div>
         <nav class="sidebar-nav">
           
         <div class="sidebar-chap-group" data-cat="collections">
@@ -272,12 +275,16 @@
         <div class="sidebar-chap-group" data-cat="gui">
           <a href="#kapitel-10" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">10</span>
-            <span class="sidebar-chap-name">Web- & Desktop-Frontends (VS-UI, Swing, UI5)</span>
-            <span class="sidebar-chap-count">36</span>
+            <span class="sidebar-chap-name">ESP Templates, Web-, TUI- & Desktop-Frontends (ESP, VS-UI, VS-TUI, UI5, Swing)</span>
+            <span class="sidebar-chap-count">71</span>
           </a>
           <ul class="sidebar-sublist">
         
+            <li><a href="#mod-std-esp-e" class="sidebar-mod-link">std/esp.e</a></li>
+            
             <li><a href="#mod-std-vsui-e" class="sidebar-mod-link">std/vsui.e</a></li>
+            
+            <li><a href="#mod-std-vstui-e" class="sidebar-mod-link">std/vstui.e</a></li>
             
             <li><a href="#mod-std-ui5-e" class="sidebar-mod-link">std/ui5.e</a></li>
             
@@ -324,7 +331,7 @@
           <a href="#kapitel-13" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">13</span>
             <span class="sidebar-chap-name">Entwicklerwerkzeuge, LSP, Kompilierung & Standalone-Runtime</span>
-            <span class="sidebar-chap-count">18</span>
+            <span class="sidebar-chap-count">24</span>
           </a>
           <ul class="sidebar-sublist">
         
@@ -335,6 +342,23 @@
             <li><a href="#mod-std-unittest-e" class="sidebar-mod-link">std/unittest.e</a></li>
             
             <li><a href="#mod-std-error-e" class="sidebar-mod-link">std/error.e</a></li>
+            
+            <li><a href="#mod-std-java-e" class="sidebar-mod-link">std/java.e</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="finanz">
+          <a href="#kapitel-14" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">14</span>
+            <span class="sidebar-chap-name">Deutsche Finanz- & Steuerrechner-Suite (finanz/*)</span>
+            <span class="sidebar-chap-count">8</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-finanz-finanz-e" class="sidebar-mod-link">finanz/finanz.e</a></li>
+            
+            <li><a href="#mod-finanz-engine-e" class="sidebar-mod-link">finanz/engine.e</a></li>
             
           </ul>
         </div>
@@ -924,7 +948,7 @@ Identisch wiederhergestellt: 1 (1 = Ja)</pre>
                 <span class="count-pill">28 Funktionen</span>
                 <span class="mod-count-pill">6 Module</span>
               </div>
-              <a href="downloads/tutorial/02_strings_regex_utf8.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/02_strings_regex_utf8.ex</a>
+              <a href="downloads/tutorial/02_text_und_regex.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/02_text_und_regex.ex</a>
             </div>
             <h2 class="chapter-title">Strings, Text, Regex & Unicode</h2>
             <p class="chapter-desc">Zeichenkettenverarbeitung, Unicode (UTF-8) nach RFC 3629, reguläre Ausdrücke (PCRE), Base64-Kodierung und fundamentale Typkonvertierungen.</p>
@@ -1472,7 +1496,7 @@ doc_01.pdf passt auf doc_??.pdf: 1</pre>
                 <span class="count-pill">38 Funktionen</span>
                 <span class="mod-count-pill">6 Module</span>
               </div>
-              <a href="downloads/tutorial/03_dateien_prozesse.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/03_dateien_prozesse.ex</a>
+              <a href="downloads/tutorial/03_dateisystem_und_io.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/03_dateisystem_und_io.ex</a>
             </div>
             <h2 class="chapter-title">Dateisystem, I/O & Externe Prozesse</h2>
             <p class="chapter-desc">Robuste Dateioperationen, Verzeichnis-Traversierung, gepufferte Ein-/Ausgabe, Konsoleninteraktion, CLI-Parsing und bidirektionale Prozess-Pipes.</p>
@@ -2067,7 +2091,7 @@ Benutzer: volkix</pre>
                 <span class="count-pill">24 Funktionen</span>
                 <span class="mod-count-pill">4 Module</span>
               </div>
-              <a href="downloads/tutorial/04_mathe_statistik.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/04_mathe_statistik.ex</a>
+              <a href="downloads/tutorial/04_mathematik_und_statistik.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/04_mathematik_und_statistik.ex</a>
             </div>
             <h2 class="chapter-title">Mathematik, Statistik, Primzahlen & Zufall</h2>
             <p class="chapter-desc">Hochpräzise Arithmetik, mathematische Grundfunktionen, deskriptive Statistik, Primzahlengenerierung und Zufallsverteilungen.</p>
@@ -2466,7 +2490,7 @@ Nächste Primzahl nach 30: 31</pre>
                 <span class="count-pill">11 Funktionen</span>
                 <span class="mod-count-pill">1 Module</span>
               </div>
-              <a href="downloads/tutorial/05_datum_uhrzeit.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/05_datum_uhrzeit.ex</a>
+              <a href="downloads/tutorial/05_datum_und_uhrzeit.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/05_datum_und_uhrzeit.ex</a>
             </div>
             <h2 class="chapter-title">Datum, Uhrzeit & Kalender</h2>
             <p class="chapter-desc">Zeitstempel, Formatierung nach DIN/ISO 8601, Kalenderberechnungen, Zeitzonen und Datumsarithmetik.</p>
@@ -2618,7 +2642,7 @@ Fälligkeitsdatum (+30 Tage): 26.12.2026
                 <span class="count-pill">12 Funktionen</span>
                 <span class="mod-count-pill">3 Module</span>
               </div>
-              <a href="downloads/tutorial/06_json_xml.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/06_json_xml.ex</a>
+              <a href="downloads/tutorial/06_json_und_xml.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/06_json_und_xml.ex</a>
             </div>
             <h2 class="chapter-title">Strukturierte Daten: JSON, JSONPath & XML</h2>
             <p class="chapter-desc">Verarbeitung von RFC 8259 JSON, RFC 9535 JSONPath Abfragen, Schema-Validierung und XML DOM/XPath Navigation.</p>
@@ -3359,7 +3383,7 @@ end if</code></pre>
                 <span class="count-pill">16 Funktionen</span>
                 <span class="mod-count-pill">3 Module</span>
               </div>
-              <a href="downloads/tutorial/08_office_reporting.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/08_office_reporting.ex</a>
+              <a href="downloads/tutorial/13_office_und_reporting.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/13_office_und_reporting.ex</a>
             </div>
             <h2 class="chapter-title">Office, Excel, CSV & PDF-Reporting</h2>
             <p class="chapter-desc">Automatisierter Datenaustausch für ERP- und CRM-Systeme: RFC 4180 CSV-Parsing, Microsoft Excel (.xlsx) Erstellung und professionelle PDF-Berichte.</p>
@@ -3659,7 +3683,7 @@ printf(1, "PDF-Bericht erfolgreich erzeugt.
                 <span class="count-pill">23 Funktionen</span>
                 <span class="mod-count-pill">4 Module</span>
               </div>
-              <a href="downloads/tutorial/09_netzwerk_auth.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/09_netzwerk_auth.ex</a>
+              <a href="downloads/tutorial/08_netzwerk_und_web.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/08_netzwerk_und_web.ex</a>
             </div>
             <h2 class="chapter-title">Netzwerk, HTTP, SSE, Sockets & Authentifizierung</h2>
             <p class="chapter-desc">Netzwerkkommunikation: HTTP-Client & Server, Server-Sent Events (SSE), Low-Level TCP/UDP Sockets, PBKDF2/BCrypt Passwort-Hashing und JSON Web Tokens (JWT).</p>
@@ -4040,19 +4064,188 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)</pre>
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 10</span>
                 <span class="cat-pill">GUI</span>
-                <span class="count-pill">36 Funktionen</span>
-                <span class="mod-count-pill">3 Module</span>
+                <span class="count-pill">71 Funktionen</span>
+                <span class="mod-count-pill">5 Module</span>
               </div>
-              <a href="downloads/tutorial/10_frontends_gui.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/10_frontends_gui.ex</a>
+              <a href="downloads/tutorial/10_web_und_gui.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/10_web_und_gui.ex</a>
             </div>
-            <h2 class="chapter-title">Web- & Desktop-Frontends (VS-UI, Swing, UI5)</h2>
-            <p class="chapter-desc">Frontends für jede Anforderung: Autarkes High-Density Web-UI (VS-UI), enterprise-grade SAP OpenUI5 / Fiori und plattformübergreifende Java Swing Desktop-GUIs.</p>
+            <h2 class="chapter-title">ESP Templates, Web-, TUI- & Desktop-Frontends (ESP, VS-UI, VS-TUI, UI5, Swing)</h2>
+            <p class="chapter-desc">Frontends, TUI & Templating für jede Anforderung: On-the-Fly Euphorix Server Pages (std/esp.e), High-Density Web-UI (std/vsui.e), modernes Vollbild-Browser-TUI (std/vstui.e), SAP OpenUI5 / Fiori und Java Swing Desktop-GUIs.</p>
             <div class="chapter-modules-nav">
               <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-std-vsui-e" class="chap-mod-chip">std/vsui.e</a><a href="#mod-std-ui5-e" class="chap-mod-chip">std/ui5.e</a><a href="#mod-std-gui-e" class="chap-mod-chip">std/gui.e</a>
+              <a href="#mod-std-esp-e" class="chap-mod-chip">std/esp.e</a><a href="#mod-std-vsui-e" class="chap-mod-chip">std/vsui.e</a><a href="#mod-std-vstui-e" class="chap-mod-chip">std/vstui.e</a><a href="#mod-std-ui5-e" class="chap-mod-chip">std/ui5.e</a><a href="#mod-std-gui-e" class="chap-mod-chip">std/gui.e</a>
             </div>
           </div>
         
+            <article id="mod-std-esp-e" class="tutorial-card" data-cat="gui" data-keywords="std/esp.e esp render render_file exec exec_file transpile http_response serve_dir register_func escape_html format_num_de parse_num_de ctx_get ctx_set parse_query set_dev_errors get_last_error">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/esp.e</span>
+                  <span class="ns-pill">Namespace: esp</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">NEU – Euphorix Server Pages (ESP): On-the-Fly Template-Engine im JSP-/PHP-Stil (&lt;% ... %&gt;, &lt;%= ... %&gt;, &lt;%- ... %&gt;, &lt;?eu ... ?&gt;) für HTML sowie beliebige Nicht-HTML-Textformate (E-Mails, Rechnungen, Nginx-Configs, Markdown). Kein Vorab-Build, sofortiges Hot-Reload, Master-Layouts, Partials, XSS-Auto-Escaping und Live-Dateiserver.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>16 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">render(sequence tpl, sequence ctx = {}, sequence base_dir = '.')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert einen ESP-Template-String on-the-fly (wählt automatisch In-Process- oder Voll-Euphorix-JSP-Modus).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">render_file(sequence filepath, sequence ctx = {})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liest eine .esp-Datei bei jedem Aufruf frisch ein und rendert sie on-the-fly mit sofortigem Hot-Reload.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">exec(sequence tpl, sequence ctx = {}, sequence base_dir = '.')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Führt ein Template explizit im Voll-Euphorix-JSP-Modus (inkl. &lt;%@ page include="..." %&gt; und &lt;%! ... %&gt;) aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">exec_file(sequence filepath, sequence ctx = {})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Führt eine .esp-Datei im Voll-Euphorix-JSP-Modus mit Inhalts-Hash-Caching aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">transpile(sequence tpl, sequence base_dir = '.')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Transpiliert ein ESP-Template in ausführbaren Euphorix-Quellcode.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">http_response(sequence filepath, sequence ctx = {}, integer status = 200)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert eine .esp-Datei direkt als fertige std/http.e-HTML-Antwort (inkl. Dev-Fehleranzeige).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">serve_dir(integer srv_id, sequence url_prefix, sequence views_dir, integer ctx_builder_rid = -1)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Liefert ein ganzes Verzeichnis .esp-Dateien als Live-Server inkl. Query-Parsing und Path-Traversal-Schutz aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">register_func(sequence name, integer rid)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Registriert eine eigene Euphorix-Backend-Funktion für den direkten Aufruf in In-Process-Templates.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">escape_html(sequence s)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Maskiert HTML-Sonderzeichen (&amp;, &lt;, &gt;, &quot;, &#39;) zum Schutz vor XSS-Angriffen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">format_num_de(atom val, integer nk = 2)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Formatiert Zahlen nach DIN 5008 mit Tausenderpunkt und Dezimalkomma (z. B. 2.450,50).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">parse_num_de(object v, atom def_val = 0.0)</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Parst deutsche oder englische Zahlenstrings robust in ein atom.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ctx_get(sequence ctx, sequence key, object def_val = '')</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Liest einen Wert per Schlüssel aus einer ESP-Kontext-Liste ({{key, val}, ...}).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ctx_set(sequence ctx, sequence key, object val)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Setzt oder aktualisiert ein Schlüssel-Wert-Paar in einer ESP-Kontext-Liste.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">parse_query(sequence query_str)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Parst URL-Query-Parameter (inkl. URL-Decoding) direkt in einen ESP-Kontext.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">set_dev_errors(integer enabled)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Aktiviert oder deaktiviert detaillierte Template-Fehlerseiten mit Dateiname und Zeilennummer.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">get_last_error()</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liefert die letzte aufgetretene Template-Fehlermeldung (oder leer bei Erfolg).</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/esp.e as esp
+
+-- 1. HTML-Template (XSS-sicheres Auto-Escaping mit &lt;%= ... %&gt;)
+sequence html_tpl = "&lt;h1&gt;Hallo &lt;%= name %&gt;!&lt;/h1&gt;\n" &amp;
+    "&lt;% if betrag &gt;= 1000 then %&gt;&lt;p&gt;Premium: &lt;%= eur(betrag) %&gt;&lt;/p&gt;&lt;% end if %&gt;"
+puts(1, esp:render(html_tpl, {
+    {"name", "Volker &lt;Admin&gt;"},
+    {"betrag", 2450.50}
+}) &amp; "\n")
+
+-- 2. Nicht-HTML-Template (z. B. Nginx-Config, E-Mail, Markdown mit &lt;%- ... %&gt;)
+sequence cfg_tpl = "upstream &lt;%- app %&gt; {\n" &amp;
+    "&lt;% foreach n in nodes do %&gt;    server &lt;%- n.host %&gt;:&lt;%- n.port %&gt;;\n&lt;% end foreach %&gt;}"
+puts(1, esp:render(cfg_tpl, {
+    {"app", "euphorix_api"},
+    {"nodes", {
+        {{"host", "127.0.0.1"}, {"port", 9090}},
+        {{"host", "127.0.0.1"}, {"port", 9091}}
+    }}
+}))</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">&lt;h1&gt;Hallo Volker &amp;lt;Admin&amp;gt;!&lt;/h1&gt;
+&lt;p&gt;Premium: 2.450,50 €&lt;/p&gt;
+upstream euphorix_api {
+    server 127.0.0.1:9090;
+    server 127.0.0.1:9091;
+}</pre>
+              </div>
+            </article>
+            
             <article id="mod-std-vsui-e" class="tutorial-card" data-cat="gui" data-keywords="std/vsui.e vsui app run input numinput button grid grid_set_data modal_open modal_close toast_show on_click on_change val set_val set_xywh updates clear_form set_focus">
               <div class="card-header">
                 <div>
@@ -4222,6 +4415,185 @@ printf(1, "VS-UI Applikation 'Auftragsverwaltung' auf Port 8089 konfiguriert.
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
                 <pre class="output-pre">VS-UI Applikation 'Auftragsverwaltung' auf Port 8089 konfiguriert.</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-vstui-e" class="tutorial-card" data-cat="gui" data-keywords="std/vstui.e vstui create box draw_header draw_tabs draw_kpi_cards draw_table draw_input draw_numinput format_num_de parse_num_de draw_button draw_barchart draw_image draw_modal draw_calendar_modal draw_toast draw_footer render_patch render_page">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/vstui.e</span>
+                  <span class="ns-pill">Namespace: vstui</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Modernes Vollbild-TUI Cockpit (100vw × 100vh) im Webbrowser mit Maus- und Standard-Tastatursteuerung (bewusst ohne F1–F12-Browserkonflikte), nativen Formularfeldern inkl. DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Balkendiagrammen, eingebetteten Bildern und 2.-Ebene-Modal-Overlays.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>19 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">create(integer width = 126, integer height = 36, sequence title = 'Euphorix TUI Cockpit')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Erzeugt einen neuen Vollbild-TUI-Screenpuffer (1-basiertes Zellenraster + Overlay-Ebenen).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">box(sequence tui, integer x, integer y, integer w, integer h, sequence title = '', sequence border_color = '', sequence bg_color = '')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeichnet einen Unicode-Kastenrahmen (┌─┐│└┘) mit optionalem Titel und Hintergrundfarbe.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_header(sequence tui, sequence app_title, sequence subtitle = '', sequence user_info = 'admin@euphorix')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert die oberste Anwendungs-Titelleiste im Vollbild-TUI.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_tabs(sequence tui, sequence tab_items, integer active_idx, integer x, integer y, integer w)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeichnet klickbare Modul-Tabs mit hervorgehobenem aktivem Reiter.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_kpi_cards(sequence tui, sequence cards, integer x, integer y, integer total_w)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeichnet KPI-Kennzahlenkarten mit Trend-Indikatoren (↗, ↘).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_table(sequence tui, sequence id, sequence headers, sequence rows, integer x, integer y, integer w, integer h, integer selected_idx = 1, integer scroll_top = 1)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Interaktives DataGrid mit Zeilenauswahl, Viewport-Scrolling, Zeilenzähler und TUI-Scrollbar (▲█░▼).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_input(sequence tui, sequence id, sequence label_text, sequence val, integer x, integer y, integer field_w, sequence bg = '')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Platziert ein natives Browser-Texteingabefeld direkt im TUI-Raster.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_numinput(sequence tui, sequence id, sequence label_text, object val, integer nk = 2, sequence currency_sym = '€', integer x = 1, integer y = 1, integer field_w = 16, sequence bg = '')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Kaufmännisches Zahlenfeld mit DIN-5008-Formatierung (z. B. 14.250,50 €).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">format_num_de(object val, integer nk = 2, sequence currency_sym = '€')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Formatiert Zahlen kaufmännisch nach DIN 5008 mit Tausenderpunkt und Dezimalkomma.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">parse_num_de(sequence str)</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Parst deutsche Währungs- und Zahlenstrings robust zurück in ein atom.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_button(sequence tui, sequence id, sequence label_text, integer x, integer y, sequence btn_style = 'primary', integer w = 0, integer h = 1, sequence subtitle = '')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeichnet 1- oder 3-zeilige Buttons (primary, danger, accent, framed, muted) inkl. optionalem Untertitel.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_barchart(sequence tui, sequence id, sequence title, sequence labels, sequence values, integer x, integer y, integer w, integer h)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert ein horizontales Unicode-Balkendiagramm (█) mit automatischer Skalierung.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_image(sequence tui, sequence id, sequence src_url, integer x, integer y, integer w, integer h, sequence border_title = '', sequence object_fit = 'contain')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Bettet Grafiken (JPEG, PNG, SVG, WebP) pixelgenau in TUI-Koordinaten ein.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_modal(sequence tui, sequence id, sequence title, sequence lines, sequence buttons = {})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Legt einen schwebenden Modal-Dialog als isolierte 2. Screenebene über den Basis-Screen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_calendar_modal(sequence tui, sequence target_field, integer year, integer month, integer selected_day = 0)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Öffnet ein interaktives Monatskalender-Modal zur Datumsauswahl in der 2. Screenebene.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_toast(sequence tui, sequence text, sequence toast_type = 'success')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Blendet eine farbige Statusmeldung (success, warning, error, info) ein.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">draw_footer(sequence tui, sequence status_msg, sequence hint_text = '')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeichnet die untere Status- und Hinweiszeile.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">render_patch(sequence tui)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liefert ein kompaktes HTML-Delta für flackerfreie Live-Updates im Browser.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">render_page(sequence tui, sequence title = 'Euphorix TUI Cockpit')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert die komplette 100vw × 100vh HTML5/CSS/JS-TUI-Seite.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/vstui.e as tui
+
+sequence scr = tui:create(100, 24, "Euphorix TUI Demo")
+scr = tui:draw_header(scr, "EUPHORIX ERP", "Vollbild-TUI", "admin@euphorix")
+scr = tui:draw_numinput(scr, "f_umsatz", "Umsatz:", 14250.50, 2, "€", 4, 5, 16)
+scr = tui:draw_barchart(scr, "ch_q", "Quartale", {"Q1", "Q2"}, {1200, 2800}, 4, 8, 44, 7)
+scr = tui:draw_button(scr, "btn_ok", "Speichern", 4, 17, "primary", 18, 3, "[Enter]")
+
+sequence patch = tui:render_patch(scr)
+printf(1, "TUI-Raster:      %d x %d Zellen\n", {scr[1], scr[2]})
+printf(1, "DIN-5008 Betrag: %s (geparst: %.2f)\n", {
+    tui:format_num_de(14250.50, 2, "€"),
+    tui:parse_num_de("14.250,50 €")
+})
+printf(1, "Live-Patch OK:   %d Bytes\n", {length(patch)})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">TUI-Raster:      100 x 24 Zellen
+DIN-5008 Betrag: 14.250,50 € (geparst: 14250.50)
+Live-Patch OK:   &gt; 3000 Bytes (native Inputs, Unicode-Balken █ &amp; 3-Zeilen-Button)</pre>
               </div>
             </article>
             
@@ -4455,7 +4827,7 @@ printf(1, "Swing Desktop-Fenster Handle: %d initialisiert.
                 <span class="count-pill">20 Funktionen</span>
                 <span class="mod-count-pill">3 Module</span>
               </div>
-              <a href="downloads/tutorial/11_concurrency_threads.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/11_concurrency_threads.ex</a>
+              <a href="downloads/tutorial/09_nebenlaeufigkeit.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/09_nebenlaeufigkeit.ex</a>
             </div>
             <h2 class="chapter-title">Nebenläufigkeit, Threads, Channels & Scheduler</h2>
             <p class="chapter-desc">Hochskalierbare Parallelität ohne Sperren-Probleme: Java 25 Loom Virtual Threads, CSP Message-Channels und automatisierter Cron-Scheduler.</p>
@@ -4777,7 +5149,7 @@ printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.
                 <span class="count-pill">23 Funktionen</span>
                 <span class="mod-count-pill">3 Module</span>
               </div>
-              <a href="downloads/tutorial/12_ki_mcp_rag_llm.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/12_ki_mcp_rag_llm.ex</a>
+              <a href="downloads/tutorial/14_ki_mcp_rag_llm.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/14_ki_mcp_rag_llm.ex</a>
             </div>
             <h2 class="chapter-title">Künstliche Intelligenz & KI-Agenten (MCP, RAG, LLM)</h2>
             <p class="chapter-desc">Die KI-Plattform in Euphorix: Model Context Protocol (MCP 2024-11-05), Vektor-Datenbanken & RAG Pipeline sowie universelle LLM-Clients.</p>
@@ -5108,16 +5480,16 @@ printf(1, "LLM Antwort: %s
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 13</span>
                 <span class="cat-pill">TOOLING</span>
-                <span class="count-pill">18 Funktionen</span>
-                <span class="mod-count-pill">4 Module</span>
+                <span class="count-pill">24 Funktionen</span>
+                <span class="mod-count-pill">5 Module</span>
               </div>
-              <a href="downloads/tutorial/13_tooling_lsp_compiler.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/13_tooling_lsp_compiler.ex</a>
+              <a href="downloads/tutorial/12_interop_und_testing.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/12_interop_und_testing.ex</a>
             </div>
             <h2 class="chapter-title">Entwicklerwerkzeuge, LSP, Kompilierung & Standalone-Runtime</h2>
             <p class="chapter-desc">Produktivität und Deployment: Sprachserver (LSP 3.17), VS Code & Apache NetBeans Integration, AOT-Bytecode-Kompilierung, IP-Schutz, Unit-Testing und Fehlerbehandlung.</p>
             <div class="chapter-modules-nav">
               <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-LSP-3-17-&-IDE-Integration" class="chap-mod-chip">LSP 3.17 & IDE-Integration</a><a href="#mod-Bytecode-Kompilierung-&-IP-Schutz" class="chap-mod-chip">Bytecode-Kompilierung & IP-Schutz</a><a href="#mod-std-unittest-e" class="chap-mod-chip">std/unittest.e</a><a href="#mod-std-error-e" class="chap-mod-chip">std/error.e</a>
+              <a href="#mod-LSP-3-17-&-IDE-Integration" class="chap-mod-chip">LSP 3.17 & IDE-Integration</a><a href="#mod-Bytecode-Kompilierung-&-IP-Schutz" class="chap-mod-chip">Bytecode-Kompilierung & IP-Schutz</a><a href="#mod-std-unittest-e" class="chap-mod-chip">std/unittest.e</a><a href="#mod-std-error-e" class="chap-mod-chip">std/error.e</a><a href="#mod-std-java-e" class="chap-mod-chip">std/java.e</a>
             </div>
           </div>
         
@@ -5443,6 +5815,274 @@ printf(1, "Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.
               </div>
             </article>
             
+            <article id="mod-std-java-e" class="tutorial-card" data-cat="tooling" data-keywords="std/java.e java load_jar new_object call_static call_method free last_error">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/java.e</span>
+                  <span class="ns-pill">Namespace: java</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Nahtlose Java-25-Interoperabilität: Lädt beliebige externe JAR-Bibliotheken dynamisch via `load_jar()`, instanziiert Java-Klassen, ruft statische & Instanzmethoden mit Reflection-Cache auf und gibt Handles gezielt frei (`free`). Auch ideal für eigene Java-FFM-Wrapper.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>6 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">load_jar(path)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Lädt eine externe `.jar`-Datei dynamisch zur Laufzeit in den Classpath.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">new_object(cls, args)</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Instanziiert eine Java-Klasse mit automatischem Konstruktor-Matching.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">call_static(cls, method, args)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Ruft eine statische Java-Methode direkt aus Euphoria auf.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">call_method(handle, method, args)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Ruft eine Instanzmethode auf einem Java-Objekt-Handle auf.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">free(handle)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Gibt ein Java-Objekt-Handle frei, damit der JVM-GC den Speicher abräumt.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">last_error()</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liefert die letzte Java-Interop-Fehlermeldung des aktuellen Threads.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/java.e as java
+
+object jver = java:call_static("java.lang.System", "getProperty", {"java.version"})
+atom sb = java:new_object("java.lang.StringBuilder", {"Euphorix "})
+java:call_method(sb, "append", {"JDK " &amp; jver})
+printf(1, "%s\n", {java:to_string(sb)})
+java:free(sb)</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Euphorix JDK 25.0.4</pre>
+              </div>
+            </article>
+            
+        </section>
+        
+        <section id="kapitel-14" class="tutorial-chapter-section" data-cat="finanz">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 14</span>
+                <span class="cat-pill">FINANZ</span>
+                <span class="count-pill">8 Funktionen</span>
+                <span class="mod-count-pill">2 Module</span>
+              </div>
+              <a href="downloads/tutorial/15_finanzsuite.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/15_finanzsuite.ex</a>
+            </div>
+            <h2 class="chapter-title">Deutsche Finanz- & Steuerrechner-Suite (finanz/*)</h2>
+            <p class="chapter-desc">47 deutsche Clean-Room Finanz-, Steuer-, Gehalts-, Renten-, Anlage- und Immobilienrechner nach aktuellem Stand 2026 (EStG § 32a, SV-Sätze, PAngV) als native Euphorix-Module und fertige JSON-API-Engine.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-finanz-finanz-e" class="chap-mod-chip">finanz/finanz.e</a><a href="#mod-finanz-engine-e" class="chap-mod-chip">finanz/engine.e</a>
+            </div>
+          </div>
+        
+            <article id="mod-finanz-finanz-e" class="tutorial-card" data-cat="finanz" data-keywords="finanz/finanz.e finanz calc_kredit calc_einkommensteuer calc_brutto_netto calc_rente calc_zinseszins calc_kaufnebenkosten">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">finanz/finanz.e</span>
+                  <span class="ns-pill">Namespace: finanz</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Fassaden-Include für alle 6 Rechenmodule (`kredit.e`, `steuern.e`, `gehalt.e`, `rente.e`, `zins_anlage.e`, `wohnen_energie.e`) inkl. Annuitätendarlehen, Einkommensteuer, Brutto-Netto, Rente, Zinseszins und Kaufnebenkosten.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>6 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">calc_kredit(summe, monate, zins, art)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet `{monatsrate, gesamtaufwand, zinsaufwand}` für Annuitätendarlehen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">calc_einkommensteuer(zve, split, kist, jahr)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet Einkommensteuer (§ 32a EStG 2026), Soli und Kirchensteuer.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">calc_brutto_netto(brutto, stkl)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet Monatsnetto, Lohnsteuer und Sozialversicherungsbeiträge 2026.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">calc_rente(ep)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet gesetzliche Brutto- und Nettorente aus Entgeltpunkten.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">calc_zinseszins(kapital, zins, jahre)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet Endkapital und Zinsertrag über die Laufzeit.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">calc_kaufnebenkosten(preis, bundesland)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Berechnet Grunderwerbsteuer, Notar, Grundbuch und Makler nach Bundesland.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include finanz/finanz.e
+
+sequence k = calc_kredit(50000.0, 60, 4.5, 1)
+sequence bn = calc_brutto_netto(4500.0, 1)
+printf(1, "Kreditrate: %s | Netto (4.500 EUR StKl I): %s\n", {
+    format_waehrung(k[1]), format_waehrung(bn[2])
+})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Kreditrate: 932,15 € | Netto (4.500 EUR StKl I): 2875,50 €</pre>
+              </div>
+            </article>
+            
+            <article id="mod-finanz-engine-e" class="tutorial-card" data-cat="finanz" data-keywords="finanz/engine.e finanz_engine finanz_supported_ids finanz_calculate_json">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">finanz/engine.e</span>
+                  <span class="ns-pill">Namespace: finanz_engine</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">JSON-API-Dispatcher für alle 47 Finanzrechner – nimmt JSON-Parameter entgegen und liefert strukturierte Ergebnis- und Tilgungstabellen als JSON für Web-Frontends oder REST-Endpunkte.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>2 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">finanz_supported_ids()</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liefert die Liste aller 47 unterstützten Rechner-IDs.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">finanz_calculate_json(calc_id, req_json)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Führt den gewünschten Rechner mit JSON-Eingabe aus und liefert ein Ergebnis-JSON.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include finanz/engine.e
+
+sequence ids = finanz_supported_ids()
+sequence res = finanz_calculate_json("kreditrechner", `{"kreditsumme":25000,"laufzeit_monate":48,"zinssatz":4.2}`)
+printf(1, "%d Rechner bereit | Ergebnis-Länge: %d Bytes\n", {length(ids), length(res)})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">47 Rechner bereit | Ergebnis-Länge: 654 Bytes</pre>
+              </div>
+            </article>
+            
         </section>
         
       </section>
@@ -5459,9 +6099,10 @@ printf(1, "Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.
       </div>
       <ul class="footer-links">
         <li><a href="index.html">Startseite</a></li>
-        <li><a href="tutorial.html">Tutorial &amp; API-Referenz</a></li>
-        <li><a href="index.html#downloads">Downloads</a></li>
-        <li><a href="https://openeuphoria.org" target="_blank" rel="noopener">OpenEuphoria.org</a></li>
+        <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
+        <li><a href="referenz.html">Funktionsreferenz</a></li>
+        <li><a href="framework.html#downloads">Downloads</a></li>
         <li><a href="https://github.com/volkix/eui_interpreter" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
       </ul>

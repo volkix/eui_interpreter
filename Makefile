@@ -5,7 +5,7 @@
 JDK25_HOME     := /home/volkix/prg/jdk25
 JAVA           := $(JDK25_HOME)/bin/java
 MVN            := JAVA_HOME=$(JDK25_HOME) mvn
-JAVA_SRCS      := $(wildcard java/src/main/java/eu/*.java)
+JAVA_SRCS      := $(wildcard java/src/main/java/eu/*.java java/src/main/java/eu/machine/*.java)
 JAVA_JAR       := euphorix.jar
 JAVA_BIN       := euphorix
 JAVA_RT_JAR    := runtime.jar
@@ -24,6 +24,7 @@ fatjar: $(JAVA_JAR) $(JAVA_RT_JAR)
 runtime: $(JAVA_RT_JAR) $(JAVA_RT_BIN)
 
 $(JAVA_JAR): pom.xml $(JAVA_SRCS) $(EU_STDLIB)
+	@rm -rf java/target/classes/eu_include
 	$(MVN) package -DskipTests
 	@ln -sf $(JAVA_JAR) eui.jar
 
@@ -70,6 +71,11 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(JAVA_BIN) examples/11_vsui_charts_und_upload_demo.ex
 	./$(JAVA_BIN) examples/12_cron_scheduler_demo.ex
+	./$(JAVA_BIN) examples/16_jsondb_schema_indexing_demo.ex
+	./$(JAVA_BIN) examples/17_jsondb_relational_demo.ex
+	./$(JAVA_BIN) examples/esp_non_html_demo.ex
+	./$(JAVA_BIN) tests/t_esp.e
+	./$(JAVA_BIN) tests/t_vstui.e
 	./$(JAVA_BIN) tests/t_gui.e
 	./$(JAVA_BIN) tests/t_ui5.e
 	./$(JAVA_BIN) tests/t_vsui.e
@@ -101,6 +107,11 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(STANDALONE_BIN) examples/11_vsui_charts_und_upload_demo.ex
 	./$(STANDALONE_BIN) examples/12_cron_scheduler_demo.ex
+	./$(STANDALONE_BIN) examples/16_jsondb_schema_indexing_demo.ex
+	./$(STANDALONE_BIN) examples/17_jsondb_relational_demo.ex
+	./$(STANDALONE_BIN) examples/esp_non_html_demo.ex
+	./$(STANDALONE_BIN) tests/t_esp.e
+	./$(STANDALONE_BIN) tests/t_vstui.e
 	./$(STANDALONE_BIN) tests/t_gui.e
 	./$(STANDALONE_BIN) tests/t_ui5.e
 	./$(STANDALONE_BIN) tests/t_vsui.e

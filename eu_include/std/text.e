@@ -275,9 +275,7 @@ public function trim(sequence source, object what=" \t\r\n", integer ret_index =
 	end if
 end function
 
-ifdef UNIX then
-	constant TO_LOWER = 'a' - 'A'
-end ifdef
+constant TO_LOWER = 'a' - 'A'
 
 sequence lower_case_SET = {}
 sequence upper_case_SET = {}
@@ -1316,17 +1314,10 @@ end function
 --   [[:sprintf]]
 --
 
-ifdef BITS64 then
-    constant MAX_BITS =  64
-    constant MAX_DIGS =  18
-    constant MAX_INT  =  0x3FFF_FFFF_FFFF_FFFF
-    constant MIN_INT  = -0x4000_0000_0000_0000
-elsedef
-    constant MAX_BITS =  32
-    constant MAX_DIGS =  15
-    constant MAX_INT  =  0x3FFF_FFFF
-    constant MIN_INT  = -0x4000_0000
-end ifdef
+constant MAX_BITS =  64
+constant MAX_DIGS =  18
+constant MAX_INT  =  0x3FFF_FFFF_FFFF_FFFF
+constant MIN_INT  = -0x4000_0000_0000_0000
 
 constant MAX_UCS4 =  0xFFFF_FFFF
 constant MAX_IFMT =  0x3FFF_FFFF

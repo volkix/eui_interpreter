@@ -27,6 +27,7 @@ namespace vstui
 include std/search.e
 include std/types.e
 include std/text.e
+include std/utils.e
 include std/utf8.e as utf8
 include std/json.e as json
 include std/http.e as http

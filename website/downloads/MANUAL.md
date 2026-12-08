@@ -41,21 +41,20 @@ The runtime environment combines the clean, lightweight syntax of OpenEuphoria w
    - 2.5 [Procedures, Functions & Callbacks](#25-procedures-functions--callbacks)
    - 2.6 [Conditional Compilation (`ifdef`)](#26-conditional-compilation-ifdef)
    - 2.7 [All Built-in Routines](#27-all-built-in-routines)
-   - 2.8 [Complete Reference of All 77 Include Files & Standard Modules (`std/*.e` & `euphoria/*.e`)](#28-complete-reference-of-all-77-include-files--standard-modules-stde--euphoriae)
+   - 2.8 [Complete Reference of All Include Files & Standard Modules (`std/*.e`, `finanz/*.e` & `euphoria/*.e`)](#28-complete-reference-of-all-include-files--standard-modules-stde-finanze--euphoriae)
      - 2.8.1 [Data Structures, Maps & Algorithms](#281-data-structures-maps--algorithms)
      - 2.8.2 [I/O, File System, Console & Operating System](#282-io-file-system-console--operating-system)
-     - 2.8.3 [Text Processing, Unicode & Localization](#283-text-processing-unicode--localization)
+     - 2.8.3 [Text Processing, Unicode & Regex](#283-text-processing-unicode--regex)
      - 2.8.4 [Mathematics, Statistics & Random Numbers](#284-mathematics-statistics--random-numbers)
      - 2.8.5 [Date, Time & Calendar](#285-date-time--calendar)
      - 2.8.6 [Networking, Internet, DNS & URLs](#286-networking-internet-dns--urls)
      - 2.8.7 [Data Formats, XML, JSON & Databases](#287-data-formats-xml-json--databases)
-     - 2.8.8 [Desktop GUI & Web Frontend Frameworks](#288-desktop-gui--web-frontend-frameworks)
-     - 2.8.9 [Java Interoperability, C-FFI & Machine Memory](#289-java-interoperability-c-ffi--machine-memory)
+     - 2.8.8 [Desktop GUI, Web Frontend, TUI & Template Frameworks](#288-desktop-gui--web-frontend-frameworks)
+     - 2.8.9 [Java Interoperability & Machine Memory](#289-java-interoperability--machine-memory)
      - 2.8.10 [Modern Concurrency, Threads & Multitasking](#2810-modern-concurrency-threads--multitasking)
      - 2.8.11 [Error Handling, Testing & Utilities](#2811-error-handling-testing--utilities)
-     - 2.8.12 [Windows Platform-Specific Modules](#2812-windows-platform-specific-modules)
-     - 2.8.13 [Euphoria Internals, Debugger & Syntax Tokenizer](#2813-euphoria-internals-debugger--syntax-tokenizer)
-     - 2.8.14 [Artificial Intelligence, MCP, LLM & RAG](#2814-artificial-intelligence-mcp-llm--rag)
+     - 2.8.12 [Enterprise Extensions & System Info](#2812-enterprise-extensions--system-info)
+     - 2.8.13 [Artificial Intelligence, MCP, LLM & RAG](#2813-artificial-intelligence-mcp-llm--rag)
 3. [Java Interoperability & JAR Integration (`std/java.e`)](#3-java-interoperability--jar-integration-stdjavae)
    - 3.1 [Loading External JAR Files (`java:load_jar`)](#31-loading-external-jar-files-javaload_jar)
    - 3.2 [Class Resolution & Object Instantiation](#32-class-resolution--object-instantiation)
@@ -141,14 +140,16 @@ The runtime environment combines the clean, lightweight syntax of OpenEuphoria w
 18. [Embedded JSON Document Database with Indexing & Schema Search (`std/jsondb.e`)](#18-embedded-json-document-database-with-indexing--schema-search-stdjsondbe)
    - 18.1 [Multi-Instance Collections, Secondary Indexes & Range Queries](#181-multi-instance-collections-secondary-indexes--range-queries)
    - 18.2 [Schema Enforcement & Declarative Search (`find_by_schema`)](#182-schema-enforcement--declarative-search-find_by_schema)
-19. [Fullscreen & Retro TUI in the Web Browser (`std/vstui.e` & `std/curses_web.e`)](#19-fullscreen--retro-tui-in-the-web-browser-stdvstuie--stdcurses_webe)
-   - 19.1 [Modern Fullscreen TUI Cockpit (`std/vstui.e`)](#191-modern-fullscreen-tui-cockpit-stdvstuie)
-   - 19.2 [Classic Terminal & Turbo-Vision UI (`std/curses_web.e`)](#192-classic-terminal--turbo-vision-ui-stdcurses_webe)
+19. [Fullscreen TUI in the Web Browser (`std/vstui.e`)](#19-fullscreen-tui-in-the-web-browser-stdvstuie)
+   - 19.1 [Architecture & Fullscreen Concept (`100vw × 100vh`, Zero F-Key Conflicts)](#191-architecture--fullscreen-concept-100vw--100vh-zero-f-key-conflicts)
+   - 19.2 [Complete Widget Suite (`std/vstui.e`)](#192-complete-widget-suite-stdvstuie)
+   - 19.3 [Practical Example: Interactive VS-TUI Cockpit with Live Patches](#193-practical-example-interactive-vs-tui-cockpit-with-live-patches)
+   - 19.4 [Demos & Tests (`examples/12_vstui_demo.ex`, `tests/t_vstui.e`)](#194-demos--tests-examples12_vstui_demoex-testst_vstuie)
 20. [Finance & Tax Suite (`eu_include/finanz/*.e`) & Finance Portal (`demo/finanz_portal.ex`)](#20-finance--tax-suite-eu_includefinanze--finance-portal-demofinanz_portalex)
    - 20.1 [The 6 Financial Modules at a Glance](#201-the-6-financial-modules-at-a-glance)
-   - 20.2 [Web Finance Portal & 107 Calculators with DIN 5008 `vsnuminput`](#202-web-finance-portal--107-calculators-with-din-5008-vsnuminput)
+   - 20.2 [Web Finance Portal & 47 Clean-Room Calculators with DIN 5008 `vsnuminput`](#202-web-finance-portal--47-clean-room-calculators-with-din-5008-vsnuminput)
 
-> 📚 **Complete Function & Procedure Reference:** Every built-in standard routine and every public function and procedure across all 94 `eu_include/` modules—complete with explanation and practical code example—is documented in **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
+> 📚 **Complete Function & Procedure Reference:** Every one of the 83 built-in standard routines and all 1,025 public functions and procedures across all 81 `eu_include/` modules—complete with explanation and practical code example—is documented in **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
 
 ---
 
@@ -182,10 +183,15 @@ prj/intpret/
 │   ├── Lexer.java           <- Lexer with native UTF-8 multi-byte encoding
 │   ├── Compiler.java        <- Single-pass bytecode compiler & constant folder
 │   ├── Bytecode.java        <- 3-address register instruction set (OpCodes)
-│   ├── VM.java              <- Register VM with virtual threads & engine dispatch
+│   ├── VM.java              <- Slim register VM (~3,260 lines) with O(1) MachineModule dispatch & ServiceLoader
 │   ├── Value.java           <- 48-bit Int, IEEE-754 Atom & Copy-on-Write Sequences
-│   ├── JavaInterop.java     <- Reflection, JAR ClassLoader, dynamic proxy & pipes
-│   └── DataEngines.java     <- JSON, XPath & schema validation engines
+│   ├── JavaInterop.java     <- Hardened reflection bridge (caching, free, last_error, List/Map) & pipes
+│   └── machine/             <- 13 modular subsystems (MachineModule interface):
+│       ├── MachineModule.java   <- Plugin extension interface (ServiceLoader-extensible)
+│       ├── FileSystemModule.java, RegexModule.java, SocketModule.java
+│       ├── HttpModule.java, ConcurrencyModule.java, JavaInteropModule.java
+│       ├── JsonModule.java, XmlModule.java, Utf8Module.java
+│       └── SqliteModule.java, PgSqlModule.java, OfficeModule.java, CryptoModule.java
 ├── tools/
 │   └── build_standalone.sh  <- jlink packaging tool for standalone executable
 └── demo/
@@ -788,25 +794,25 @@ Predefined symbols: `EU4`, `EU4_0`, `EU4_1`, `UNIX`, `LINUX`, `BITS64`, `LONG64`
 
 ---
 
-### 2.8 Complete Reference of All 74 Include Files & Standard Modules (`std/*.e` & `euphoria/*.e`)
+### 2.8 Complete Reference of All Include Files & Standard Modules (`std/*.e`, `finanz/*.e` & `euphoria/*.e`)
 
-This section documents every single include file in the Euphorix standard library, its exact purpose, and all public procedures (`public procedure`) and functions (`public function`).
+This section documents the core include files in the Euphorix standard library, their exact purpose, and their public procedures (`public procedure`) and functions (`public function`). For the auto-generated exhaustive reference of all 75 `eu_include/` modules and 1,068 routines (79 built-ins + 989 module routines) with practical code examples, see [FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md).
 
 #### Category Overview:
 
-* [2.8.1 Data Structures, Maps & Algorithms (10 Modules)](#281-data-structures-maps-algorithms)
-* [2.8.2 I/O, File System, Console & Operating System (8 Modules)](#282-i-o-file-system-console-operating-system)
-* [2.8.3 Text Processing, Unicode & Localization (10 Modules)](#283-text-processing-unicode-localization)
-* [2.8.4 Mathematics, Statistics & Random Numbers (5 Modules)](#284-mathematics-statistics-random-numbers)
-* [2.8.5 Date, Time & Calendar (1 Modules)](#285-date-time-calendar)
-* [2.8.6 Networking, Internet, DNS & URLs (5 Modules)](#286-networking-internet-dns-urls)
-* [2.8.7 Data Formats, XML, JSON & Databases (6 Modules)](#287-data-formats-xml-json-databases)
-* [2.8.8 Desktop GUI & Web Frontend Frameworks (6 Modules)](#288-desktop-gui-web-frontend-frameworks)
-* [2.8.9 Java Interoperability, C-FFI & Machine Memory (7 Modules)](#289-java-interoperability-c-ffi-machine-memory)
-* [2.8.10 Modern Concurrency, Threads & Multitasking (3 Modules)](#2810-modern-concurrency-threads-multitasking)
-* [2.8.11 Error Handling, Testing & Utilities (3 Modules)](#2811-error-handling-testing-utilities)
-* [2.8.12 Windows Platform-Specific Modules (3 Modules)](#2812-windows-platform-specific-modules)
-* [2.8.13 Euphoria Internals, Debugger & Syntax Tokenizer (7 Modules)](#2813-euphoria-internals-debugger-syntax-tokenizer)
+* [2.8.1 Data Structures, Maps & Algorithms (10 Modules)](#281-data-structures-maps--algorithms)
+* [2.8.2 I/O, File System, Console & Operating System (8 Modules)](#282-io-file-system-console--operating-system)
+* [2.8.3 Text Processing, Unicode & Regex (7 Modules)](#283-text-processing-unicode--regex)
+* [2.8.4 Mathematics, Statistics & Random Numbers (4 Modules)](#284-mathematics-statistics--random-numbers)
+* [2.8.5 Date, Time & Calendar (1 Module)](#285-date-time--calendar)
+* [2.8.6 Networking, Internet, DNS & URLs (5 Modules)](#286-networking-internet-dns--urls)
+* [2.8.7 Data Formats, XML, JSON & Databases (6 Modules)](#287-data-formats-xml-json--databases)
+* [2.8.8 Desktop GUI, Web Frontend, TUI & Template Frameworks (5 Modules, incl. `std/esp.e` & `std/vstui.e`)](#288-desktop-gui--web-frontend-frameworks)
+* [2.8.9 Java Interoperability & Machine Memory (3 Modules)](#289-java-interoperability--machine-memory)
+* [2.8.10 Modern Concurrency, Threads & Multitasking (3 Modules)](#2810-modern-concurrency-threads--multitasking)
+* [2.8.11 Error Handling, Testing & Utilities (3 Modules)](#2811-error-handling-testing--utilities)
+* [2.8.12 Enterprise Extensions & System Info (8 Modules)](#2812-enterprise-extensions--system-info)
+* [2.8.13 Artificial Intelligence, MCP, LLM & RAG (3 Modules)](#2813-artificial-intelligence-mcp-llm--rag)
 
 ---
 
@@ -1122,7 +1128,7 @@ This section documents every single include file in the Euphorix standard librar
 
 ---
 
-### 2.8.3 Text Processing, Unicode & Localization
+### 2.8.3 Text Processing, Unicode & Regex
 
 #### `std/text.e` (Namespace: `text`)
 
@@ -1219,38 +1225,6 @@ This section documents every single include file in the Euphorix standard librar
   * `public function to_number( sequence text_in, integer return_bad_pos = 0)`: Converts the text into a number.
   * `public function to_integer(object data_in, integer def_value = 0)`: Converts an object into a integer.
   * `public function to_string(object data_in, integer string_quote = 0, integer embed_string_quote = '"')`: Converts an object into a text string.
-
-#### `std/locale.e` (Namespace: `locale`)
-
-* **Purpose:** Internationalization (i18n) and localization: loading language dictionaries, managing active locales, and localized message retrieval.
-* **Public Functions & Procedures (13):**
-  * `public procedure set_lang_path(object pp)`: Sets the language path.
-  * `public function get_lang_path()`: Gets the language path.
-  * `public function lang_load(sequence filename)`: Loads a language file.
-  * `public procedure set_def_lang( object langmap )`: Sets the default language (translation) map.
-  * `public function get_def_lang( )`: Gets the default language (translation) map.
-  * `public function translate(sequence word, object langmap = 0, object defval="", integer mode = 0)`: Translates a word, using the current language file.
-  * `public function trsprintf(sequence fmt, sequence data, object langmap = 0)`: Returns a formatted string with automatic translation performed on the parameters.
-  * `public function set(sequence new_locale)`: Sets the computer locale, and possibly loads an appropriate translation file.
-  * `public function get()`: Gets the current locale string.
-  * `public function money(object amount)`: Converts an amount of currency into a string representing that amount.
-  * `public function number(object num)`: Converts a number into a string representing that number.
-  * `public function datetime(sequence fmt, datetime:datetime dtm)`: Formats a date according to current locale.
-  * `public function get_text(integer MsgNum, sequence LocalQuals = {}, sequence DBBase = "teksto")`: Gets the text associated with the message number in the requested locale.
-
-#### `std/localeconv.e` (Namespace: `localconv`)
-
-* **Purpose:** Canonical locale naming conventions, ISO language/territory codes, and cross-conversion between Unix and Windows locale formats.
-* **Public Functions & Procedures (3):**
-  * `public function canonical(sequence new_locale)`: Get canonical name for a locale.
-  * `public function decanonical(sequence new_locale)`: Gets the translation of a locale string for current platform.
-  * `public function canon2win(sequence new_locale)`: Gets the translation of a canoncial locale string for the *Windows* platform.
-
-#### `std/lcid.e` (Namespace: `lcid`)
-
-* **Purpose:** Windows Locale Identifier (LCID) mapping tables and lookups for platform-specific regional settings.
-* **Public Functions & Procedures (1):**
-  * `public function get_lcid(sequence name)`: -- Returns: -- # The `lcid` which is of type LCID in C/C++. --.
 
 #### `std/scinot.e` (Namespace: `scinot`)
 
@@ -1350,14 +1324,6 @@ This section documents every single include file in the Euphorix standard librar
   * `public function chance(atom my_limit, atom top_limit = 100)`: Simulates the probability of a desired outcome.
   * `public function roll(object desired, integer sides = 6)`: Simulates the probability of a dice throw.
   * `public function sample(sequence population, integer sample_size, integer sampling_method = 0)`: Selects a set of random samples from a population set.
-
-#### `std/fenv.e` (Namespace: `fenv`)
-
-* **Purpose:** Floating-point environment management: querying, raising, and clearing arithmetic exception flags (divide-by-zero, overflow).
-* **Public Functions & Procedures (3):**
-  * `public function clear(object e_p)`: Clears a single exception or a sequence of exceptions.
-  * `public function raise(object e_p)`: Manually raises floating-point exception flags (FE_DIVBYZERO, FE_OVERFLOW, etc.).
-  * `public function test(object e_p)`: Tests whether specific floating-point exception flags have occurred.
 
 ---
 
@@ -1771,126 +1737,102 @@ This section documents every single include file in the Euphorix standard librar
   * `public function init_server(integer app_id)`: Initializes the VS-UI server with asset root directory.
   * `public procedure run(integer app_id)`: Starts the high-density ERP web application server.
 
-#### `std/graphics.e` (Namespace: `graphics`)
+#### `std/esp.e` (Namespace: `esp`)
 
-* **Purpose:** Cross-platform text-mode graphics: foreground/background colors, cursor coordinates, and text wrapping.
-* **Public Functions & Procedures (7):**
-  * `public function get_position()`: Returns the current line and column position of the cursor.
-  * `public procedure text_color(color c)`: Sets the foreground text color.
-  * `public procedure bk_color(color c)`: Sets the background color to one of the sixteen standard colors.
-  * `public function console_colors(sequence colorset = {})`: Sets the codes for the colors used in `text_color` and `bk_color`.
-  * `public procedure wrap(object on = 1)`: Determines whether text will wrap when hitting the rightmost column.
-  * `public procedure scroll(integer amount, console:positive_int top_line, console:positive_int bottom_line)`: Scrolls a region of text on the screen.
-  * `public function graphics_mode(object m = -1)`: Attempts to set up a new graphics mode.
+* **Purpose:** **Euphorix Server Pages (ESP)** – On-the-fly JSP/PHP-style template engine (`<% ... %>`, `<%= ... %>`, `<%- ... %>`, `<?eu ... ?>`) for HTML as well as arbitrary non-HTML text formats (emails, invoices, Nginx configs, Markdown). Features sub-millisecond in-process execution, automatic Full-Euphorix JSP mode, master layouts, partials, XSS auto-escaping, and a live HTTP template directory server (detailed in [Chapter 17](#17-new-euphorix-server-pages-stdespe--on-the-fly-template-engine-jspphp-style-for-html--non-html)).
+* **Public Functions & Procedures (22):**
+  * `public function render(sequence tpl, sequence ctx = {}, sequence base_dir = ".")`: Renders an ESP template string on-the-fly (automatically selecting in-process or Full-Euphorix JSP mode).
+  * `public function render_file(sequence filepath, sequence ctx = {})`: Reads and renders an `.esp` file fresh on every request with instant hot-reload.
+  * `public function exec(sequence tpl, sequence ctx = {}, sequence base_dir = ".")`: Executes a template explicitly in Full-Euphorix JSP mode (supporting `<%@ page include="..." %>` and `<%! ... %>`).
+  * `public function exec_file(sequence filepath, sequence ctx = {})`: Executes an `.esp` file in Full-Euphorix JSP mode with automatic content-hash caching.
+  * `public function transpile(sequence tpl, sequence base_dir = ".")`: Transpiles an ESP template into executable Euphorix source code.
+  * `public function http_response(sequence filepath, sequence ctx = {}, integer status = 200)`: Renders an `.esp` file directly into a `std/http.e` HTML response (with dev-mode error rendering).
+  * `public procedure serve_dir(integer srv_id, sequence url_prefix, sequence views_dir, integer ctx_builder_rid = -1)`: Mounts a directory of `.esp` templates onto a `std/http.e` server with query parsing and path-traversal protection.
+  * `public procedure register_func(sequence name, integer rid)`: Registers a custom Euphorix backend function for direct invocation from in-process templates.
+  * `public procedure set_cache_dir(sequence dir_path)`: Sets the cache directory for transpiled JSP templates (default: `.esp_cache`).
+  * `public procedure set_euphorix_bin(sequence bin_path)`: Configures the Euphorix executable path used by Full-Euphorix JSP mode.
+  * `public procedure set_dev_errors(integer enabled)`: Enables (`1`) or disables (`0`) detailed template error pages with file name and line numbers.
+  * `public function get_last_error()`: Returns the last template error message (or `""` on success).
+  * `public function escape_html(sequence s)`: Escapes HTML special characters (`&`, `<`, `>`, `"`, `'`) to prevent XSS.
+  * `public function format_num_de(atom val, integer nk = 2)`: Formats numbers according to German DIN 5008 conventions (`.` thousands separator, `,` decimal comma).
+  * `public function parse_num_de(object v, atom def_val = 0.0)`: Robustly parses German or English formatted number strings into an `atom`.
+  * `public function ctx_get(sequence ctx, sequence key, object def_val = "")`: Retrieves a value by key from an ESP context association list (`{{key, val}, ...}`).
+  * `public function ctx_has(sequence ctx, sequence key)`: Checks whether a key exists in an ESP context (`1` / `0`).
+  * `public function ctx_set(sequence ctx, sequence key, object val)`: Sets or updates a key-value pair in an ESP context.
+  * `public function url_decode(sequence s)`: Decodes URL-encoded strings (`%20`, `+`, UTF-8 sequences).
+  * `public function parse_query(sequence query_str)`: Parses a URL query string (`a=1&b=2`) into an ESP context list.
+  * `public function is_string(object x)`: Checks whether an Euphorix object is a flat character string.
+  * `public function to_str(object x)`: Converts arbitrary Euphorix values (numbers, strings, sequences) into a display string.
 
-#### `std/graphcst.e` (Namespace: `graphcst`)
+#### `std/vstui.e` (Namespace: `vstui`)
 
-* **Purpose:** Video mode constants, color palette definitions, and screen configuration structures.
-* **Public Functions & Procedures (1):**
-  * `public function video_config()`: Returns a description of the current video configuration.
-
-#### `std/image.e` (Namespace: `image`)
-
-* **Purpose:** Bitmap image handling: reading and writing uncompressed Windows bitmap (.BMP) files and color palette mapping.
-* **Public Functions & Procedures (2):**
-  * `public function read_bitmap(sequence file_name)`: Reads a bitmap (`.BMP`) file into a 2-d sequence of sequences (image).
-  * `public function save_bitmap(two_seq palette_n_image, sequence file_name)`: Create a `.BMP` bitmap file, given a palette and a 2-d sequence of sequences of colors.
+* **Purpose:** **VS-TUI** – Modern full-viewport (`100vw × 100vh`) browser Terminal User Interface with mouse and standard keyboard navigation (intentionally avoiding browser-conflicting `F1–F12` keys), native form inputs with DIN 5008 number formatting, scrollable DataGrids, Unicode bar charts, embedded images, and isolated 2nd-layer modal overlays (detailed in [Chapter 19](#19-fullscreen-tui-in-the-web-browser-stdvstuie)).
+* **Public Functions & Procedures (29):**
+  * `public function create(integer width = 126, integer height = 36, sequence title = "Euphorix TUI Cockpit")`: Creates a new fullscreen TUI screen buffer with the given column and row dimensions.
+  * `public function is_wide_cp(integer cp)`: Checks whether a Unicode codepoint (e.g., emoji or CJK glyph) occupies 2 columns in a monospace grid.
+  * `public function str_display_width(sequence text)`: Computes the exact visual column width of a UTF-8 string accounting for double-width glyphs.
+  * `public function set_cell(sequence tui, integer x, integer y, sequence ch, sequence fg = "", sequence bg = "", sequence action = "")`: Writes a single character cell with color and optional click action at `(x, y)` (1-based).
+  * `public function print_at(sequence tui, integer x, integer y, sequence text, sequence fg = "", sequence bg = "", sequence action = "")`: Prints UTF-8 text starting at `(x, y)` with optional foreground/background color and click action.
+  * `public function fill(sequence tui, integer x, integer y, integer w, integer h, sequence ch = " ", sequence fg = "", sequence bg = "")`: Fills a rectangular region in the TUI buffer with a character and colors.
+  * `public function box(sequence tui, integer x, integer y, integer w, integer h, sequence title = "", sequence border_color = "", sequence bg_color = "")`: Draws a crisp Unicode box border (`┌─┐│└┘`) with optional title and fill color.
+  * `public function format_num_de(object val, integer nk = 2, sequence currency_sym = "€")`: Formats numbers according to German DIN 5008 conventions (e.g., `14.250,50 €`).
+  * `public function parse_num_de(sequence str)`: Robustly parses German currency/number strings back into an `atom`.
+  * `public function draw_header(sequence tui, sequence app_title, sequence subtitle = "", sequence user_info = "admin@euphorix")`: Draws the top application header bar with subtitle and user info.
+  * `public function draw_tabs(sequence tui, sequence tab_items, integer active_idx, integer x, integer y, integer w)`: Renders clickable module tabs (`{{label, action_id}, ...}`) with active highlight.
+  * `public function draw_kpi_cards(sequence tui, sequence cards, integer x, integer y, integer total_w)`: Draws horizontal KPI stat cards with trend indicators (`↗`, `↘`).
+  * `public function draw_table(sequence tui, sequence id, sequence headers, sequence rows, integer x, integer y, integer w, integer h, integer selected_idx = 1, integer scroll_top = 1)`: Renders an interactive fullscreen DataGrid with row selection, automatic viewport scrolling, row counter (`25/50`), and TUI scrollbar (`▲`, `█`, `░`, `▼`).
+  * `public function draw_input(sequence tui, sequence id, sequence label_text, sequence val, integer x, integer y, integer field_w, sequence bg = "")`: Places a native text input control directly aligned to the TUI grid.
+  * `public function draw_numinput(sequence tui, sequence id, sequence label_text, object val, integer nk = 2, sequence currency_sym = "€", integer x = 1, integer y = 1, integer field_w = 16, sequence bg = "")`: Places a commercial numeric input with DIN 5008 formatting and decimal precision.
+  * `public function draw_dateinput(sequence tui, sequence id, sequence label_text, sequence val, integer x, integer y, integer field_w = 14, sequence bg = "")`: Places a date field with optional TUI calendar popup trigger.
+  * `public function draw_timeinput(sequence tui, sequence id, sequence label_text, sequence val, integer x, integer y, integer field_w = 10, sequence bg = "")`: Places a time input field in the TUI form.
+  * `public function draw_textarea(sequence tui, sequence id, sequence label_text, sequence lines, integer x, integer y, integer w, integer h, sequence bg = "")`: Places a framed multiline textarea control within TUI coordinates.
+  * `public function draw_checkbox(sequence tui, sequence id, sequence label_text, integer is_checked, integer x, integer y, sequence bg = "")`: Draws a clickable checkbox (`[x]` / `[ ]`) with label.
+  * `public function draw_combo(sequence tui, sequence id, sequence label_text, sequence current_val, integer x, integer y, integer w, sequence bg = "")`: Places a clickable dropdown/combobox control (`▼`).
+  * `public function draw_button(sequence tui, sequence id, sequence label_text, integer x, integer y, sequence btn_style = "primary", integer w = 0, integer h = 1, sequence subtitle = "")`: Draws single-row (`h = 1`) or multi-row (`h = 3`) action buttons (`"primary"`, `"danger"`, `"accent"`, `"framed"`, `"muted"`, with optional shortcut subtitle).
+  * `public function draw_barchart(sequence tui, sequence id, sequence title, sequence labels, sequence values, integer x, integer y, integer w, integer h)`: Draws a horizontal Unicode block bar chart (`█`) with automatic scaling.
+  * `public function draw_image(sequence tui, sequence id, sequence src_url, integer x, integer y, integer w, integer h, sequence border_title = "", sequence object_fit = "contain")`: Embeds raster or vector graphics (JPEG, PNG, SVG, WebP) aligned pixel-accurately to TUI columns/rows.
+  * `public function draw_modal(sequence tui, sequence id, sequence title, sequence lines, sequence buttons = {})`: Renders a floating modal dialog on an isolated 2nd screen layer (`vstui-modal-overlay`) without overwriting the underlying screen buffer.
+  * `public function draw_toast(sequence tui, sequence text, sequence toast_type = "success")`: Displays a colored notification banner (`"success"`, `"warning"`, `"error"`, `"info"`).
+  * `public function draw_calendar_modal(sequence tui, sequence target_field, integer year, integer month, integer selected_day = 0)`: Opens an interactive monthly calendar modal on the 2nd layer with month navigation plus *Today*, *Apply*, and *Cancel* buttons.
+  * `public function draw_footer(sequence tui, sequence status_msg, sequence hint_text = "")`: Draws the full-width bottom status and shortcut hint bar.
+  * `public function render_patch(sequence tui)`: Generates a compact, flicker-free HTML fragment (with no newline gaps) for reactive AJAX/fetch updates.
+  * `public function render_page(sequence tui, sequence title = "Euphorix TUI Cockpit")`: Renders the complete self-contained `100vw × 100vh` HTML5/CSS/JS application page including keyboard, wheel-scroll, and form-data bridge (`collectFormData`).
 
 ---
 
-### 2.8.9 Java Interoperability, C-FFI & Machine Memory
+### 2.8.9 Java Interoperability & Machine Memory
 
 #### `std/java.e` (Namespace: `java`)
 
-* **Purpose:** Java 25 interoperability bridge: dynamic JAR loading (`load_jar`), class instantiation, static/instance method invocation, and callback proxies.
-* **Public Functions & Procedures (9):**
+* **Purpose:** Java 25 interoperability bridge: dynamic JAR loading (`load_jar`, including custom Java/FFM library wrappers), class instantiation, cached static/instance method invocation, recursive `Sequence <-> List/Array/Map` conversion, explicit handle release (`free`), thread-local error diagnostics (`last_error`), and callback proxies.
+* **Public Functions & Procedures (11):**
   * `public function load_jar(sequence jar_path)`: Loads a .jar archive into the runtime classpath dynamically.
   * `public function find_class(sequence class_name)`: Resolves a Java class by its fully-qualified name or simple name in java.lang.
-  * `public function new_object(object class_or_name, sequence args = {})`: Instantiates a new Java object using the best matching constructor.
+  * `public function new_object(object class_or_name, sequence args = {})`: Instantiates a new Java object using the best matching constructor (cached).
   * `public function call_static(object class_or_name, sequence method_name, sequence args = {})`: Invokes a static method on a Java class.
   * `public function call_method(atom obj_handle, sequence method_name, sequence args = {})`: Invokes an instance method on a Java object handle.
   * `public function get_field(object target_or_class, sequence field_name)`: Retrieves the value of a public field from a class or object.
   * `public function set_field(object target_or_class, sequence field_name, object val)`: Sets the value of a public field on a class or object.
   * `public function to_string(atom obj_handle)`: Calls toString() on a Java object handle and returns the Euphoria string.
   * `public function create_listener(object interface_class_or_name, integer routine_id)`: Creates a dynamic proxy implementing a Java listener interface (e.g. ActionListener, WindowListener, Runnable) which routes method calls to a Euphoria routine.
-
-#### `std/dll.e` (Namespace: `dll`)
-
-* **Purpose:** C Foreign Function Interface (FFI): dynamic linking to native shared libraries (.so / .dll) and C calling conventions.
-* **Public Functions & Procedures (6):**
-  * `public function open_dll(sequence file_name)`: Opens a *Windows* dynamic link library (`.dll`) file, or a *Unix* shared library (`.so`) file.
-  * `public function define_c_var(atom lib, sequence variable_name)`: Gets the address of a symbol in a shared library or in RAM.
-  * `public function define_c_proc(object lib, object routine_name, sequence arg_types)`: Defines the characteristics of either a C function, or a machine-code routine that you wish to call as a procedure from your Euphoria program.
-  * `public function define_c_func(object lib, object routine_name, sequence arg_types, atom return_type)`: Defines the characteristics of either a C function, or a machine-code routine that returns a value.
-  * `public function call_back(object id)`: Gets a machine address for an Euphoria procedure.
-  * `public function sizeof(integer x)`: --** -- @nodoc@.
+  * `public function free(atom obj_handle)`: Releases a Java object handle from the VM registry so the JVM GC can reclaim the instance (prevents leaks in long-running servers and loops).
+  * `public function last_error()`: Returns the last thread-local Java interop error message (with unwrapped exception cause) or `""` on success.
 
 #### `std/machine.e` (Namespace: `machine`)
 
-* **Purpose:** Low-level machine and memory access: direct memory manipulation (`peek`, `poke`), block allocation, and low-level system calls.
-* **Public Functions & Procedures (24):**
-  * `public procedure poke8(atom address, object x)`: --** -- @nodoc@.
-  * `public procedure poke_pointer(atom address, object x)`: --** -- @nodoc@.
-  * `public function peek8s(object address)`: --** -- @nodoc@.
-  * `public function peek8u(object address)`: --** -- @nodoc@.
-  * `public function peek_pointer(object x)`: --** -- @nodoc@.
-  * `public procedure poke_long(atom address, object x)`: --** -- @nodoc@.
-  * `public function peek_longs(object x)`: --** -- @nodoc.
-  * `public function peek_longu(object x)`: --** -- @nodoc@.
-  * `public function allocate( memory:positive_int n, types:boolean cleanup = 0)`: This does the same as `allocate_data` but allows the DATA_EXECUTE defined word to cause it to return executable memory.
-  * `public function allocate_data( memory:positive_int n, types:boolean cleanup = 0)`: Allocate a contiguous block of data memory.
-  * `public function allocate_pointer_array(sequence pointers, types:boolean cleanup = 0)`: Allocate a NULL terminated pointer array.
-  * `public procedure free_pointer_array(atom pointers_array)`: Free a NULL terminated pointers array.
-  * `public function allocate_string_pointer_array(object string_list, types:boolean cleanup = 0)`: Allocate a C-style null-terminated array of strings in memory.
-  * `public function allocate_wstring(sequence s, types:boolean cleanup = 0 )`: Create a C-style null-terminated wchar_t string in memory.
-  * `public function peek_wstring(atom addr)`: Returns a unicode (utf16) string that are stored at machine address a.
-  * `public function poke_string(atom buffaddr, integer buffsize, sequence s)`: Stores a C-style null-terminated ANSI string in memory.
-  * `public function poke_wstring(atom buffaddr, integer buffsize, sequence s)`: Stores a C-style null-terminated Double-Byte string in memory.
-  * `public function is_DEP_supported()`: @nodoc@.
-  * `public function is_using_DEP()`: @nodoc@.
-  * `public procedure DEP_on(integer value)`: @nodoc@.
-  * `public function allocate_code( object data, memconst:valid_wordsize wordsize = 1 )`: Allocates and copies data into executable memory.
-  * `public function allocate_string(sequence s, types:boolean cleanup = 0 )`: Allocate a C-style null-terminated string in memory.
-  * `public function allocate_protect( object data, memconst:valid_wordsize wordsize = 1, valid_memory_protection_constant protection )`: Allocates and copies data into memory and gives it protection using `Standard Library Memory Protection Constants` or `Microsoft Windows Memory Protection Constants`. The user may only pass in one of these constants. If you only wish to execute a sequence as machine code use `allocate_code`. If you only want to read and write data into memory use `allocate`. See [[http://msdn.microsoft.com/en-us/library/aa366786(VS.85).aspx "MSDN: Microsoft's Memory Protection Constants"]].
-  * `public procedure free(object addr)`: Frees up a previously allocated block of memory.
-
-#### `std/memory.e` (Namespace: `memory`)
-
-* **Purpose:** Low-level native memory management: heap memory allocation (`allocate`), deallocation (`free`), memory protection, and pointer operations.
-* **Public Functions & Procedures (8):**
-  * `export procedure deallocate(atom addr)`: @nodoc@ Internal use of the library only. free() calls this. It works with only atoms and in the SAFE implementation is different. @nodoc@.
-  * `public procedure register_block(atom block_addr, atom block_len, integer protection )`: @nodoc@.
-  * `public procedure unregister_block(atom block_addr)`: @nodoc@.
-  * `public function safe_address(atom start, integer len, positive_int action)`: @nodoc@.
-  * `public procedure check_all_blocks()`: @nodoc@.
-  * `export function prepare_block( atom addr, integer a, integer protection )`: @nodoc@.
-  * `export function dep_works()`: @nodoc@ Returns 1 if the DEP executing data only memory would cause an exception @nodoc@.
-  * `public procedure free_code( atom addr, integer size, valid_wordsize wordsize = 1 )`: @nodoc@.
-
-#### `std/memconst.e` (Namespace: `memconst`)
-
-* **Purpose:** Constants for word sizes, machine data types, and memory protection access modes (read, write, execute).
-* **Public Functions & Procedures (3):**
-  * `export function test_read( valid_memory_protection_constant protection )`: @nodoc@.
-  * `export function test_write( valid_memory_protection_constant protection )`: @nodoc@.
-  * `export function test_exec( valid_memory_protection_constant protection )`: @nodoc@.
-
-#### `std/safe.e` (Namespace: `safe`)
-
-* **Purpose:** Safe debug variant of `memory.e` and `machine.e`: automatic detection of buffer overruns, wild pointers, and invalid memory dereferences.
-* **Public Functions & Procedures (12):**
-  * `public function safe_address(machine_addr start, natural len, positive_int action )`: @nodoc@.
-  * `public procedure show_block(sequence block_info)`: @nodoc@.
-  * `public procedure check_all_blocks()`: @nodoc@.
-  * `public procedure register_block(machine_addr block_addr, positive_int block_len, valid_memory_protection_constant memory_protection = PAGE_READ_WRITE )`: @nodoc@.
-  * `public procedure unregister_block(machine_addr block_addr)`: @nodoc@.
-  * `export function prepare_block(int_addr iaddr, positive_int n, natural protection)`: @nodoc@.
-  * `export procedure deallocate(atom a)`: @nodoc@.
-  * `export function dep_works()`: @nodoc@.
-  * `public procedure free_code( atom addr, integer size, valid_wordsize wordsize = 1 )`: @nodoc@.
-  * `public function info()`: @nodoc@.
-  * `public function memory_used()`: @nodoc@.
-  * `public function allocations()`: @nodoc@.
+* **Purpose:** Streamlined 64-bit buffer memory helpers for the Java VM (`allocate`, `free`, string/pointer helpers; complements built-in `peek*`/`poke*`).
+* **Public Functions & Procedures (11):**
+  * `public function allocate(positive_int n, types:boolean cleanup = 0)`: Allocates a contiguous memory block in bytes.
+  * `public function allocate_data(positive_int n, types:boolean cleanup = 0)`: Alias for `allocate`.
+  * `public function allocate_string(sequence s, types:boolean cleanup = 0)`: Allocates a null-terminated string in memory.
+  * `public function allocate_wstring(sequence s, types:boolean cleanup = 0)`: Allocates a null-terminated UTF-16 wide string in memory.
+  * `public function allocate_pointer_array(sequence pointers, types:boolean cleanup = 0)`: Allocates a NULL-terminated 64-bit pointer array.
+  * `public procedure free_pointer_array(atom pointers_array)`: Frees a NULL-terminated pointer array.
+  * `public function allocate_string_pointer_array(object string_list, types:boolean cleanup = 0)`: Allocates a NULL-terminated array of strings in memory.
+  * `public function peek_wstring(atom addr)`: Reads a null-terminated UTF-16 wide string from memory.
+  * `public function poke_string(atom buffaddr, integer buffsize, sequence s)`: Stores a null-terminated string into a pre-allocated buffer.
+  * `public function poke_wstring(atom buffaddr, integer buffsize, sequence s)`: Stores a null-terminated UTF-16 wide string into a pre-allocated buffer.
+  * `public procedure free(object addr)`: Frees a previously allocated block (or sequence of blocks) of memory.
 
 #### `std/eumem.e` (Namespace: `eumem`)
 
@@ -1980,29 +1922,7 @@ This section documents every single include file in the Euphorix standard librar
 
 ---
 
-### 2.8.12 Windows Platform-Specific Modules
-
-#### `std/win32/msgbox.e` (Namespace: `msgbox`)
-
-* **Purpose:** Windows-specific dialog popups: displays native Win32 message boxes with configurable buttons and system alert icons.
-* **Public Functions & Procedures (1):**
-  * `public function message_box(sequence text, sequence title, object style)`: Displays a window with a title, message, buttons and an icon, usually known as a message box.
-
-#### `std/win32/sounds.e` (Namespace: `sound`)
-
-* **Purpose:** Windows system audio alerts: plays platform notification sounds and acoustic warnings (`MessageBeep`).
-* **Public Functions & Procedures (1):**
-  * `public procedure sound( atom sound_type = SND_DEFAULT )`: Makes a sound.
-
-#### `std/win32/w32dllconst.ew` (Namespace: `w32dll`)
-
-* **Purpose:** Win32 API data type definitions and constants (`HWND`, `HANDLE`, `DWORD`, `WPARAM`, `LPARAM`) for native DLL binding.
-* **Notes & Key Constants:** Defines Win32 API type constants for shared library calls (`C_HANDLE`, `C_HWND`, `C_WPARAM`, `C_LPARAM`, `C_HRESULT`, etc.). Contains constants only.
-
----
-
-### 2.8.13 Euphoria Internals, Debugger & Syntax Tokenizer
-
+### 2.8.12 Enterprise Extensions & System Info
 
 #### `std/csv.e` (Namespace: `csv`)
 
@@ -2069,34 +1989,6 @@ This section documents every single include file in the Euphorix standard librar
   * `public function event(sequence event_name, sequence data, sequence id = "", integer retry_ms = 0)`: Formats an SSE message frame.
   * `public function headers()`: Returns standard HTTP headers for SSE streaming connection.
 
-#### `euphoria/debug/debug.e` (Namespace: `debug`)
-
-* **Purpose:** Interactive VM debugger: call stack inspection, breakpoint placement, single-step execution (step over/into), and symbol queries.
-* **Public Functions & Procedures (23):**
-  * `public function call_stack()`: Returns information about the call stack of the code currently running.
-  * `public procedure initialize_debugger( atom init_ptr )`: Initializes an external debugger.
-  * `public procedure set_debug_rid( DEBUG_ROUTINE rtn, integer rid )`: Used to initialize the external debuggers handlers.
-  * `public function read_object( atom sym )`: Reads a Euphoria object directly from a symbol memory address.
-  * `public procedure trace_off()`: Disables execution trace for subsequent statements.
-  * `public procedure disable_trace()`: Permanently disables interactive tracing for current session.
-  * `public procedure step_over()`: Steps over the next instruction without entering subroutines.
-  * `public procedure abort_program()`: Terminates program execution gracefully from debugger.
-  * `public function get_current_line()`: Retrieves currently executing line number.
-  * `public function symbol_lookup( sequence name, integer line = get_current_line(), atom pc = get_pc() )`: Finds symbol by name in local or global symbol table.
-  * `public function get_pc()`: Returns the VM program counter.
-  * `public function is_novalue( atom sym_ptr )`: Checks if a symbol is uninitialized (NOVALUE state).
-  * `public function debugger_call_stack()`: Returns the active call stack frames.
-  * `public function break_routine( atom routine_sym, integer enable )`: Sets a breakpoint at entry point of specified routine ID.
-  * `public function get_name( atom sym )`: Returns identifier name of a symbol.
-  * `public function get_source( integer line )`: Retrieves source text for a file and line number.
-  * `public function get_file_no( integer line )`: Returns file index where symbol was declared.
-  * `public function get_file_name( integer file_no )`: Returns source file path of a registered file index.
-  * `public function get_file_line( integer line )`: Returns line number of symbol declaration.
-  * `public function get_next( atom sym )`: Retrieves next symbol in linked symbol table chain.
-  * `public function is_variable( atom sym_ptr )`: Checks whether symbol is a variable (not constant or routine).
-  * `public function get_parameter_syms( atom rtn_sym )`: Returns list of symbol pointers for routine formal parameters.
-  * `public function get_symbol_table()`: Returns root pointer of the VM symbol table.
-
 #### `euphoria/info.e` (Namespace: `info`)
 
 * **Purpose:** Compiler and interpreter runtime metadata: VM version numbers, patch release, target platform name, and machine bit-width.
@@ -2119,55 +2011,9 @@ This section documents every single include file in the Euphorix standard librar
   * `public function all_copyrights()`: Get all copyrights associated with this version of Euphoria.
   * `public function start_time()`: Euphoria start time. This time represents the time Euphoria itself started. This time is recorded before any of the users code is opened, parsed or executed. It can provide accurate timing information as to how long it takes for your application to go from start time to usable time.
 
-#### `euphoria/keywords.e` (Namespace: `keywords`)
-
-* **Purpose:** Constant tables of all reserved OpenEuphoria keywords and built-in routine names recognized by the parser.
-* **Notes & Key Constants:** Defines sequence constants `keywords` (all reserved language keywords like `if`, `while`, `function`) and `builtins` (all built-in routines).
-
-#### `euphoria/stddebug.e` (Namespace: `stddebug`)
-
-* **Purpose:** Comprehensive debug aggregator: includes all standard library modules to make all routines available during interactive debugging.
-* **Notes & Key Constants:** Aggregator include file that imports all standard library modules so all symbols are accessible during an interactive debugging session.
-
-#### `euphoria/symstruct.e` (Namespace: `symstruct`)
-
-* **Purpose:** Low-level memory offsets and structural constants of the Euphoria virtual machine symbol table.
-* **Notes & Key Constants:** Defines memory offset constants (`ST_OBJ`, `ST_NEXT`, `ST_MODE`, `ST_SCOPE`, `ST_NAME`, etc.) for internal symbol table structures.
-
-#### `euphoria/syncolor.e` (Namespace: `syncolor`)
-
-* **Purpose:** Syntax highlighting engine: lexical coloring and HTML/ANSI markup generation for Euphoria source code.
-* **Public Functions & Procedures (6):**
-  * `public procedure set_colors(sequence pColorList)`: ****.
-  * `public procedure init_class()`: Initializes syntax token colors and style classes.
-  * `public function new()`: Create a new colorizer state.
-  * `public procedure reset(atom state = g_state)`: Resets syntax colorizer state to defaults.
-  * `public procedure keep_newlines(integer val = 1, atom state = g_state)`: Configures whether newlines are preserved in highlighted output.
-  * `public function SyntaxColor(sequence pline, atom state=g_state, multiline_token multi = 0)`: Parse Euphoria code into tokens of like colors.
-
-#### `euphoria/tokenize.e` (Namespace: `tokenize`)
-
-* **Purpose:** Full-featured Euphoria source code lexer and tokenizer: breaks source text into tokens with line, column, and type information.
-* **Public Functions & Procedures (15):**
-  * `public function error_string(integer err)`: Get an error message string for a given error code.
-  * `public function new()`: Create a new tokenizer state.
-  * `public procedure reset(atom state = g_state)`: Reset the state to begin parsing a new file.
-  * `public procedure keep_builtins(integer val = 1, atom state = g_state)`: Specify whether to identify builtins specially or not default is FALSE.
-  * `public procedure keep_keywords(integer val = 1, atom state = g_state)`: Specify whether to identify keywords specially or not default is TRUE.
-  * `public procedure keep_whitespace(integer val = 1, atom state = g_state)`: Return white space (other than newlines) as tokens. default is FALSE.
-  * `public procedure keep_newlines(integer val = 1, atom state = g_state)`: Return new lines as tokens. default is FALSE.
-  * `public procedure keep_comments(integer val = 1, atom state = g_state)`: Return comments as tokens default is FALSE.
-  * `public procedure return_literal_string(integer val = 1, atom state = g_state)`: When returning string tokens, we have the option to process them and return their value, or to return the literal text that made up the original string. Right now, this option only affects the processing of hex strings. default is FALSE - process the string and return its value.
-  * `public procedure string_strip_quotes(integer val = 1, atom state = g_state)`: When returning string tokens, we have the option to strip the quotes. default is TRUE.
-  * `public procedure string_numbers(integer val = 1, atom state = g_state)`: Return TDATA for all T_NUMBER tokens in "string" format. Defaults: * T_NUMBER tokens return atoms * T_CHAR tokens return single integer chars * T_EOF tokens return undefined data * Other tokens return strings.
-  * `public function last_multiline_token()`: If the line did not end in the middle of a multiline construct, or the value for the respective token. This is meant to facilitate proper tokenizing of individual lines of code.
-  * `public function tokenize_string(sequence code, atom state = g_state, integer stop_on_error = TRUE, multiline_token multi = 0)`: Tokenize euphoria source code.
-  * `public function tokenize_file(sequence fname, atom state = g_state, integer mode = io:BINARY_MODE )`: Tokenize euphoria source code.
-  * `public procedure show_tokens(integer fh, sequence tokens)`: Print token names and data for each token in `tokens` to the file handle `fh`.
-
 ---
 
-### 2.8.14 Artificial Intelligence, MCP, LLM & RAG
+### 2.8.13 Artificial Intelligence, MCP, LLM & RAG
 
 #### `std/mcp.e` (Namespace: `mcp`)
 
@@ -2284,10 +2130,31 @@ The interop bridge scores available overloads and translates types automatically
 | `integer` | `int`, `Integer`, `long`, `Long`, `short`, `byte`, `boolean` (`!= 0`) |
 | `atom` (Float) | `double`, `Double`, `float`, `Float` |
 | `sequence` (String) | `java.lang.String`, `java.lang.CharSequence` (UTF-8) |
-| `sequence` (Numbers) | `byte[]`, `int[]`, `long[]` |
-| `sequence` (Objects) | `java.util.List<?>`, `java.lang.Object[]` |
+| `sequence` (Numbers) | `byte[]`, `int[]`, `long[]`, `double[]` |
+| `sequence` (Lists/Objects) | `java.util.List<?>`, `java.util.Collection<?>`, `java.lang.String[]`, `java.lang.Object[]` (recursive) |
+| `sequence` (Key/Value pairs) | `java.util.Map<String, Object>` |
 | Handle (`atom > 0`) | Java instance reference |
 | `0` | `null` |
+
+*Reflection Caching:* Resolved methods and constructors are cached per `(Class, name, argShape)` in a `ConcurrentHashMap`, avoiding repeated `Class.getMethods()` scans across calls.
+
+---
+
+### 3.5a Handle Release (`java:free`) & Error Diagnostics (`java:last_error`)
+
+Long-running servers and loops can explicitly release Java object handles and inspect unwrapped Java exceptions:
+
+```euphoria
+include std/java.e as java
+
+atom sb = java:new_object("java.lang.StringBuilder", {"Hello"})
+java:call_method(sb, "append", {" World"})
+sequence s = java:to_string(sb)
+java:free(sb)   -- remove handle from OBJECT_REGISTRY so GC can reclaim it
+
+atom bad = java:call_static("java.lang.Integer", "parseInt", {"not-a-number"})
+sequence err = java:last_error()   -- "NumberFormatException: For input string: \"not-a-number\""
+```
 
 ---
 
@@ -2745,11 +2612,18 @@ Example applications reside in `demo/` and `examples/`:
 # 10. Background Task Scheduler (Cron) & Realtime SSE
 ./euphorix examples/12_cron_scheduler_demo.ex
 
-# 11. Systemd Service Unit Generator for Linux Daemons
+# 11. Euphorix Server Pages (ESP) – On-the-Fly HTML & Non-HTML Templates (JSP/PHP-Style)
+./euphorix demo/esp_demo.ex
+./euphorix examples/esp_non_html_demo.ex
+
+# 12. Fullscreen TUI Cockpit in the Browser (std/vstui.e on Port 8092)
+./euphorix examples/12_vstui_demo.ex
+
+# 13. Systemd Service Unit Generator for Linux Daemons
 ./euphorix tools/make_service.ex examples/05_rest_api_microservice.ex euphorix-api "REST API" volkix
 
-# 12. Run full test suites (Java 25 Runner)
-./tools/run_all_tests ./euphorix tests/t_gui.e tests/t_java_interop.e tests/t_concurrency.ex
+# 14. Run full test suites (Java 25 Runner, incl. ESP & VS-TUI)
+./tools/run_all_tests ./euphorix tests/t_gui.e tests/t_java_interop.e tests/t_concurrency.ex tests/t_esp.e tests/t_vstui.e
 ```
 
 ---
@@ -3659,23 +3533,109 @@ puts(1, esp:render(md_tpl, {
 
 ### 18.2 Schema Enforcement & Declarative Search (`find_by_schema`)
 
-Collections can enforce a JSON Schema on every `insert`/`update` via `set_collection_schema`, and `jsondb:find_by_schema(db, "customers", query_schema)` queries collections declaratively using JSON Schema rules. See [examples/16_jsondb_schema_indexing_demo.ex](file:///home/volkix/prj/intpret/examples/16_jsondb_schema_indexing_demo.ex).
+Collections can enforce a JSON Schema on every `insert`/`update` via `set_collection_schema`, and `jsondb:find_by_schema(db, "customers", query_schema)` queries collections declaratively using JSON Schema rules.
+
+### 18.3 Relational Modeling Analogous to SQLite (Foreign Keys, Indexes & JOINs)
+
+By placing secondary B-tree indexes on foreign-key fields (such as `orders.customer_id`, `line_items.order_id`, `line_items.product_id`), `std/jsondb.e` supports full 1:N and M:N relational queries in $O(\log N)$—including multi-collection `INNER JOIN`, `LEFT JOIN`, `GROUP BY` aggregations, foreign-key validation, and `ON DELETE RESTRICT` / `ON DELETE CASCADE`—with zero external SQL engine.
+
+Complete runnable demos:
+* [examples/16_jsondb_schema_indexing_demo.ex](file:///home/volkix/prj/intpret/examples/16_jsondb_schema_indexing_demo.ex) – Schema enforcement, nested dot-path indexes & `find_by_schema`
+* [examples/17_jsondb_relational_demo.ex](file:///home/volkix/prj/intpret/examples/17_jsondb_relational_demo.ex) – 5 linked ERP/shop collections with FK indexes, multi-collection JOINs, `LEFT JOIN` + `GROUP BY`, `RESTRICT`/`CASCADE`, live update index consistency, and persistence reload
 
 ---
 
-## 19. Fullscreen & Retro TUI in the Web Browser (`std/vstui.e` & `std/curses_web.e`)
+## 19. Fullscreen TUI in the Web Browser (`std/vstui.e`)
 
-Alongside Desktop Swing GUI (`std/gui.e`), SAP UI5 (`std/ui5.e`), and High-Density Web-UI (`std/vsui.e`), Euphorix includes two browser-rendered character-cell TUI frameworks.
+Alongside Desktop Swing GUI (`std/gui.e`), SAP UI5 (`std/ui5.e`), High-Density Web-UI (`std/vsui.e`), and Euphorix Server Pages (`std/esp.e`), Euphorix ships with **`std/vstui.e`**, a self-contained, server-rendered **Fullscreen Terminal User Interface (VS-TUI)** engine for the web browser—zero external frontend frameworks and zero build steps.
 
-### 19.1 Modern Fullscreen TUI Cockpit (`std/vstui.e`)
+### 19.1 Architecture & Fullscreen Concept (`100vw × 100vh`, Zero F-Key Conflicts)
 
-`std/vstui.e` renders a full-viewport (`100vw × 100vh`) modern terminal interface in the browser with mouse and keyboard navigation (arrows, Tab, Enter, Esc, `/` for search—intentionally avoiding browser-conflicting `F1–F12` keys):
-* **Full Widget Set:** `create`, `box`, `draw_header`, `draw_tabs`, `draw_kpi_cards`, `draw_table`, `draw_input`, `draw_numinput` (DIN 5008 formatting), `draw_dateinput`, `draw_timeinput`, `draw_textarea`, `draw_combo`, `draw_check`, `draw_button`, `draw_chart` (Unicode bars `█`), `draw_modal`, `draw_toast`, `draw_statusbar`, `draw_image`.
-* **Wide-Character Awareness:** `is_wide_cp()` and `str_display_width()` account for double-width emojis and CJK glyphs for crisp box alignment.
+**`std/vstui.e` (VS-TUI)** is a modern full-viewport (`100vw × 100vh`) character-cell cockpit engine without retro chrome, bringing the full enterprise feature set of `std/vsui.e` into a crisp dark terminal workspace:
 
-### 19.2 Classic Terminal & Turbo-Vision UI (`std/curses_web.e`)
+* **Two-Layer Screen Buffer:** `vstui:create(126, 36, title)` maintains a 1-based character-cell grid (glyph, foreground/background color, click action) plus dedicated layers for native form controls, embedded graphics, and floating modal overlays (`vstui-modal-overlay`)—closing a modal leaves the underlying screen cells untouched.
+* **Mouse + Standard Keyboard Navigation (No Browser Conflicts):** Full mouse interaction (tabs, grid rows, buttons, scrollbar arrows, mouse-wheel scrolling `wheel_up`/`wheel_down`) combined with arrow keys, `Tab`, `Enter`, `Esc`, and `/` for search. Function keys (`F1–F12`) are intentionally **not** intercepted so they never clash with browser shortcuts.
+* **Unicode & Wide-Character Alignment:** `vstui:is_wide_cp()` and `vstui:str_display_width()` account for double-width emojis and CJK glyphs so borders (`┌─┐│└┘`), tables, and KPI cards align cleanly.
+* **Modern Color Palette Constants:** `C_BG_PAGE` (`#0b0f19`), `C_BG_PANEL` (`#111827`), `C_BG_CARD` (`#1f2937`), `C_BG_INPUT` (`#030712`), `C_BORDER`, `C_BORDER_ACT`, `C_TEXT`, `C_MUTED`, `C_DIM`, `C_CYAN`, `C_GREEN`, `C_AMBER`, `C_RED`, `C_PURPLE`, `C_SEL_BG`, `C_SEL_FG`.
 
-`std/curses_web.e` delivers an 80×25/120×40 browser TUI inspired by Turbo Vision, Norton Commander, and VT100 with Unicode box-drawing borders (`╔══╗`, `┌──┐`, drop shadows `░▒▓`), menu bars, windows, tables, and CRT phosphor themes (`THEME_DOS_BLUE`, `THEME_CRT_GREEN`, `THEME_CRT_AMBER`, `THEME_DARK_MODERN`). Run `./euphorix examples/12_curses_web_demo.ex`.
+---
+
+### 19.2 Complete Widget Suite (`std/vstui.e`)
+
+| Category | Routines in `std/vstui.e` | Capabilities |
+| --- | --- | --- |
+| **Buffer & Geometry** | `create`, `set_cell`, `print_at`, `fill`, `box`, `is_wide_cp`, `str_display_width` | 1-based screen buffer (default `126×36`), titled Unicode boxes, wide-character width measurement |
+| **Navigation & Dashboard** | `draw_header`, `draw_tabs`, `draw_kpi_cards`, `draw_footer` | App header bar, clickable module tabs, KPI stat cards with trend arrows (`↗`/`↘`), status footer |
+| **Interactive DataGrid** | `draw_table` | Multi-column grid with row selection, automatic viewport scrolling, row counter (`25/50`), and TUI scrollbar (`▲█░▼`) |
+| **Native Form Controls** | `draw_input`, `draw_numinput`, `draw_dateinput`, `draw_timeinput`, `draw_combo`, `draw_checkbox`, `draw_textarea` | Native browser inputs aligned to grid cells with automatic form serialization (`collectFormData`) |
+| **DIN 5008 Numbers** | `format_num_de`, `parse_num_de` | German commercial currency formatting (`14.250,50 €`) and robust parsing matching `vsnuminput` |
+| **Buttons, Charts & Images** | `draw_button`, `draw_barchart`, `draw_image` | 1-row and 3-row buttons (`primary`, `danger`, `accent`, `framed`, `muted`, optional `subtitle`), Unicode block bars (`█`), pixel-aligned images (`JPEG`/`PNG`/`SVG`) |
+| **2nd-Layer Overlays & Toasts** | `draw_modal`, `draw_calendar_modal`, `draw_toast` | Floating confirmation dialogs and interactive monthly calendar picker (*Today*, *Apply*, *Cancel*) above the base screen |
+| **Rendering & Live Patches** | `render_page`, `render_patch` | Full `100vw × 100vh` HTML5 page on initial load and flicker-free HTML patch fragments on every user event |
+
+---
+
+### 19.3 Practical Example: Interactive VS-TUI Cockpit with Live Patches
+
+```euphoria
+include std/vstui.e as tui
+include std/http.e as http
+
+sequence customers = {
+    {"K-101", "Nordbau GmbH",  "Hamburg", tui:format_num_de(48250.00, 2, "€"), "Tier A"},
+    {"K-102", "Alpenwerk AG",  "Munich",  tui:format_num_de(31900.50, 2, "€"), "Tier A"},
+    {"K-103", "RheinLogistik", "Cologne", tui:format_num_de(19400.00, 2, "€"), "Tier B"}
+}
+
+function build_cockpit(integer active_tab, integer selected_row, sequence toast_msg)
+    sequence scr = tui:create(126, 36, "Euphorix ERP – VS-TUI Cockpit")
+    scr = tui:draw_header(scr, "EUPHORIX ERP COCKPIT", "Fullscreen TUI (100vw x 100vh)", "admin@euphorix")
+    scr = tui:draw_tabs(scr, {{"Customers", "tab_1"}, {"Analytics", "tab_2"}}, active_tab, 2, 3, 122)
+
+    sequence kpis = {
+        {"Annual Revenue", tui:format_num_de(99550.50, 2, "€"), "+14.2 %", 1},
+        {"Active Accounts", "3", "+1", 1},
+        {"Open Invoices", "0,00 €", "OK", 1}
+    }
+    scr = tui:draw_kpi_cards(scr, kpis, 2, 5, 122)
+
+    scr = tui:draw_table(scr, "grd_customers",
+        {{"ID", 8}, {"Company", 18}, {"City", 11}, {"Revenue", 14}, {"Tier", 9}},
+        customers, 2, 10, 68, 22, selected_row)
+
+    scr = tui:box(scr, 72, 10, 52, 12, "Account Details", tui:C_BORDER, tui:C_BG_PANEL)
+    scr = tui:draw_input(scr, "f_name", "Company:", customers[selected_row][2], 74, 12, 28, tui:C_BG_PANEL)
+    scr = tui:draw_numinput(scr, "f_rev", "Revenue:", tui:parse_num_de(customers[selected_row][4]), 2, "€", 74, 14, 18, tui:C_BG_PANEL)
+    scr = tui:draw_dateinput(scr, "f_date", "As of:", "2026-12-07", 74, 16, 14, tui:C_BG_PANEL)
+    scr = tui:draw_button(scr, "btn_save", "Save",     74, 18, "primary", 18, 3, "[Enter]")
+    scr = tui:draw_button(scr, "btn_cal",  "Calendar", 95, 18, "framed",  16, 3)
+
+    scr = tui:draw_barchart(scr, "ch_rev", "Revenue by Account (EUR)",
+        {"Nordbau", "Alpenwerk", "RheinLog"}, {48250, 31900, 19400}, 72, 23, 52, 9)
+
+    if length(toast_msg) > 0 then
+        scr = tui:draw_toast(scr, toast_msg, "success")
+    end if
+    scr = tui:draw_footer(scr, "Select rows with mouse click or arrow keys.", "Arrows · Tab · Enter · Esc · / Search")
+    return scr
+end function
+
+-- Initial GET /:   sequence html  = tui:render_page(build_cockpit(1, 1, ""), "ERP VS-TUI")
+-- Event POST:      sequence patch = tui:render_patch(build_cockpit(1, 2, "Account selected"))
+```
+
+---
+
+### 19.4 Demos & Tests (`examples/12_vstui_demo.ex`, `tests/t_vstui.e`)
+
+```bash
+# 1. Start the full VS-TUI ERP Cockpit in the browser (http://localhost:8092)
+#    Includes 4 tabs, 20 scrollable rows, DIN 5008 numinput, calendar modal, image & bar chart:
+./euphorix examples/12_vstui_demo.ex
+
+# 2. Run the complete unit test suite for std/vstui.e:
+./euphorix tests/t_vstui.e
+```
 
 ---
 
@@ -3694,9 +3654,10 @@ A single `include finanz/finanz.e` exposes 32 German financial, tax, and social-
 | `finanz/rente.e` | `calc_rente`, `calc_rentenabschlag`, `calc_rentensteuer_anteil`, `calc_buergergeld` |
 | `finanz/wohnen_energie.e` | `calc_waermepumpe`, `calc_photovoltaik`, `calc_stromkosten`, `calc_mieten_kaufen` |
 
-### 20.2 Web Finance Portal & 107 Calculators with DIN 5008 `vsnuminput`
+### 20.2 Web Finance Portal & 47 Clean-Room Calculators with DIN 5008 `vsnuminput`
 
 * **CLI Demo:** `./euphorix examples/finanzrechner.ex`
-* **Full Web Portal (`http://127.0.0.1:9090/`):** `./euphorix demo/finanz_portal.ex`
-  * Combines 4 reactive VS-UI cockpits (loans & amortization schedule, savings plan, income tax 2025–2027, heat pump & pension), 107 standalone calculators in [html/rechner/](file:///home/volkix/prj/intpret/html/rechner/), and a searchable central knowledge base (`wissen.json`).
-  * Every numeric input field across the portal (`std/vsui.e` → `initVsNumInputs`) and all 107 calculators ([calc-vsnum-bridge.js](file:///home/volkix/prj/intpret/html/rechner/calc-vsnum-bridge.js)) uses genuine `vsnuminput` components from [vsnuminput.js](file:///home/volkix/prj/intpret/html/lib2/components/vsnuminput.js) with accurate decimal precision (`nk`) and DIN 5008 formatting.
+* **Website & JSON API Server (`http://127.0.0.1:8080/`):** `./euphorix demo/website_server.ex`
+* **VS-UI Cockpit Portal (`http://127.0.0.1:9090/`):** `./euphorix demo/finanz_portal.ex`
+  * All **47 Clean-Room German Finance & Tax Calculators** in [website/rechner.html](file:///home/volkix/prj/intpret/website/rechner.html) render from declarative, strictly typed form definitions ([rechner-defs.js](file:///home/volkix/prj/intpret/website/rechner/rechner-defs.js), [rechner-app.js](file:///home/volkix/prj/intpret/website/rechner/rechner-app.js)) using genuine `vsnuminput` components from [vsnuminput.js](file:///home/volkix/prj/intpret/website/lib2/components/vsnuminput.js) with exact decimal precision (`nk`), DIN 5008 formatting, and a central knowledge base (`wissen.json`).
+  * All calculations execute **100 % natively inside the Euphorix VM** ([eu_include/finanz/engine.e](file:///home/volkix/prj/intpret/eu_include/finanz/engine.e) via `POST /api/rechner/<id>`) with zero duplicate JavaScript math; for production behind `lighttpd`, a ready-to-use `/api/` reverse-proxy rule is included in [website/lighttpd_sample.conf](file:///home/volkix/prj/intpret/website/lighttpd_sample.conf).

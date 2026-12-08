@@ -9,7 +9,6 @@ namespace filesys
 
 include std/datetime.e
 include std/io.e
-include std/machine.e
 include std/hash.e
 include std/math.e
 include std/search.e
@@ -19,10 +18,6 @@ include std/text.e
 include std/wildcard.e
 
 include std/types.e
-
-ifdef UNIX then
-	include std/get.e -- for disk_size()
-end ifdef
 
 constant
 	M_DIR              = 22,
@@ -292,17 +287,14 @@ end function
 --
 
 public function dir(sequence name)
-	ifdef WINDOWS then
-		return machine_func(M_DIR, name)
-	elsedef
-		object dir_data, data, the_name, the_dir, the_suffix = 0
-		integer idx
+	object dir_data, data, the_name, the_dir, the_suffix = 0
+	integer idx
 
-		-- Did the user give a wildcard? If not, just return the standard dir.
-		integer first_wildcard_at = find_first_wildcard( name )
-		if first_wildcard_at = 0 then
-			return machine_func(M_DIR, name)
-		end if
+	-- Did the user give a wildcard? If not, just return the standard dir.
+	integer first_wildcard_at = find_first_wildcard( name )
+	if first_wildcard_at = 0 then
+		return machine_func(M_DIR, name)
+	end if
 
 		-- Is there a path involved?
 		if first_wildcard_at then
@@ -374,7 +366,6 @@ public function dir(sequence name)
 		end if
 		
 		return data
-	end ifdef
 end function
 
 --**
@@ -749,7 +740,7 @@ end function
 public function curdir(integer drive_id = 0)
 
     sequence lCurDir
-	ifdef not LINUX then
+	ifdef WINDOWS then
 	    sequence lOrigDir = ""
 	    sequence lDrive
 	
@@ -765,7 +756,7 @@ public function curdir(integer drive_id = 0)
 	end ifdef
     
     lCurDir = current_dir()
-	ifdef not LINUX then
+	ifdef WINDOWS then
 		if length(lOrigDir) > 0 then
 	    	chdir(lOrigDir[1..2])
 	    end if
@@ -868,67 +859,37 @@ public function clear_directory(sequence path, integer recurse = 1)
 		return 0
 	end if
 	
-	ifdef WINDOWS then
-		if length( files ) < 3 then
-			return 0 -- Supplied name was not a directory
-		end if
-		if not equal(files[1][D_NAME], ".") then
-			return 0 -- Supplied name was not a directory
-		end if
-		if not eu:find('d', files[1][D_ATTRIBUTES]) then
-			return 0 -- Supplied name was not a directory
-		end if
-	elsedef
-		if length( files ) < 2 then
-			return 0 -- not a directory
-		end if
-	end ifdef
+	if length( files ) < 2 then
+		return 0 -- not a directory
+	end if
+	if not equal(files[1][D_NAME], ".") or not eu:find('d', files[1][D_ATTRIBUTES]) then
+		return 0 -- Supplied name was not a directory
+	end if
 	
 	ret = 1
 	path &= SLASH
 	
-	ifdef WINDOWS then
-		for i = 3 to length(files) do
-			if eu:find('d', files[i][D_ATTRIBUTES]) then
-				if recurse then
-					integer cnt = clear_directory(path & files[i][D_NAME], recurse)
-					if cnt = 0 then
-						return 0
-					end if
-					ret += cnt
-				else
-					continue
-				end if
-			else
-				if delete_file(path & files[i][D_NAME]) = 0 then
+	for i = 1 to length(files) do
+		if find(files[i][D_NAME], {".", ".."}) then
+			continue
+		end if
+		if eu:find('d', files[i][D_ATTRIBUTES]) then
+			if recurse then
+				integer cnt = clear_directory(path & files[i][D_NAME], recurse)
+				if cnt = 0 then
 					return 0
 				end if
-				ret += 1
-			end if
-		end for
-	elsedef
-		for i = 1 to length(files) do
-			if files[i][D_NAME][1] = '.' then
+				ret += cnt
+			else
 				continue
 			end if
-			if eu:find('d', files[i][D_ATTRIBUTES]) then
-				if recurse then
-					integer cnt = clear_directory(path & files[i][D_NAME], recurse)
-					if cnt = 0 then
-						return 0
-					end if
-					ret += cnt
-				else
-					continue
-				end if
-			else
-				if delete_file(path & files[i][D_NAME]) = 0 then
-					return 0
-				end if
-				ret += 1
+		else
+			if delete_file(path & files[i][D_NAME]) = 0 then
+				return 0
 			end if
-		end for
-	end ifdef
+			ret += 1
+		end if
+	end for
 	return ret
 end function
 
@@ -987,20 +948,12 @@ public function remove_directory(sequence dir_name, integer force=0)
 	if length( files ) < 2 then
 		return 0	-- Supplied dir_name was not a directory
 	end if
-	ifdef WINDOWS then
-	
-		if not equal(files[1][D_NAME], ".") then
-			return 0 -- Supplied name was not a directory
-		end if
-		if not eu:find('d', files[1][D_ATTRIBUTES]) then
-			return 0 -- Supplied name was not a directory
-		end if
-		if length(files) > 2 then
-			if not force then
-				return 0 -- Directory is not already emptied.
-			end if
-		end if
-	end ifdef
+	if not equal(files[1][D_NAME], ".") or not eu:find('d', files[1][D_ATTRIBUTES]) then
+		return 0 -- Supplied name was not a directory
+	end if
+	if length(files) > 2 and not force then
+		return 0 -- Directory is not already emptied.
+	end if
 	
 	dir_name &= SLASH
 	if force then

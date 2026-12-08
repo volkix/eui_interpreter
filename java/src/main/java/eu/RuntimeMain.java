@@ -13,7 +13,7 @@ import java.util.List;
  * Minimized CLI Entry Point for the Euphorix Bytecode Runtime ({@code runtime.jar} / {@code euphorix-rt}).
  * <p>
  * This runtime runner contains ONLY the execution engine (VM, Bytecode, Value, Sequence,
- * VarType, DataEngines, JavaInterop) and does NOT contain any compiler, lexer, or Euphoria
+ * VarType, eu.machine.* modules, JavaInterop) and does NOT contain any compiler, lexer, or Euphoria
  * source code files. It executes precompiled .exb bytecode files directly with near-zero startup overhead.
  */
 public final class RuntimeMain {

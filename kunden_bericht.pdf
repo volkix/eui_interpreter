@@ -1,0 +1,85 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 3046 >>
+stream
+0.08 0.35 0.65 rg
+40.00 746.89 515.28 55.00 re f
+BT /F2 18 Tf 1 1 1 rg 55.00 774.89 Td (Kunden- & Umsatzstatistik 2026) Tj ET
+BT /F1 9 Tf 0.9 0.95 1 rg 55.00 758.89 Td (Berichtsdatum: 08.12.2026 | Euphorix Reporting Engine) Tj ET
+0.96 0.97 0.99 rg 40.00 703.89 515.28 28.00 re f
+0.80 0.85 0.90 RG 0.5 w 40.00 703.89 515.28 28.00 re S
+BT /F1 9 Tf 0.2 0.25 0.3 rg 50.00 712.89 Td (Kunde: Gesamt\374bersicht   \042   Berichtszeitraum: November 2026   \042   Freigegeben: Controlling) Tj ET
+0.20 0.25 0.32 rg 40.00 666.89 515.28 22.00 re f
+BT /F2 9.5 Tf 1 1 1 rg 46.00 673.39 Td (KundenNr) Tj ET
+BT /F2 9.5 Tf 1 1 1 rg 149.06 673.39 Td (Firma) Tj ET
+BT /F2 9.5 Tf 1 1 1 rg 252.11 673.39 Td (Ort) Tj ET
+BT /F2 9.5 Tf 1 1 1 rg 355.17 673.39 Td (Umsatz EUR) Tj ET
+BT /F2 9.5 Tf 1 1 1 rg 458.22 673.39 Td (Status) Tj ET
+0.85 0.88 0.92 RG 0.5 w 40.00 647.89 m 555.28 647.89 l S
+BT /F1 9 Tf 0.15 0.15 0.15 rg 46.00 653.39 Td (1001) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 149.06 653.39 Td (M\374ller Maschinenbau GmbH) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 252.11 653.39 Td (M\374nchen) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 355.17 653.39 Td (84500.50) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 458.22 653.39 Td (Aktiv) Tj ET
+0.96 0.97 0.98 rg 40.00 628.89 515.28 19.00 re f
+0.85 0.88 0.92 RG 0.5 w 40.00 628.89 m 555.28 628.89 l S
+BT /F1 9 Tf 0.15 0.15 0.15 rg 46.00 634.39 Td (1002) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 149.06 634.39 Td (Schmidt IT-Consulting) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 252.11 634.39 Td (Berlin, Mitte) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 355.17 634.39 Td (42300) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 458.22 634.39 Td (Aktiv) Tj ET
+0.85 0.88 0.92 RG 0.5 w 40.00 609.89 m 555.28 609.89 l S
+BT /F1 9 Tf 0.15 0.15 0.15 rg 46.00 615.39 Td (1003) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 149.06 615.39 Td (B\344cker "Frische Kruste") Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 252.11 615.39 Td (K\366ln) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 355.17 615.39 Td (15750.25) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 458.22 615.39 Td (Interessent) Tj ET
+0.96 0.97 0.98 rg 40.00 590.89 515.28 19.00 re f
+0.85 0.88 0.92 RG 0.5 w 40.00 590.89 m 555.28 590.89 l S
+BT /F1 9 Tf 0.15 0.15 0.15 rg 46.00 596.39 Td (1004) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 149.06 596.39 Td (Alpenlogistik AG) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 252.11 596.39 Td (Garmisch) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 355.17 596.39 Td (112000) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 458.22 596.39 Td (Premium) Tj ET
+0.85 0.88 0.92 RG 0.5 w 40.00 571.89 m 555.28 571.89 l S
+BT /F1 9 Tf 0.15 0.15 0.15 rg 46.00 577.39 Td (1005) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 149.06 577.39 Td (Nordsee Reederei e.K.) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 252.11 577.39 Td (Hamburg) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 355.17 577.39 Td (67800.75) Tj ET
+BT /F1 9 Tf 0.15 0.15 0.15 rg 458.22 577.39 Td (Aktiv) Tj ET
+0.85 0.88 0.92 RG 0.5 w 40.00 44.00 m 555.28 44.00 l S
+BT /F1 8 Tf 0.5 0.5 0.5 rg 40.00 32.00 Td (Euphorix Business Reporting | Vertraulich) Tj ET
+BT /F1 8 Tf 0.5 0.5 0.5 rg 490.28 32.00 Td (Seite 1 von 1) Tj ET
+
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000000462 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3560
+%%EOF

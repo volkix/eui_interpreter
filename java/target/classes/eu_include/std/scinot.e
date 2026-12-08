@@ -1,13 +1,7 @@
 -- (c) Copyright - See License.txt
-ifdef ETYPE_CHECK then
-	with type_check
-elsedef
-	without type_check
-end ifdef
+without type_check
 
 include std/convert.e
-include std/dll.e
-include std/fenv.e as fenv
 include std/mathcons.e
 --****
 -- == Scientific Notation Parsing
@@ -66,17 +60,8 @@ public enum type floating_point
 	EXTENDED
 end type
 
-integer NATIVE_FORMAT
-
-ifdef EU4_0 then
-	NATIVE_FORMAT = DOUBLE
-elsedef
-	if sizeof( C_POINTER ) = 4 then
-		NATIVE_FORMAT = DOUBLE
-	else
-		NATIVE_FORMAT = EXTENDED
-	end if
-end ifdef
+-- Java atoms are always 64-bit IEEE 754 double precision
+constant NATIVE_FORMAT = DOUBLE
 
 -- taken from misc.e to avoid including
 function reverse(sequence s)
@@ -410,8 +395,6 @@ public  function scientific_to_float( sequence s, floating_point fp = NATIVE )
 	
 	if exp + length(s) - 1 > base10_ceiling then
 		-- make inf or -inf
-		fenv:raise(fenv:FE_OVERFLOW)
-		
 		atom inf = PINF
 		if equal( sbits, {1} ) then
 			inf = MINF
@@ -425,7 +408,6 @@ public  function scientific_to_float( sequence s, floating_point fp = NATIVE )
 		
 	elsif exp + length(s) - 1 < base10_floor then
 		-- make 0
-		fenv:raise(FE_UNDERFLOW)
 		if fp = DOUBLE then
 			return atom_to_float64( 0 )
 		else
@@ -547,25 +529,13 @@ public  function scientific_to_float( sequence s, floating_point fp = NATIVE )
 	
 	if exp > max_exp then
 		-- we have exceeded exp's legal values for real numbers
-		-- meaning that we cannot represent this number being parsed
-		-- set to inf or -inf and raise an overflow floating point exception.
-		-- This value is a special value for infinity.
+		-- set to inf or -inf (special value for infinity)
 		exp   = max_exp+1
 		mbits = repeat(0, significand)
-		fenv:raise(fenv:FE_OVERFLOW)
 	end if
 
 	-- Add the IEEE 784 specified exponent bias and turn it into bits
 	ebits = int_to_bits( exp + exp_bias, exponent )
-	
-	if almost_nothing and not find(1, mbits & ebits) then
-		-- the user wrote a non-zero value but in the end it is evaluated as 0.
-		-- ebits is only all 0, in the subnormal or 0 cases
-		-- mbits is only all 0, in the case of 0.
-		-- but the case of 0 is handled about 120 lines above, so this 
-		-- non-zero number when parsed turns out to be too small for EUPHORIA.
-		fenv:raise(fenv:FE_UNDERFLOW)
-	end if
 	
 	-- Combine everything and convert to bytes (float64 or float80)
 	return bits_to_bytes( mbits & ebits & sbits )

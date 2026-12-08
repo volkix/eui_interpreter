@@ -24,6 +24,47 @@ public final class JavaInterop {
     private static final Map<Long, Object> OBJECT_REGISTRY = new ConcurrentHashMap<>();
     private static final Map<Object, Long> REVERSE_OBJECT_REGISTRY = Collections.synchronizedMap(new IdentityHashMap<>());
 
+    // Per-thread last error message for reflection / interop failures
+    private static final ThreadLocal<String> LAST_ERROR = ThreadLocal.withInitial(() -> "");
+
+    // Reflection caches to avoid repeated cls.getMethods() / getConstructors() scans
+    private record MethodCacheKey(Class<?> cls, String name, boolean isStatic, String argShape) {}
+    private record CtorCacheKey(Class<?> cls, String argShape) {}
+    private static final ConcurrentHashMap<MethodCacheKey, Optional<Method>> METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<CtorCacheKey, Optional<Constructor<?>>> CTOR_CACHE = new ConcurrentHashMap<>();
+
+    private static void clearLastError() {
+        LAST_ERROR.set("");
+    }
+
+    private static void recordError(Throwable t) {
+        if (t instanceof InvocationTargetException ite && ite.getCause() != null) {
+            t = ite.getCause();
+        }
+        String msg = t.getClass().getSimpleName() + (t.getMessage() != null ? ": " + t.getMessage() : "");
+        LAST_ERROR.set(msg);
+    }
+
+    private static void recordErrorMsg(String msg) {
+        LAST_ERROR.set(msg != null ? msg : "");
+    }
+
+    public static String getLastError() {
+        String err = LAST_ERROR.get();
+        return err != null ? err : "";
+    }
+
+    public static boolean freeObject(long handle) {
+        clearLastError();
+        if (handle == 0) return false;
+        Object removed = OBJECT_REGISTRY.remove(handle);
+        if (removed != null) {
+            REVERSE_OBJECT_REGISTRY.remove(removed);
+            return true;
+        }
+        return false;
+    }
+
     private static final AtomicLong NEXT_PIPE_ID = new AtomicLong(0x20000000L);
     private static final Map<Long, PipeChannel> OPEN_PIPE_CHANNELS = new ConcurrentHashMap<>();
     private static final Map<Long, ProcessPipe> MANAGED_PROCESSES = new ConcurrentHashMap<>();
@@ -45,17 +86,27 @@ public final class JavaInterop {
     // =========================================================================
 
     public static synchronized boolean loadJar(String jarPath) {
-        if (jarPath == null || jarPath.isBlank()) return false;
+        clearLastError();
+        if (jarPath == null || jarPath.isBlank()) {
+            recordErrorMsg("Empty JAR path");
+            return false;
+        }
         try {
             Path p = Path.of(jarPath).toAbsolutePath();
-            if (!Files.exists(p)) return false;
+            if (!Files.exists(p)) {
+                recordErrorMsg("JAR not found: " + p);
+                return false;
+            }
             URL url = p.toUri().toURL();
             if (!JAR_URLS.contains(url)) {
                 JAR_URLS.add(url);
                 DYNAMIC_LOADER = new URLClassLoader(JAR_URLS.toArray(new URL[0]), JavaInterop.class.getClassLoader());
+                METHOD_CACHE.clear();
+                CTOR_CACHE.clear();
             }
             return true;
         } catch (Exception e) {
+            recordError(e);
             return false;
         }
     }
@@ -86,12 +137,13 @@ public final class JavaInterop {
     }
 
     public static Value findClass(String className) {
+        clearLastError();
         try {
             Class<?> c = resolveClass(className);
-            long id = NEXT_OBJECT_ID.getAndIncrement();
-            OBJECT_REGISTRY.put(id, c);
+            long id = registerObject(c);
             return Value.fromInt(id);
         } catch (ClassNotFoundException e) {
+            recordError(e);
             return Value.fromInt(0);
         }
     }
@@ -112,9 +164,13 @@ public final class JavaInterop {
     }
 
     public static Value createListener(Object classOrName, int routineId) {
+        clearLastError();
         try {
             Class<?> ifaceClass = resolveClass(classOrName);
-            if (!ifaceClass.isInterface()) return Value.fromInt(0);
+            if (!ifaceClass.isInterface()) {
+                recordErrorMsg("Not an interface: " + ifaceClass.getName());
+                return Value.fromInt(0);
+            }
 
             Object proxy = Proxy.newProxyInstance(
                 DYNAMIC_LOADER,
@@ -145,6 +201,7 @@ public final class JavaInterop {
             );
             return Value.fromInt(registerObject(proxy));
         } catch (Throwable t) {
+            recordError(t);
             return Value.fromInt(0);
         }
     }
@@ -154,67 +211,75 @@ public final class JavaInterop {
     // =========================================================================
 
     public static Value newObject(Object classOrName, List<Value> args) {
+        clearLastError();
         try {
             Class<?> cls = resolveClass(classOrName);
-            Constructor<?> best = null;
-            int bestScore = -1;
-            for (Constructor<?> ctor : cls.getConstructors()) {
-                if (ctor.getParameterCount() != args.size()) continue;
-                int score = scoreMethod(ctor.getParameterTypes(), args);
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = ctor;
-                }
+            Constructor<?> best = findBestConstructorCached(cls, args);
+            if (best == null) {
+                recordErrorMsg("No matching constructor on " + cls.getName() + " for " + args.size() + " arg(s)");
+                return Value.fromInt(0);
             }
-            if (best == null) return Value.fromInt(0);
             Object[] javaArgs = convertArgs(args, best.getParameterTypes());
             Object instance = best.newInstance(javaArgs);
             return Value.fromInt(registerObject(instance));
         } catch (Throwable t) {
+            recordError(t);
             return Value.fromInt(0);
         }
     }
 
     public static Value callStatic(Object classOrName, String methodName, List<Value> args) {
+        clearLastError();
         try {
             Class<?> cls = resolveClass(classOrName);
-            Method method = findBestMethod(cls, methodName, args, true);
-            if (method == null) return Value.fromInt(0);
+            Method method = findBestMethodCached(cls, methodName, args, true);
+            if (method == null) {
+                recordErrorMsg("Static method not found: " + cls.getName() + "." + methodName + "(" + args.size() + ")");
+                return Value.fromInt(0);
+            }
             Object[] javaArgs = convertArgs(args, method.getParameterTypes());
             Object result = method.invoke(null, javaArgs);
             return toEuphoriaValue(result);
         } catch (Throwable t) {
+            recordError(t);
             return Value.fromInt(0);
         }
     }
 
     public static Value callMethod(long handle, String methodName, List<Value> args) {
+        clearLastError();
         try {
             Object target = getObject(handle);
-            if (target == null) return Value.fromInt(0);
+            if (target == null) {
+                recordErrorMsg("Invalid or freed Java object handle: " + handle);
+                return Value.fromInt(0);
+            }
             Class<?> cls = (target instanceof Class<?> c) ? c : target.getClass();
-            Method method = findBestMethod(cls, methodName, args, false);
+            Method method = findBestMethodCached(cls, methodName, args, false);
             if (method == null) {
                 // If not found as instance method, check if it is static method called on class handle
                 if (target instanceof Class<?>) {
-                    method = findBestMethod(cls, methodName, args, true);
+                    method = findBestMethodCached(cls, methodName, args, true);
                     if (method != null) {
                         Object[] javaArgs = convertArgs(args, method.getParameterTypes());
                         Object result = method.invoke(null, javaArgs);
                         return toEuphoriaValue(result);
                     }
                 }
+                recordErrorMsg("Method not found: " + cls.getName() + "." + methodName + "(" + args.size() + ")");
                 return Value.fromInt(0);
             }
             Object[] javaArgs = convertArgs(args, method.getParameterTypes());
             Object result = method.invoke(target, javaArgs);
             return toEuphoriaValue(result);
         } catch (Throwable t) {
+            recordError(t);
             return Value.fromInt(0);
         }
     }
 
     public static Value getField(Object targetOrClass, String fieldName) {
+        clearLastError();
         try {
             if (targetOrClass instanceof String s) {
                 Class<?> cls = resolveClass(s);
@@ -231,13 +296,16 @@ public final class JavaInterop {
                     return toEuphoriaValue(f.get(obj));
                 }
             }
+            recordErrorMsg("Invalid target for field access: " + fieldName);
             return Value.fromInt(0);
         } catch (Throwable t) {
+            recordError(t);
             return Value.fromInt(0);
         }
     }
 
     public static boolean setField(Object targetOrClass, String fieldName, Value val) {
+        clearLastError();
         try {
             if (targetOrClass instanceof String s) {
                 Class<?> cls = resolveClass(s);
@@ -257,8 +325,10 @@ public final class JavaInterop {
                     return true;
                 }
             }
+            recordErrorMsg("Invalid target for setField: " + fieldName);
             return false;
         } catch (Throwable t) {
+            recordError(t);
             return false;
         }
     }
@@ -287,6 +357,32 @@ public final class JavaInterop {
         }
         if (obj instanceof String s) return Value.fromString(s);
         if (obj instanceof byte[] bytes) return Value.fromRawBytes(bytes);
+        if (obj instanceof int[] arr) {
+            Sequence seq = new Sequence(arr.length);
+            for (int i = 0; i < arr.length; i++) seq.setElement(i, Value.fromInt(arr[i]));
+            return Value.fromSeq(seq);
+        }
+        if (obj instanceof long[] arr) {
+            Sequence seq = new Sequence(arr.length);
+            for (int i = 0; i < arr.length; i++) seq.setElement(i, Value.fromInt(arr[i]));
+            return Value.fromSeq(seq);
+        }
+        if (obj instanceof double[] arr) {
+            Sequence seq = new Sequence(arr.length);
+            for (int i = 0; i < arr.length; i++) seq.setElement(i, Value.fromF64(arr[i]));
+            return Value.fromSeq(seq);
+        }
+        if (obj instanceof Map<?, ?> map) {
+            Sequence seq = new Sequence(map.size());
+            int i = 0;
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                Sequence pair = new Sequence(2);
+                pair.setElement(0, toEuphoriaValue(entry.getKey()));
+                pair.setElement(1, toEuphoriaValue(entry.getValue()));
+                seq.setElement(i++, Value.fromSeq(pair));
+            }
+            return Value.fromSeq(seq);
+        }
         if (obj instanceof Collection<?> col) {
             Sequence seq = new Sequence(col.size());
             int i = 0;
@@ -347,6 +443,39 @@ public final class JavaInterop {
             }
             return new byte[0];
         }
+        if (targetType == int[].class && v.isSeq()) {
+            Sequence s = v.asSeq();
+            int[] arr = new int[s.size()];
+            for (int i = 0; i < s.size(); i++) arr[i] = (int) s.get(i).toIntCoerce();
+            return arr;
+        }
+        if (targetType == long[].class && v.isSeq()) {
+            Sequence s = v.asSeq();
+            long[] arr = new long[s.size()];
+            for (int i = 0; i < s.size(); i++) arr[i] = s.get(i).toIntCoerce();
+            return arr;
+        }
+        if (targetType == double[].class && v.isSeq()) {
+            Sequence s = v.asSeq();
+            double[] arr = new double[s.size()];
+            for (int i = 0; i < s.size(); i++) arr[i] = s.get(i).asDouble();
+            return arr;
+        }
+        if (targetType == String[].class && v.isSeq()) {
+            Sequence s = v.asSeq();
+            String[] arr = new String[s.size()];
+            for (int i = 0; i < s.size(); i++) arr[i] = s.get(i).toUtf8String();
+            return arr;
+        }
+        if (targetType == Object[].class && v.isSeq()) {
+            return sequenceToList(v.asSeq()).toArray();
+        }
+        if ((targetType == List.class || targetType == Collection.class || targetType == Iterable.class) && v.isSeq()) {
+            return sequenceToList(v.asSeq());
+        }
+        if (targetType == Map.class && v.isSeq()) {
+            return sequenceToMap(v.asSeq());
+        }
         if (v.isInt() && OBJECT_REGISTRY.containsKey(v.asInt())) {
             Object reg = OBJECT_REGISTRY.get(v.asInt());
             if (targetType.isInstance(reg) || targetType == Object.class) {
@@ -356,9 +485,110 @@ public final class JavaInterop {
         if (targetType == Object.class) {
             if (v.isInt()) return v.asInt();
             if (v.isF64()) return v.asF64();
-            if (v.isSeq()) return v.toUtf8String();
+            if (v.isSeq()) {
+                return isEuphoriaString(v.asSeq()) ? v.toUtf8String() : sequenceToList(v.asSeq());
+            }
         }
         return null;
+    }
+
+    private static boolean isEuphoriaString(Sequence s) {
+        int n = s.size();
+        if (n == 0) return true;
+        for (int i = 0; i < n; i++) {
+            Value el = s.get(i);
+            if (!el.isInt()) return false;
+            long c = el.asInt();
+            if (c < 0 || c > 255) return false;
+        }
+        return true;
+    }
+
+    private static Object valueToGenericJava(Value el) {
+        if (el == null || el.isNone()) return null;
+        if (el.isInt()) {
+            long iv = el.asInt();
+            Object reg = OBJECT_REGISTRY.get(iv);
+            return reg != null ? reg : Long.valueOf(iv);
+        }
+        if (el.isF64()) return Double.valueOf(el.asF64());
+        if (el.isSeq()) {
+            Sequence s = el.asSeq();
+            if (s.size() > 0 && isEuphoriaString(s)) {
+                return el.toUtf8String();
+            }
+            return sequenceToList(s);
+        }
+        return null;
+    }
+
+    private static List<Object> sequenceToList(Sequence s) {
+        List<Object> list = new ArrayList<>(s.size());
+        for (int i = 0; i < s.size(); i++) {
+            list.add(valueToGenericJava(s.get(i)));
+        }
+        return list;
+    }
+
+    private static Map<String, Object> sequenceToMap(Sequence s) {
+        Map<String, Object> map = new LinkedHashMap<>(s.size());
+        for (int i = 0; i < s.size(); i++) {
+            Value item = s.get(i);
+            if (item.isSeq() && item.asSeq().size() >= 2) {
+                Sequence pair = item.asSeq();
+                map.put(pair.get(0).toUtf8String(), valueToGenericJava(pair.get(1)));
+            }
+        }
+        return map;
+    }
+
+    private static String computeArgShape(List<Value> args) {
+        if (args.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder(args.size() * 4);
+        for (int i = 0; i < args.size(); i++) {
+            if (i > 0) sb.append(',');
+            Value v = args.get(i);
+            if (v.isInt()) {
+                Object reg = OBJECT_REGISTRY.get(v.asInt());
+                if (reg != null) {
+                    sb.append('H').append(reg.getClass().getName());
+                } else {
+                    sb.append('I');
+                }
+            } else if (v.isF64()) {
+                sb.append('F');
+            } else if (v.isSeq()) {
+                Sequence seq = v.asSeq();
+                if (seq.size() == 0) sb.append('E');
+                else if (isEuphoriaString(seq)) sb.append('S');
+                else sb.append('L');
+            } else {
+                sb.append('N');
+            }
+        }
+        return sb.toString();
+    }
+
+    private static Constructor<?> findBestConstructorCached(Class<?> cls, List<Value> args) {
+        CtorCacheKey key = new CtorCacheKey(cls, computeArgShape(args));
+        return CTOR_CACHE.computeIfAbsent(key, k -> {
+            Constructor<?> best = null;
+            int bestScore = -1;
+            for (Constructor<?> ctor : cls.getConstructors()) {
+                if (ctor.getParameterCount() != args.size()) continue;
+                int score = scoreMethod(ctor.getParameterTypes(), args);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = ctor;
+                }
+            }
+            return Optional.ofNullable(best);
+        }).orElse(null);
+    }
+
+    private static Method findBestMethodCached(Class<?> cls, String name, List<Value> args, boolean isStatic) {
+        MethodCacheKey key = new MethodCacheKey(cls, name, isStatic, computeArgShape(args));
+        return METHOD_CACHE.computeIfAbsent(key, k -> Optional.ofNullable(findBestMethod(cls, name, args, isStatic))).orElse(null);
     }
 
     private static Object[] convertArgs(List<Value> args, Class<?>[] paramTypes) {
@@ -399,9 +629,16 @@ public final class JavaInterop {
                 else if (pt == Object.class) score += 10;
                 else return -1; // Incompatible
             } else if (v.isSeq()) {
-                if (pt == String.class || pt == CharSequence.class) score += 50;
-                else if (pt == byte[].class) score += 45;
-                else if (pt == List.class || pt == Collection.class) score += 30;
+                boolean isStr = isEuphoriaString(v.asSeq());
+                if (isStr && (pt == String.class || pt == CharSequence.class)) score += 50;
+                else if (isStr && pt == byte[].class) score += 45;
+                else if (!isStr && (pt == List.class || pt == Collection.class || pt == Iterable.class)) score += 50;
+                else if (!isStr && (pt == String[].class || pt == Object[].class)) score += 45;
+                else if (!isStr && pt == Map.class) score += 40;
+                else if (pt == List.class || pt == Collection.class || pt == Iterable.class) score += 30;
+                else if (pt == int[].class || pt == long[].class || pt == double[].class) score += 35;
+                else if (pt == String[].class || pt == Object[].class || pt == Map.class) score += 25;
+                else if (pt == String.class || pt == CharSequence.class) score += 15;
                 else if (pt == Object.class) score += 10;
                 else return -1; // Incompatible
             }

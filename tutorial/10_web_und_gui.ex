@@ -1,15 +1,17 @@
 -- =============================================================================
--- Euphorix Tutorial - Kapitel 10: Web- & Desktop-Frontends
--- Behandelte Module: std/vsui.e, std/ui5.e, std/gui.e
+-- Euphorix Tutorial - Kapitel 10: Web-, TUI- & Desktop-Frontends + ESP
+-- Behandelte Module: std/esp.e, std/vsui.e, std/vstui.e, std/ui5.e, std/gui.e
 -- Ausführen mit: ./euphorix tutorial/10_web_und_gui.ex
 -- =============================================================================
 
+include std/esp.e as esp
 include std/vsui.e as vsui
+include std/vstui.e as tui
 include std/ui5.e as ui5
 include std/gui.e as gui
 
 puts(1, "=====================================================================\n")
-puts(1, "  KAPITEL 10: Web- & Desktop-Frameworks (VS-UI, SAP UI5, Swing)\n")
+puts(1, "  KAPITEL 10: Web-, TUI-, Template- & Desktop-Frameworks\n")
 puts(1, "=====================================================================\n\n")
 
 -- -----------------------------------------------------------------------------
@@ -65,10 +67,51 @@ puts(1, "Plattformunabhängige Desktop-UIs mit gui:window(), gui:button() und Ev
 puts(1, "Läuft nativ auf Linux (X11/Wayland), macOS und Windows ohne externe Treiber.\n\n")
 
 -- -----------------------------------------------------------------------------
--- 4. Deployment & Standalone: AOT-Bytecode (.exb) & Single-Binary (52 MB)
+-- 4. std/esp.e - Euphorix Server Pages (On-the-Fly Template-Engine, JSP/PHP)
+-- Mischt Euphorix-Code direkt mit HTML oder beliebigen Nicht-HTML-Textformaten.
 -- -----------------------------------------------------------------------------
-puts(1, "--- 4. Deployment & Standalone-Bundling ---\n")
+puts(1, "--- 4. std/esp.e (Euphorix Server Pages – On-the-Fly Templates) ---\n")
+sequence html_tpl = "<h1>Hallo <%= name %>!</h1>\n" &
+    "<% if betrag >= 1000 then %><p>Premium-Betrag: <%= eur(betrag) %></p><% end if %>"
+sequence rendered_html = esp:render(html_tpl, {
+    {"name", "Volker <Admin>"},
+    {"betrag", 2450.50}
+})
+printf(1, "HTML-Ausgabe (XSS-sicher):\n%s\n", {rendered_html})
+
+sequence cfg_tpl = "upstream <%- app %> {\n" &
+    "<% foreach n in nodes do %>    server <%- n.host %>:<%- n.port %>;\n<% end foreach %>}"
+sequence rendered_cfg = esp:render(cfg_tpl, {
+    {"app", "euphorix_api"},
+    {"nodes", {
+        {{"host", "127.0.0.1"}, {"port", 9090}},
+        {{"host", "127.0.0.1"}, {"port", 9091}}
+    }}
+})
+printf(1, "Nicht-HTML-Config (Rohausgabe mit <%%- ... %%>):\n%s\n\n", {rendered_cfg})
+
+
+-- -----------------------------------------------------------------------------
+-- 5. std/vstui.e - Modernes Vollbild-TUI Cockpit (100vw x 100vh) im Browser
+-- Zeichenzellen-Engine mit Maus/Tastatur, DIN-5008-NumInput, Charts & Modals.
+-- -----------------------------------------------------------------------------
+puts(1, "--- 5. std/vstui.e (Vollbild-TUI Cockpit im Browser) ---\n")
+sequence scr = tui:create(100, 24, "Euphorix TUI Demo")
+scr = tui:draw_header(scr, "EUPHORIX ERP", "Vollbild-TUI", "admin@euphorix")
+scr = tui:draw_numinput(scr, "f_umsatz", "Umsatz:", 14250.50, 2, "€", 4, 5, 16)
+scr = tui:draw_barchart(scr, "ch_q", "Quartale", {"Q1", "Q2"}, {1200, 2800}, 4, 8, 44, 7)
+scr = tui:draw_button(scr, "btn_ok", "Speichern", 4, 17, "primary", 18, 3, "[Enter]")
+sequence tui_patch = tui:render_patch(scr)
+printf(1, "TUI-Raster:        %d x %d Zellen\n", {scr[1], scr[2]})
+printf(1, "DIN-5008 Betrag:   %s (geparst: %.2f)\n", {tui:format_num_de(14250.50, 2, "€"), tui:parse_num_de("14.250,50 €")})
+printf(1, "Live-Patch Größe:  %d Bytes (inkl. native Inputs & Unicode-Chart)\n\n", {length(tui_patch)})
+
+
+-- -----------------------------------------------------------------------------
+-- 6. Deployment & Standalone: AOT-Bytecode (.exb) & Single-Binary (53 MB)
+-- -----------------------------------------------------------------------------
+puts(1, "--- 6. Deployment & Standalone-Bundling ---\n")
 puts(1, "Bytecode-Kompilierung: ./euphorix --compile app.ex -o app.exb (10x schnellerer Start)\n")
 puts(1, "Reine Runtime:         java -jar runtime.jar app.exb (ohne Compiler/Quellcode)\n")
-puts(1, "52 MB Single-Binary:   ./tools/build_standalone.sh --app app.ex (Zero-Dependency)\n")
-puts(1, "Enthält Webserver & alle 22 VS-UI-Assets eingebettet – ideal hinter lighttpd/Nginx.\n")
+puts(1, "53 MB Single-Binary:   ./tools/build_standalone.sh --app app.ex (Zero-Dependency)\n")
+puts(1, "Enthält Webserver, ESP, VS-TUI & alle 22 VS-UI-Assets – ideal hinter lighttpd/Nginx.\n")

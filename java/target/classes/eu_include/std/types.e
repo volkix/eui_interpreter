@@ -1251,14 +1251,10 @@ constant
 -- but is portable to 64-bit architectures.
 
 public type t_integer32( object o )
-	ifdef EU32 then
-		return integer( o )
-	elsedef
-		if integer( o ) and o <= MAXSINT31 and o >= MINSINT31 then
-			return 1
-		else
-			return 0
-		end if
-	end ifdef
+	if integer( o ) and o <= MAXSINT31 and o >= MINSINT31 then
+		return 1
+	else
+		return 0
+	end if
 end type
 

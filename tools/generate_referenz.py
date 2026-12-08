@@ -225,15 +225,6 @@ BUILTIN_SECTIONS = [
         ("procedure machine_proc(integer machine_id, object args = {})",
          "Ruft eine interne VM-Maschinenprozedur über ihre numerische ID auf.",
          '-- Beispiel: Interner VM-Prozeduraufruf (typischerweise über std/*.e gekapselt)\n-- machine_proc(M_SLEEP, 1)'),
-        ("function c_func(integer rid, sequence args = {})",
-         "Ruft eine per `dll:define_c_func()` gebundene native C-Funktion aus einer `.so`/`.dll` (via Java 25 FFM API) auf.",
-         'include std/dll.e as dll\natom libc = dll:open_dll("libc.so.6")\ninteger c_abs = dll:define_c_func(libc, "abs", {dll:C_INT}, dll:C_INT)\ninteger r = c_func(c_abs, {-42}) -- 42'),
-        ("procedure c_proc(integer rid, sequence args = {})",
-         "Ruft eine per `dll:define_c_proc()` gebundene native C-Prozedur ohne Rückgabewert auf.",
-         '-- Nach dll:define_c_proc(...) Aufruf der nativen C-Prozedur:\n-- c_proc(my_c_proc_id, {arg1, arg2})'),
-        ("function sizeof(atom data_type)",
-         "Gibt die Byte-Größe eines C-Datentyps (`C_CHAR`, `C_INT`, `C_DOUBLE`, `C_POINTER`) für FFI-Strukturen zurück.",
-         'include std/dll.e as dll\nprintf(1, "C_DOUBLE = %d Bytes\\n", {sizeof(dll:C_DOUBLE)}) -- 8'),
         ("function peek(object addr_n_length) / peeks / peek2s / peek2u / peek4s / peek4u / peek8s / peek8u / peek_longs / peek_longu / peek_string / peek_pointer",
          "Liest Bytes, 16-/32-/64-Bit-Ganzzahlen, C-Strings oder Pointer direkt aus einem mit `machine:allocate()` reservierten nativen Speicherblock.",
          'include std/machine.e as m\natom buf = m:allocate(16)\npoke(buf, "Euphorix" & 0)\nsequence txt = peek_string(buf) -- "Euphorix"\nm:free(buf)'),
@@ -246,9 +237,6 @@ BUILTIN_SECTIONS = [
         ("procedure mem_set(atom dest, integer byte_val, integer count)",
          "Füllt `count` Bytes ab Adresse `dest` mit dem Byte-Wert `byte_val`.",
          'include std/machine.e as m\natom buf = m:allocate(16)\nmem_set(buf, 0, 16) -- Kompletten Block nullen\nm:free(buf)'),
-        ("procedure call(atom addr)",
-         "Springt zu einer nativen Maschinenadresse (Legacy-Low-Level-Hook; für moderne C-Bibliotheken `std/dll.e` + `c_func` bevorzugen).",
-         '-- Low-Level-Aufruf einer Maschinenadresse (für C-Libs stattdessen c_func/c_proc nutzen)'),
         ("function delete_routine(object x, integer rid)",
          "Verknüpft ein Objekt `x` mit einer Destruktor-Routine `rid`, die automatisch beim Freigeben oder `delete(x)` aufgerufen wird.",
          'procedure aufraeumen(object res) puts(1, "Ressource freigegeben\\n") end procedure\nobject h = delete_routine({1, 2}, routine_id("aufraeumen"))\ndelete(h)'),
@@ -283,18 +271,18 @@ BUILTIN_SECTIONS = [
 ]
 
 # =============================================================================
-# 2. Modul-Kategorisierung (alle 94 eu_include/-Dateien)
+# 2. Modul-Kategorisierung (alle eu_include/-Dateien)
 # =============================================================================
 
 CATEGORIES = OrderedDict([
     ("2.1 Template-Engine, Web-UI, TUI & Desktop-GUI", [
-        "std/esp.e", "std/vsui.e", "std/vstui.e", "std/curses_web.e", "std/ui5.e", "std/gui.e",
+        "std/esp.e", "std/vsui.e", "std/vstui.e", "std/ui5.e", "std/gui.e",
     ]),
     ("2.2 Künstliche Intelligenz: MCP, RAG & LLM", [
         "std/mcp.e", "std/rag.e", "std/llm.e",
     ]),
     ("2.3 Finanz- & Steuer-Suite (finanz/*.e)", [
-        "finanz/finanz.e", "finanz/kredit.e", "finanz/zins_anlage.e", "finanz/steuern.e",
+        "finanz/finanz.e", "finanz/engine.e", "finanz/kredit.e", "finanz/zins_anlage.e", "finanz/steuern.e",
         "finanz/gehalt.e", "finanz/rente.e", "finanz/wohnen_energie.e",
     ]),
     ("2.4 Datenbanken & Dokumentenformate", [
@@ -314,29 +302,23 @@ CATEGORIES = OrderedDict([
         "std/sequence.e", "std/map.e", "std/stack.e", "std/search.e", "std/sort.e",
         "std/types.e", "std/utils.e", "std/flags.e", "std/hash.e",
     ]),
-    ("2.8 Textverarbeitung, UTF-8, Regex & Lokalisierung", [
+    ("2.8 Textverarbeitung, UTF-8 & Regex", [
         "std/text.e", "std/utf8.e", "std/regex.e", "std/wildcard.e",
         "std/convert.e", "std/get.e", "std/pretty.e",
-        "std/locale.e", "std/localeconv.e", "std/lcid.e",
     ]),
-    ("2.9 I/O, Dateisystem, Konsole, Grafik & Datum/Zeit", [
-        "std/io.e", "std/filesys.e", "std/console.e", "std/os.e", "std/cmdline.e",
-        "std/datetime.e", "std/graphics.e", "std/graphcst.e", "std/image.e",
+    ("2.9 I/O, Dateisystem, Konsole & Datum/Zeit", [
+        "std/io.e", "std/filesys.e", "std/console.e",
+        "std/os.e", "std/cmdline.e", "std/datetime.e",
     ]),
     ("2.10 Mathematik, Statistik, Primzahlen & Zufall", [
         "std/math.e", "std/mathcons.e", "std/stats.e", "std/rand.e",
-        "std/primes.e", "std/scinot.e", "std/fenv.e",
+        "std/primes.e", "std/scinot.e",
     ]),
-    ("2.11 Java-Interoperabilität, C-FFI & Speicher", [
-        "std/java.e", "std/dll.e", "std/machine.e", "std/memory.e",
-        "std/memconst.e", "std/safe.e", "std/eumem.e",
+    ("2.11 Java-Interoperabilität & Speicher", [
+        "std/java.e", "std/machine.e", "std/eumem.e",
     ]),
-    ("2.12 Fehlerbehandlung, Testing, Windows & Euphoria-Interna", [
-        "std/error.e", "std/unittest.e",
-        "std/win32/msgbox.e", "std/win32/sounds.e",
-        "euphoria/debug/debug.e", "euphoria/info.e", "euphoria/keywords.e",
-        "euphoria/stddebug.e", "euphoria/symstruct.e", "euphoria/syncolor.e",
-        "euphoria/tokenize.e",
+    ("2.12 Fehlerbehandlung, Testing & System-Info", [
+        "std/error.e", "std/unittest.e", "euphoria/info.e",
     ]),
 ])
 

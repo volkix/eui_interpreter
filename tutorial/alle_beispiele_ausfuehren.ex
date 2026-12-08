@@ -1,5 +1,5 @@
 -- =============================================================================
--- Euphorix Tutorial Suite - Alle 12 Kapitel ausführen
+-- Euphorix Tutorial Suite - Alle 15 Kapitel ausführen
 -- Aufruf: ./euphorix tutorial/alle_beispiele_ausfuehren.ex
 -- =============================================================================
 
@@ -17,12 +17,15 @@ constant KAPITEL = {
     "tutorial/09_nebenlaeufigkeit.ex",
     "tutorial/10_web_und_gui.ex",
     "tutorial/11_system_und_cli.ex",
-    "tutorial/12_interop_und_testing.ex"
+    "tutorial/12_interop_und_testing.ex",
+    "tutorial/13_office_und_reporting.ex",
+    "tutorial/14_ki_mcp_rag_llm.ex",
+    "tutorial/15_finanzsuite.ex"
 }
 
 procedure main()
     puts(1, "#####################################################################\n")
-    puts(1, "  EUPHORIX TUTORIAL-SUITE: 12 KAPITEL & ALLE STANDARDMODULE\n")
+    puts(1, "  EUPHORIX TUTORIAL-SUITE: 15 KAPITEL & ALLE 75 STANDARDMODULE\n")
     puts(1, "#####################################################################\n\n")
 
     for i = 1 to length(KAPITEL) do
@@ -37,7 +40,7 @@ procedure main()
     end for
 
     puts(1, "=====================================================================\n")
-    puts(1, "  ALLE 12 TUTORIAL-KAPITEL ERFOLGREICH AUSGEFÜHRT! (100% SUCCESS)\n")
+    puts(1, "  ALLE 15 TUTORIAL-KAPITEL ERFOLGREICH AUSGEFÜHRT! (100% SUCCESS)\n")
     puts(1, "=====================================================================\n")
 end procedure
 

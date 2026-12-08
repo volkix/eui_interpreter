@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Euphorix Tutorial - Kapitel 4: Mathematik, Statistik & Zufall
 -- Behandelte Module: std/math.e, std/mathcons.e, std/rand.e, std/stats.e,
---                    std/primes.e, std/scinot.e, std/fenv.e
+--                    std/primes.e, std/scinot.e
 -- Ausführen mit: ./euphorix tutorial/04_mathematik_und_statistik.ex
 -- =============================================================================
 
@@ -11,7 +11,6 @@ include std/rand.e
 include std/stats.e
 include std/primes.e
 include std/scinot.e
-include std/fenv.e
 
 puts(1, "=====================================================================\n")
 puts(1, "  KAPITEL 4: Mathematik, Statistik, Primzahlen & Zufall\n")
@@ -71,15 +70,4 @@ printf(1, "Nächste Primzahl nach 50: %d\n\n", {next_prime(50)})
 puts(1, "--- 5. std/scinot.e ---\n")
 sequence exponent_text = "6.02214E+23"
 atom avogadro = scientific_to_atom(exponent_text)
-printf(1, "String: '%s' -> Atom-Zahlwert: %.6e\n\n", {exponent_text, avogadro})
-
-
--- -----------------------------------------------------------------------------
--- 6. std/fenv.e - Floating-Point Umgebung (IEEE 754 Exceptions)
--- Behandeln und Testen von Gleitkomma-Ausnahmen (Overflow, Inexact etc.).
--- -----------------------------------------------------------------------------
-puts(1, "--- 6. std/fenv.e ---\n")
-fenv:raise(fenv:FE_OVERFLOW)
-printf(1, "Gleitkomma-Ausnahme FE_OVERFLOW aktiv: %d\n", {fenv:test(fenv:FE_OVERFLOW) != 0})
-fenv:clear(fenv:FE_OVERFLOW)
-printf(1, "Nach fenv:clear() aktiv:               %d\n", {fenv:test(fenv:FE_OVERFLOW) != 0})
+printf(1, "String: '%s' -> Atom-Zahlwert: %.6e\n", {exponent_text, avogadro})

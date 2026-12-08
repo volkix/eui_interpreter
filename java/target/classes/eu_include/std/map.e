@@ -97,11 +97,7 @@ constant
 	REMOVED_SLOT = { REMOVED, 0, 0 },
 	$
 
-ifdef BITS32 then
-	constant DEFAULT_HASH = HSIEH30
-elsedef
-	constant DEFAULT_HASH = HSIEH30
-end ifdef
+constant DEFAULT_HASH = HSIEH30
 
 function hash( object x )
 	return eu:hash( x, DEFAULT_HASH )
@@ -274,11 +270,7 @@ end function
 function lookup( object key, integer hashval = hash( key ), sequence slots )
 	integer mask = length( slots ) - 1
 	integer index = and_bits( hashval, mask ) + 1
-	ifdef BITS64 then
-		integer index_hash = index
-	elsedef
-		atom index_hash = index
-	end ifdef
+	integer index_hash = index
 	sequence slot
 
 	integer perturb = hashval

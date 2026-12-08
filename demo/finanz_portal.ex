@@ -11,6 +11,7 @@ include std/vsui.e as vsui
 include std/http.e as http
 include std/convert.e as conv
 include std/text.e as text
+include std/utils.e
 include std/json.e as json
 include std/io.e as io
 include std/math.e as math

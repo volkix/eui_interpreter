@@ -56,4 +56,38 @@ test_equal("Calculator:get_field multiplier", 7, java:get_field(calc, "multiplie
 test_equal("Calculator:set_field multiplier", 1, java:set_field(calc, "multiplier", 10))
 test_equal("Calculator:multiply #2", 60, java:call_method(calc, "multiply", {6}))
 
+-- 6. Hardening: java:last_error() on success & failure
+test_equal("last_error empty after success", "", java:last_error())
+test_equal("find_class nonexistent", 0, java:find_class("no.such.NonExistentClass"))
+test_true("last_error populated after ClassNotFound", length(java:last_error()) > 0)
+
+test_equal("Integer.parseInt invalid", 0, java:call_static("java.lang.Integer", "parseInt", {"not-a-number"}))
+test_true("last_error captures NumberFormatException", match("NumberFormatException", java:last_error()) > 0)
+
+-- 7. Hardening: java:free() releases object handle cleanly
+atom tmp_sb = java:new_object("java.lang.StringBuilder", {"Temp"})
+test_true("tmp_sb handle > 0", tmp_sb > 0)
+test_equal("java:free first call returns 1", 1, java:free(tmp_sb))
+test_equal("java:free second call returns 0", 0, java:free(tmp_sb))
+test_equal("call_method on freed handle returns 0", 0, java:call_method(tmp_sb, "toString", {}))
+test_true("last_error reports invalid/freed handle", length(java:last_error()) > 0)
+
+-- 8. Hardening: Sequence -> Collection / Iterable / Array conversion
+test_equal("String.join with Euphoria sequence", "Apfel, Birne, Kirsche",
+    java:call_static("java.lang.String", "join", {", ", {"Apfel", "Birne", "Kirsche"}}))
+atom list_from_seq = java:new_object("java.util.ArrayList", {{"Eins", "Zwei", "Drei"}})
+test_true("new ArrayList(Collection) from sequence", list_from_seq > 0)
+test_equal("ArrayList(Collection):size", 3, java:call_method(list_from_seq, "size", {}))
+test_equal("ArrayList(Collection):get(2)", "Drei", java:call_method(list_from_seq, "get", {2}))
+test_equal("free list_from_seq", 1, java:free(list_from_seq))
+
+-- 9. Reflection method cache sanity check
+integer cache_ok = 1
+for i = 1 to 200 do
+    if java:call_static("java.lang.Math", "max", {i, 100}) != (i > 100) * i + (i <= 100) * 100 then
+        cache_ok = 0
+    end if
+end for
+test_equal("cached Math.max 200x loop", 1, cache_ok)
+
 test_report()

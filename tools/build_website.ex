@@ -105,10 +105,20 @@ procedure main()
     filesys:create_directory(OUT_DIR & "/downloads")
     puts(1, "2. Zielverzeichnisse in 'website/' erstellt.\n")
 
-    -- 3. Generate PDFs & Copy download assets
-    puts(1, "3. Erzeuge formatierte PDF-Handbücher...\n")
+    -- 3. Generate PDFs, Funktionsreferenz & Copy download assets
+    puts(1, "3. Erzeuge formatierte PDF-Handbücher & Funktionsreferenz...\n")
     system_exec("python3 tools/generate_pdf.py", 2)
+    if filesys:file_exists("tools/generate_referenz.py") then
+        system_exec("python3 tools/generate_referenz.py", 2)
+    end if
+    if filesys:file_exists("tools/generate_referenz_web_pdf.py") then
+        system_exec("python3 tools/generate_referenz_web_pdf.py", 2)
+    end if
     puts(1, "   Kopiere Download-Artefakte nach 'website/downloads/'...\n")
+    if filesys:file_exists("FUNKTIONSREFERENZ.md") then
+        filesys:copy_file("FUNKTIONSREFERENZ.md", OUT_DIR & "/downloads/FUNKTIONSREFERENZ.md", 1)
+        puts(1, "   - FUNKTIONSREFERENZ.md\n")
+    end if
     if filesys:file_exists(dl_std_src) then
         filesys:copy_file(dl_std_src, OUT_DIR & "/downloads/" & dl_std_fn, 1)
         printf(1, "   - %s (%s)\n", {dl_std_fn, dl_std_size})
@@ -138,9 +148,10 @@ procedure main()
         printf(1, "   - %s (%s)\n", {dl_mpdf_fn, dl_mpdf_size})
     end if
 
-    -- 4. Generate CSS (website/css/style.css)
-    puts(1, "4. Erzeuge Stylesheet 'website/css/style.css'...\n")
-    sequence css_code = `/* =============================================================================
+    -- 4. Generate CSS only if not already customized (preserves VS IT-Solutions portal theme)
+    if not filesys:file_exists(OUT_DIR & "/css/style.css") then
+        puts(1, "4. Erzeuge Stylesheet 'website/css/style.css'...\n")
+        sequence css_code = `/* =============================================================================
  * Euphorix Modern Enterprise Theme (style.css)
  * High-Density / Modern Responsive Layout for lighttpd
  * ============================================================================= */
@@ -1283,7 +1294,10 @@ html {
   }
 }
 `
-    io:write_file(OUT_DIR & "/css/style.css", css_code)
+        io:write_file(OUT_DIR & "/css/style.css", css_code)
+    else
+        puts(1, "4. Bestehendes Stylesheet 'website/css/style.css' beibehalten.\n")
+    end if
 
     -- 5. Generate JS (website/js/main.js)
     puts(1, "5. Erzeuge JavaScript 'website/js/main.js'...\n")
@@ -1412,9 +1426,12 @@ function copySnippet(btn) {
 `
     io:write_file(OUT_DIR & "/js/main.js", js_code)
 
-    -- 6. Generate index.html
-    puts(1, "6. Erzeuge Hauptseite 'website/index.html'...\n")
-    sequence index_html = sprintf(`<!DOCTYPE html>
+    -- 6. Preserve modern VS IT-Solutions portal index.html / framework.html when present
+    if filesys:file_exists(OUT_DIR & "/framework.html") and filesys:file_exists(OUT_DIR & "/index.html") then
+        puts(1, "6. Bestehende Portal-Seiten 'website/index.html' & 'website/framework.html' (inkl. ESP & 47 Rechner) beibehalten.\n")
+    else
+        puts(1, "6. Erzeuge Hauptseite 'website/index.html'...\n")
+        sequence index_html = sprintf(`<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -1596,7 +1613,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           </div>
           <h3>Enterprise-DB &amp; 320+ Routinen</h3>
-          <p>SQLite 3.47 &amp; PostgreSQL (JDBC), UTF-8 Unicode, RFC 9535 JSONPath, XML DOM/XPath, Swing-Desktop-GUI, MCP KI-Agenten und 49 Standard-Module.</p>
+          <p>SQLite 3.47 &amp; PostgreSQL (JDBC), UTF-8 Unicode, RFC 9535 JSONPath, XML DOM/XPath, Swing-Desktop-GUI, ESP Server Pages, MCP KI-Agenten und 75 Standard-Module.</p>
         </div>
       </div>
     </div>
@@ -1661,7 +1678,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div>
             <h3>%s</h3>
             <div class="download-meta">
-              <span>15 Kapitel</span> • <span>861 Routinen</span>
+              <span>20 Kapitel</span> • <span>1.068 Routinen</span>
             </div>
             <p>%s</p>
           </div>
@@ -1682,7 +1699,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div>
             <h3>%s</h3>
             <div class="download-meta">
-              <span>15 Chapters</span> • <span>Full Reference</span>
+              <span>20 Chapters</span> • <span>Full Reference</span>
             </div>
             <p>%s</p>
           </div>
@@ -1755,16 +1772,20 @@ puts(<span class="token-num">1</span>, json_str)</pre>
         -- Footer
         proj_name, proj_ver, proj_tagline, "2026", imp_owner, license, openeu_url, openeu_url, github_url
     })
-    io:write_file(OUT_DIR & "/index.html", index_html)
+        io:write_file(OUT_DIR & "/index.html", index_html)
+    end if
 
     -- 7. Generate tutorial.html & sync tutorial code
     puts(1, "7. Erzeuge Tutorialseite 'website/tutorial.html'...\n")
     system_exec("python3 tools/generate_tutorial.py website/tutorial.html", 2)
     system_exec("mkdir -p website/downloads/tutorial && cp -r tutorial/*.ex website/downloads/tutorial/", 2)
 
-    -- 8. Generate impressum.html
-    puts(1, "8. Erzeuge Impressums- & Datenschutzseite 'website/impressum.html'...\n")
-    sequence imp_html = sprintf(`<!DOCTYPE html>
+    -- 8. Generate impressum.html only if not already customized for portal
+    if filesys:file_exists(OUT_DIR & "/framework.html") and filesys:file_exists(OUT_DIR & "/impressum.html") then
+        puts(1, "8. Bestehende Portal-Impressumsseite 'website/impressum.html' beibehalten.\n")
+    else
+        puts(1, "8. Erzeuge Impressums- & Datenschutzseite 'website/impressum.html'...\n")
+        sequence imp_html = sprintf(`<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -1853,7 +1874,8 @@ puts(<span class="token-num">1</span>, json_str)</pre>
         imp_resp, imp_discl, imp_priv, license,
         proj_name, proj_ver, proj_tagline, "2026", imp_owner, license, github_url
     })
-    io:write_file(OUT_DIR & "/impressum.html", imp_html)
+        io:write_file(OUT_DIR & "/impressum.html", imp_html)
+    end if
 
     -- 9. Generate lighttpd_sample.conf
     puts(1, "9. Erzeuge Serverkonfiguration 'website/lighttpd_sample.conf'...\n")
@@ -1868,6 +1890,7 @@ server.modules += (
     "mod_access",
     "mod_alias",
     "mod_compress",
+    "mod_proxy",
     "mod_redirect",
     "mod_setenv"
 )
@@ -1891,6 +1914,7 @@ mimetype.assign = (
     ".jpeg" => "image/jpeg",
     ".ico"  => "image/x-icon",
     ".md"   => "text/markdown; charset=utf-8",
+    ".pdf"  => "application/pdf",
     ".jar"  => "application/java-archive",
     ""      => "application/octet-stream"
 )
@@ -1920,18 +1944,26 @@ $HTTP["url"] =~ "^/(css|js)/" {
         "Cache-Control" => "public, max-age=604800, immutable"
     )
 }
+
+# Reverse-Proxy für die Euphorix-VM-Finanzrechner-API (./euphorix demo/website_server.ex)
+$HTTP["url"] =~ "^/api/" {
+    proxy.server = ( "" => ( ( "host" => "127.0.0.1", "port" => 8080 ) ) )
+}
 `
     io:write_file(OUT_DIR & "/lighttpd_sample.conf", lighttpd_conf)
 
     puts(1, "\n=== Webseite erfolgreich generiert! ===\n\n")
     puts(1, "Verzeichnis: website/\n")
     puts(1, "Dateien:\n")
-    puts(1, "  ├── website/index.html            (Hauptseite mit Downloads & Code-Preview)\n")
-    puts(1, "  ├── website/tutorial.html         (Interaktives Tutorial & Standard-Bibliotheks-Handbuch)\n")
-    puts(1, "  ├── website/impressum.html        (Rechtssicheres Impressum & Datenschutz aus Config)\n")
+    puts(1, "  ├── website/index.html            (VS IT-Solutions Portal-Startseite)\n")
+    puts(1, "  ├── website/framework.html        (Euphorix Framework, ESP Code-Vorschau & Downloads)\n")
+    puts(1, "  ├── website/rechner.html          (47 deutsche Clean-Room Finanz- & Steuerrechner)\n")
+    puts(1, "  ├── website/tutorial.html         (Interaktives Tutorial & Bibliotheken inkl. ESP)\n")
+    puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 75 Module)\n")
+    puts(1, "  ├── website/impressum.html        (Rechtssicheres Impressum & Datenschutz)\n")
     puts(1, "  ├── website/css/style.css         (Modernes, responsives CSS-Theme)\n")
     puts(1, "  ├── website/js/main.js            (Echtzeit-Suche, Tab-Wechsler, Copy-Buttons)\n")
-    puts(1, "  ├── website/downloads/            (Enthält Standalone-Binary, JAR, Handbücher & Tutorial-Code)\n")
+    puts(1, "  ├── website/downloads/            (Standalone-Binary, JAR, PDFs, Handbücher & Tutorial-Code)\n")
     puts(1, "  └── website/lighttpd_sample.conf  (Fertige lighttpd-Konfigurationsvorlage)\n\n")
     puts(1, "Bereit zum Kopieren auf Ihren Webserver via scp / rsync:\n")
     puts(1, "  scp -r website/* user@ihr-server:/var/www/html/\n\n")

@@ -1,14 +1,16 @@
 -- =============================================================================
--- Euphorix Tutorial - Kapitel 11: Betriebssystem, Konsole & CLI
--- Behandelte Module: std/os.e, std/console.e, std/cmdline.e, std/get.e
+-- Euphorix Tutorial - Kapitel 11: Betriebssystem, Konsole, CLI & System-Info
+-- Behandelte Module: std/os.e, std/console.e, std/cmdline.e, std/get.e,
+--                    std/error.e, euphoria/info.e
 -- Ausführen mit: ./euphorix tutorial/11_system_und_cli.ex
 -- =============================================================================
 
 include std/os.e
 include std/console.e
-include std/graphics.e
 include std/cmdline.e as cmd
 include std/get.e
+include std/error.e as err
+include euphoria/info.e as info
 
 puts(1, "=====================================================================\n")
 puts(1, "  KAPITEL 11: Betriebssystem, Kommandozeile & Konsolenausgabe\n")
@@ -64,5 +66,16 @@ end if
 
 sequence geparste_seq = value("{10, 20, {30, 40}}")
 if geparste_seq[1] = GET_SUCCESS then
-    printf(1, "Geparste verschachtelte Sequenz:   %s\n", {sprint(geparste_seq[2])})
+    printf(1, "Geparste verschachtelte Sequenz:   %s\n\n", {sprint(geparste_seq[2])})
 end if
+
+
+-- -----------------------------------------------------------------------------
+-- 5. euphoria/info.e & std/error.e - Laufzeit-Informationen & Fehlerbehandlung
+-- Version, Plattform, Architektur sowie kontrollierte Crash-Meldungen.
+-- -----------------------------------------------------------------------------
+puts(1, "--- 5. euphoria/info.e & std/error.e ---\n")
+printf(1, "Euphorix Engine-Version: %s\n", {info:version_string_long()})
+printf(1, "Plattform & Architektur: %s (%s)\n", {info:platform_name(), info:arch_bits()})
+err:crash_message("Bei kritischen Fehlern erscheint diese benutzerdefinierte Meldung.")
+puts(1, "Crash-Meldung über std/error.e registriert.\n")

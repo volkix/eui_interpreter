@@ -16,7 +16,9 @@ public constant
     M_JAVA_GET_FIELD        = 305,
     M_JAVA_SET_FIELD        = 306,
     M_JAVA_TO_STRING        = 307,
-    M_JAVA_CREATE_LISTENER  = 308
+    M_JAVA_CREATE_LISTENER  = 308,
+    M_JAVA_FREE             = 309,
+    M_JAVA_LAST_ERROR       = 315
 
 --**
 -- Loads a .jar archive into the runtime classpath dynamically.
@@ -144,4 +146,30 @@ end function
 --
 public function create_listener(object interface_class_or_name, integer routine_id)
     return machine_func(M_JAVA_CREATE_LISTENER, {interface_class_or_name, routine_id})
+end function
+
+--**
+-- Releases a Java object handle from the VM object registry so the JVM garbage
+-- collector can reclaim the underlying Java instance.
+--
+-- Parameters:
+--   # obj_handle: Java object handle returned by `new_object`, `call_static`,
+--     `call_method`, `find_class`, or `create_listener`.
+--
+-- Returns:
+--   1 if the handle existed and was released, 0 otherwise.
+--
+public function free(atom obj_handle)
+    return machine_func(M_JAVA_FREE, obj_handle)
+end function
+
+--**
+-- Returns the last error message recorded by any `std/java.e` call on the
+-- current thread, or an empty string `""` if the last call succeeded.
+--
+-- Returns:
+--   UTF-8 error description string.
+--
+public function last_error()
+    return machine_func(M_JAVA_LAST_ERROR, 0)
 end function

@@ -11,10 +11,67 @@ include std/text.e
 include std/types.e
 include std/map.e
 
-public include std/graphcst.e
+-- video_config Sequence Accessors
+public enum
+	VC_COLOR,
+	VC_MODE,
+	VC_LINES,
+	VC_COLUMNS,
+	VC_XPIXELS,
+	VC_YPIXELS,
+	VC_NCOLORS,
+	VC_PAGES,
+	VC_SCRNLINES,
+	VC_SCRNCOLS
+
+-- Console Color Constants
+public constant
+	BLACK          =  0,
+	BLUE           =  1,
+	GREEN          =  2,
+	CYAN           =  3,
+	RED            =  4,
+	MAGENTA        =  5,
+	BROWN          =  6,
+	WHITE          =  7,
+	GRAY           =  8,
+	BRIGHT_BLUE    =  9,
+	BRIGHT_GREEN   = 10,
+	BRIGHT_CYAN    = 11,
+	BRIGHT_RED     = 12,
+	BRIGHT_MAGENTA = 13,
+	YELLOW         = 14,
+	BRIGHT_WHITE   = 15,
+	BLINKING       = 16,
+	BYTES_PER_CHAR =  2,
+	$
+
+public enum
+	FGSET,
+	BGSET,
+	$
+
+public type color(object x)
+	return integer(x) and x >= 0 and x <= 255
+end type
+
+ifdef WINDOWS then
+	export sequence true_fgcolor = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
+	                                16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31}
+	export sequence true_bgcolor = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
+	                                16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31}
+elsedef
+	export sequence true_fgcolor = { 0, 4, 2, 6, 1, 5, 3, 7, 8,12,10,14, 9,13,11,15,
+	                                16,20,18,22,17,21,19,23,24,28,26,28,25,29,17,31}
+	export sequence true_bgcolor = { 0, 4, 2, 6, 1, 5, 3, 7, 8,12,10,14, 9,13,11,15,
+	                                16,20,18,22,17,21,19,23,24,28,26,28,25,29,17,31}
+end ifdef
 
 -- machine() commands
 constant
+	M_SET_T_COLOR = 9,
+	M_SET_B_COLOR = 10,
+	M_VIDEO_CONFIG = 13,
 	M_WAIT_KEY    = 26,
 	M_ALLOW_BREAK = 42,
 	M_CHECK_BREAK = 43,
@@ -26,6 +83,12 @@ constant
 	M_HAS_CONSOLE = 99,
 	M_KEY_CODES   = 100,
 	$
+
+--**
+-- Returns a description of the current console/video configuration.
+public function video_config()
+	return machine_func(M_VIDEO_CONFIG, 0)
+end function
 
 
 --****
@@ -1259,18 +1322,18 @@ public procedure display_text_image(text_point xy, sequence text)
 	integer extra_col2, extra_lines
 	sequence vc, one_row
 
-	vc = graphcst:video_config()
+	vc = video_config()
 	if xy[1] < 1 or xy[2] < 1 then
 		return -- bad starting point
 	end if
-	extra_lines = vc[graphcst:VC_LINES] - xy[1] + 1
+	extra_lines = vc[VC_LINES] - xy[1] + 1
 	if length(text) > extra_lines then
 		if extra_lines <= 0 then
 			return -- nothing to display
 		end if
 		text = text[1..extra_lines] -- truncate
 	end if
-	extra_col2 = 2 * (vc[graphcst:VC_COLUMNS] - xy[2] + 1)
+	extra_col2 = 2 * (vc[VC_COLUMNS] - xy[2] + 1)
 	for row = 1 to length(text) do
 		one_row = text[row]
 		if length(one_row) > extra_col2 then
@@ -1534,4 +1597,20 @@ public procedure display( object data_in, object args = 1, integer finalnl = -91
 	end if
 
 	return
+end procedure
+
+--**
+-- sets the foreground text color on the console.
+public procedure text_color(color c)
+	c = and_bits(c, 0x1F)
+	c = true_fgcolor[c+1]
+	machine_proc(M_SET_T_COLOR, c)
+end procedure
+
+--**
+-- sets the background text color on the console.
+public procedure bk_color(color c)
+	c = and_bits(c, 0x1F)
+	c = true_bgcolor[c+1]
+	machine_proc(M_SET_B_COLOR, c)
 end procedure

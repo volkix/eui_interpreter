@@ -19,8 +19,8 @@
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
         <span class="meta-tag">Java 25 Loom VM</span>
-        <span class="meta-tag">94 Include-Module</span>
-        <span class="meta-tag">1.146 Routinen</span>
+        <span class="meta-tag">75 Include-Module</span>
+        <span class="meta-tag">1.068 Routinen</span>
       </div>
     </div>
   </header>
@@ -36,7 +36,7 @@
       <ul class="nav-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html" class="active">Euphorix Framework</a></li>
-        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
         <li><a href="referenz.html">Funktionsreferenz</a></li>
         <li><a href="impressum.html">Impressum</a></li>
@@ -62,8 +62,8 @@
       <div class="hero-cta">
         <a href="#downloads" class="btn btn-primary">Downloads &amp; Handbücher</a>
         <a href="tutorial.html" class="btn btn-secondary">Tutorial &amp; Bibliotheken (12 Kapitel)</a>
-        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.146 Routinen)</a>
-        <a href="rechner.html" class="btn btn-emerald">Praxisbeispiel: 107 Finanzrechner →</a>
+        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.068 Routinen)</a>
+        <a href="rechner.html" class="btn btn-emerald">Praxisbeispiel: 47 Finanzrechner →</a>
       </div>
     </div>
   </section>
@@ -87,6 +87,7 @@
             <button class="terminal-tab active" data-target="tab-esp-html">NEU: ESP HTML (JSP/PHP)</button>
             <button class="terminal-tab" data-target="tab-esp-text">NEU: ESP Nicht-HTML</button>
             <button class="terminal-tab" data-target="tab-vsui">VS-UI Web-Cockpit</button>
+            <button class="terminal-tab" data-target="tab-vstui">VS-TUI Vollbild-TUI</button>
             <button class="terminal-tab" data-target="tab-threads">Loom Threads &amp; SQLite</button>
           </div>
         </div>
@@ -147,6 +148,20 @@ server {
 vsui:on_click(app, <span class="token-str">"btn_save"</span>, <span class="token-fn">routine_id</span>(<span class="token-str">"on_speichern"</span>))
 vsui:run(app)</pre>
           </div>
+          <div id="tab-vstui" class="code-tab-content">
+<pre><span class="token-cmt">-- Vollbild-TUI Cockpit (100vw × 100vh) im Browser ohne F-Tasten-Konflikte</span>
+<span class="token-kw">include</span> std/vstui.e <span class="token-kw">as</span> tui
+
+<span class="token-kw">sequence</span> scr = tui:create(<span class="token-num">126</span>, <span class="token-num">36</span>, <span class="token-str">"Euphorix ERP – VS-TUI"</span>)
+scr = tui:draw_header(scr, <span class="token-str">"EUPHORIX ERP"</span>, <span class="token-str">"Vollbild-TUI"</span>, <span class="token-str">"admin@euphorix"</span>)
+scr = tui:draw_tabs(scr, {{<span class="token-str">"Kundenstamm"</span>, <span class="token-str">"tab_1"</span>}, {<span class="token-str">"Kennzahlen"</span>, <span class="token-str">"tab_2"</span>}}, <span class="token-num">1</span>, <span class="token-num">2</span>, <span class="token-num">3</span>, <span class="token-num">122</span>)
+scr = tui:draw_numinput(scr, <span class="token-str">"f_umsatz"</span>, <span class="token-str">"Umsatz:"</span>, <span class="token-num">14250.50</span>, <span class="token-num">2</span>, <span class="token-str">"€"</span>, <span class="token-num">4</span>, <span class="token-num">7</span>, <span class="token-num">16</span>)
+scr = tui:draw_barchart(scr, <span class="token-str">"ch_q"</span>, <span class="token-str">"Quartale"</span>, {<span class="token-str">"Q1"</span>, <span class="token-str">"Q2"</span>}, {<span class="token-num">1200</span>, <span class="token-num">2800</span>}, <span class="token-num">4</span>, <span class="token-num">10</span>, <span class="token-num">48</span>, <span class="token-num">8</span>)
+scr = tui:draw_button(scr, <span class="token-str">"btn_save"</span>, <span class="token-str">"Speichern"</span>, <span class="token-num">4</span>, <span class="token-num">20</span>, <span class="token-str">"primary"</span>, <span class="token-num">18</span>, <span class="token-num">3</span>, <span class="token-str">"[Enter]"</span>)
+
+<span class="token-kw">sequence</span> html  = tui:render_page(scr, <span class="token-str">"Euphorix VS-TUI"</span>)   <span class="token-cmt">-- 100vw × 100vh Erstseite</span>
+<span class="token-kw">sequence</span> patch = tui:render_patch(scr)                     <span class="token-cmt">-- Flackerfreies Live-Delta</span></pre>
+          </div>
           <div id="tab-threads" class="code-tab-content">
 <pre><span class="token-cmt">-- Java 25 Loom Virtual Threads, CSP Channels &amp; eingebettetes SQLite 3</span>
 <span class="token-kw">include</span> std/thread.e <span class="token-kw">as</span> thread
@@ -187,13 +202,13 @@ vsui:run(app)</pre>
         </div>
         <div class="feature-card">
           <div class="feature-icon">TUI</div>
-          <h3>Vollbild- &amp; Retro-TUI (<code>std/vstui.e</code>)</h3>
-          <p>Moderne <code>100vw × 100vh</code> Terminal-Cockpits im Browser mit Maus- und Tastatursteuerung plus Turbo-Vision-/CRT-Themes über <code>std/curses_web.e</code>.</p>
+          <h3>Vollbild-TUI im Browser (<code>std/vstui.e</code>)</h3>
+          <p>Moderne <code>100vw × 100vh</code> Terminal-Cockpits im Browser mit Maus- und Tastatursteuerung (ohne F-Tasten-Konflikte), DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Charts, Bildern und Kalender-Modal.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">DB</div>
           <h3>SQLite, PostgreSQL, EDS &amp; JSON-DB</h3>
-          <p>Eingebettetes SQLite 3, natives PostgreSQL, ultraschnelles EDS sowie <code>std/jsondb.e</code> mit Sekundärindizes ($O(\log N)$) und JSON-Schema-Suche.</p>
+          <p>Eingebettetes SQLite 3, natives PostgreSQL, ultraschnelles EDS sowie <code>std/jsondb.e</code> mit Sekundärindizes (O(log N)) und JSON-Schema-Suche.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">AI</div>
@@ -214,7 +229,7 @@ vsui:run(app)</pre>
     <div class="container">
       <div class="section-header">
         <h2>Downloads, Handbücher &amp; Funktionsreferenz</h2>
-        <p>Direkt ausführbare Pakete sowie die vollständige Dokumentation aller 20 Kapitel und 1.146 Funktionen.</p>
+        <p>Direkt ausführbare Pakete sowie die vollständige Dokumentation aller 20 Kapitel und 1.068 Funktionen.</p>
       </div>
       <div class="download-grid">
         <div class="download-card featured">
@@ -245,10 +260,10 @@ vsui:run(app)</pre>
 
         <div class="download-card">
           <div>
-            <span class="download-card-badge badge-accent">NEU · 1.146 Routinen</span>
+            <span class="download-card-badge badge-accent">NEU · 1.068 Routinen</span>
             <h3>Funktions- &amp; Prozedur-Referenz</h3>
-            <div class="download-meta">HTML (interaktiv) · PDF (3,4 MB) · Markdown</div>
-            <p>Erklärt jede eingebaute Built-in-Routine und alle 1.063 öffentlichen Funktionen &amp; Prozeduren aller 94 <code>eu_include/</code>-Module mit Beispiel.</p>
+            <div class="download-meta">HTML (interaktiv) · PDF (3,3 MB) · Markdown</div>
+            <p>Erklärt jede eingebaute Built-in-Routine und alle 989 öffentlichen Funktionen &amp; Prozeduren aller 75 <code>eu_include/</code>-Module mit Beispiel.</p>
           </div>
           <div style="display:grid; gap:8px;">
             <a href="referenz.html" class="btn btn-primary">Im Browser öffnen (HTML) →</a>
@@ -259,15 +274,16 @@ vsui:run(app)</pre>
 
         <div class="download-card">
           <div>
-            <span class="download-card-badge">20 Kapitel</span>
+            <span class="download-card-badge">20 Kapitel · inkl. ESP &amp; VS-TUI</span>
             <h3>Handbuch (DE) &amp; Manual (EN)</h3>
-            <div class="download-meta">Markdown (aktuell) &amp; PDF</div>
-            <p>Vollständiges Handbuch inkl. ESP Server Pages, JSON-DB, VSTUI, Finanzsuite, MCP, RAG &amp; LLM.</p>
+            <div class="download-meta">PDF (3,5 MB) &amp; Markdown · aktuell</div>
+            <p>Vollständiges Handbuch inkl. ESP Server Pages (Kap. 17), JSON-DB (Kap. 18), VS-TUI (Kap. 19), Finanzsuite, MCP, RAG &amp; LLM.</p>
           </div>
           <div style="display:grid; gap:8px;">
-            <a href="downloads/HANDBUCH.md" class="btn btn-secondary" download>HANDBUCH.md (Deutsch)</a>
-            <a href="downloads/MANUAL.md" class="btn btn-secondary" download>MANUAL.md (English)</a>
-            <a href="downloads/HANDBUCH.pdf" class="btn btn-ghost" download>HANDBUCH.pdf</a>
+            <a href="downloads/HANDBUCH.pdf" class="btn btn-primary" download>HANDBUCH.pdf (Deutsch, 3,4 MB)</a>
+            <a href="downloads/MANUAL.pdf" class="btn btn-secondary" download>MANUAL.pdf (English, 3,5 MB)</a>
+            <a href="downloads/HANDBUCH.md" class="btn btn-ghost" download>HANDBUCH.md (Deutsch)</a>
+            <a href="downloads/MANUAL.md" class="btn btn-ghost" download>MANUAL.md (English)</a>
           </div>
         </div>
       </div>
@@ -275,7 +291,7 @@ vsui:run(app)</pre>
       <div class="github-banner" style="margin-top: 36px;">
         <div>
           <h3>Open Source auf GitHub (GPLv3)</h3>
-          <p>Quellcode, alle 12 Tutorial-Kapitel, die 107 Finanzrechner, ESP-Demos und die automatische Testsuite stehen frei zur Verfügung.</p>
+          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Clean-Room Finanzrechner, ESP-Demos und die automatische Testsuite stehen frei zur Verfügung.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
           <div class="github-clone-box">
@@ -298,7 +314,7 @@ vsui:run(app)</pre>
       <ul class="footer-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
-        <li><a href="rechner.html">Finanzrechner (107)</a></li>
+        <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
       </ul>
