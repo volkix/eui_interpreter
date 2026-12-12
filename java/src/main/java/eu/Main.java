@@ -281,13 +281,6 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-        if (System.getProperty("awt.useSystemAAFontSettings") == null) {
-            System.setProperty("awt.useSystemAAFontSettings", "lcd");
-        }
-        if (System.getProperty("swing.aatext") == null) {
-            System.setProperty("swing.aatext", "true");
-        }
-
         boolean dumpBytecode = false;
         boolean watchMode = false;
         boolean compileMode = false;
@@ -369,6 +362,14 @@ public final class Main {
             } else if (arg.equals("--lsp") || arg.equals("-lsp")) {
                 LspServer.runStdio();
                 System.exit(0);
+            } else if (arg.equals("--serve") || arg.equals("--httpd")) {
+                String[] subArgs = java.util.Arrays.copyOfRange(args, i + 1, args.length);
+                int code = HttpdServer.runCli(subArgs, includeDirs);
+                System.exit(code);
+            } else if (arg.equals("--crud-gen") || arg.equals("--generate-crud")) {
+                String[] subArgs = java.util.Arrays.copyOfRange(args, i + 1, args.length);
+                int code = CrudGenerator.runCli(subArgs);
+                System.exit(code);
             } else if (arg.equals("--disasm") || arg.equals("-disasm")) {
                 dumpBytecode = true;
             } else if (arg.equals("-e") && i + 1 < args.length) {
@@ -396,6 +397,8 @@ public final class Main {
                 System.out.println("  -t, --time          Misst Parse/Compile- vs. VM-Ausführungszeit (Benchmark)");
                 System.out.println("  --disasm            Gibt Bytecode-Instruktionen disassembliert im Klartext aus");
                 System.out.println("  --lsp               Startet den Language Server Protocol (LSP) Dienst (für NetBeans/VSCode)");
+                System.out.println("  --serve [dir|json]  Startet den Hybrid HTTP/HTTPS- & ESP-Webserver (--serve --help für Details)");
+                System.out.println("  --crud-gen <schema> Generiert eine kaskadierende CRUD-Webanwendung aus einem JSON-Schema");
                 System.out.println("  -w, --watch         Auto-Reload bei Änderungen der Quelldateien");
                 System.out.println("  -i <dir>            Fügt ein Verzeichnis zu den Include-Pfaden hinzu");
                 System.out.println("  -D <TAG>            Definiert ein Präprozessor-Symbol");

@@ -2,7 +2,7 @@
 
 > 📘 **Handbuch (DE):** [HANDBUCH.md](HANDBUCH.md) | 🇬🇧 **Manual (EN):** [MANUAL.md](MANUAL.md) | 📄 **Übersicht:** [README.md](README.md)
 
-Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **79 fest eingebaute Standard-Routinen (Built-ins)** sowie **989 öffentliche Routinen aus allen 75 Include-Modulen** unter `eu_include/` (**1068 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
+Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **79 fest eingebaute Standard-Routinen (Built-ins)** sowie **966 öffentliche Routinen aus allen 76 Include-Modulen** unter `eu_include/` (**1045 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
 
 > [!TIP]
 > **Automatisch synchronisierbar:** Diese Referenz lässt sich nach Erweiterungen der Standardbibliothek jederzeit mit `python3 tools/generate_referenz.py` vollständig neu erzeugen.
@@ -22,28 +22,28 @@ Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Fun
 
 ### Teil 2: Alle Include-Module (`eu_include/`)
 
-- [2.1 Template-Engine, Web-UI, TUI & Desktop-GUI (5 Module, 217 Routinen)](#21-template-engine-web-ui-tui--desktop-gui)
-  - [`std/esp.e`](#stdespe) (22) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65) · [`std/gui.e`](#stdguie) (36)
+- [2.1 Template-Engine, Web-UI & TUI (4 Module, 191 Routinen)](#21-template-engine-web-ui--tui)
+  - [`std/esp.e`](#stdespe) (32) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65)
 - [2.2 Künstliche Intelligenz: MCP, RAG & LLM (3 Module, 39 Routinen)](#22-künstliche-intelligenz-mcp-rag--llm)
   - [`std/mcp.e`](#stdmcpe) (24) · [`std/rag.e`](#stdrage) (11) · [`std/llm.e`](#stdllme) (4)
 - [2.3 Finanz- & Steuer-Suite (finanz/*.e) (8 Module, 76 Routinen)](#23-finanz---steuer-suite-finanze)
   - [`finanz/finanz.e`](#finanzfinanze) (0) · [`finanz/engine.e`](#finanzenginee) (2) · [`finanz/kredit.e`](#finanzkredite) (10) · [`finanz/zins_anlage.e`](#finanzzins_anlagee) (11) · [`finanz/steuern.e`](#finanzsteuerne) (18) · [`finanz/gehalt.e`](#finanzgehalte) (17) · [`finanz/rente.e`](#finanzrentee) (10) · [`finanz/wohnen_energie.e`](#finanzwohnen_energiee) (8)
-- [2.4 Datenbanken & Dokumentenformate (12 Module, 144 Routinen)](#24-datenbanken--dokumentenformate)
-  - [`std/sqlite.e`](#stdsqlitee) (15) · [`std/pgsql.e`](#stdpgsqle) (19) · [`std/eds.e`](#stdedse) (30) · [`std/jsondb.e`](#stdjsondbe) (19) · [`std/json.e`](#stdjsone) (22) · [`std/json_schema.e`](#stdjson_schemae) (3) · [`std/xml.e`](#stdxmle) (20) · [`std/csv.e`](#stdcsve) (5) · [`std/excel.e`](#stdexcele) (3) · [`std/pdf_report.e`](#stdpdf_reporte) (2) · [`std/serialize.e`](#stdserializee) (4) · [`std/base64.e`](#stdbase64e) (2)
-- [2.5 Web, Netzwerk, Sicherheit & Realtime (8 Module, 61 Routinen)](#25-web-netzwerk-sicherheit--realtime)
-  - [`std/http.e`](#stdhttpe) (20) · [`std/socket.e`](#stdsockete) (18) · [`std/auth.e`](#stdauthe) (5) · [`std/session.e`](#stdsessione) (7) · [`std/sse.e`](#stdssee) (2) · [`std/net/common.e`](#stdnetcommone) (3) · [`std/net/dns.e`](#stdnetdnse) (2) · [`std/net/url.e`](#stdneturle) (4)
+- [2.4 Datenbanken & Dokumentenformate (12 Module, 127 Routinen)](#24-datenbanken--dokumentenformate)
+  - [`std/sqlite.e`](#stdsqlitee) (15) · [`std/pgsql.e`](#stdpgsqle) (23) · [`std/migrate.e`](#stdmigratee) (6) · [`std/jsondb.e`](#stdjsondbe) (22) · [`std/json.e`](#stdjsone) (22) · [`std/json_schema.e`](#stdjson_schemae) (3) · [`std/xml.e`](#stdxmle) (20) · [`std/csv.e`](#stdcsve) (5) · [`std/excel.e`](#stdexcele) (3) · [`std/pdf_report.e`](#stdpdf_reporte) (2) · [`std/serialize.e`](#stdserializee) (4) · [`std/base64.e`](#stdbase64e) (2)
+- [2.5 Web, Netzwerk, Mail, Sicherheit & Realtime (9 Module, 64 Routinen)](#25-web-netzwerk-mail-sicherheit--realtime)
+  - [`std/http.e`](#stdhttpe) (20) · [`std/mail.e`](#stdmaile) (3) · [`std/socket.e`](#stdsockete) (18) · [`std/auth.e`](#stdauthe) (5) · [`std/session.e`](#stdsessione) (7) · [`std/sse.e`](#stdssee) (2) · [`std/net/common.e`](#stdnetcommone) (3) · [`std/net/dns.e`](#stdnetdnse) (2) · [`std/net/url.e`](#stdneturle) (4)
 - [2.6 Nebenläufigkeit, Threads, Channels & Scheduling (5 Module, 33 Routinen)](#26-nebenläufigkeit-threads-channels--scheduling)
   - [`std/thread.e`](#stdthreade) (9) · [`std/channel.e`](#stdchannele) (9) · [`std/task.e`](#stdtaske) (2) · [`std/cron.e`](#stdcrone) (6) · [`std/pipeio.e`](#stdpipeioe) (7)
 - [2.7 Datenstrukturen, Suche, Sortierung & Typen (9 Module, 111 Routinen)](#27-datenstrukturen-suche-sortierung--typen)
   - [`std/sequence.e`](#stdsequencee) (39) · [`std/map.e`](#stdmape) (26) · [`std/stack.e`](#stdstacke) (14) · [`std/search.e`](#stdsearche) (18) · [`std/sort.e`](#stdsorte) (5) · [`std/types.e`](#stdtypese) (4) · [`std/utils.e`](#stdutilse) (3) · [`std/flags.e`](#stdflagse) (2) · [`std/hash.e`](#stdhashe) (0)
 - [2.8 Textverarbeitung, UTF-8 & Regex (7 Module, 69 Routinen)](#28-textverarbeitung-utf-8--regex)
   - [`std/text.e`](#stdtexte) (15) · [`std/utf8.e`](#stdutf8e) (16) · [`std/regex.e`](#stdregexe) (17) · [`std/wildcard.e`](#stdwildcarde) (1) · [`std/convert.e`](#stdconverte) (15) · [`std/get.e`](#stdgete) (3) · [`std/pretty.e`](#stdprettye) (2)
-- [2.9 I/O, Dateisystem, Konsole & Datum/Zeit (6 Module, 107 Routinen)](#29-io-dateisystem-konsole--datumzeit)
-  - [`std/io.e`](#stdioe) (19) · [`std/filesys.e`](#stdfilesyse) (37) · [`std/console.e`](#stdconsolee) (23) · [`std/os.e`](#stdose) (7) · [`std/cmdline.e`](#stdcmdlinee) (4) · [`std/datetime.e`](#stddatetimee) (17)
+- [2.9 I/O, Dateisystem, Logging, Umgebung & Datum/Zeit (8 Module, 127 Routinen)](#29-io-dateisystem-logging-umgebung--datumzeit)
+  - [`std/io.e`](#stdioe) (19) · [`std/filesys.e`](#stdfilesyse) (37) · [`std/console.e`](#stdconsolee) (23) · [`std/os.e`](#stdose) (7) · [`std/cmdline.e`](#stdcmdlinee) (4) · [`std/env.e`](#stdenve) (9) · [`std/log.e`](#stdloge) (11) · [`std/datetime.e`](#stddatetimee) (17)
 - [2.10 Mathematik, Statistik, Primzahlen & Zufall (6 Module, 73 Routinen)](#210-mathematik-statistik-primzahlen--zufall)
   - [`std/math.e`](#stdmathe) (38) · [`std/mathcons.e`](#stdmathconse) (0) · [`std/stats.e`](#stdstatse) (20) · [`std/rand.e`](#stdrande) (8) · [`std/primes.e`](#stdprimese) (3) · [`std/scinot.e`](#stdscinote) (4)
-- [2.11 Java-Interoperabilität & Speicher (3 Module, 25 Routinen)](#211-java-interoperabilität--speicher)
-  - [`std/java.e`](#stdjavae) (11) · [`std/machine.e`](#stdmachinee) (11) · [`std/eumem.e`](#stdeumeme) (3)
+- [2.11 Java-Interoperabilität & Speicher (2 Module, 22 Routinen)](#211-java-interoperabilität--speicher)
+  - [`std/java.e`](#stdjavae) (11) · [`std/machine.e`](#stdmachinee) (11)
 - [2.12 Fehlerbehandlung, Testing & System-Info (3 Module, 34 Routinen)](#212-fehlerbehandlung-testing--system-info)
   - [`std/error.e`](#stderrore) (5) · [`std/unittest.e`](#stdunitteste) (12) · [`euphoria/info.e`](#euphoriainfoe) (17)
 
@@ -807,13 +807,87 @@ task_clock_start()
 
 ## Teil 2: Alle Include-Module (`eu_include/`)
 
-### 2.1 Template-Engine, Web-UI, TUI & Desktop-GUI
+### 2.1 Template-Engine, Web-UI & TUI
 
 #### `std/esp.e`
 
-**Euphorix Server Pages (std/esp.e) – On-the-Fly JSP/PHP-Style Template Engine** · Namespace: `esp` · **Routinen:** 22 · Quelle: [std/esp.e](eu_include/std/esp.e)
+**Euphorix Server Pages (std/esp.e) – On-the-Fly JSP/PHP-Style Template Engine** · Namespace: `esp` · **Routinen:** 32 · Quelle: [std/esp.e](eu_include/std/esp.e)
 
 Ermöglicht das direkte Mischen von HTML und Euphorix-Code wie in JSP oder PHP – komplett ohne Vorab-Build, on-the-fly beim Aufruf gerendert! `<%-- Kommentar --%>`              – Kommentar (wird nicht ausgegeben)
+
+##### `procedure reset_response()`
+Setzt die HTTP-Response-Metadaten für den nächsten ESP-Request auf Standardwerte zurück.
+
+```euphoria
+include std/esp.e as esp
+esp:reset_response()
+```
+
+##### `procedure set_status(integer code)`
+Setzt den HTTP-Statuscode der ESP-Antwort (z. B. 201, 302, 400, 404).
+
+```euphoria
+include std/esp.e as esp
+esp:set_status(1)
+```
+
+##### `procedure set_content_type(sequence ctype)`
+Setzt den Content-Type der ESP-Antwort (z. B. `"application/json; charset=utf-8"`).
+
+```euphoria
+include std/esp.e as esp
+esp:set_status(201)
+esp:set_content_type("application/json; charset=utf-8")
+```
+
+##### `procedure set_header(sequence name, sequence val)`
+Fügt einen HTTP-Antwort-Header hinzu (z. B. `set_header("X-App", "Euphorix")`).
+
+```euphoria
+include std/esp.e as esp
+esp:set_header("Euphorix", {10, 20, 30})
+```
+
+##### `procedure set_cookie(sequence name, sequence val, integer max_age = -1, sequence path = "/", integer http_only = 1, integer secure = 0, sequence same_site = "Lax")`
+Setzt ein HTTP-Cookie per `Set-Cookie`-Header.
+
+```euphoria
+include std/esp.e as esp
+esp:set_cookie("theme", "dark", 86400, "/", 1, 1, "Lax")
+```
+
+##### `procedure delete_cookie(sequence name, sequence path = "/")`
+Löscht ein HTTP-Cookie (setzt `Max-Age=0`).
+
+```euphoria
+include std/esp.e as esp
+esp:delete_cookie("Euphorix")
+```
+
+##### `procedure redirect(sequence url, integer status = 302)`
+Sendet einen HTTP-Redirect (`302 Found` oder z. B. `301` / `303`) über den `Location`-Header.
+
+```euphoria
+include std/esp.e as esp
+esp:set_cookie("sid", "abc123", 3600)
+esp:redirect("/dashboard", 302)
+```
+
+##### `function get_response_meta()`
+Liefert die aktuellen HTTP-Response-Metadaten als `{status, content_type, headers}`.
+
+```euphoria
+include std/esp.e as esp
+object res = esp:get_response_meta()
+```
+
+##### `function encode_response_meta()`
+Serialisiert die aktuellen Response-Metadaten als Euphoria-Literal (für JSP-Subprozesse).
+
+```euphoria
+include std/esp.e as esp
+object res = esp:encode_response_meta()
+```
 
 ##### `function get_last_error()`
 Gibt die letzte aufgetretene Fehlerbeschreibung der Template-Engine zurück (leer `""`, falls fehlerfrei).
@@ -936,6 +1010,14 @@ Parst einen HTTP-Query-String (z. B. `"summe=75000&name=Max+Mustermann"`) in ein
 include std/esp.e as esp
 sequence q = esp:parse_query("summe=75000&name=Max+Mustermann")
 sequence name = esp:ctx_get(q, "name", "") -- "Max Mustermann"
+```
+
+##### `function transpile_inproc(sequence filepath)`
+Transpiliert eine `.esp`-Datei für die extrem schnelle In-Process-Bytecode-Ausführung direkt im `HttpdServer` (ohne Subprozess-Start pro Request, mit vollem Hot-Reload). **Rückgabe:** `{is_jsp (0|1), eu_code, dep_files, layout_file, error}`
+
+```euphoria
+include std/esp.e as esp
+object res = esp:transpile_inproc("demo/views/index.esp")
 ```
 
 ##### `function transpile(sequence tpl, sequence base_dir = ".")`
@@ -2291,300 +2373,6 @@ include std/ui5.e as ui5
 ui5:run(handle)
 ```
 
-#### `std/gui.e`
-
-**Swing GUI API for Euphorix on Java 25 (OpenEuphoria Syntax)** · Namespace: `gui` · **Routinen:** 36 · Quelle: [std/gui.e](eu_include/std/gui.e)
-
-Provides a clean, declarative, high-level graphical user interface API powered natively by Java Swing and AWT on Linux 64-bit. Every widget handle returned is also a full Java object handle, allowing
-
-##### `procedure init_gui()`
-Initializes the GUI subsystem, applying the native Linux Look and Feel (GTK/System).
-
-```euphoria
-include std/gui.e as gui
-gui:init_gui()
-```
-
-##### `procedure set_theme(sequence theme_name)`
-Sets the UI theme / Look and Feel. Supported values for theme_name: # "gtk"           : Native Linux GTK+ Look and Feel # "flatlaf"       : Modern FlatLaf Light # "flatlaf-light" : Modern FlatLaf Light # "flatlaf-dark"  : Modern FlatLaf Dark # "nimbus"        : Modern Nimbus # "system"        : Host System Look and Feel
-
-```euphoria
-include std/gui.e as gui
-gui:set_theme("Euphorix")
-```
-
-##### `function window(sequence title = "Euphoria", integer width = 600, integer height = 400, integer on_close = CLOSE_ON_EXIT)`
-Creates a top-level application window (JFrame). **Rückgabe:** Window handle (atom).
-
-```euphoria
-include std/gui.e as gui
-object res = gui:window("Euphoria", 600)
-```
-
-##### `procedure show(atom widget)`
-Shows a window or component on screen.
-
-```euphoria
-include std/gui.e as gui
-gui:show(handle)
-```
-
-##### `procedure hide(atom widget)`
-Hides a window or component.
-
-```euphoria
-include std/gui.e as gui
-gui:hide(handle)
-```
-
-##### `procedure close_window(atom widget)`
-Destroys and disposes a window and releases its graphics resources.
-
-```euphoria
-include std/gui.e as gui
-gui:close_window(handle)
-```
-
-##### `procedure pack(atom win)`
-Resizes window to fit the preferred size and layout of its subcomponents.
-
-```euphoria
-include std/gui.e as gui
-gui:pack(handle)
-```
-
-##### `function button(sequence text, integer on_click_rid = -1)`
-Creates a button widget. **Rückgabe:** Button handle (atom).
-
-```euphoria
-include std/gui.e as gui
-object res = gui:button("Euphorix")
-```
-
-##### `procedure on_click(atom widget, integer on_click_rid)`
-Attaches an on-click action listener to a button or interactive component.
-
-```euphoria
-include std/gui.e as gui
-gui:on_click(handle, routine_id("mein_handler"))
-```
-
-##### `function text_label(sequence text = "", integer align = ALIGN_LEFT)`
-Creates a text label widget.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:text_label("", 1)
-```
-
-##### `function create_label(sequence text = "", integer align = ALIGN_LEFT)`
-Öffentliche Funktion `create_label` aus `std/gui.e`.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:create_label("", 1)
-```
-
-##### `function text_field(sequence initial_text = "", integer columns = 20)`
-Creates a single-line text input field.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:text_field("", 20)
-```
-
-##### `function text_area(sequence initial_text = "", integer rows = 10, integer cols = 30)`
-Creates a multi-line text area.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:text_area("", 10)
-```
-
-##### `function scroll_pane(atom view_widget)`
-Wraps a component in a scroll pane with horizontal and vertical scrollbars.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:scroll_pane(handle)
-```
-
-##### `function check_box(sequence text, integer checked = 0, integer on_change_rid = -1)`
-Creates a checkbox.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:check_box("Euphorix")
-```
-
-##### `function radio_button(sequence text, integer selected = 0)`
-Creates a radio button.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:radio_button("Euphorix")
-```
-
-##### `function combo_box(sequence items = {})`
-Creates a dropdown selection combo box.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:combo_box({})
-```
-
-##### `function panel(integer layout_type = FLOW_LAYOUT, integer rows = 0, integer cols = 0, integer hgap = 0, integer vgap = 0)`
-Creates an empty panel container.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:panel(1, 0)
-```
-
-##### `function progress_bar(integer min_val = 0, integer max_val = 100)`
-Creates a progress bar.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:progress_bar(0, 100)
-```
-
-##### `function slider(integer min_val = 0, integer max_val = 100, integer init_val = 50)`
-Creates a slider.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:slider(0, 100)
-```
-
-##### `procedure add(atom container, atom child, object constraint = 0)`
-Adds a child component into a container (window, panel).
-
-```euphoria
-include std/gui.e as gui
-gui:add(10.5, 10.5)
-```
-
-##### `procedure set_layout(atom container, integer layout_type, integer rows = 0, integer cols = 0, integer hgap = 0, integer vgap = 0)`
-Sets the layout manager of a container.
-
-```euphoria
-include std/gui.e as gui
-gui:set_layout(10.5, 1)
-```
-
-##### `procedure set_text(atom widget, sequence text)`
-Sets the text of a widget (label, button, text field, text area).
-
-```euphoria
-include std/gui.e as gui
-gui:set_text(handle, "Euphorix")
-```
-
-##### `function get_text(atom widget)`
-Returns the text of a widget.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:get_text(handle)
-```
-
-##### `procedure set_value(atom widget, integer val)`
-Sets the integer value of a widget (slider, progress bar).
-
-```euphoria
-include std/gui.e as gui
-gui:set_value(handle, 10)
-```
-
-##### `function get_value(atom widget)`
-Returns the integer value of a widget (slider, progress bar).
-
-```euphoria
-include std/gui.e as gui
-object res = gui:get_value(handle)
-```
-
-##### `procedure set_padding(atom widget, integer top, integer left, integer bottom, integer right)`
-Sets an empty border (padding) on a widget in pixels.
-
-```euphoria
-include std/gui.e as gui
-gui:set_padding(handle, 1, 1, 1, 1)
-```
-
-##### `procedure set_font(atom widget, sequence name = "Ubuntu", integer size = 13, integer is_bold = 0)`
-Sets the font of a widget.
-
-```euphoria
-include std/gui.e as gui
-gui:set_font(handle)
-```
-
-##### `procedure set_enabled(atom widget, integer enabled)`
-Enables or disables a component.
-
-```euphoria
-include std/gui.e as gui
-gui:set_enabled(handle, 1)
-```
-
-##### `function is_selected(atom widget)`
-Returns whether a checkbox or radio button is selected.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:is_selected(handle)
-```
-
-##### `procedure set_selected(atom widget, integer sel)`
-Selects or deselects a checkbox or radio button.
-
-```euphoria
-include std/gui.e as gui
-gui:set_selected(handle, 1)
-```
-
-##### `procedure msgbox(sequence title, sequence message, integer msg_type = MSG_INFO)`
-Displays a modal informational/error message dialog.
-
-```euphoria
-include std/gui.e as gui
-gui:msgbox("Euphorix Demo", "Euphorix")
-```
-
-##### `function input_box(sequence title, sequence message)`
-Displays a modal text input dialog and returns the entered string (or "" on cancel).
-
-```euphoria
-include std/gui.e as gui
-object res = gui:input_box("Euphorix Demo", "Euphorix")
-```
-
-##### `function confirm_box(sequence title, sequence message)`
-Displays a modal YES/NO confirmation dialog. Returns 1 for YES, 0 for NO/Cancel.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:confirm_box("Euphorix Demo", "Euphorix")
-```
-
-##### `function file_dialog(sequence title = "Datei auswählen", integer is_save = 0, sequence cur_dir = "")`
-Displays a native file selection dialog. **Rückgabe:** Absolute file path string, or "" if cancelled.
-
-```euphoria
-include std/gui.e as gui
-object res = gui:file_dialog("Datei auswählen", 0)
-```
-
-##### `procedure wait_window(atom win)`
-Blocks execution until the specified window is closed.
-
-```euphoria
-include std/gui.e as gui
-gui:wait_window(handle)
-```
-
 ### 2.2 Künstliche Intelligenz: MCP, RAG & LLM
 
 #### `std/mcp.e`
@@ -3720,7 +3508,7 @@ object res = sqlite:rollback(handle)
 
 #### `std/pgsql.e`
 
-**PostgreSQL Client Engine (std/pgsql.e)** · Namespace: `pgsql` · **Routinen:** 19 · Quelle: [std/pgsql.e](eu_include/std/pgsql.e)
+**PostgreSQL Client Engine (std/pgsql.e)** · Namespace: `pgsql` · **Routinen:** 23 · Quelle: [std/pgsql.e](eu_include/std/pgsql.e)
 
 Powered by the Java PostgreSQL engine & JDBC driver, providing a uniform API with `std/sqlite.e`: Supports both PostgreSQL `$1, $2` and SQLite-style `?` placeholders in `params`.
 
@@ -3876,315 +3664,99 @@ include std/pgsql.e as pgsql
 object res = pgsql:rollback(handle)
 ```
 
-#### `std/eds.e`
-
-**Euphoria Database (EDS)** · Namespace: `eds` · **Routinen:** 30 · Quelle: [std/eds.e](eu_include/std/eds.e)
-
-##### `function db_get_errors(integer clearing = 1)`
-Fetches the most recent set of errors recorded by the library. **Rückgabe:** A **sequence**, each element is a set of four fields. # Error Code. # Error Text. # Name of library routine that recorded the error. # Parameters passed to that routine.
+##### `function pool_open(sequence conn_str, integer max_size = 10)`
+Erzeugt einen PostgreSQL Connection-Pool für `conn_str` mit maximal `max_size` Verbindungen.
 
 ```euphoria
-include std/eds.e as eds
-db_replace_data(recno, new_data)
-errs = db_get_errors()
-if length(errs) != 0 then
-    display_errors(errs)
-    abort(1)
-end if
+include std/pgsql.e as pgsql
+object res = pgsql:pool_open("Euphorix")
 ```
 
-##### `procedure db_dump(object file_id, integer low_level_too = 0)`
-Prints the current database in readable form to file `fn`.
+##### `function pool_acquire(integer pool_id, integer timeout_ms = 5000)`
+Entnimmt eine geprüfte Verbindung aus dem Pool (oder öffnet eine neue bis `max_size`).
 
 ```euphoria
-include std/eds.e as eds
-if db_open("mydata", DB_LOCK_SHARED) != DB_OK then
-    puts(2, "Couldn't open the database!\n")
-    abort(1)
-end if
-fn = open("db.txt", "w")
-db_dump(fn) -- Simple output
-db_dump("lowlvl_db.txt", 1) -- Full low-level dump created.
+include std/pgsql.e as pgsql
+object res = pgsql:pool_acquire(handle)
 ```
 
-##### `procedure check_free_list()`
-Detects corruption of the free list in a Euphoria database.
+##### `function pool_release(integer pool_id, integer db_id)`
+Gibt eine Verbindung nach Gebrauch sauber an den Pool zurück.
 
 ```euphoria
-include std/eds.e as eds
-eds:check_free_list()
+include std/pgsql.e as pgsql
+object res = pgsql:pool_release(handle, handle)
 ```
 
-##### `function db_connect(sequence dbalias, sequence path="", sequence dboptions = {})`
-Defines a symbolic name for a database and its default attributes. **Rückgabe:** An **integer**, status code, either `DB_OK` if creation successful or anything else on an error.
+##### `function pool_close(integer pool_id)`
+Schließt den Pool und alle darin geparkten Verbindungen.
 
 ```euphoria
-include std/eds.e as eds
-db_connect("myDB", "/usr/data/myapp/customer.edb", {{LOCK_METHOD,DB_LOCK_NO},
-                                                            {INIT_TABLES,1}})
-db_open("myDB")
+include std/pgsql.e as pgsql
+object res = pgsql:pool_close(handle)
 ```
 
-##### `function db_create(sequence path, integer lock_method = DB_LOCK_NO, integer init_tables = DEF_INIT_TABLES, integer init_free = DEF_INIT_FREE)`
-Creates a new database given a file path and a lock method. **Rückgabe:** An **integer**, status code, either `DB_OK` if creation successful or anything else on an error.
+#### `std/migrate.e`
+
+**Datenbank-Schema-Migrationen für SQLite & PostgreSQL (std/migrate.e)** · Namespace: `migrate` · **Routinen:** 6 · Quelle: [std/migrate.e](eu_include/std/migrate.e)
+
+Versionierte, wiederholbare Schema-Updates aus einem Verzeichnis (`001_init.sql`, `002_add_index.sql`, ...) oder einer In-Memory-Liste: Protokolliert angewendete Versionen inkl. Prüfsumme in `_schema_migrations`
+
+##### `function get_last_error()`
+Öffentliche Funktion `get_last_error` aus `std/migrate.e`.
 
 ```euphoria
-include std/eds.e as eds
-if db_create("mydata", DB_LOCK_NO) != DB_OK then
-    puts(2, "Couldn't create the database!\n")
-    abort(1)
-end if
+include std/migrate.e as migrate
+object res = migrate:get_last_error()
 ```
 
-##### `function db_open(sequence path, integer lock_method = DB_LOCK_NO)`
-Opens an existing Euphoria database. **Rückgabe:** An **integer**, status code, either `DB_OK` if creation successful or anything else on an error. The return codes are~:
+##### `function ensure_table(sequence db_type, integer conn)`
+Legt die interne Tracking-Tabelle `_schema_migrations` an, falls noch nicht vorhanden.
 
 ```euphoria
-include std/eds.e as eds
-public constant
-    DB_OK = 0          -- success
-    DB_OPEN_FAIL = -1  -- could not open the file
-    DB_LOCK_FAIL = -3  -- could not lock the file in the
-                       -- manner requested
+include std/migrate.e as migrate
+object res = migrate:ensure_table("elem_1", handle)
 ```
 
-##### `function db_select(sequence path, integer lock_method = -1)`
-Chooses a new, already open, database to be the current database. **Rückgabe:** An **integer**, `DB_OK` on success or an error code.
+##### `function status(sequence db_type, integer conn)`
+Gibt die Liste aller bereits angewendeten Migrationen als `{{version, name, checksum, applied_at}, ...}` zurück.
 
 ```euphoria
-include std/eds.e as eds
-if db_select("employees") != DB_OK then
-    puts(2, "Could not select employees database\n")
-end if
+include std/migrate.e as migrate
+object res = migrate:status("elem_1", handle)
 ```
 
-##### `procedure db_close()`
-Unlocks and closes the current database.
+##### `function apply_list(sequence db_type, integer conn, sequence migrations)`
+Wendet eine Liste von Migrationen `{{version, name, sql}, ...}` in Reihenfolge an. **Rückgabe:** `{ok (1|0), applied_count, error_message}`.
 
 ```euphoria
-include std/eds.e as eds
-eds:db_close()
+include std/migrate.e as migrate
+object res = migrate:apply_list("elem_1", handle, "")
 ```
 
-##### `function db_select_table(sequence name)`
-**Rückgabe:** An **integer**, either `DB_OK` on success or `DB_OPEN_FAIL` otherwise.
+##### `function up(sequence db_type, integer conn, sequence migrations_dir)`
+Wendet alle ausstehenden `.sql`-Migrationen aus `migrations_dir` in alphabetischer Reihenfolge an. Dateinamenskonvention: `001_initial.sql`, `002_add_orders.sql`, ... **Rückgabe:** `{ok (1|0), applied_count, error_message}`.
 
 ```euphoria
-include std/eds.e as eds
-if db_select_table("salary") != DB_OK then
-    puts(2, "Couldn't find salary table!\n")
-    abort(1)
-end if
+include std/sqlite.e as db
+include std/migrate.e as mig
+integer conn = db:open("app.db")
+sequence res = mig:up("sqlite", conn, "migrations")
 ```
 
-##### `function db_current_table()`
-Gets the name of currently selected table. **Rückgabe:** A **sequence**, the name of the current table. An empty string means that no table is currently selected.
+##### `function pending(sequence db_type, integer conn, sequence migrations_dir)`
+Gibt die Liste der noch ausstehenden Migrationen `{ {version, name}, ... }` aus `migrations_dir` zurück.
 
 ```euphoria
-include std/eds.e as eds
-s = db_current_table()
-```
-
-##### `function db_create_table(sequence name, integer init_records = DEF_INIT_RECORDS)`
-Creates a new table within the current database. **Rückgabe:** An **integer**, either `DB_OK` on success or `DB_EXISTS_ALREADY` on failure.
-
-```euphoria
-include std/eds.e as eds
-if db_create_table("my_new_table") != DB_OK then
-    puts(2, "Could not create my_new_table!\n")
-end if
-```
-
-##### `procedure db_delete_table(sequence name)`
-Deletes a table in the current database.
-
-```euphoria
-include std/eds.e as eds
-eds:db_delete_table("Euphorix")
-```
-
-##### `procedure db_clear_table(sequence name, integer init_records = DEF_INIT_RECORDS)`
-Clears a table of all its records, in the current database.
-
-```euphoria
-include std/eds.e as eds
-eds:db_clear_table("Euphorix")
-```
-
-##### `procedure db_rename_table(sequence name, sequence new_name)`
-Renames a table in the current database.
-
-```euphoria
-include std/eds.e as eds
-eds:db_rename_table("Euphorix", "Euphorix")
-```
-
-##### `function db_table_list()`
-Lists all tables in the current database. **Rückgabe:** A **sequence**, of all the table names in the current database. Each element of this sequence is a sequence, the name of a table.
-
-```euphoria
-include std/eds.e as eds
-sequence names = db_table_list()
-for i = 1 to length(names) do
-    puts(1, names[i] & '\n')
-end for
-```
-
-##### `function db_find_key(object key, object table_name=current_table_name)`
-Finds the record in the current table with supplied key. **Rückgabe:** An **integer**, either greater or less than zero: * If above zero, the record identified by `key` was found on the current table, and the returned integer is its record number. * If less than zero, the record was not found. The returned integer is the opposite of what the record number would have been, had the record been found. * If equal to zero, an error occured.
-
-```euphoria
-include std/eds.e as eds
-rec_num = db_find_key("Millennium")
-if rec_num > 0 then
-    ? db_record_key(rec_num)
-    ? db_record_data(rec_num)
-else
-    puts(2, "Not found, but if you insert it,\n")
-
-    printf(2, "it will be #%d\n", -rec_num)
-end if
-```
-
-##### `function db_insert(object key, object data, object table_name=current_table_name)`
-Inserts a new record into the current table. **Rückgabe:** An **integer**, either `DB_OK` on success or an error code on failure.
-
-```euphoria
-include std/eds.e as eds
-if db_insert("Smith", {"Peter", 100, 34.5}) != DB_OK then
-    puts(2, "insert failed!\n")
-end if
-```
-
-##### `procedure db_delete_record(integer key_location, object table_name=current_table_name)`
-Deletes record number `key_location` from the current table.
-
-```euphoria
-include std/eds.e as eds
-db_delete_record(55)
-```
-
-##### `procedure db_replace_data(integer key_location, object data, object table_name=current_table_name)`
-Replaces, the current table, the data portion of a record  with new data.
-
-```euphoria
-include std/eds.e as eds
-db_replace_data(67, {"Peter", 150, 34.5})
-```
-
-##### `function db_table_size(object table_name=current_table_name)`
-Gets the size (number of records) of the default table.
-
-```euphoria
-include std/eds.e as eds
--- look at all records in the current table
-for i = 1 to db_table_size() do
-    if db_record_key(i) = 0 then
-    	puts(1, "0 key found\n")
-    	exit
-    end if
-end for
-```
-
-##### `function db_record_data(integer key_location, object table_name=current_table_name)`
-Returns the data in a record queried by position. **Rückgabe:** An **object**, the data portion of requested record. Note: This function calls `fatal` and returns a value of `-1` if an error prevented the correct data being returned.
-
-```euphoria
-include std/eds.e as eds
-puts(1, "The 6th record has data value: ")
-? db_record_data(6)
-```
-
-##### `function db_fetch_record(object key, object table_name=current_table_name)`
-Returns the data for the record with supplied key. **Rückgabe:** An **integer**, * If less than zero, the record was not found. The returned integer is the opposite of what the record number would have been, had the record been found. * If equal to zero, an error occured. A sequence, the data for the record.
-
-```euphoria
-include std/eds.e as eds
-printf(1, "The record['%s'] has data value:\n", {"foo"})
-? db_fetch_record("foo")
-```
-
-##### `function db_record_key(integer key_location, object table_name=current_table_name)`
-Returns the key of a record given an index.
-
-```euphoria
-include std/eds.e as eds
-puts(1, "The 6th record has key value: ")
-? db_record_key(6)
-```
-
-##### `function db_compress()`
-Compresses the current database. **Rückgabe:** An **integer**, either DB_OK on success or an error code on failure.
-
-```euphoria
-include std/eds.e as eds
-if db_compress() != DB_OK then
-    puts(2, "compress failed!\n")
-end if
-```
-
-##### `function db_current()`
-Gets name of currently selected database. **Rückgabe:** A **sequence**, the name of the current database. An empty string means that no database is currently selected.
-
-```euphoria
-include std/eds.e as eds
-s = db_current_database()
-```
-
-##### `procedure db_cache_clear()`
-Forces the database index cache to be cleared.
-
-```euphoria
-include std/eds.e as eds
-db_cache_clear() -- Clear the cache.
-```
-
-##### `function db_set_caching(atom new_setting)`
-Sets the key cache behavior. **Rückgabe:** An **integer**, the previous setting of the option.
-
-```euphoria
-include std/eds.e as eds
-x = db_set_caching(0) -- Turn off key caching.
-```
-
-##### `procedure db_replace_recid(integer recid, object data)`
-Replaces, in the current database, the data portion of a record with new data.
-
-```euphoria
-include std/eds.e as eds
-rid = db_get_recid("Peter")
-rec = db_record_recid(rid)
-rec[2][3] *= 1.10
-db_replace_recid(rid, rec[2])
-```
-
-##### `function db_record_recid(integer recid)`
-Returns the key and data in a record queried by `recid`. **Rückgabe:** An **sequence**, the first element is the key and the second element is the data portion of requested record.
-
-```euphoria
-include std/eds.e as eds
-rid = db_get_recid("SomeKey")
-? db_record_recid(rid)
-```
-
-##### `function db_get_recid(object key, object table_name=current_table_name)`
-Returns the unique record identifier (`recid`) value for the record. **Rückgabe:** An **atom**, either greater or equal to zero: * If above zero, it is a `recid`. * If less than zero, the record wasn't found. * If equal to zero, an error occured.
-
-```euphoria
-include std/eds.e as eds
-rec_num = db_get_recid("Millennium")
-if rec_num > 0 then
-    ? db_record_recid(rec_num) -- fetch key and data.
-else
-    puts(2, "Not found\n")
-end if
+include std/migrate.e as migrate
+object res = migrate:pending("elem_1", handle, "beispiel.txt")
 ```
 
 #### `std/jsondb.e`
 
-**Embedded JSON Document Database with Indexing & Schema Filtering (std/jsondb.e)** · Namespace: `jsondb` · **Routinen:** 19 · Quelle: [std/jsondb.e](eu_include/std/jsondb.e)
+**Embedded JSON Document Database with SQLite Backend, Indexing & Schema Filtering (std/jsondb.e)** · Namespace: `jsondb` · **Routinen:** 22 · Quelle: [std/jsondb.e](eu_include/std/jsondb.e)
 
-Provides a high-performance, embedded JSON document store built directly on top of the Euphoria Database System (std/eds.e), JSON parser (std/json.e), and JSON-Schema Draft 2020-12 validator (std/json_schema.e).
+Provides a high-performance, ACID-compliant, thread-safe embedded JSON document store built on top of SQLite 3 (`std/sqlite.e` with WAL mode and native `json_extract()` B-Tree expression indexes), JSON parser (`std/json.e`), and JSON-Schema Draft 2020-12…
 
 ##### `function is_db(object o)`
 Öffentliche Funktion `is_db` aus `std/jsondb.e`.
@@ -4195,17 +3767,18 @@ object res = jsondb:is_db(wert)
 ```
 
 ##### `function create_db(sequence filepath)`
-Create a new JSON database file. Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
+Create a new SQLite-backed JSON database file (or `":memory:"`). Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
 
 ```euphoria
 include std/jsondb.e as jdb
-object db = jdb:create_db("app.jdb")
+sequence r = jdb:create_db("app.jdb")
+sequence db = r[2]
 jdb:create_collection(db, "kunden")
 jdb:close_db(db)
 ```
 
 ##### `function open_db(sequence filepath)`
-Open an existing JSON database file. Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
+Open an existing SQLite-backed JSON database file. Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
 
 ```euphoria
 include std/jsondb.e as jsondb
@@ -4226,6 +3799,30 @@ Close a specific JSON database by handle, or close the currently active database
 ```euphoria
 include std/jsondb.e as jsondb
 jsondb:close_db(handle)
+```
+
+##### `function begin(object db = {})`
+Transaction helpers for multi-document ACID operations.
+
+```euphoria
+include std/jsondb.e as jsondb
+object res = jsondb:begin(handle)
+```
+
+##### `function commit(object db = {})`
+Öffentliche Funktion `commit` aus `std/jsondb.e`.
+
+```euphoria
+include std/jsondb.e as jsondb
+object res = jsondb:commit(handle)
+```
+
+##### `function rollback(object db = {})`
+Öffentliche Funktion `rollback` aus `std/jsondb.e`.
+
+```euphoria
+include std/jsondb.e as jsondb
+object res = jsondb:rollback(handle)
 ```
 
 ##### `function create_collection(object db_or_col, object col_or_schema = {}, object schema_or_str = {})`
@@ -4253,7 +3850,7 @@ object res = jsondb:list_collections(handle)
 ```
 
 ##### `function create_index(object db_or_col, sequence col_or_field, sequence field_path = "")`
-Create a secondary index on a field path (e.g. `"email"`, `"adresse.stadt"`, `"status"`). Automatically backfills the index with all existing documents in the collection.
+Create a secondary B-Tree index on a JSON dot-path (e.g. `"email"`, `"adresse.stadt"`, `"status"`). SQLite automatically indexes existing documents and keeps the index transactionally consistent.
 
 ```euphoria
 include std/jsondb.e as jsondb
@@ -4269,7 +3866,7 @@ object res = jsondb:list_indexes("kunden")
 ```
 
 ##### `function insert(object db_or_col, object col_or_doc, object doc_or_id = {}, object custom_id = {})`
-Insert a new JSON document into a collection. Validates against the collection schema if defined and updates all secondary indexes. Supports both: `insert(db, "kunden", doc, custom_id)` `insert("kunden", doc, custom_id)` Returns `{1, doc_id}` on success, or `{0, error_message}` on failure.
+Insert a new JSON document into a collection. Validates against the collection schema if defined; SQLite maintains all secondary indexes atomically. Supports both: `insert(db, "kunden", doc, custom_id)` `insert("kunden", doc, custom_id)` Returns `{1, doc_id}` on success, or `{0, error_message}` on failure.
 
 ```euphoria
 include std/jsondb.e as jsondb
@@ -4285,7 +3882,7 @@ object res = jsondb:get("kunden", "kunden")
 ```
 
 ##### `function delete(object db_or_col, object col_or_id, object doc_id = {})`
-Delete a document by its ID and clean up all secondary indexes.
+Delete a document by its ID (SQLite cleans up all secondary indexes atomically).
 
 ```euphoria
 include std/jsondb.e as jsondb
@@ -4293,7 +3890,7 @@ object res = jsondb:delete("kunden", "kunden")
 ```
 
 ##### `function update(object db_or_col, object col_or_id, object id_or_doc = {}, object new_doc = {})`
-Update an existing document by ID.
+Atomically update an existing document by ID. Validates the new document against the collection schema BEFORE updating, guaranteeing the existing document is never lost on validation failure.
 
 ```euphoria
 include std/jsondb.e as jsondb
@@ -4317,21 +3914,21 @@ object res = jsondb:find_all("kunden")
 ```
 
 ##### `function find_by(object db_or_col, object col_or_field, object field_or_val = {}, object search_val = {})`
-Find documents by exact match on a field path. Uses the secondary index for instant O(log N) binary search if an index exists. Otherwise performs a full collection scan.
+Find documents by exact match on a JSON dot-path. Automatically uses the SQLite B-Tree expression index for O(log N) lookup if created.
 
 ```euphoria
 include std/jsondb.e as jdb
-object db = jdb:open_db("app.jdb")
-sequence treffer = jdb:find_by(db, "kunden", "stadt", "Hamburg")
+sequence r = jdb:open_db("app.jdb")
+sequence treffer = jdb:find_by(r[2], "kunden", "stadt", "Hamburg")
 ```
 
 ##### `function find_range(object db_or_col, object col_or_field, object field_or_min = {}, object min_or_max = {}, atom max_val = 0)`
-Find documents within a numeric range on an indexed field: `min_val <= field_value <= max_val`.
+Find documents within a numeric range on a field path: `min_val <= field_value <= max_val`. Automatically uses the SQLite B-Tree expression index if created.
 
 ```euphoria
 include std/jsondb.e as jdb
-object db = jdb:open_db("app.jdb")
-sequence top = jdb:find_range(db, "kunden", "umsatz", 10000, 50000)
+sequence r = jdb:open_db("app.jdb")
+sequence top = jdb:find_range(r[2], "kunden", "umsatz", 10000, 50000)
 ```
 
 ##### `function find_by_schema(object db_or_col, object col_or_schema, object schema_or_str = {})`
@@ -4896,7 +4493,7 @@ end if
 
 **Base 64 Encoding and Decoding** · Namespace: `base64` · **Routinen:** 2 · Quelle: [std/base64.e](eu_include/std/base64.e)
 
-Base64 is used to encode binary data into an ASCII string; this allows binary data to be transmitted using media designed to transmit text data only. See `en.wikipedia.org/wiki/Base64` and the RFC 2045 standard for more
+Base64 is used to encode binary data into an ASCII string; this allows binary data to be transmitted using media designed to transmit text data only. In Euphorix, encoding and decoding are natively accelerated via the Java VM
 
 ##### `function encode(sequence in, integer wrap_column = 0)`
 ** === Routines encodes to base64. **Rückgabe:** A **sequence**, a base64 encoded sequence representing `in`.
@@ -4915,7 +4512,7 @@ include std/base64.e as base64
 object res = base64:decode({1, 2, 3})
 ```
 
-### 2.5 Web, Netzwerk, Sicherheit & Realtime
+### 2.5 Web, Netzwerk, Mail, Sicherheit & Realtime
 
 #### `std/http.e`
 
@@ -5081,6 +4678,37 @@ Close an HTTP/HTTPS server socket and free its TLS context (if any). If `bg_pid 
 ```euphoria
 include std/http.e as http
 object res = http:server_close(handle)
+```
+
+#### `std/mail.e`
+
+**E-Mail / SMTP Client mit STARTTLS, SMTPS & Anhängen (std/mail.e)** · Namespace: `mail` · **Routinen:** 3 · Quelle: [std/mail.e](eu_include/std/mail.e)
+
+Reiner JDK-25-SMTP-Client ohne externe Abhängigkeiten: Unterstützt Plain SMTP, STARTTLS (Port 587) und implizites TLS/SMTPS (Port 465) AUTH PLAIN & AUTH LOGIN
+
+##### `function config(sequence host, integer port = 587, sequence user = "", sequence pass = "", sequence tls_mode = "starttls", sequence default_from = "", integer timeout_ms = 15000)`
+Erstellt eine SMTP-Konfiguration. `tls_mode`: `"starttls"` (Standard, Port 587), `"ssl"` / `"smtps"` (Port 465) oder `"none"` (lokaler Relay).
+
+```euphoria
+include std/mail.e as mail
+object res = mail:config("127.0.0.1")
+```
+
+##### `function send(sequence cfg, sequence to_addrs, sequence subject, sequence text_body, sequence opts = {})`
+Sendet eine E-Mail über den konfigurierten SMTP-Server. * `to_addrs`: einzelner String (`"kunde@example.de"`) oder Liste von Empfängern. * `opts`: optionale Key-Value-Liste `{{"from", ...}, {"html", ...}, {"cc", ...}, {"bcc", ...}, {"reply_to", ...}, {"attachments", {"bericht.pdf"}}}`. **Rückgabe:** `{ok (1|0), message}`
+
+```euphoria
+include std/mail.e as mail
+sequence cfg = mail:config("smtp.example.de", 587, "info@example.de", "geheim", "starttls")
+sequence res = mail:send(cfg, "kunde@example.de", "Ihre Rechnung", "Anbei PDF.", {{"attachments", {"rechnung.pdf"}}})
+```
+
+##### `function send_html(sequence cfg, sequence to_addrs, sequence subject, sequence html_body, sequence text_fallback = "", sequence attachments = {}, sequence from_addr = "")`
+Kurzform für HTML-E-Mails (optional mit Plaintext-Fallback und Anhängen).
+
+```euphoria
+include std/mail.e as mail
+object res = mail:send_html("", "", "", "<h1>Euphorix</h1>")
 ```
 
 #### `std/socket.e`
@@ -6261,7 +5889,7 @@ s = minsize({4,3,6,2,7,1,2},  5, -1) --> {4,3,6,2,7,1,2}
 
 **Map (Hash Table)** · Namespace: `map` · **Routinen:** 26 · Quelle: [std/map.e](eu_include/std/map.e)
 
-A **map** is a special array, often called an associative array or dictionary; in a map the data **values** (any Euphoria object) are indexed by **keys** (also any Euphoria object). When programming think in terms of *key:value* pairs.
+A **map** is a special array, often called an associative array or dictionary; in a map the data **values** (any Euphoria object) are indexed by **keys** (also any Euphoria object). In Euphorix, maps are backed directly by the native Java VM…
 
 ##### `function calc_hash(object key_p, integer max_hash_p)`
 Calculates a Hashing value from the supplied data. **Rückgabe:** An **integer**, the value of which depends only on the supplied data.
@@ -6274,7 +5902,7 @@ integer h1
 ```
 
 ##### `function threshold(integer new_value_p = 0)`
-Deprecated. **Rückgabe:** Zero..
+Deprecated. **Rückgabe:** Zero.
 
 ```euphoria
 include std/map.e as map
@@ -6282,7 +5910,7 @@ object res = map:threshold(0)
 ```
 
 ##### `function type_of(map the_map_p)`
-Deprecated **Rückgabe:** Zero.
+Deprecated. **Rückgabe:** Zero.
 
 ```euphoria
 include std/map.e as map
@@ -6290,7 +5918,7 @@ object res = map:type_of({})
 ```
 
 ##### `procedure rehash(map the_map_p, integer requested_size_p = 0)`
-Changes the width (that is the number of buckets) of a map.
+Changes the capacity of a map.
 
 ```euphoria
 include std/map.e as map
@@ -6303,17 +5931,16 @@ Creates a new map data structure. **Rückgabe:** An empty **map**.
 ```euphoria
 include std/map.e as map
 map m = new()  -- m is now an empty map
-  x = new()    -- the resources for the map previously stored in x are released automatically
-  delete( m )  -- the resources for the map are released
+  delete( m )    -- the resources for the map are released
 ```
 
 ##### `function new_extra(object the_map_p, integer initial_size_p = 8)`
-Returns either the supplied map or a new map. **Rückgabe:** A **map**, If `m` is an existing map then it is returned otherwise this returns a new empty **map**.
+Returns either the supplied map or a new map. **Rückgabe:** A **map**, If `the_map_p` is an existing map then it is returned otherwise this returns a new empty **map**.
 
 ```euphoria
 include std/map.e as map
 map m = new_extra( foo() ) -- If foo() returns a map it is used, otherwise
-                             --  a new map is created.
+                             -- a new map is created.
 ```
 
 ##### `function compare(map map_1_p, map map_2_p, integer scope_p = 'd')`
@@ -6340,7 +5967,7 @@ map the_map_p
 ```
 
 ##### `function get(map the_map_p, object key, object default = 0)`
-Retrieves the value associated to a key in a map. **Rückgabe:** An **object**, the value that corresponds to `the_key_p` in `the_map_p`. If `the_key_p` is not in `the_map_p`, `default_value_p` is returned instead.
+Retrieves the value associated to a key in a map. **Rückgabe:** An **object**, the value that corresponds to `key` in `the_map_p`. If `key` is not in `the_map_p`, `default` is returned instead.
 
 ```euphoria
 include std/map.e as map
@@ -6381,7 +6008,7 @@ map ages
 ```
 
 ##### `procedure nested_put(map the_map_p, sequence the_keys_p, object the_value_p, integer operation_p = PUT, object deprecated_trigger_p = 0)`
-Adds or updates an entry on a map.
+Adds or updates an entry on a nested map.
 
 ```euphoria
 include std/map.e as map
@@ -6414,8 +6041,6 @@ map the_map_p
   the_map_p = new()
   put(the_map_p, "Amy", 66.9)
   put(the_map_p, "Betty", 67.8)
-  put(the_map_p, "Claire", 64.1)
-  ...
   clear(the_map_p)
   -- the_map_p is now an empty map again
 ```
@@ -6425,14 +6050,14 @@ Returns the number of entries in a map. **Rückgabe:** An **integer**, the numbe
 
 ```euphoria
 include std/map.e as map
-map the_map_p
+map the_map_p = new()
   put(the_map_p, 1, "a")
   put(the_map_p, 2, "b")
   ? size(the_map_p) -- outputs 2
 ```
 
 ##### `function statistics(map the_map_p)`
-Retrieves characteristics of a map. **Rückgabe:** A  **sequence**, of 7 integers: * `NUM_ENTRIES` -- number of entries * `NUM_IN_USE` -- number of buckets in use * `NUM_BUCKETS` -- number of buckets * `LARGEST_BUCKET` -- size of largest bucket * `SMALLEST_BUCKET` -- size of smallest bucket * `AVERAGE_BUCKET` -- average size for a bucket * `STDEV_BUCKET` -- standard deviation for the bucket length series
+Retrieves characteristics of a map. **Rückgabe:** A **sequence**, of 7 integers: * `NUM_ENTRIES` -- bucket table capacity * `NUM_IN_USE` -- number of entries in use * `NUM_BUCKETS` -- number of occupied buckets * `LARGEST_BUCKET` -- size of largest bucket * `SMALLEST_BUCKET` -- size of smallest bucket * `AVERAGE_BUCKET` -- average size for a bucket * `STDEV_BUCKET` -- standard deviation for the bucket length series
 
 ```euphoria
 include std/map.e as map
@@ -6445,55 +6070,35 @@ Returns all keys in a map. **Rückgabe:** A **sequence** made of all the keys in
 
 ```euphoria
 include std/map.e as map
-map the_map_p
-  the_map_p = new()
+map the_map_p = new()
   put(the_map_p, 10, "ten")
   put(the_map_p, 20, "twenty")
   put(the_map_p, 30, "thirty")
   put(the_map_p, 40, "forty")
 
-  sequence keys
-  keys = keys(the_map_p) -- keys might be {20,40,10,30} or some other order
-  keys = keys(the_map_p, 1) -- keys will be {10,20,30,40}
+  sequence k = keys(the_map_p, 1) -- {10,20,30,40}
 ```
 
-##### `function values(map the_map, object keys=0, object default_values=0)`
+##### `function values(map the_map, object keys = 0, object default_values = 0)`
 Returns values, without their keys, from a map. **Rückgabe:** A **sequence**, of all values stored in `the_map`.
 
 ```euphoria
 include std/map.e as map
-map the_map_p
-  the_map_p = new()
+map the_map_p = new()
   put(the_map_p, 10, "ten")
   put(the_map_p, 20, "twenty")
-  put(the_map_p, 30, "thirty")
-  put(the_map_p, 40, "forty")
-
-  sequence values
-  values = values(the_map_p)
-  -- values might be {"twenty","forty","ten","thirty"}
-  -- or some other order
+  sequence v = values(the_map_p, { 10, 50 }, -1) -- { "ten", -1 }
 ```
 
 ##### `function pairs(map the_map, integer sorted_result = 0)`
-Returns all key:value pairs in a map. **Rückgabe:** A **sequence**, of all key:value pairs stored in `the_map_p`. Each pair is a sub-sequence in the form `{key, value}`
+Returns all key:value pairs in a map. **Rückgabe:** A **sequence**, of all key:value pairs stored in `the_map`. Each pair is a sub-sequence in the form `{key, value}`
 
 ```euphoria
 include std/map.e as map
-map the_map_p
-
-the_map_p = new()
+map the_map_p = new()
 put(the_map_p, 10, "ten")
 put(the_map_p, 20, "twenty")
-put(the_map_p, 30, "thirty")
-put(the_map_p, 40, "forty")
-
-sequence keyvals
-keyvals = pairs(the_map_p)
--- might be {{20,"twenty"},{40,"forty"},{10,"ten"},{30,"thirty"}}
-
-keyvals = pairs(the_map_p, 1)
--- will be {{10,"ten"},{20,"twenty"},{30,"thirty"},{40,"forty"}}
+sequence keyvals = pairs(the_map_p, 1) -- {{10,"ten"},{20,"twenty"}}
 ```
 
 ##### `procedure optimize(map the_map_p, integer deprecated_max_p = 0, atom deprecated_grow_p = 0)`
@@ -6505,63 +6110,27 @@ map:optimize({})
 ```
 
 ##### `function load_map(object input_file_name)`
-Loads a map from a file. **Rückgabe:** Either a **map**, with all the entries found in `file_name_p`, or **-1** if the file failed to open, or **-2** if the file is incorrectly formatted.
+Loads a map from a file. **Rückgabe:** Either a **map**, with all the entries found in `input_file_name`, or **-1** if the file failed to open, or **-2** if the file is incorrectly formatted.
 
 ```euphoria
-include std/error.e
-
-object loaded
-map AppOptions
-sequence SavedMap = "c:\\myapp\\options.txt"
-
-loaded = load_map(SavedMap)
-if equal(loaded, -1) then
-    crash("Map '%s' failed to open", SavedMap)
-end iF
-
--- By now we know that it was loaded and a new map created,
--- so we can assign it to a 'map' variable.
-AppOptions = loaded
-if get(AppOptions, "verbose", 1) = 3 then
-    ShowIntructions()
-end if
+include std/map.e as map
+object res = map:load_map("beispiel.txt")
 ```
 
 ##### `function save_map(map the_map_, object file_name_p, integer type_ = SM_TEXT)`
 Saves a map to a file. **Rückgabe:** An **integer**, the number of keys saved to the file, or -1 if the save failed.
 
 ```euphoria
-include std/error.e
-
-map AppOptions
-if save_map(AppOptions, "c:\myapp\options.txt") = -1
-    crash("Failed to save application options")
-end if
-
-if save_map(AppOptions, "c:\myapp\options.dat", SM_RAW) = -1
-    crash("Failed to save application options")
-end if
+include std/map.e as map
+object res = map:save_map({}, "beispiel.txt")
 ```
 
-##### `function copy(map source_map, object dest_map=0, integer put_operation = PUT)`
-Duplicates a map. **Rückgabe:** If `dest_map`  was not provided, an exact duplicate of `source_map` otherwise `dest_map`, which does not have to be empty, is returned with the new values copied from `source_map`, according to the `put_operation` value.
+##### `function copy(map source_map, object dest_map = 0, integer put_operation = PUT)`
+Duplicates a map. **Rückgabe:** If `dest_map` was not provided, an exact duplicate of `source_map` otherwise `dest_map`, which does not have to be empty, is returned with the new values copied from `source_map`, according to the `put_operation` value.
 
 ```euphoria
 include std/map.e as map
-map m1 = new()
-  put(m1, 1, "one")
-  put(m1, 2, "two")
-
-  map m2 = copy(m1)
-  printf(1, "%s, %s\n", { get(m2, 1), get(m2, 2) })
-  -- one, two
-
-  put(m1, 1, "one hundred")
-  printf(1, "%s, %s\n", { get(m1, 1), get(m1, 2) })
-  -- one hundred, two
-
-  printf(1, "%s, %s\n", { get(m2, 1), get(m2, 2) })
-  -- one, two
+object res = map:copy({})
 ```
 
 ##### `function new_from_kvpairs(sequence kv_pairs)`
@@ -6569,14 +6138,7 @@ Converts a set of key:value pairs to a map. **Rückgabe:** A **map**, containing
 
 ```euphoria
 include std/map.e as map
-map m1 = new_from_kvpairs( {
-    { "application", "Euphoria" },
-    { "version", "4.0" },
-    { "genre", "programming language" },
-    { "crc", 0x4F71AE10 }
-})
-
-v = map:get(m1, "application") --> "Euphoria"
+object res = map:new_from_kvpairs("")
 ```
 
 ##### `function new_from_string(sequence kv_string)`
@@ -6584,64 +6146,25 @@ Converts a set of key:value pairs contained in a string to a map. **Rückgabe:**
 
 ```euphoria
 include std/map.e as map
-map m1 = new_from_string( read_file("xyz.config", TEXT_MODE))
-
-printf(1, "%s\n", {map:get(m1, "application")}) --> "Euphoria"
-printf(1, "%s\n", {map:get(m1, "genre")})       --> "programming language"
-printf(1, "%s\n", {map:get(m1, "version")})     --> "4.0"
-printf(1, "%s\n", {map:get(m1, "crc")})         --> "4F71AE10"
+object res = map:new_from_string("Euphorix")
 ```
 
 ##### `function for_each(map source_map, integer user_rid, object user_data = 0, integer in_sorted_order = 0, integer signal_boundary = 0)`
 Calls a user-defined routine for each of the items in a map. **Rückgabe:** An integer: 0 means that all the items were processed, and anything else is whatever was returned by the user routine to abort the `for_each` process.
 
 ```euphoria
-include std/map.e
-include std/math.e
-include std/io.e
-
-function Process_A(object k, object v, object d, integer pc)
-    writefln("[] = []", {k, v})
-    return 0
-end function
-
-function Process_B(object k, object v, object d, integer pc)
-    if pc = 0 then
-      writefln("The map is empty")
-    else
-      integer c
-      c = abs(pc)
-      if c = 1 then
-          writefln("---[]---", {d}) -- Write the report title.
-      end if
-      writefln("[]: [:15] = []", {c, k, v})
-      if pc < 0 then
-          writefln(repeat('-', length(d) + 6), {}) -- Write the report end.
-      end if
-    end if
-    return 0
-end function
-
-map m1 = new()
-map:put(m1, "application", "Euphoria")
-map:put(m1, "version", "4.0")
-map:put(m1, "genre", "programming language")
-map:put(m1, "crc", "4F71AE10")
-
--- Unsorted
-map:for_each(m1, routine_id("Process_A"))
--- Sorted
-map:for_each(m1, routine_id("Process_B"), "List of Items", 1)
+include std/map.e as map
+object res = map:for_each({}, routine_id("mein_handler"))
 ```
 
 #### `std/stack.e`
 
 **Stack** · Namespace: `stack` · **Routinen:** 14 · Quelle: [std/stack.e](eu_include/std/stack.e)
 
-(c) Copyright - See License.txt
+In Euphorix, stacks and queues (FILO / FIFO) are backed directly by the native Java VM `CollectionsModule` (thread-safe O(1) circular deque with random access), requiring no pseudo-memory layer.
 
 ##### `function new(integer typ = FILO)`
-Creates a new stack. **Rückgabe:** An empty **stack**, note that the variable storing the stack must not be an integer.  The resources allocated for the stack will be automatically cleaned up if the reference count of the returned value drops to zero, or if passed in a call to `delete`.
+Creates a new stack. **Rückgabe:** An empty **stack**. Resources can be released explicitly via `delete`.
 
 ```euphoria
 include std/stack.e as stack
@@ -6669,16 +6192,7 @@ Fetches a value from the stack without removing it from the stack. **Rückgabe:*
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FILO)
-
-push(sk, 5)
-push(sk, "abc")
-push(sk, 2.3)
-
-at(sk, 0)  --> 5
-at(sk, -1) --> "abc"
-at(sk, 1)  --> 2.3
-at(sk, 2)  --> "abc"
+object res = stack:at(wert)
 ```
 
 ##### `procedure push(stack sk, object value)`
@@ -6686,27 +6200,15 @@ Adds something to a stack.
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FIFO)
-
-push(sk,5)
-push(sk,"abc")
-push(sk, 2.3)
-top(sk)  --> 5
-last(sk) --> 2.3
+stack:push(wert, wert)
 ```
 
 ##### `function top(stack sk)`
-Retrieve the top element on a stack. **Rückgabe:** An **object**, the top element on a stack.
+Retrieves the top element on a stack. **Rückgabe:** An **object**, the top element on a stack.
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FILO)
-
-push(sk, 5)
-push(sk, "abc")
-push(sk, 2.3)
-
-top(sk) --> 2.3
+object res = stack:top(wert)
 ```
 
 ##### `function last(stack sk)`
@@ -6714,13 +6216,7 @@ Retrieves the end element on a stack. **Rückgabe:** An **object**, the end elem
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FILO)
-
-push(sk,5)
-push(sk,"abc")
-push(sk, 2.3)
-
-last(sk) --> 5
+object res = stack:last(wert)
 ```
 
 ##### `function pop(stack sk, integer idx = 1)`
@@ -6728,18 +6224,7 @@ Removes an object from a stack. **Rückgabe:** An **item**, from the stack, whic
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FIFO)
-push(sk, 1)
-push(sk, 2)
-push(sk, 3)
-? size(sk) -- 3
-? pop(sk) -- 1
-? size(sk) -- 2
-? pop(sk) -- 2
-? size(sk) -- 1
-? pop(sk) -- 3
-? size(sk) -- 0
-? pop(sk) -- *error*
+object res = stack:pop(wert)
 ```
 
 ##### `function peek_top(stack sk, integer idx = 1)`
@@ -6747,15 +6232,7 @@ Gets an object, relative to the top, from a stack. **Rückgabe:** An **item**, f
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FIFO)
-push(sk, 1)
-push(sk, 2)
-push(sk, 3)
-? peek_top(sk) -- 1
-? peek_top(sk,2) -- 2
-? peek_top(sk,3) -- 3
-? peek_top(sk,4) -- *error*
-? peek_top(sk, size(sk)) -- 3 (end item)
+object res = stack:peek_top(wert)
 ```
 
 ##### `function peek_end(stack sk, integer idx = 1)`
@@ -6763,36 +6240,15 @@ Gets an object, relative to the end, from a stack. **Rückgabe:** An **item**, f
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FIFO)
-push(sk, 1)
-push(sk, 2)
-push(sk, 3)
-? peek_end(sk) -- 3
-? peek_end(sk,2) -- 2
-? peek_end(sk,3) -- 1
-? peek_end(sk,4) -- *error*
-? peek_end(sk, size(sk)) -- 3 (top item)
+object res = stack:peek_end(wert)
 ```
 
 ##### `procedure swap(stack sk)`
-Swaps the top two elements of a stack. **Rückgabe:** A **copy**, of the original **stack**, with the top two elements swapped.
+Swaps the top two elements of a stack.
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FILO)
-
-push(sk, 5)
-push(sk, "abc")
-push(sk, 2.3)
-push(sk, "")
-
-? peek_top(sk, 1) --> ""
-? peek_top(sk, 2) --> 2.3
-
-swap(sk)
-
-? peek_top(sk, 1) --> 2.3
-? peek_top(sk, 2) --> ""
+stack:swap(wert)
 ```
 
 ##### `procedure dup(stack sk)`
@@ -6800,24 +6256,7 @@ Repeats the top element of a stack.
 
 ```euphoria
 include std/stack.e as stack
-stack sk = new(FILO)
-
-push(sk,5)
-push(sk,"abc")
-push(sk, "")
-
-dup(sk)
-
-peek_top(sk,1) --> ""
-peek_top(sk,2) --> "abc"
-size(sk)       --> 3
-
-dup(sk)
-
-peek_top(sk,1) --> ""
-peek_top(sk,2) --> ""
-peek_top(sk,3) --> "abc"
-size(sk)       --> 4
+stack:dup(wert)
 ```
 
 ##### `procedure set(stack sk, object val, integer idx = 1)`
@@ -8147,7 +7586,7 @@ include std/pretty.e as pretty
 object res = pretty:pretty_sprint(10)
 ```
 
-### 2.9 I/O, Dateisystem, Konsole & Datum/Zeit
+### 2.9 I/O, Dateisystem, Logging, Umgebung & Datum/Zeit
 
 #### `std/io.e`
 
@@ -9189,6 +8628,181 @@ Parses a command line string breaking it into a sequence of command line options
 include std/cmdline.e as cmdline
 sequence opts = parse_commandline("-v -f '%Y-%m-%d %H:%M'")
 -- opts = { "-v", "-f", "%Y-%m-%d %H:%M" }
+```
+
+#### `std/env.e`
+
+**Umgebungs- & .env-Konfigurations-Loader (std/env.e)** · Namespace: `env` · **Routinen:** 9 · Quelle: [std/env.e](eu_include/std/env.e)
+
+Lädt `.env`-Dateien (`KEY=VALUE`, `export KEY=VALUE`, Kommentare `#`, einfache/doppelte Anführungszeichen) und kombiniert sie sauber mit den echten Betriebssystem-Umgebungsvariablen. Echte OS-Umgebungsvariablen haben standardmäßig Vorrang vor `.env`-Einträgen.
+
+##### `procedure set(sequence key, sequence val)`
+Setzt einen Konfigurationswert im In-Process-Umgebungsspeicher.
+
+```euphoria
+include std/env.e as env
+env:set("status", {10, 20, 30})
+```
+
+##### `procedure clear()`
+Löscht alle bisher geladenen `.env`-Einträge aus dem Speicher.
+
+```euphoria
+include std/env.e as env
+env:clear()
+```
+
+##### `function load(sequence filepath = ".env", integer overwrite = 0)`
+Lädt eine `.env`-Datei. * `overwrite`: Bei `0` (Standard) überschreiben echte OS-Umgebungsvariablen die `.env`-Datei. Bei `1` gewinnt die `.env`-Datei. Gibt die Anzahl geladener Einträge zurück (oder `-1`, falls Datei nicht existiert).
+
+```euphoria
+include std/env.e as env
+env:load(".env")
+integer port = env:get_int("APP_PORT", 8080)
+```
+
+##### `function get(sequence key, sequence def_val = "")`
+Liest eine Konfigurationsvariable (prüft erst `.env`-Store / OS-Umgebung).
+
+```euphoria
+include std/env.e as env
+object res = env:get("status")
+```
+
+##### `function has(sequence key)`
+Prüft, ob eine Variable gesetzt ist (im Store oder in der OS-Umgebung).
+
+```euphoria
+include std/env.e as env
+object res = env:has("status")
+```
+
+##### `function get_int(sequence key, integer def_val = 0)`
+Liest eine Ganzzahl-Variable (mit Fallback `def_val`).
+
+```euphoria
+include std/env.e as env
+object res = env:get_int("status")
+```
+
+##### `function get_bool(sequence key, integer def_val = 0)`
+Liest eine Boolean-Variable (`true`/`1`/`yes`/`on` -> `1`, `false`/`0`/`no`/`off` -> `0`).
+
+```euphoria
+include std/env.e as env
+object res = env:get_bool("status")
+```
+
+##### `function require(sequence key)`
+Liest eine Pflichtvariable und bricht mit klarer Fehlermeldung ab, falls sie fehlt oder leer ist.
+
+```euphoria
+include std/env.e as env
+object res = env:require("status")
+```
+
+##### `function all()`
+Gibt alle aktuell im `.env`-Store geladenen `{key, value}`-Paare zurück.
+
+```euphoria
+include std/env.e as env
+object res = env:all()
+```
+
+#### `std/log.e`
+
+**Strukturiertes Logging mit JSON-Modus & Datei-Rotation (std/log.e)** · Namespace: `log` · **Routinen:** 11 · Quelle: [std/log.e](eu_include/std/log.e)
+
+Einheitliches Anwendungs-Logging für Euphorix: Log-Level: `DEBUG`, `INFO`, `WARN`, `ERROR`, `OFF` Ausgabeformate: `"text"` (menschenlesbar) und `"json"` (strukturiert für ELK/Loki)
+
+##### `procedure set_level(integer lvl)`
+Öffentliche Prozedur `set_level` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:set_level(1)
+```
+
+##### `function get_level()`
+Öffentliche Funktion `get_level` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+object res = log:get_level()
+```
+
+##### `procedure set_format(sequence fmt)`
+Öffentliche Prozedur `set_format` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:set_format({1, 2, 3})
+```
+
+##### `procedure set_name(sequence name)`
+Öffentliche Prozedur `set_name` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:set_name("Euphorix")
+```
+
+##### `procedure set_console(integer enabled)`
+Öffentliche Prozedur `set_console` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:set_console(1)
+```
+
+##### `procedure set_file(sequence filepath, atom max_bytes = 10485760, integer backups = 5)`
+Aktiviert Logging in eine Logdatei mit automatischer Größen-Rotation.
+
+```euphoria
+include std/log.e as log
+log:set_file("beispiel.txt")
+```
+
+##### `procedure write_log(integer lvl, sequence msg, sequence fields = {})`
+Schreibt einen Log-Eintrag mit beliebigem Level und optionalen strukturierten Feldern `{{k, v}, ...}`.
+
+```euphoria
+include std/log.e as log
+log:write_log(1, "Euphorix")
+```
+
+##### `procedure debug(sequence msg, sequence fields = {})`
+Öffentliche Prozedur `debug` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:debug("Euphorix")
+```
+
+##### `procedure info(sequence msg, sequence fields = {})`
+Öffentliche Prozedur `info` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:set_format("json")
+log:set_file("logs/app.log", 10485760, 5)
+log:info("Server gestartet", {{"port", 8080}})
+```
+
+##### `procedure warn(sequence msg, sequence fields = {})`
+Öffentliche Prozedur `warn` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:warn("Euphorix")
+```
+
+##### `procedure error(sequence msg, sequence fields = {})`
+Öffentliche Prozedur `error` aus `std/log.e`.
+
+```euphoria
+include std/log.e as log
+log:error("Euphorix")
 ```
 
 #### `std/datetime.e`
@@ -10436,45 +10050,6 @@ object res = machine:poke_wstring(10.5, 1, "")
 ```euphoria
 include std/machine.e as machine
 machine:free(wert)
-```
-
-#### `std/eumem.e`
-
-**Pseudo Memory** · Namespace: `eumem` · **Routinen:** 3 · Quelle: [std/eumem.e](eu_include/std/eumem.e)
-
-One use is to emulate PBR, such as Euphoria's map and stack types.
-
-##### `function malloc(object mem_struct_p = 1, integer cleanup_p = 1)`
-Allocates a block of (pseudo) memory. **Rückgabe:** A **handle**, to the acquired block. Once you acquire the handle you can use it as needed. Note that if `cleanup_p` is one, then the variable holding the handle must be capable of storing an atom (do not use an integer) as a double floating point value.
-
-```euphoria
-include std/eumem.e as eumem
-my_spot = malloc()
- ram_space[my_spot] = my_data
-```
-
-##### `procedure free(atom mem_p)`
-Deallocates a block of (pseudo) memory.
-
-```euphoria
-include std/eumem.e as eumem
-my_spot = malloc(1,0)
- ram_space[my_spot] = my_data
-     -- . . . do some processing  . . .
- free(my_spot)
-```
-
-##### `function valid(object mem_p, object mem_struct_p = 1)`
-Validates a block of (pseudo) memory. **Rückgabe:** An **integer**,\\ 0 if either the `mem_p` is invalid or if the sequence at that location is the wrong length.\\ 1 if the handle and contents are okay.
-
-```euphoria
-include std/eumem.e as eumem
-my_spot = malloc()
- ram_space[my_spot] = my_data
- . . . do some processing  . .
- if valid(my_spot, length(my_data)) then
-     free(my_spot)
- end if
 ```
 
 ### 2.12 Fehlerbehandlung, Testing & System-Info

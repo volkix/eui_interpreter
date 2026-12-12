@@ -1,9 +1,9 @@
 -- ==============================================================================
--- Euphorix 1.0 Demo: Eingebettete JSON-Datenbank auf EDS-Basis mit Indizes & JSON-Schema
+-- Euphorix 1.0 Demo: Eingebettete JSON-Datenbank auf SQLite-Basis mit Indizes & JSON-Schema
 -- ==============================================================================
 --
 -- Demonstriert das vollwertige JSON-Dokumenten-Datenbanksystem (std/jsondb.e):
--- 1. Collections & Dokumentenverwaltung auf Basis von EDS (std/eds.e)
+-- 1. Collections & Dokumentenverwaltung auf Basis von SQLite 3 (WAL, ACID, thread-sicher)
 -- 2. Sekundärindizes auf beliebige Top-Level- & verschachtelte Felder (z. B. "adresse.stadt")
 -- 3. Blitzschnelle O(log N) binäre Suche & numerische Bereichsabfragen
 -- 4. Schema-Enforcement: Ablehnung ungültiger Dokumente beim Insert
@@ -18,7 +18,7 @@ include std/io.e as io
 include std/filesys.e as fs
 
 puts(io:SCREEN, "=====================================================================\n")
-puts(io:SCREEN, "  Euphorix 1.0 – JSON Document Database (EDS-Engine + JSON-Schema)\n")
+puts(io:SCREEN, "  Euphorix 1.0 – JSON Document Database (SQLite WAL-Engine + JSON-Schema)\n")
 puts(io:SCREEN, "  Indizierte NoSQL-Speicherung, Sekundärindizes & Schema-Filterung\n")
 puts(io:SCREEN, "=====================================================================\n\n")
 
@@ -28,7 +28,7 @@ if fs:file_exists(db_file) then
 end if
 
 -- 1. Datenbank erstellen
-puts(io:SCREEN, "📁 1. Erstelle neue JSON-Datenbank auf EDS-Basis: " & db_file & "\n")
+puts(io:SCREEN, "📁 1. Erstelle neue JSON-Datenbank auf SQLite-Basis: " & db_file & "\n")
 sequence db_res = jsondb:create_db(db_file)
 if db_res[1] = 0 then
     puts(io:STDERR, "Fehler: " & db_res[2] & "\n")
@@ -61,7 +61,7 @@ jsondb:create_index("kunden", "umsatz")
 sequence idx_list = jsondb:list_indexes("kunden")
 puts(io:SCREEN, "   Aktive Indizes auf 'kunden':\n")
 for i = 1 to length(idx_list) do
-    puts(io:SCREEN, sprintf("   • Index #%d: '%s' (B-Tree sortiert in EDS)\n", {i, idx_list[i]}))
+    puts(io:SCREEN, sprintf("   • Index #%d: '%s' (nativer SQLite B-Tree-Index auf json_extract)\n", {i, idx_list[i]}))
 end for
 puts(io:SCREEN, "\n")
 
@@ -192,7 +192,9 @@ end for
 -- 10. Aufräumen
 jsondb:close_db()
 fs:delete_file(db_file)
+fs:delete_file(db_file & "-wal")
+fs:delete_file(db_file & "-shm")
 
 puts(io:SCREEN, "=====================================================================\n")
-puts(io:SCREEN, "  ✓ JSON-Datenbank Demo auf EDS-Basis 100% ERFOLGREICH!\n")
+puts(io:SCREEN, "  ✓ JSON-Datenbank Demo auf SQLite-Basis 100% ERFOLGREICH!\n")
 puts(io:SCREEN, "=====================================================================\n")

@@ -5,6 +5,12 @@
 
 namespace search
 
+constant
+	M_FIND_ALL      = 387,
+	M_MATCH_ALL     = 388,
+	M_MATCH_REPLACE = 389,
+	M_BINARY_SEARCH = 390
+
 include std/types.e
 
 --****
@@ -289,17 +295,7 @@ end function
 --     [[:find]], [[:match]], [[:match_all]]
 
 public function find_all(object needle, sequence haystack, integer start=1)
-	integer kx = 0
-	while start with entry do
-		kx += 1
-		haystack[kx] = start
-		start += 1
-	entry
-		start = find(needle, haystack, start)
-	end while
-
-	haystack = remove( haystack, kx+1, length( haystack ) )
-	return haystack
+	return machine_func(M_FIND_ALL, {needle, haystack, start})
 end function
 
 --**
@@ -682,46 +678,13 @@ end function
 
 public function match_replace(object needle, sequence haystack, object replacement, 
 			integer max=0)
-	integer posn
-	integer needle_len
-	integer replacement_len
-	integer scan_from
-	integer cnt
-	
-	
 	if max < 0 then
 		return haystack
 	end if
-	
-	cnt = length(haystack)
-	if max != 0 then
-		cnt = max
+	if sequence(needle) and length(needle) = 0 then
+		return match(needle, haystack)
 	end if
-	
-	if atom(needle) then
-		needle = {needle}
-	end if
-	if atom(replacement) then
-		replacement = {replacement}
-	end if
-
-	needle_len = length(needle) - 1
-	replacement_len = length(replacement)
-
-	scan_from = 1
-	while posn with entry do
-		haystack = replace(haystack, replacement, posn, posn + needle_len)
-
-		cnt -= 1
-		if cnt = 0 then
-			exit
-		end if
-		scan_from = posn + replacement_len
-	entry
-		posn = match(needle, haystack, scan_from)
-	end while
-
-	return haystack
+	return machine_func(M_MATCH_REPLACE, {needle, haystack, replacement, max})
 end function
 
 --**
@@ -761,38 +724,7 @@ end function
 
 public function binary_search(object needle, sequence haystack, integer start_point = 1, 
 		integer end_point = 0)
-	integer lo, hi, mid, c  -- works up to 1.07 billion records
-	
-	lo = start_point
-	if end_point <= 0 then
-		hi = length(haystack) + end_point
-	else
-		hi = end_point
-	end if
-	if lo<1 then
-		lo=1
-	end if
-	if lo > hi and length(haystack) > 0 then
-		hi = length(haystack)
-	end if
-	mid = start_point
-	c = 0
-	while lo <= hi do
-		mid = floor((lo + hi) / 2)
-		c = eu:compare(needle, haystack[mid])
-		if c < 0 then
-			hi = mid - 1
-		elsif c > 0 then
-			lo = mid + 1
-		else
-			return mid
-		end if
-	end while
-	-- return the position it would have, if inserted now
-	if c > 0 then
-		mid += 1
-	end if
-	return -mid
+	return machine_func(M_BINARY_SEARCH, {needle, haystack, start_point, end_point})
 end function
 
 --****
@@ -869,18 +801,10 @@ end function
 --     [[:match]], [[:regex:find_all]] [[:find]], [[:find_all]]
 
 public function match_all(sequence needle, sequence haystack, integer start=1)
-	integer kx = 0
-
-	while start > 0 with entry do
-		kx += 1
-		haystack[kx] = start
-		start += length(needle)
-	entry
-		start = match(needle, haystack, start)
-	end while
-
-	haystack = remove( haystack, kx+1, length( haystack ) )
-	return haystack
+	if length(needle) = 0 then
+		return match(needle, haystack)
+	end if
+	return machine_func(M_MATCH_ALL, {needle, haystack, start})
 end function
 
 --**

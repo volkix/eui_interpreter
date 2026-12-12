@@ -3,18 +3,18 @@
 > 🇩🇪 **Deutsche Version verfügbar:** [HANDBUCH.md](file:///home/volkix/prj/intpret/HANDBUCH.md) | 📚 **API Function Reference:** [FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md) | 📄 **Overview:** [README.md](file:///home/volkix/prj/intpret/README.md) | ⚖️ **License:** [GNU GPLv3](file:///home/volkix/prj/intpret/LICENSE)
 
 > [!NOTE]
-> **OpenEuphoria Syntax Compatibility:** **Euphorix** is an independent, clean-room high-performance Virtual Machine written in Java 25. It natively interprets and executes the **OpenEuphoria 4.x syntax** and standard library, enhanced with modern Java 25 capabilities (Virtual Threads, Go-style Channels, Async/Await Futures, **Euphorix Server Pages `std/esp.e`**, High-Density Web-UI `std/vsui.e`, Browser-TUI `std/vstui.e`, Embedded JSON Document DB `std/jsondb.e`, Swing/FlatLaf Desktop GUI, JDBC for SQLite & PostgreSQL, UTF-8, and XML/JSON).
+> **OpenEuphoria Syntax Compatibility:** **Euphorix** is an independent, clean-room high-performance Virtual Machine written in Java 25 (100 % headless, zero Swing/X11 bloat). It natively interprets and executes the **OpenEuphoria 4.x syntax** and standard library, enhanced with modern Java 25 capabilities (Project Leyden AOT Cache, Virtual Threads, Go-style Channels, Async/Await Futures, **Standalone Hybrid HTTP/HTTPS Web Server `euphorix-httpd`**, **Euphorix Server Pages `std/esp.e`**, **Cascading JSON-Schema CRUD Generator**, High-Density Web-UI `std/vsui.e`, Browser-TUI `std/vstui.e`, Embedded JSON Document DB `std/jsondb.e`, SMTP Mail, Structured Logging, Migrations, JDBC for SQLite & PostgreSQL, UTF-8, and XML/JSON).
 
-This manual is the complete documentation and technical reference for **Euphorix** (`./euphorix`, `./euphorix-standalone`, and `euphorix.jar`). Backward-compatible aliases such as `./eui-java` and `./eui-standalone` are maintained.
+This manual is the complete documentation and technical reference for **Euphorix** (`./euphorix`, `./euphorix-httpd`, `./euphorix-standalone`, and `euphorix.jar`). Backward-compatible aliases such as `./eui-java` and `./eui-standalone` are maintained.
 
 The runtime environment combines the clean, lightweight syntax of OpenEuphoria with modern Java platform capabilities (OpenJDK 25):
-* **Virtual Threads (Project Loom)** for scalable servers, asynchronous streaming pipelines, and background processes—completely **without fragile POSIX `fork()`**.
+* **Virtual Threads (Project Loom)** & **Project Leyden AOT Cache (~120 ms cold start)** for scalable servers, asynchronous streaming pipelines, and background processes—completely **without fragile POSIX `fork()`**.
+* **Standalone Hybrid HTTP/HTTPS + ESP Web Server (`euphorix-httpd` / `httpd.json`)**: High-speed static files (`ETag`/`304`, `Range`/`206`, `gzip`), on-the-fly ESP rendering, HTTPS with zero-downtime certificate hot-reload, multi-domain VHosts/SNI, streaming reverse proxy, PBKDF2 Basic Auth, rate limiting (429), and CIDR IP filtering.
+* **Cascading JSON-Schema CRUD Generator (`euphorix --crud-gen`)**: Generates a complete SQLite+ESP web application with cascading master-detail forms, direct entry at every subschema level, breadcrumbs, and JSON REST APIs from any nested JSON Schema.
 * **Seamless Java Interoperability (`std/java.e`)**: Runtime loading of external JAR files, instantiation of Java classes, static and instance method invocation, field access, and dynamic proxy listeners for callbacks.
-* **Native GUI Development with Java Swing & AWT (`std/gui.e`)**: Modern Linux desktop design via **GTK+ Look & Feel** and FlatLaf, crisp **subpixel LCD anti-aliasing**, native Ubuntu typography, and declarative widget definitions.
-* **Comprehensive UTF-8 Support**: Consistent handling of non-ASCII characters, German umlauts (`ä`, `ö`, `ü`, `ß`), and worldwide Unicode glyphs across lexer, compiler, bytecode VM, Swing GUI, and I/O.
-* **Built-in Enterprise Modules**: JSON & RFC 9535 JSONPath, JSON-Schema (Draft 2020-12), XML DOM with W3C XPath 1.0 & XSD, SQLite 3 & PostgreSQL (JDBC), HTTP/HTTPS client & server, and dual-stack IPv4/IPv6 sockets.
-* **C-FFI & Native Raw Memory**: Direct binding of native Linux shared libraries (`.so`) using the JDK 25 Foreign Function & Memory (FFM) API (`java.lang.foreign.*`).
-* **Standalone Single-Binary (`./euphorix-standalone`)**: Fully self-contained 53 MB single executable bundling an optimized minimal Java 25 runtime (via `jlink`), requiring **no installed Java** on target systems.
+* **Comprehensive UTF-8 Support**: Consistent handling of non-ASCII characters, German umlauts (`ä`, `ö`, `ü`, `ß`), and worldwide Unicode glyphs across lexer, compiler, bytecode VM, web UIs, and I/O.
+* **Built-in Enterprise Modules (76 modules)**: JSON & RFC 9535 JSONPath, JSON-Schema (Draft 2020-12), XML DOM with W3C XPath 1.0 & XSD, SQLite 3 & PostgreSQL (JDBC + Connection Pooling), Schema Migrations (`std/migrate.e`), SMTP Mail (`std/mail.e`), Logging (`std/log.e`), `.env` Loader (`std/env.e`), HTTP/HTTPS client & server, and dual-stack IPv4/IPv6 sockets.
+* **Standalone Single-Binary (`./euphorix-standalone`)**: Fully self-contained 42 MB headless single executable bundling a minimal 12-module Java 25 runtime (via `jlink`) with automatic local AOT caching—requiring **no installed Java** on target systems.
 
 ---
 
@@ -63,15 +63,12 @@ The runtime environment combines the clean, lightweight syntax of OpenEuphoria w
    - 3.5 [Automatic Type Matching & Conversions](#35-automatic-type-matching--conversions)
    - 3.6 [Event Listeners & Callbacks (`java:create_listener`)](#36-event-listeners--callbacks-javacreate_listener)
    - 3.7 [Subprocess Streaming Pipes with Virtual Threads](#37-subprocess-streaming-pipes-with-virtual-threads)
-4. [Graphical User Interfaces with Swing & AWT (`std/gui.e`)](#4-graphical-user-interfaces-with-swing--awt-stdguie)
-   - 4.1 [Linux Desktop Integration & Theme Selection (`gui:set_theme`)](#41-linux-desktop-integration--theme-selection-guiset_theme)
-   - 4.2 [Typography & Subpixel LCD Anti-Aliasing](#42-typography--subpixel-lcd-anti-aliasing)
-   - 4.3 [Window Management (`window`, `show`, `wait_window`)](#43-window-management-window-show-wait_window)
-   - 4.4 [Layout Managers with Gap Control (`hgap`/`vgap`)](#44-layout-managers-with-gap-control-hgapvgap)
-   - 4.5 [Widget Component Reference](#45-widget-component-reference)
-   - 4.6 [Properties, Styling & Padding](#46-properties-styling--padding)
-   - 4.7 [Standard Dialogs (Message, Input, Confirm, FileDialog)](#47-standard-dialogs-message-input-confirm-filedialog)
-   - 4.8 [Complete Demo Application (`demo/gui_demo.ex`)](#48-complete-demo-application-demogui_demoex)
+4. [Standalone Hybrid HTTP/HTTPS + ESP Web Server (`euphorix-httpd`) & Project Leyden AOT Cache](#4-standalone-hybrid-httphttps--esp-web-server-euphorix-httpd--project-leyden-aot-cache)
+   - 4.1 [Configuration via `httpd.json` & CLI Flags](#41-configuration-via-httpdjson--cli-flags)
+   - 4.2 [HTTPS with Zero-Downtime Certificate Hot-Reload & Multi-Domain SNI](#42-https-with-zero-downtime-certificate-hot-reload--multi-domain-sni)
+   - 4.3 [Streaming Reverse Proxy, PBKDF2 Basic Auth, Rate Limiting & CIDR IP ACLs](#43-streaming-reverse-proxy-pbkdf2-basic-auth-rate-limiting--cidr-ip-acls)
+   - 4.4 [ESP Response Control (Cookies, Redirects, Status) & Multipart File Uploads](#44-esp-response-control-cookies-redirects-status--multipart-file-uploads)
+   - 4.5 [JDK 25 Project Leyden AOT Cache (`make aot`)](#45-jdk-25-project-leyden-aot-cache-make-aot)
 5. [UTF-8 String Processing (`std/utf8.e` & VM Engine)](#5-utf-8-string-processing-stdutf8e--vm-engine)
    - 5.1 [Comprehensive UTF-8 Integration in Java 25 Interpreter](#51-comprehensive-utf-8-integration-in-java-25-interpreter)
    - 5.2 [Exact Unicode Operations (`std/utf8.e`)](#52-exact-unicode-operations-stdutf8e)
@@ -300,30 +297,29 @@ To add libraries such as **JFreeChart** (data visualization), **Apache POI** (Ex
 * **SQLite JDBC** (`org.xerial:sqlite-jdbc`): Native SQLite 3 driver with bundled C engine for Linux x86_64.
 * **PostgreSQL JDBC** (`org.postgresql:postgresql`): Full PostgreSQL driver supporting SCRAM-SHA-256 and TLS.
 * **Jackson Databind** (`com.fasterxml.jackson.core:jackson-databind`): Fast JSON and RFC 9535 JSONPath engine.
-* **FlatLaf Modern Look & Feel** (`com.formdev:flatlaf`): Clean Light and Dark modern UI themes.
 * **SLF4J-NOP** (`org.slf4j:slf4j-nop`): Silent logging backend for clean CLI output.
 
 ---
 
 ### 1.6 Self-Contained Single-Binary with Bundled Minimal JRE (`./euphorix-standalone`)
 
-The entire interpreter, including a **stripped-down 60 MB Java 25 runtime**, can be packaged into a **single, standalone 53 MB executable**:
+The entire interpreter, including a **stripped-down headless Java 25 runtime (without `java.desktop`/Swing)**, can be packaged into a **single, standalone 42 MB executable**:
 
 ```bash
-# Build ./euphorix-standalone (approx. 53 MB xz-compressed)
+# Build ./euphorix-standalone (42 MB xz-compressed, with automatic AOT cache training)
 make standalone
 # or directly:
 ./tools/build_standalone.sh ./euphorix-standalone
 ```
 
 #### How the Standalone Executable Operates:
-1. **`jlink` (Java Linker)** extracts only required modules (`java.base`, `java.desktop`, `java.sql`, `java.net.http`, `java.xml`, etc.), removing debug symbols, manual pages, and unused modules.
-2. The [`tools/build_standalone.sh`](file:///home/volkix/prj/intpret/tools/build_standalone.sh) script bundles the mini-JRE and `euphorix.jar` into an archive with an auto-extracting shell header.
+1. **`jlink` (Java Linker)** extracts only the 12 required headless modules (`java.base`, `java.sql`, `java.net.http`, `java.xml`, `jdk.httpserver`, etc.), omitting `java.desktop`/X11 completely.
+2. The [`tools/build_standalone.sh`](file:///home/volkix/prj/intpret/tools/build_standalone.sh) script bundles the mini-JRE, `euphorix.jar`, and the 4 KB AOT training workload into an archive with an auto-extracting shell header.
 3. **Execution**:
    - The file [`euphorix-standalone`](file:///home/volkix/prj/intpret/euphorix-standalone) (with alias `eui-standalone`) can be copied to any Linux 64-bit machine (e.g. to `/usr/local/bin/euphorix`).
    - **No Java runtime or JDK is required on the target machine!**
-   - On initial launch, the runtime extracts to `~/.cache/euphorix/java25-runtime/<hash>/`. Subsequent launches execute directly from cache in milliseconds.
-   - **Advantage over GraalVM**: Full support for runtime JAR loading (`java:load_jar`), Swing & GTK+ desktop GUIs, virtual threads, and HotSpot JIT optimization without closed-world limitations.
+   - On initial launch, the runtime extracts to `~/.cache/euphorix/java25-runtime/<hash>/` and automatically creates a local **JDK 25 AOT cache**. Subsequent launches start in ~**130 ms**!
+   - **Advantage over GraalVM**: Full support for runtime JAR loading (`java:load_jar`), virtual threads, reflection, and HotSpot JIT optimization without closed-world limitations.
 
 ### 1.7 Ahead-of-Time Bytecode Compilation (`.exb`), Executable Binding & Dedicated Runtime (`runtime.jar` / `euphorix-rt`)
 
@@ -796,7 +792,7 @@ Predefined symbols: `EU4`, `EU4_0`, `EU4_1`, `UNIX`, `LINUX`, `BITS64`, `LONG64`
 
 ### 2.8 Complete Reference of All Include Files & Standard Modules (`std/*.e`, `finanz/*.e` & `euphoria/*.e`)
 
-This section documents the core include files in the Euphorix standard library, their exact purpose, and their public procedures (`public procedure`) and functions (`public function`). For the auto-generated exhaustive reference of all 75 `eu_include/` modules and 1,068 routines (79 built-ins + 989 module routines) with practical code examples, see [FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md).
+This section documents the core include files in the Euphorix standard library, their exact purpose, and their public procedures (`public procedure`) and functions (`public function`). For the auto-generated exhaustive reference of all 73 `eu_include/` modules and 1,038 routines (79 built-ins + 959 module routines) with practical code examples, see [FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md).
 
 #### Category Overview:
 
@@ -806,7 +802,7 @@ This section documents the core include files in the Euphorix standard library, 
 * [2.8.4 Mathematics, Statistics & Random Numbers (4 Modules)](#284-mathematics-statistics--random-numbers)
 * [2.8.5 Date, Time & Calendar (1 Module)](#285-date-time--calendar)
 * [2.8.6 Networking, Internet, DNS & URLs (5 Modules)](#286-networking-internet-dns--urls)
-* [2.8.7 Data Formats, XML, JSON & Databases (6 Modules)](#287-data-formats-xml-json--databases)
+* [2.8.7 Data Formats, XML, JSON & Databases (5 Modules)](#287-data-formats-xml-json--databases)
 * [2.8.8 Desktop GUI, Web Frontend, TUI & Template Frameworks (5 Modules, incl. `std/esp.e` & `std/vstui.e`)](#288-desktop-gui--web-frontend-frameworks)
 * [2.8.9 Java Interoperability & Machine Memory (3 Modules)](#289-java-interoperability--machine-memory)
 * [2.8.10 Modern Concurrency, Threads & Multitasking (3 Modules)](#2810-modern-concurrency-threads--multitasking)
@@ -864,7 +860,7 @@ This section documents the core include files in the Euphorix standard library, 
 
 #### `std/map.e` (Namespace: `map`)
 
-* **Purpose:** High-performance key-value hash map data structures with dynamic rehashing, iterators, filtering, and transformation functions.
+* **Purpose:** High-performance, thread-safe key-value hash maps backed directly by the Java VM `CollectionsModule` (`LinkedHashMap`) with O(1) lookup, deterministic insertion order, iterators, and persistence.
 * **Public Functions & Procedures (26):**
   * `public function calc_hash(object key_p, integer max_hash_p)`: Calculates a Hashing value from the supplied data.
   * `public function threshold(integer new_value_p = 0)`: Deprecated.
@@ -895,7 +891,7 @@ This section documents the core include files in the Euphorix standard library, 
 
 #### `std/stack.e` (Namespace: `stack`)
 
-* **Purpose:** Generic LIFO and FIFO stack data structures supporting push, pop, peek, duplicate, rotate, and capacity management operations.
+* **Purpose:** Thread-safe LIFO and FIFO stack/queue data structures backed directly by the Java VM `CollectionsModule` (O(1) circular deque with random access).
 * **Public Functions & Procedures (14):**
   * `public function new(integer typ = FILO)`: Creates a new stack.
   * `public function is_empty(stack sk)`: Determines whether a stack is empty.
@@ -1535,41 +1531,6 @@ This section documents the core include files in the Euphorix standard library, 
   * `public function commit(integer db_id)`: Commits the current transaction on the PostgreSQL database connection.
   * `public function rollback(integer db_id)`: Rolls back the current transaction on the PostgreSQL database connection.
 
-#### `std/eds.e` (Namespace: `eds`)
-
-* **Purpose:** Euphoria Database System (EDS): Lightweight, self-contained hierarchical NoSQL key-value database engine with tables and records.
-* **Public Functions & Procedures (30):**
-  * `public function db_get_errors(integer clearing = 1)`: Fetches the most recent set of errors recorded by the library.
-  * `public procedure db_dump(object file_id, integer low_level_too = 0)`: Prints the current database in readable form to file `fn`.
-  * `public procedure check_free_list()`: Detects corruption of the free list in a Euphoria database.
-  * `public function db_connect(sequence dbalias, sequence path="", sequence dboptions = {})`: Defines a symbolic name for a database and its default attributes.
-  * `public function db_create(sequence path, integer lock_method = DB_LOCK_NO, integer init_tables = DEF_INIT_TABLES, integer init_free = DEF_INIT_FREE )`: Creates a new database given a file path and a lock method.
-  * `public function db_open(sequence path, integer lock_method = DB_LOCK_NO)`: Opens an existing Euphoria database.
-  * `public function db_select(sequence path, integer lock_method = -1)`: Chooses a new, already open, database to be the current database.
-  * `public procedure db_close()`: Unlocks and closes the current database.
-  * `public function db_select_table(sequence name)`: On success, the table with name given by name becomes the current table.
-  * `public function db_current_table()`: Gets the name of currently selected table.
-  * `public function db_create_table(sequence name, integer init_records = DEF_INIT_RECORDS)`: Creates a new table within the current database.
-  * `public procedure db_delete_table(sequence name)`: Deletes a table in the current database.
-  * `public procedure db_clear_table(sequence name, integer init_records = DEF_INIT_RECORDS)`: Clears a table of all its records, in the current database.
-  * `public procedure db_rename_table(sequence name, sequence new_name)`: Renames a table in the current database.
-  * `public function db_table_list()`: Lists all tables in the current database.
-  * `public function db_find_key(object key, object table_name=current_table_name)`: Finds the record in the current table with supplied key.
-  * `public function db_insert(object key, object data, object table_name=current_table_name)`: Inserts a new record into the current table.
-  * `public procedure db_delete_record(integer key_location, object table_name=current_table_name)`: Deletes record number `key_location` from the current table.
-  * `public procedure db_replace_data(integer key_location, object data, object table_name=current_table_name)`: Replaces, the current table, the data portion of a record with new data.
-  * `public function db_table_size(object table_name=current_table_name)`: Gets the size (number of records) of the default table.
-  * `public function db_record_data(integer key_location, object table_name=current_table_name)`: Returns the data in a record queried by position.
-  * `public function db_fetch_record(object key, object table_name=current_table_name)`: Returns the data for the record with supplied key.
-  * `public function db_record_key(integer key_location, object table_name=current_table_name)`: Returns the key of a record given an index.
-  * `public function db_compress()`: Compresses the current database.
-  * `public function db_current ()`: Gets name of currently selected database.
-  * `public procedure db_cache_clear()`: Forces the database index cache to be cleared.
-  * `public function db_set_caching(atom new_setting)`: Sets the key cache behavior.
-  * `public procedure db_replace_recid(integer recid, object data)`: Replaces, in the current database, the data portion of a record with new data.
-  * `public function db_record_recid(integer recid)`: Returns the key and data in a record queried by `recid`.
-  * `public function db_get_recid(object key, object table_name=current_table_name)`: Returns the unique record identifier (`recid`) value for the record.
-
 ---
 
 ### 2.8.8 Desktop GUI & Web Frontend Frameworks
@@ -1833,14 +1794,6 @@ This section documents the core include files in the Euphorix standard library, 
   * `public function poke_string(atom buffaddr, integer buffsize, sequence s)`: Stores a null-terminated string into a pre-allocated buffer.
   * `public function poke_wstring(atom buffaddr, integer buffsize, sequence s)`: Stores a null-terminated UTF-16 wide string into a pre-allocated buffer.
   * `public procedure free(object addr)`: Frees a previously allocated block (or sequence of blocks) of memory.
-
-#### `std/eumem.e` (Namespace: `eumem`)
-
-* **Purpose:** Pseudo-memory management emulating heap pointers and pass-by-reference semantics within Euphoria RAM.
-* **Public Functions & Procedures (3):**
-  * `export function malloc(object mem_struct_p = 1, integer cleanup_p = 1)`: Allocates a block of (pseudo) memory.
-  * `export procedure free(atom mem_p)`: Deallocates a block of (pseudo) memory.
-  * `export function valid(object mem_p, object mem_struct_p = 1)`: Validates a block of (pseudo) memory.
 
 ---
 
@@ -2187,188 +2140,41 @@ java:pipe_close(pipe)
 
 ---
 
-## 4. Graphical User Interfaces with Swing & AWT (`std/gui.e`)
+## 4. Standalone Hybrid HTTP/HTTPS + ESP Web Server (`euphorix-httpd`) & Project Leyden AOT Cache
 
-The `std/gui.e` module provides a declarative API for developing desktop GUI applications under Linux.
+With Swing/`java.desktop` removed, Euphorix runs as a **100 % headless server, web, and CLI platform** with a built-in production web server (`eu.HttpdServer`).
 
-### 4.1 Linux Desktop Integration & Theme Selection (`gui:set_theme`)
+### 4.1 Configuration via `httpd.json` & CLI Flags
+```bash
+# Generate sample configuration:
+./euphorix-httpd --init-config httpd.json
 
-GUI initialization (`gui:init_gui()`) defaults to the native **GTK+ Look and Feel** (`com.sun.java.swing.plaf.gtk.GTKLookAndFeel`):
-* Buttons, inputs, checkboxes, and scrollbars match the user's desktop environment (GNOME, Ubuntu, XFCE).
-* Use **`gui:set_theme(sequence theme_name)`** to switch designs:
-  * `"gtk"`: Native Linux desktop theme (default)
-  * `"flatlaf"` or `"flatlaf-light"`: Modern flat light design
-  * `"flatlaf-dark"` or `"dark"`: Modern dark mode
-  * `"nimbus"`: Clean vector UI
-  * `"system"`: Host system default
+# Run demo (HTTP :8080, HTTPS :8443 self-signed, on-the-fly ESP):
+./euphorix-httpd demo/httpd/httpd.json
 
-```euphoria
-include std/gui.e as gui
-
--- Switch to modern dark mode before creating widgets:
-gui:set_theme("flatlaf-dark")
-
-atom win = gui:window("Dark Mode Application", 600, 400)
+# Or via the 42 MB standalone binary (no Java required):
+./euphorix-standalone --serve demo/httpd/httpd.json
 ```
+Static assets stream directly in Java 25 Loom Virtual Threads with `ETag`/`304`, `HEAD`, byte `Range` (`206`), `gzip`, and strict path-traversal/dotfile protection. Dynamic `*.esp` pages execute concurrently via a pooled in-process VM bridge (supporting clean URLs and full Euphorix JSP mode).
 
----
+### 4.2 HTTPS with Zero-Downtime Certificate Hot-Reload & Multi-Domain SNI
+* Supports **PEM certificate chains (`fullchain.pem` + `privkey.pem`)**, **PKCS#12/JKS**, and **auto self-signed dev mode** (`--self-signed`).
+* **Zero-Downtime Hot-Reload:** Monitors cert/key files (`tls.reload_interval_seconds`, default 10 s) and atomically swaps the active `X509ExtendedKeyManager` without restarting (ideal for Certbot/Let's Encrypt).
+* **Multi-Domain Virtual Hosts & SNI (`vhosts`):** Routes by `Host` header to separate webroots and serves per-domain TLS certificates via SNI on port 443.
+* **HTTP → HTTPS 301 Redirect (`--redirect-https`):** Automatic redirection plus HSTS header.
 
-### 4.2 Typography & Subpixel LCD Anti-Aliasing
+### 4.3 Streaming Reverse Proxy, PBKDF2 Basic Auth, Rate Limiting & CIDR IP ACLs
+* **Streaming Reverse Proxy (`proxies`):** Longest-prefix forwarding with `strip_prefix`, `X-Forwarded-*`, live SSE/LLM streaming (`ofInputStream`), and `502`/`504` handling.
+* **Basic Auth (`auth`):** Path-based protection with PBKDF2-HMAC-SHA256 (`./euphorix-httpd --hash-password "secret"`, compatible with `std/auth.e`); exposes `<%= auth_user %>` to ESP pages.
+* **Rate Limiting (`rate_limit`):** Per-IP token bucket (`429 Too Many Requests` + `Retry-After`).
+* **CIDR IP ACLs (`access`):** Global and per-path IPv4/IPv6 allow/deny subnets.
+* **Rotating Access Logs (`access_log_file`):** Size-based log rotation for long-running `systemd` deployments.
 
-Enabled through JVM parameters `-Dawt.useSystemAAFontSettings=lcd` and `-Dswing.aatext=true`:
-* **Default Font**: `Ubuntu` (or `SansSerif`) at 13pt.
-* **Customization**: `gui:set_font(widget, "Ubuntu", 16, 1)` configures family, size, and bold style.
+### 4.4 ESP Response Control (Cookies, Redirects, Status) & Multipart File Uploads
+Every `.esp` page (in-process and full JSP mode) can directly control HTTP responses via `esp:set_status`, `esp:set_content_type`, `esp:set_header`, `esp:set_cookie`, `esp:delete_cookie`, and `esp:redirect`. `multipart/form-data` uploads are exposed under `files` (`filename`, `content_type`, `size`, `temp_path`) and auto-cleaned after the request completes.
 
----
-
-### 4.3 Window Management (`window`, `show`, `wait_window`)
-
-```euphoria
-atom win = gui:window("My Application", 600, 400, gui:CLOSE_ON_EXIT)
-gui:show(win)
-gui:wait_window(win)
-```
-
-Close actions:
-* `gui:CLOSE_ON_EXIT` (Default): Terminates application when window is closed.
-* `gui:DISPOSE_ON_CLOSE`: Closes window and releases graphical resources.
-* `gui:HIDE_ON_CLOSE`: Hides window without disposal.
-
----
-
-### 4.4 Layout Managers with Gap Control (`hgap`/`vgap`)
-
-* **`gui:BORDER_LAYOUT`**: Divides container into 5 zones (`NORTH`, `SOUTH`, `EAST`, `WEST`, `CENTER`).
-* **`gui:FLOW_LAYOUT`**: Horizontal centered arrangement.
-* **`gui:GRID_LAYOUT`**: Tabular grid with rows, columns, and spacing.
-
-```euphoria
--- 5-row, 2-column form grid with 14px horizontal and 12px vertical spacing:
-atom pnl = gui:panel(gui:GRID_LAYOUT, 5, 2, 14, 12)
-```
-
----
-
-### 4.5 Widget Component Reference
-
-| Function | Description |
-|---|---|
-| `gui:text_label(sequence text, integer align = ALIGN_LEFT) -> atom` | Label (`ALIGN_LEFT`, `ALIGN_CENTER`, `ALIGN_RIGHT`). |
-| `gui:text_field(sequence text = "", integer columns = 20) -> atom` | Single-line text input. |
-| `gui:text_area(sequence text = "", integer rows = 5, integer cols = 20) -> atom` | Multi-line text area. |
-| `gui:scroll_pane(atom client_widget) -> atom` | Scrolling wrapper. |
-| `gui:button(sequence text, integer on_click_rid = 0) -> atom` | Pushbutton with click callback. |
-| `gui:check_box(sequence text, integer checked = 0) -> atom` | Checkbox. |
-| `gui:radio_button(sequence text, integer selected = 0) -> atom` | Radio button. |
-| `gui:combo_box(sequence items = {}) -> atom` | Dropdown selection box. |
-| `gui:progress_bar(integer min_val = 0, integer max_val = 100) -> atom` | Progress bar with text display. |
-| `gui:slider(integer min_val = 0, integer max_val = 100, integer init_val = 50) -> atom` | Slider control. |
-| `gui:panel(integer layout_type = FLOW_LAYOUT, ...)` | Container panel. |
-
----
-
-### 4.6 Properties, Styling & Padding
-
-* `gui:set_text(widget, text)` / `gui:get_text(widget) -> sequence`
-* `gui:set_value(widget, val)` / `gui:get_value(widget) -> integer`
-* `gui:is_selected(widget) -> integer` / `gui:set_selected(widget, selected)`
-* `gui:set_padding(widget, top, left, bottom, right)`
-* `gui:set_font(widget, name = "Ubuntu", size = 13, is_bold = 0)`
-* `gui:set_enabled(widget, enabled)`
-
----
-
-### 4.7 Standard Dialogs (Message, Input, Confirm, FileDialog)
-
-* `gui:msgbox(title, message, icon_type = MSG_INFO)`: Dialog (`MSG_INFO`, `MSG_WARN`, `MSG_ERROR`, `MSG_QUESTION`).
-* `gui:input_box(title, prompt, default_val = "") -> sequence`: Text input dialog.
-* `gui:confirm_box(title, message) -> integer`: Returns `1` for Yes, `0` for No.
-* `gui:file_dialog(title = "Select File", is_save = 0, start_dir = ".") -> sequence`: File dialog returning path or `""`.
-
----
-
-### 4.8 Complete Demo Application (`demo/gui_demo.ex`)
-
-```euphoria
-include std/gui.e as gui
-include std/text.e
-
-atom win = gui:window("OpenEuphoria 4.1 GUI Demo (Java 25 Swing & GTK)", 620, 460)
-gui:set_layout(win, gui:BORDER_LAYOUT)
-gui:set_padding(win, 12, 14, 12, 14)
-
--- Header
-atom pnl_top = gui:panel(gui:GRID_LAYOUT, 2, 1, 0, 6)
-atom lbl_title = gui:text_label("OpenEuphoria GUI: Native Linux Desktop", gui:ALIGN_CENTER)
-gui:set_font(lbl_title, "Ubuntu", 17, 1)
-atom lbl_sub = gui:text_label("100% UTF-8 Support for Umlauts (ä, ö, ü, ß) & Modern Fonts", gui:ALIGN_CENTER)
-gui:set_font(lbl_sub, "Ubuntu", 12, 0)
-gui:add(pnl_top, lbl_title)
-gui:add(pnl_top, lbl_sub)
-gui:add(win, pnl_top, gui:NORTH)
-
--- Form panel
-atom pnl_center = gui:panel(gui:GRID_LAYOUT, 5, 2, 14, 12)
-atom lbl_name = gui:text_label("User Name:")
-atom txt_name = gui:text_field("Euphoria Developer", 20)
-atom lbl_lang = gui:text_label("Target Platform:")
-atom cmb_lang = gui:combo_box({"Linux 64-Bit (Max Performance)", "Ubuntu / Debian", "Arch / Fedora"})
-atom lbl_mode = gui:text_label("Preferences:")
-atom cb_expert = gui:check_box("Enable automatic validation", 1)
-atom lbl_pbar = gui:text_label("Progress:")
-atom pbar = gui:progress_bar(0, 100)
-gui:set_value(pbar, 65)
-atom lbl_status_title = gui:text_label("Status:")
-atom lbl_status = gui:text_label("Ready for actions")
-gui:set_font(lbl_status, "Ubuntu", 12, 1)
-
-gui:add(pnl_center, lbl_name)
-gui:add(pnl_center, txt_name)
-gui:add(pnl_center, lbl_lang)
-gui:add(pnl_center, cmb_lang)
-gui:add(pnl_center, lbl_mode)
-gui:add(pnl_center, cb_expert)
-gui:add(pnl_center, lbl_pbar)
-gui:add(pnl_center, pbar)
-gui:add(pnl_center, lbl_status_title)
-gui:add(pnl_center, lbl_status)
-gui:add(win, pnl_center, gui:CENTER)
-
--- Callbacks
-integer count = 0
-procedure on_submit(atom sender)
-    count += 1
-    sequence name = gui:get_text(txt_name)
-    gui:set_text(lbl_status, sprintf("Action #%d executed for '%s'", {count, name}))
-    gui:msgbox("Confirmation", 
-        sprintf("Hello %s!\n\nAction processed in Swing event thread!\nUmlauts test: ä ö ü Ä Ö Ü ß", {name}),
-        gui:MSG_INFO)
-end procedure
-
-procedure on_file_pick(atom sender)
-    sequence path = gui:file_dialog("Select File", 0, ".")
-    if length(path) > 0 then
-        gui:set_text(lbl_status, "Selected: " & path)
-    end if
-end procedure
-
-procedure on_quit(atom sender)
-    gui:close_window(win)
-end procedure
-
--- Buttons
-atom pnl_bottom = gui:panel(gui:FLOW_LAYOUT)
-atom btn_submit = gui:button("Execute Action", routine_id("on_submit"))
-atom btn_file   = gui:button("Select File...", routine_id("on_file_pick"))
-atom btn_quit   = gui:button("Close",          routine_id("on_quit"))
-gui:add(pnl_bottom, btn_submit)
-gui:add(pnl_bottom, btn_file)
-gui:add(pnl_bottom, btn_quit)
-gui:add(win, pnl_bottom, gui:SOUTH)
-
-gui:show(win)
-gui:wait_window(win)
-```
+### 4.5 JDK 25 Project Leyden AOT Cache (`make aot`)
+`make aot` (automatically part of `make java`) trains `euphorix.aot` and `runtime.aot` via `tools/aot_train.ex` (JEP 514/515), reducing cold start latency by **50–62 %** (~**120–130 ms**) across `euphorix`, `euphorix-rt`, `euphorix-httpd`, and `euphorix-standalone` (which creates a local AOT cache automatically upon first extraction). Disable on demand with `EUPHORIX_NO_AOT=1`.
 
 ---
 
@@ -3521,15 +3327,15 @@ puts(1, esp:render(md_tpl, {
 
 ---
 
-## 18. Embedded JSON Document Database with Indexing & Schema Search (`std/jsondb.e`)
+## 18. Embedded JSON Document Database with SQLite Backend, Indexing & Schema Search (`std/jsondb.e`)
 
-`std/jsondb.e` layers directly on top of `std/eds.e` (Euphoria Database System), `std/json.e`, and `std/json_schema.e`, delivering an embedded, file-backed NoSQL document store with secondary B-tree indexing and JSON Schema Draft 2020-12 filtering—requiring no external database server.
+`std/jsondb.e` layers directly on top of `std/sqlite.e` (SQLite 3 in WAL mode with native `json_extract()` B-tree expression indexes), `std/json.e`, and `std/json_schema.e`, delivering an ACID-compliant, thread-safe, file- or memory-backed (`":memory:"`) NoSQL document store with secondary B-tree indexing, transactions (`begin`/`commit`/`rollback`), and JSON Schema Draft 2020-12 filtering—requiring no external database server.
 
-### 18.1 Multi-Instance Collections, Secondary Indexes & Range Queries
+### 18.1 Multi-Instance Collections, Transactions, Secondary Indexes & Range Queries
 
-* **Multi-Instance Handles:** Open and operate multiple databases concurrently via `jsondb:create_db()` / `jsondb:open_db()`.
-* **Collections & CRUD:** `create_collection`, `insert`, `get`, `update`, `delete`, `count`, `find_all`, `list_collections`.
-* **Secondary Indexes ($O(\log N)$):** `jsondb:create_index(db, "customers", "address.city")` indexes arbitrary dot-paths in sorted EDS index tables for instant lookups (`find_by`) and numeric range scans (`find_range`).
+* **Multi-Instance Handles & Thread Safety:** Open and operate multiple databases concurrently via `jsondb:create_db()` / `jsondb:open_db()`, safely usable from multi-threaded web servers.
+* **ACID CRUD & Transactions:** `create_collection`, `insert`, `get`, `update` (validates schema atomically before mutating), `delete`, `count`, `find_all`, `list_collections`, plus `begin`, `commit`, `rollback`.
+* **Native SQLite B-Tree Secondary Indexes ($O(\log N)$):** `jsondb:create_index(db, "customers", "address.city")` creates a native SQLite expression index on `json_extract(doc, '$.address.city')` for instant lookups (`find_by`) and numeric range scans (`find_range`).
 
 ### 18.2 Schema Enforcement & Declarative Search (`find_by_schema`)
 
@@ -3661,3 +3467,32 @@ A single `include finanz/finanz.e` exposes 32 German financial, tax, and social-
 * **VS-UI Cockpit Portal (`http://127.0.0.1:9090/`):** `./euphorix demo/finanz_portal.ex`
   * All **47 Clean-Room German Finance & Tax Calculators** in [website/rechner.html](file:///home/volkix/prj/intpret/website/rechner.html) render from declarative, strictly typed form definitions ([rechner-defs.js](file:///home/volkix/prj/intpret/website/rechner/rechner-defs.js), [rechner-app.js](file:///home/volkix/prj/intpret/website/rechner/rechner-app.js)) using genuine `vsnuminput` components from [vsnuminput.js](file:///home/volkix/prj/intpret/website/lib2/components/vsnuminput.js) with exact decimal precision (`nk`), DIN 5008 formatting, and a central knowledge base (`wissen.json`).
   * All calculations execute **100 % natively inside the Euphorix VM** ([eu_include/finanz/engine.e](file:///home/volkix/prj/intpret/eu_include/finanz/engine.e) via `POST /api/rechner/<id>`) with zero duplicate JavaScript math; for production behind `lighttpd`, a ready-to-use `/api/` reverse-proxy rule is included in [website/lighttpd_sample.conf](file:///home/volkix/prj/intpret/website/lighttpd_sample.conf).
+
+---
+
+## 21. Production Suite (`std/mail.e`, `std/log.e`, `std/env.e`, `std/migrate.e`, PgSQL Pool) & Cascading JSON-Schema CRUD Generator (`--crud-gen`)
+
+### 21.1 Pure-JDK SMTP Mail Client (`std/mail.e`)
+Supports plain SMTP, `STARTTLS` (587), implicit TLS/`SMTPS` (465), `AUTH PLAIN`/`AUTH LOGIN`, UTF-8 subjects, text/HTML multipart bodies, and Base64 file attachments—zero external dependencies.
+
+### 21.2 Structured Logging (`std/log.e`) & `.env` Config Loader (`std/env.e`)
+* **`std/env.e`**: Loads `.env` files (`env:load(".env")`), respects OS environment variables, and provides typed getters (`env:get`, `env:get_int`, `env:get_bool`, `env:require`).
+* **`std/log.e`**: Supports `DEBUG`/`INFO`/`WARN`/`ERROR`/`OFF`, text & JSON formatting, structured fields, and automatic size-based log file rotation (`log:set_file`).
+
+### 21.3 Schema Migrations (`std/migrate.e`) & PostgreSQL Connection Pooling (`std/pgsql.e`)
+* **`std/migrate.e`**: Executes sorted `.sql` migrations transactionally against SQLite or PostgreSQL, tracking versions & checksums in `_schema_migrations`.
+* **PostgreSQL Pool**: `pg:pool_open`, `pg:pool_acquire`, `pg:pool_release`, `pg:pool_close` for high-concurrency Loom servers.
+
+### 21.4 Cascading JSON-Schema CRUD Generator with VS-UI & Native ESP-AJAX (`euphorix --crud-gen`)
+Generates a complete, self-contained **SQLite + ESP + VS-UI + JSON REST API** web application from any arbitrarily nested JSON Schema (e.g. [demo/crud_schema/kunden_rechnungen.schema.json](file:///home/volkix/prj/intpret/demo/crud_schema/kunden_rechnungen.schema.json): `Kunden → Rechnungen → Rechnungsposten`):
+
+```bash
+./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o ./my_crud_app
+./euphorix-httpd ./my_crud_app/httpd.json
+```
+
+**Key Capabilities:**
+* **Genuine VS-UI (`std/vsui.e` + copied `html/css/` & `html/lib2/`):** Uses `vsui:page`, `vsui:theme_toggle` (Light/Dark mode), `vsui:stat_card`, `vsui:panel`, `vsui:grid` (live search, column sorting, sticky headers, mobile cards), `vsui:numinput` (DIN 5008 number formatting), and `vsui:modal`.
+* **Direct Entry at Every Level:** Every nested subschema becomes a first-class entity with its own list view, parent filter/dropdowns, and full multi-level breadcrumbs up to the root entity.
+* **Spacious Modals & Zero-Dependency ESP-AJAX:** Detail entries (such as invoice line items) are created and edited in spacious 2-column `vsui:modal` dialogs, and every delete triggers a confirmation popup with cascade warnings—powered by native `fetch()` calls against `/api_<entity>` (`GET`, `POST`, `PUT`, `DELETE`) with live partial panel updates and `vsToast` notifications (zero HTMX/npm required).
+* **SQLite Migrations & In-Process ESP Bytecode Cache:** Generates normalized `ON DELETE CASCADE` tables (`migrations/001_initial_schema.sql`) served at ~4–25 ms per request via `euphorix-httpd`.

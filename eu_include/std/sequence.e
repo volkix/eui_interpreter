@@ -5,6 +5,11 @@
 
 namespace stdseq
 
+constant
+	M_SEQ_SPLIT   = 391,
+	M_SEQ_JOIN    = 392,
+	M_SEQ_REVERSE = 393
+
 include std/error.e
 include std/types.e
 include std/search.e
@@ -543,35 +548,7 @@ end function
 -- </eucode>
 
 public function reverse(object target, integer pFrom = 1, integer pTo = 0)
-	integer uppr, n, lLimit
-	sequence t
-
-	n = length(target)
-	if n < 2 then
-		return target
-	end if
-	if pFrom < 1 then
-		pFrom = 1
-	end if
-	if pTo < 1 then
-		pTo = n + pTo
-	end if
-	if pTo < pFrom or pFrom >= n then
-		return target
-	end if
-	if pTo > n then
-		pTo = n
-	end if
-
-	lLimit = floor((pFrom+pTo-1)/2)
-	t = target
-	uppr = pTo
-	for lowr = pFrom to lLimit do
-		t[uppr] = target[lowr]
-		t[lowr] = target[uppr]
-		uppr -= 1
-	end for
-	return t
+	return machine_func(M_SEQ_REVERSE, {target, pFrom, pTo})
 end function
 
 --**
@@ -2085,83 +2062,7 @@ end function
 --     [[:split_any]], [[:breakup]], [[:join]]
 
 public function split( sequence st, object delim=' ', integer no_empty = 0, integer limit=0)
-	sequence ret = {}
-	integer start
-	integer pos
-
-	if length(st) = 0 then
-		return ret
-	end if
-
-
-	if sequence(delim) then
-		-- Handle the simple case of split("123", ""), opposite is join({"1","2","3"}, "") -- "123"
-		if equal(delim, "") then
-			for i = 1 to length(st) do
-				st[i] = {st[i]}
-				limit -= 1
-				if limit = 0 then
-					st = append(st[1 .. i],st[i+1 .. $])
-					exit
-				end if
-			end for
-
-			return st
-		end if
-
-		start = 1
-		while start <= length(st) do
-			pos = match(delim, st, start)
-
-			if pos = 0 then
-				exit
-			end if
-
-			ret = append(ret, st[start..pos-1])
-			start = pos+length(delim)
-			limit -= 1
-			if limit = 0 then
-				exit
-			end if
-		end while
-	else
-		start = 1
-		while start <= length(st) do
-			pos = find(delim, st, start)
-
-			if pos = 0 then
-				exit
-			end if
-
-			ret = append(ret, st[start..pos-1])
-			start = pos + 1
-			limit -= 1
-			if limit = 0 then
-				exit
-			end if
-		end while
-	end if
-
-	ret = append(ret, st[start..$])
-
-	integer k = length(ret)
-	if no_empty then
-		k = 0
-		for i = 1 to length(ret) do
-			if length(ret[i]) != 0 then
-				k += 1
-				if k != i then
-					ret[k] = ret[i]
-				end if
-			end if
-		end for
-	end if
-
-	if k < length(ret) then
-		return ret[1 .. k]
-	else
-		return ret
-	end if
+	return machine_func(M_SEQ_SPLIT, {st, delim, no_empty, limit})
 end function
 
 --**
@@ -2274,18 +2175,7 @@ end function
 --     [[:split]], [[:split_any]], [[:breakup]]
 
 public function join(sequence items, object delim=" ")
-	object ret
-
-	if not length(items) then return {} end if
-
-	ret = {}
-	for i=1 to length(items)-1 do
-		ret &= items[i] & delim
-	end for
-
-	ret &= items[$]
-
-	return ret
+	return machine_func(M_SEQ_JOIN, {items, delim})
 end function
 
 -- Style options for breakup()

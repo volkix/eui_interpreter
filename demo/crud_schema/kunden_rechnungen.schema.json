@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kunden",
+  "x-entity": "kunden",
+  "x-display": "name",
+  "type": "object",
+  "required": ["kunden_nr", "name"],
+  "properties": {
+    "kunden_nr": {
+      "type": "string",
+      "title": "Kundennummer"
+    },
+    "name": {
+      "type": "string",
+      "title": "Firmenname"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "title": "E-Mail"
+    },
+    "ort": {
+      "type": "string",
+      "title": "Ort"
+    },
+    "aktiv": {
+      "type": "boolean",
+      "title": "Aktiv",
+      "default": true
+    },
+    "rechnungen": {
+      "type": "array",
+      "title": "Rechnungen",
+      "items": {
+        "type": "object",
+        "title": "Rechnungen",
+        "x-entity": "rechnungen",
+        "x-display": "rechnungs_nr",
+        "required": ["rechnungs_nr", "datum"],
+        "properties": {
+          "rechnungs_nr": {
+            "type": "string",
+            "title": "Rechnungsnummer"
+          },
+          "datum": {
+            "type": "string",
+            "format": "date",
+            "title": "Rechnungsdatum"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "enum": ["Entwurf", "Offen", "Bezahlt", "Storniert"],
+            "default": "Entwurf"
+          },
+          "bemerkung": {
+            "type": "string",
+            "format": "textarea",
+            "title": "Bemerkung"
+          },
+          "posten": {
+            "type": "array",
+            "title": "Rechnungsposten",
+            "items": {
+              "type": "object",
+              "title": "Rechnungsposten",
+              "x-entity": "rechnungsposten",
+              "x-display": "bezeichnung",
+              "required": ["bezeichnung", "menge", "einzelpreis"],
+              "properties": {
+                "bezeichnung": {
+                  "type": "string",
+                  "title": "Bezeichnung"
+                },
+                "menge": {
+                  "type": "number",
+                  "title": "Menge",
+                  "default": 1
+                },
+                "einzelpreis": {
+                  "type": "number",
+                  "title": "Einzelpreis (€)",
+                  "default": 0
+                },
+                "mwst_satz": {
+                  "type": "number",
+                  "title": "MwSt %",
+                  "enum": [0, 7, 19],
+                  "default": 19
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

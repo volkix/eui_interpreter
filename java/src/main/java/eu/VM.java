@@ -5,6 +5,7 @@ import eu.Bytecode.Instr;
 import eu.Bytecode.Op;
 import eu.Bytecode.Program;
 import eu.Bytecode.RoutineProto;
+import eu.machine.CollectionsModule;
 import eu.machine.ConcurrencyModule;
 import eu.machine.CryptoModule;
 import eu.machine.FileSystemModule;
@@ -17,15 +18,12 @@ import eu.machine.PgSqlModule;
 import eu.machine.RegexModule;
 import eu.machine.SocketModule;
 import eu.machine.SqliteModule;
+import eu.machine.StdAccelModule;
 import eu.machine.Utf8Module;
 import eu.machine.XmlModule;
 
 import java.io.*;
 import java.net.InetAddress;
-import java.lang.foreign.*;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -84,62 +82,6 @@ public final class VM {
         public boolean started = false;
         public final ArrayList<CallFrame> frames = new ArrayList<>();
         public Value[] regs = null;
-    }
-
-    private static final class CFuncDef {
-        final MemorySegment fnPtr;
-        final long[] argTypes;
-        final long retType;
-        final boolean isCompatXstat;
-        MethodHandle cachedHandle;
-
-        CFuncDef(MemorySegment fnPtr, long[] argTypes, long retType, boolean isCompatXstat) {
-            this.fnPtr = fnPtr;
-            this.argTypes = argTypes;
-            this.retType = retType;
-            this.isCompatXstat = isCompatXstat;
-        }
-    }
-
-
-    // Native C-FFI Linker & standard C library lookup via JDK 25 Foreign Function & Memory API
-    private static final Linker NATIVE_LINKER = Linker.nativeLinker();
-    private static final SymbolLookup DEFAULT_LOOKUP = NATIVE_LINKER.defaultLookup();
-    private static final MethodHandle MH_CALLOC;
-    private static final MethodHandle MH_FREE;
-    private static final MethodHandle MH_SETENV;
-    private static final MethodHandle MH_UNSETENV;
-
-    static {
-
-        MH_CALLOC = NATIVE_LINKER.downcallHandle(
-            DEFAULT_LOOKUP.find("calloc").orElseThrow(),
-            FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-        );
-        MH_FREE = NATIVE_LINKER.downcallHandle(
-            DEFAULT_LOOKUP.find("free").orElseThrow(),
-            FunctionDescriptor.ofVoid(ValueLayout.JAVA_LONG)
-        );
-        MethodHandle setenv = null;
-        MethodHandle unsetenv = null;
-        try {
-            var se = DEFAULT_LOOKUP.find("setenv");
-            if (se.isPresent()) {
-                setenv = NATIVE_LINKER.downcallHandle(
-                    se.get(),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_INT)
-                );
-            }
-            var use = DEFAULT_LOOKUP.find("unsetenv");
-            if (use.isPresent()) {
-                unsetenv = NATIVE_LINKER.downcallHandle(
-                    use.get(),
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS)
-                );
-            }
-        } catch (Throwable ignored) {}
-        MH_SETENV = setenv;
-        MH_UNSETENV = unsetenv;
     }
 
     private static final int OP_LOAD_K          = 0;
@@ -211,8 +153,9 @@ public final class VM {
     private final Map<Long, java.nio.channels.FileLock> fileLocks;
     private final AtomicLong nextFileHandle;
     private final Map<Long, List<Integer>> atomCleanups;
-    private final List<SymbolLookup> dllLookups;
-    private final List<CFuncDef> cRoutines;
+    // Pure-Java managed virtual memory blocks for allocate/free/peek/poke (zero FFM/native calls)
+    private final NavigableMap<Long, byte[]> memBlocks;
+    private final AtomicLong nextVirtAddr;
 
     private final Map<String, String> envOverrides;
     private final Set<String> envUnset;
@@ -227,7 +170,6 @@ public final class VM {
     private final List<Long> taskIdsOrder = new ArrayList<>();
     private long nextTaskId = 1;
     private long currentTaskId = 0;
-    private final Set<Long> allocatedPtrs = ConcurrentHashMap.newKeySet();
     private volatile Path currentWorkingDir;
 
     public Path resolvePath(String pStr) {
@@ -269,6 +211,9 @@ public final class VM {
         registerMachineModule(new ConcurrencyModule());
         registerMachineModule(new OfficeModule());
         registerMachineModule(new CryptoModule());
+        registerMachineModule(new CollectionsModule());
+        registerMachineModule(new StdAccelModule());
+        registerMachineModule(new eu.machine.MailModule());
         // Discover any optional external MachineModule plugins via ServiceLoader
         for (MachineModule ext : ServiceLoader.load(MachineModule.class)) {
             registerMachineModule(ext);
@@ -293,8 +238,8 @@ public final class VM {
         this.fileLocks = new ConcurrentHashMap<>();
         this.nextFileHandle = new AtomicLong(3);
         this.atomCleanups = new ConcurrentHashMap<>();
-        this.dllLookups = Collections.synchronizedList(new ArrayList<>());
-        this.cRoutines = Collections.synchronizedList(new ArrayList<>());
+        this.memBlocks = new ConcurrentSkipListMap<>();
+        this.nextVirtAddr = new AtomicLong(0x1000_0000L);
 
         this.envOverrides = new ConcurrentHashMap<>();
         this.envUnset = ConcurrentHashMap.newKeySet();
@@ -359,8 +304,8 @@ public final class VM {
         this.fileLocks = parent.fileLocks;
         this.nextFileHandle = parent.nextFileHandle;
         this.atomCleanups = parent.atomCleanups;
-        this.dllLookups = parent.dllLookups;
-        this.cRoutines = parent.cRoutines;
+        this.memBlocks = parent.memBlocks;
+        this.nextVirtAddr = parent.nextVirtAddr;
         this.envOverrides = parent.envOverrides;
         this.envUnset = parent.envUnset;
         this.machineModules = parent.machineModules;
@@ -403,8 +348,8 @@ public final class VM {
         this.fileLocks = parent.fileLocks;
         this.nextFileHandle = parent.nextFileHandle;
         this.atomCleanups = parent.atomCleanups;
-        this.dllLookups = parent.dllLookups;
-        this.cRoutines = parent.cRoutines;
+        this.memBlocks = parent.memBlocks;
+        this.nextVirtAddr = parent.nextVirtAddr;
         this.envOverrides = parent.envOverrides;
         this.envUnset = parent.envUnset;
         this.machineModules = parent.machineModules;
@@ -1738,8 +1683,11 @@ public final class VM {
                 setReg(base + dest, a0);
                 setReg(argsIdx, Value.NONE);
                 Sequence s = ensureUniqueReg(base + dest);
-                if (start >= 1 && stop >= start && stop <= s.size()) {
-                    s.removeRange((int) (start - 1), (int) stop);
+                int len = s.size();
+                if (start <= len && stop >= 1 && stop >= start) {
+                    int s0 = (int) Math.max(1L, start);
+                    int s1 = (int) Math.min((long) len, stop);
+                    s.removeRange(s0 - 1, s1);
                 }
                 return true;
             }
@@ -1756,13 +1704,26 @@ public final class VM {
                 setReg(base + dest, a0);
                 setReg(argsIdx, Value.NONE);
                 Sequence s = ensureUniqueReg(base + dest);
-                if (start >= 1 && stop >= start - 1 && stop <= s.size()) {
-                    if (repVal.isSeq()) {
-                        s.replaceRange((int) (start - 1), (int) stop, repVal.asSeq());
-                    } else {
-                        s.removeRange((int) (start - 1), (int) stop);
-                        s.insertElement((int) (start - 1), repVal);
-                    }
+                int len = s.size();
+                int from0, to0;
+                if (start > len) {
+                    from0 = len;
+                    to0 = len;
+                } else if (stop < 0) {
+                    from0 = 0;
+                    to0 = 0;
+                } else {
+                    int s0 = (int) Math.max(1L, start);
+                    int s1 = (int) Math.min((long) len, stop);
+                    if (s1 < s0) s1 = s0 - 1;
+                    from0 = s0 - 1;
+                    to0 = s1;
+                }
+                if (repVal.isSeq()) {
+                    s.replaceRange(from0, to0, repVal.asSeq());
+                } else {
+                    if (to0 > from0) s.removeRange(from0, to0);
+                    s.insertElement(from0, repVal);
                 }
                 repVal.release();
                 return true;
@@ -2383,11 +2344,24 @@ public final class VM {
                 if (argc == 3) {
                     long dstAddr = getReg(argsIdx).toIntCoerce();
                     long srcAddr = getReg(argsIdx + 1).toIntCoerce();
-                    long len = Math.max(0L, getReg(argsIdx + 2).toIntCoerce());
+                    int len = (int) Math.max(0L, getReg(argsIdx + 2).toIntCoerce());
                     if (dstAddr != 0 && srcAddr != 0 && len > 0) {
-                        MemorySegment dstSeg = MemorySegment.ofAddress(dstAddr).reinterpret(len);
-                        MemorySegment srcSeg = MemorySegment.ofAddress(srcAddr).reinterpret(len);
-                        MemorySegment.copy(srcSeg, 0, dstSeg, 0, len);
+                        Map.Entry<Long, byte[]> dstEntry = memBlocks.floorEntry(dstAddr);
+                        Map.Entry<Long, byte[]> srcEntry = memBlocks.floorEntry(srcAddr);
+                        if (dstEntry != null && srcEntry != null) {
+                            long dstOffL = dstAddr - dstEntry.getKey();
+                            long srcOffL = srcAddr - srcEntry.getKey();
+                            byte[] dstBuf = dstEntry.getValue();
+                            byte[] srcBuf = srcEntry.getValue();
+                            if (dstOffL >= 0 && srcOffL >= 0 && dstOffL < dstBuf.length && srcOffL < srcBuf.length) {
+                                int dstOff = (int) dstOffL;
+                                int srcOff = (int) srcOffL;
+                                int copyLen = Math.min(len, Math.min(dstBuf.length - dstOff, srcBuf.length - srcOff));
+                                if (copyLen > 0) {
+                                    System.arraycopy(srcBuf, srcOff, dstBuf, dstOff, copyLen);
+                                }
+                            }
+                        }
                     }
                 }
                 setReg(base + dest, Value.fromInt(0));
@@ -2397,9 +2371,20 @@ public final class VM {
                 if (argc == 3) {
                     long dstAddr = getReg(argsIdx).toIntCoerce();
                     byte byteV = (byte) (getReg(argsIdx + 1).toIntCoerce() & 0xFF);
-                    long len = Math.max(0L, getReg(argsIdx + 2).toIntCoerce());
+                    int len = (int) Math.max(0L, getReg(argsIdx + 2).toIntCoerce());
                     if (dstAddr != 0 && len > 0) {
-                        MemorySegment.ofAddress(dstAddr).reinterpret(len).fill(byteV);
+                        Map.Entry<Long, byte[]> dstEntry = memBlocks.floorEntry(dstAddr);
+                        if (dstEntry != null) {
+                            long dstOffL = dstAddr - dstEntry.getKey();
+                            byte[] dstBuf = dstEntry.getValue();
+                            if (dstOffL >= 0 && dstOffL < dstBuf.length) {
+                                int dstOff = (int) dstOffL;
+                                int fillLen = Math.min(len, dstBuf.length - dstOff);
+                                if (fillLen > 0) {
+                                    Arrays.fill(dstBuf, dstOff, dstOff + fillLen, byteV);
+                                }
+                            }
+                        }
                     }
                 }
                 setReg(base + dest, Value.fromInt(0));
@@ -2419,20 +2404,16 @@ public final class VM {
                 } else {
                     addr = a0.toIntCoerce();
                 }
-                int elemSize = switch (id) {
-                    case Peek, Peeks -> 1;
-                    case Peek2s, Peek2u -> 2;
-                    case Peek4s, Peek4u -> 4;
-                    default -> 8;
-                };
-                MemorySegment seg = MemorySegment.ofAddress(addr).reinterpret((long) Math.max(1, count) * elemSize);
+                Map.Entry<Long, byte[]> entry = memBlocks.floorEntry(addr);
+                byte[] buf = entry != null ? entry.getValue() : null;
+                int baseOff = (entry != null) ? (int) (addr - entry.getKey()) : -1;
 
                 if (!isSeqArg) {
-                    setReg(base + dest, readNativeMemory(seg, id, 0));
+                    setReg(base + dest, readVirtualMemory(buf, baseOff, id, 0));
                 } else {
                     Sequence out = new Sequence(count);
                     for (int i = 0; i < count; i++) {
-                        out.setElement(i, readNativeMemory(seg, id, i));
+                        out.setElement(i, readVirtualMemory(buf, baseOff, id, i));
                     }
                     setReg(base + dest, Value.fromSeq(out));
                 }
@@ -2443,79 +2424,51 @@ public final class VM {
                 if (addr == 0) {
                     setReg(base + dest, Value.emptySeq());
                 } else {
-                    MemorySegment seg = MemorySegment.ofAddress(addr).reinterpret(1L << 24);
-                    ByteArrayOutputStream bos = new ByteArrayOutputStream(64);
-                    long off = 0;
-                    for (;;) {
-                        byte b = seg.get(ValueLayout.JAVA_BYTE, off++);
-                        if (b == 0) break;
-                        bos.write(b);
+                    Map.Entry<Long, byte[]> entry = memBlocks.floorEntry(addr);
+                    if (entry == null) {
+                        setReg(base + dest, Value.emptySeq());
+                    } else {
+                        byte[] buf = entry.getValue();
+                        long offL = addr - entry.getKey();
+                        if (offL < 0 || offL >= buf.length) {
+                            setReg(base + dest, Value.emptySeq());
+                        } else {
+                            int start = (int) offL;
+                            int end = start;
+                            while (end < buf.length && buf[end] != 0) end++;
+                            setReg(base + dest, Value.fromRawBytes(Arrays.copyOfRange(buf, start, end)));
+                        }
                     }
-                    setReg(base + dest, Value.fromRawBytes(bos.toByteArray()));
                 }
                 return true;
             }
             case Poke, Poke2, Poke4, Poke8, PokePointer -> {
                 long addr = getReg(argsIdx).toIntCoerce();
                 Value val = getReg(argsIdx + 1);
-                int elemSize = switch (id) {
-                    case Poke -> 1;
-                    case Poke2 -> 2;
-                    case Poke4 -> 4;
-                    default -> 8;
-                };
-                int count = val.isSeq() ? val.asSeq().size() : 1;
-                MemorySegment seg = MemorySegment.ofAddress(addr).reinterpret((long) Math.max(1, count) * elemSize);
-                if (val.isAtom()) {
-                    writeNativeMemory(seg, id, 0, valToU64(val));
-                } else if (val.isSeq()) {
-                    Sequence s = val.asSeq();
-                    for (int i = 0; i < s.size(); i++) {
-                        writeNativeMemory(seg, id, i, valToU64(s.get(i)));
+                Map.Entry<Long, byte[]> entry = memBlocks.floorEntry(addr);
+                if (entry != null) {
+                    byte[] buf = entry.getValue();
+                    int baseOff = (int) (addr - entry.getKey());
+                    if (val.isAtom()) {
+                        writeVirtualMemory(buf, baseOff, id, 0, valToU64(val));
+                    } else if (val.isSeq()) {
+                        Sequence s = val.asSeq();
+                        for (int i = 0; i < s.size(); i++) {
+                            writeVirtualMemory(buf, baseOff, id, i, valToU64(s.get(i)));
+                        }
                     }
                 }
                 setReg(base + dest, Value.fromInt(0));
                 return true;
             }
             case CFunc, CProc -> {
-                long cid = getReg(argsIdx).toIntCoerce();
-                if (cid < 1 || cid > cRoutines.size()) {
-                    runtimeError(frame, "Ungültige C-Routine-ID in c_func/c_proc: " + cid);
-                    return false;
-                }
-                CFuncDef def = cRoutines.get((int) (cid - 1));
-                Value cArgsVal = (argc >= 2 && !getReg(argsIdx + 1).isNone()) ? getReg(argsIdx + 1) : Value.emptySeq();
-                Sequence s = cArgsVal.isSeq() ? cArgsVal.asSeq() : null;
-                long fnAddr = def.fnPtr == null ? 0 : def.fnPtr.address();
-                if ((fnAddr & 0xFF000000L) == 0xCB000000L) {
-                    int cbRid = (int)(fnAddr & 0x00FFFFFFL);
-                    if (cbRid >= 0 && cbRid < prog.routines.size()) {
-                        RoutineProto target = prog.routines.get(cbRid);
-                        int provided = (s != null) ? s.size() : 0;
-                        int newBase = frame.baseReg + frame.routine.maxRegs + 2;
-                        if (newBase + target.maxRegs < REGISTER_STACK_SIZE) {
-                            for (int i = 0; i < target.arity; ++i) {
-                                setReg(newBase + i, (s != null && i < provided) ? s.get(i) : Value.NONE);
-                            }
-                            int retReg = frame.baseReg + dest;
-                            frame = pushFrame(target, 0, newBase, retReg);
-                            return true;
-                        }
-                    }
-                }
-                try {
-                    Value res = invokeNativeCFunc(def, s, id == BuiltinId.CProc);
-                    setReg(base + dest, res);
-                    return true;
-                } catch (Throwable t) {
-                    runtimeError(frame, "Fehler beim C-FFI Aufruf: " + t.getMessage());
-                    return false;
-                }
+                runtimeError(frame, "Native C-FFI (c_func/c_proc) ist im reinen Java-Modus deaktiviert; nutzen Sie std/java.e + JAR.");
+                return false;
             }
             case Call -> {
                 long addr = getReg(argsIdx).toIntCoerce();
                 if ((addr & 0xFF000000L) == 0xCB000000L) {
-                    int cbRid = (int)(addr & 0x00FFFFFFL);
+                    int cbRid = (int) (addr & 0x00FFFFFFL);
                     if (cbRid >= 0 && cbRid < prog.routines.size()) {
                         RoutineProto target = prog.routines.get(cbRid);
                         int newBase = frame.baseReg + frame.routine.maxRegs + 2;
@@ -2528,14 +2481,6 @@ public final class VM {
                             return true;
                         }
                     }
-                } else if (addr != 0) {
-                    try {
-                        MethodHandle mh = NATIVE_LINKER.downcallHandle(
-                            MemorySegment.ofAddress(addr),
-                            FunctionDescriptor.ofVoid()
-                        );
-                        mh.invokeExact();
-                    } catch (Throwable ignored) {}
                 }
                 setReg(base + dest, Value.fromInt(0));
                 return true;
@@ -2640,110 +2585,144 @@ public final class VM {
         return false;
     }
 
-    private static Value readNativeMemory(MemorySegment seg, BuiltinId id, int index) {
+    public long allocVirtualMemory(long size) {
+        int sz = (int) Math.max(1L, Math.min(size, 128L * 1024 * 1024));
+        long stride = ((sz + 15L) & ~15L) + 16L;
+        long base = nextVirtAddr.getAndAdd(stride);
+        memBlocks.put(base, new byte[sz]);
+        return base;
+    }
+
+    public void freeVirtualMemory(long addr) {
+        if (addr != 0) {
+            memBlocks.remove(addr);
+        }
+    }
+
+    public byte[] readVirtualBytes(long addr, int len) {
+        if (addr == 0 || len <= 0) return new byte[0];
+        Map.Entry<Long, byte[]> entry = memBlocks.floorEntry(addr);
+        if (entry == null) return new byte[0];
+        byte[] buf = entry.getValue();
+        long offL = addr - entry.getKey();
+        if (offL < 0 || offL >= buf.length) return new byte[0];
+        int off = (int) offL;
+        int avail = Math.min(len, buf.length - off);
+        byte[] out = new byte[len];
+        System.arraycopy(buf, off, out, 0, avail);
+        return out;
+    }
+
+    private static Value readVirtualMemory(byte[] buf, int baseOff, BuiltinId id, int index) {
+        if (buf == null || baseOff < 0) return Value.fromInt(0);
         return switch (id) {
-            case Peek   -> Value.fromInt(seg.get(ValueLayout.JAVA_BYTE, index) & 0xFFL);
-            case Peeks  -> Value.fromInt(seg.get(ValueLayout.JAVA_BYTE, index));
-            case Peek2s -> Value.fromInt(seg.get(ValueLayout.JAVA_SHORT_UNALIGNED, (long) index * 2));
-            case Peek2u -> Value.fromInt(seg.get(ValueLayout.JAVA_SHORT_UNALIGNED, (long) index * 2) & 0xFFFFL);
-            case Peek4s -> Value.fromInt(seg.get(ValueLayout.JAVA_INT_UNALIGNED, (long) index * 4));
-            case Peek4u -> Value.fromInt(seg.get(ValueLayout.JAVA_INT_UNALIGNED, (long) index * 4) & 0xFFFFFFFFL);
+            case Peek -> {
+                int o = baseOff + index;
+                yield Value.fromInt((o >= 0 && o < buf.length) ? (buf[o] & 0xFFL) : 0L);
+            }
+            case Peeks -> {
+                int o = baseOff + index;
+                yield Value.fromInt((o >= 0 && o < buf.length) ? buf[o] : 0L);
+            }
+            case Peek2s -> {
+                int o = baseOff + index * 2;
+                if (o < 0 || o + 1 >= buf.length) yield Value.fromInt(0);
+                short v = (short) ((buf[o] & 0xFF) | ((buf[o + 1] & 0xFF) << 8));
+                yield Value.fromInt(v);
+            }
+            case Peek2u -> {
+                int o = baseOff + index * 2;
+                if (o < 0 || o + 1 >= buf.length) yield Value.fromInt(0);
+                int v = (buf[o] & 0xFF) | ((buf[o + 1] & 0xFF) << 8);
+                yield Value.fromInt(v & 0xFFFFL);
+            }
+            case Peek4s -> {
+                int o = baseOff + index * 4;
+                if (o < 0 || o + 3 >= buf.length) yield Value.fromInt(0);
+                int v = (buf[o] & 0xFF)
+                      | ((buf[o + 1] & 0xFF) << 8)
+                      | ((buf[o + 2] & 0xFF) << 16)
+                      | ((buf[o + 3] & 0xFF) << 24);
+                yield Value.fromInt(v);
+            }
+            case Peek4u -> {
+                int o = baseOff + index * 4;
+                if (o < 0 || o + 3 >= buf.length) yield Value.fromInt(0);
+                long v = (buf[o] & 0xFFL)
+                       | ((buf[o + 1] & 0xFFL) << 8)
+                       | ((buf[o + 2] & 0xFFL) << 16)
+                       | ((buf[o + 3] & 0xFFL) << 24);
+                yield Value.fromInt(v);
+            }
             case Peek8u -> {
-                long v = seg.get(ValueLayout.JAVA_LONG_UNALIGNED, (long) index * 8);
+                int o = baseOff + index * 8;
+                if (o < 0 || o + 7 >= buf.length) yield Value.fromInt(0);
+                long v = readLe64(buf, o);
                 if (v < 0) {
                     yield Value.fromFloat((double) (v & 0x7FFFFFFFFFFFFFFFL) + 0x1.0p63);
                 }
                 yield Value.fromInt(v);
             }
-            default     -> Value.fromInt(seg.get(ValueLayout.JAVA_LONG_UNALIGNED, (long) index * 8));
+            default -> {
+                int o = baseOff + index * 8;
+                if (o < 0 || o + 7 >= buf.length) yield Value.fromInt(0);
+                yield Value.fromInt(readLe64(buf, o));
+            }
         };
+    }
+
+    private static long readLe64(byte[] buf, int o) {
+        return (buf[o] & 0xFFL)
+             | ((buf[o + 1] & 0xFFL) << 8)
+             | ((buf[o + 2] & 0xFFL) << 16)
+             | ((buf[o + 3] & 0xFFL) << 24)
+             | ((buf[o + 4] & 0xFFL) << 32)
+             | ((buf[o + 5] & 0xFFL) << 40)
+             | ((buf[o + 6] & 0xFFL) << 48)
+             | ((buf[o + 7] & 0xFFL) << 56);
     }
 
     private static long valToU64(Value v) {
         if (v.isInt()) return v.asInt();
         double d = v.asF64();
         if (d >= 0x1.0p63) {
-            return (long)(d - 0x1.0p63) | 0x8000000000000000L;
+            return (long) (d - 0x1.0p63) | 0x8000000000000000L;
         }
         return (long) d;
     }
 
-    private static void writeNativeMemory(MemorySegment seg, BuiltinId id, int index, long val) {
+    private static void writeVirtualMemory(byte[] buf, int baseOff, BuiltinId id, int index, long val) {
+        if (buf == null || baseOff < 0) return;
         switch (id) {
-            case Poke  -> seg.set(ValueLayout.JAVA_BYTE, index, (byte) (val & 0xFF));
-            case Poke2 -> seg.set(ValueLayout.JAVA_SHORT_UNALIGNED, (long) index * 2, (short) (val & 0xFFFF));
-            case Poke4 -> seg.set(ValueLayout.JAVA_INT_UNALIGNED, (long) index * 4, (int) (val & 0xFFFFFFFFL));
-            default    -> seg.set(ValueLayout.JAVA_LONG_UNALIGNED, (long) index * 8, val);
-        }
-    }
-
-    private static Value invokeNativeCFunc(CFuncDef def, Sequence argsSeq, boolean isProc) throws Throwable {
-        if (def.cachedHandle == null) {
-            if (def.isCompatXstat) {
-                // __xstat(int ver, const char* path, struct stat* buf) -> stat(path, buf)
-                MethodHandle statMh = NATIVE_LINKER.downcallHandle(
-                    def.fnPtr,
-                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG)
-                );
-                def.cachedHandle = MethodHandles.dropArguments(statMh, 0, long.class);
-            } else {
-                MemoryLayout[] paramLayouts = new MemoryLayout[def.argTypes.length];
-                for (int i = 0; i < def.argTypes.length; i++) {
-                    long at = def.argTypes[i] & 0xFFFFFFFFL;
-                    if (at == 0x03000008L) paramLayouts[i] = ValueLayout.JAVA_DOUBLE;
-                    else if (at == 0x03000004L) paramLayouts[i] = ValueLayout.JAVA_FLOAT;
-                    else paramLayouts[i] = ValueLayout.JAVA_LONG;
+            case Poke -> {
+                int o = baseOff + index;
+                if (o >= 0 && o < buf.length) buf[o] = (byte) (val & 0xFF);
+            }
+            case Poke2 -> {
+                int o = baseOff + index * 2;
+                if (o >= 0 && o + 1 < buf.length) {
+                    buf[o]     = (byte) (val & 0xFF);
+                    buf[o + 1] = (byte) ((val >>> 8) & 0xFF);
                 }
-                long rt = def.retType & 0xFFFFFFFFL;
-                FunctionDescriptor fd;
-                if (isProc || rt == 0) {
-                    fd = FunctionDescriptor.ofVoid(paramLayouts);
-                } else if (rt == 0x03000008L) {
-                    fd = FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE, paramLayouts);
-                } else if (rt == 0x03000004L) {
-                    fd = FunctionDescriptor.of(ValueLayout.JAVA_FLOAT, paramLayouts);
-                } else {
-                    fd = FunctionDescriptor.of(ValueLayout.JAVA_LONG, paramLayouts);
+            }
+            case Poke4 -> {
+                int o = baseOff + index * 4;
+                if (o >= 0 && o + 3 < buf.length) {
+                    buf[o]     = (byte) (val & 0xFF);
+                    buf[o + 1] = (byte) ((val >>> 8) & 0xFF);
+                    buf[o + 2] = (byte) ((val >>> 16) & 0xFF);
+                    buf[o + 3] = (byte) ((val >>> 24) & 0xFF);
                 }
-                def.cachedHandle = NATIVE_LINKER.downcallHandle(def.fnPtr, fd);
+            }
+            default -> {
+                int o = baseOff + index * 8;
+                if (o >= 0 && o + 7 < buf.length) {
+                    for (int b = 0; b < 8; b++) {
+                        buf[o + b] = (byte) ((val >>> (b * 8)) & 0xFF);
+                    }
+                }
             }
         }
-
-        int n = def.argTypes.length;
-        Object[] callArgs = new Object[n];
-        for (int i = 0; i < n; i++) {
-            Value v = (argsSeq != null && i < argsSeq.size()) ? argsSeq.get(i) : Value.fromInt(0);
-            long at = def.argTypes[i] & 0xFFFFFFFFL;
-            if (!def.isCompatXstat && at == 0x03000008L) {
-                callArgs[i] = v.asF64();
-            } else if (!def.isCompatXstat && at == 0x03000004L) {
-                callArgs[i] = (float) v.asF64();
-            } else {
-                callArgs[i] = v.toIntCoerce();
-            }
-        }
-
-        Object resObj = def.cachedHandle.invokeWithArguments(callArgs);
-        long rt = def.retType & 0xFFFFFFFFL;
-        if (isProc || rt == 0 || resObj == null) {
-            return Value.fromInt(0);
-        }
-        if (resObj instanceof Double d) {
-            return Value.fromF64(d);
-        }
-        if (resObj instanceof Float f) {
-            return Value.fromF64(f.doubleValue());
-        }
-        long rawRet = ((Number) resObj).longValue();
-        return switch ((int) rt) {
-            case 0x01000001 -> Value.fromInt((byte) (rawRet & 0xFF));
-            case 0x02000001 -> Value.fromInt(rawRet & 0xFFL);
-            case 0x01000002 -> Value.fromInt((short) (rawRet & 0xFFFF));
-            case 0x02000002 -> Value.fromInt(rawRet & 0xFFFFL);
-            case 0x01000004 -> Value.fromInt((int) (rawRet & 0xFFFFFFFFL));
-            case 0x02000004 -> Value.fromInt(rawRet & 0xFFFFFFFFL);
-            default         -> Value.fromInt(rawRet);
-        };
     }
 
     private boolean writeCharsToHandle(long handle, Value v) {
@@ -2860,26 +2839,13 @@ public final class VM {
                 outRes[0] = Value.fromSeq(seq);
                 return true;
             }
-            case 16 -> { // M_ALLOC
+            case 16 -> { // M_ALLOC (managed pure-Java heap buffer)
                 long sz = Math.max(1L, arg.toIntCoerce());
-                try {
-                    long ptr = (long) MH_CALLOC.invokeExact(1L, sz);
-                    if (ptr != 0) {
-                        allocatedPtrs.add(ptr);
-                    }
-                    outRes[0] = Value.fromInt(ptr);
-                } catch (Throwable t) {
-                    outRes[0] = Value.fromInt(0);
-                }
+                outRes[0] = Value.fromInt(allocVirtualMemory(sz));
                 return true;
             }
             case 17 -> { // M_FREE
-                long ptr = arg.toIntCoerce();
-                if (ptr != 0 && allocatedPtrs.remove(ptr)) {
-                    try {
-                        MH_FREE.invokeExact(ptr);
-                    } catch (Throwable ignored) {}
-                }
+                freeVirtualMemory(arg.toIntCoerce());
                 return true;
             }
             case 25 -> { // M_GET_POSITION
@@ -2962,75 +2928,18 @@ public final class VM {
                 }
                 return true;
             }
-            case 50 -> { // M_OPEN_DLL
+            case 50 -> { // M_OPEN_DLL: only .jar loading supported in pure Java mode
                 String path = arg.toUtf8String();
                 if (path.toLowerCase().endsWith(".jar")) {
                     boolean ok = JavaInterop.loadJar(path);
                     outRes[0] = Value.fromInt(ok ? 1 : 0);
-                    return true;
-                }
-                if (path.isEmpty() || path.equals("libc.so") || path.equals("libc.so.6") || path.equals("libc.so.7")) {
-                    dllLookups.add(DEFAULT_LOOKUP);
-                    outRes[0] = Value.fromInt(dllLookups.size());
-                    return true;
-                }
-                try {
-                    SymbolLookup lib = SymbolLookup.libraryLookup(path, Arena.global());
-                    dllLookups.add(lib);
-                    outRes[0] = Value.fromInt(dllLookups.size());
-                } catch (IllegalArgumentException e) {
+                } else {
                     outRes[0] = Value.fromInt(0);
                 }
                 return true;
             }
-            case 51 -> { // M_DEFINE_C: `{lib, routine_name, arg_types, return_type}`
-                if (!arg.isSeq() || arg.asSeq().size() < 4) {
-                    outRes[0] = Value.fromInt(-1);
-                    return true;
-                }
-                Sequence s = arg.asSeq();
-                Value libV = s.get(0);
-                Value nameV = s.get(1);
-                Value argsV = s.get(2);
-                Value retV = s.get(3);
-
-                MemorySegment fnPtr = null;
-                boolean isCompatXstat = false;
-                if (nameV.isAtom()) {
-                    long addr = nameV.toIntCoerce();
-                    if (addr != 0) fnPtr = MemorySegment.ofAddress(addr);
-                } else if (nameV.isSeq()) {
-                    String symName = nameV.toUtf8String();
-                    if (!symName.isEmpty() && symName.charAt(0) == '+') {
-                        symName = symName.substring(1);
-                    }
-                    long libId = libV.isAtom() ? libV.toIntCoerce() : 0;
-                    if (libId >= 1 && libId <= dllLookups.size()) {
-                        fnPtr = dllLookups.get((int) (libId - 1)).find(symName).orElse(null);
-                    }
-                    if (fnPtr == null) {
-                        fnPtr = DEFAULT_LOOKUP.find(symName).orElse(null);
-                    }
-                    if (fnPtr == null && symName.equals("__xstat")) {
-                        fnPtr = DEFAULT_LOOKUP.find("stat").orElse(null);
-                        isCompatXstat = (fnPtr != null);
-                    }
-                }
-                if (fnPtr == null) {
-                    outRes[0] = Value.fromInt(-1);
-                    return true;
-                }
-                long[] argTypes;
-                if (argsV.isSeq()) {
-                    Sequence as = argsV.asSeq();
-                    argTypes = new long[as.size()];
-                    for (int i = 0; i < as.size(); i++) argTypes[i] = as.get(i).toIntCoerce();
-                } else {
-                    argTypes = new long[0];
-                }
-                CFuncDef def = new CFuncDef(fnPtr, argTypes, retV.toIntCoerce(), isCompatXstat);
-                cRoutines.add(def);
-                outRes[0] = Value.fromInt(cRoutines.size());
+            case 51, 56 -> { // M_DEFINE_C / M_DEFINE_VAR (disabled in pure Java mode)
+                outRes[0] = Value.fromInt(-1);
                 return true;
             }
             case 52 -> { // M_CALLBACK
@@ -3042,25 +2951,6 @@ public final class VM {
             }
             case 55 -> { // M_INSTANCE
                 outRes[0] = Value.fromInt(ProcessHandle.current().pid());
-                return true;
-            }
-            case 56 -> { // M_DEFINE_VAR: `{lib, var_name}`
-                if (!arg.isSeq() || arg.asSeq().size() < 2) {
-                    outRes[0] = Value.fromInt(-1);
-                    return true;
-                }
-                Sequence s = arg.asSeq();
-                long libId = s.get(0).isAtom() ? s.get(0).toIntCoerce() : 0;
-                String vname = s.get(1).toUtf8String();
-                if (!vname.isEmpty() && vname.charAt(0) == '+') vname = vname.substring(1);
-                MemorySegment seg = null;
-                if (libId >= 1 && libId <= dllLookups.size()) {
-                    seg = dllLookups.get((int) (libId - 1)).find(vname).orElse(null);
-                }
-                if (seg == null) {
-                    seg = DEFAULT_LOOKUP.find(vname).orElse(null);
-                }
-                outRes[0] = Value.fromInt(seg != null ? seg.address() : -1L);
                 return true;
             }
             case 57, 66, 72 -> {
@@ -3082,7 +2972,7 @@ public final class VM {
                 runtimeError(frame, "crash(): " + arg.toUtf8String());
                 return false;
             }
-            case 73 -> { // M_SET_ENV: `{name, val, overwrite}`
+            case 73 -> { // M_SET_ENV: `{name, val, overwrite}` (pure Java overlay + ProcessBuilder)
                 if (arg.isSeq() && arg.asSeq().size() >= 2) {
                     String k = arg.asSeq().get(0).toUtf8String();
                     String v = arg.asSeq().get(1).toUtf8String();
@@ -3091,28 +2981,18 @@ public final class VM {
                     if (ov != 0 || !exists) {
                         envUnset.remove(k);
                         envOverrides.put(k, v);
-                        if (MH_SETENV != null) {
-                            try (Arena arena = Arena.ofConfined()) {
-                                MH_SETENV.invokeExact(arena.allocateFrom(k), arena.allocateFrom(v), ov);
-                            } catch (Throwable ignored) {}
-                        }
                     }
                     outRes[0] = Value.fromInt(1);
                 }
                 return true;
             }
-            case 74 -> { // M_UNSET_ENV: `{name}` or `name`
+            case 74 -> { // M_UNSET_ENV: `{name}` or `name` (pure Java overlay + ProcessBuilder)
                 Value kVal = (arg.isSeq() && arg.asSeq().size() > 0 && arg.asSeq().get(0).isSeq())
                     ? arg.asSeq().get(0)
                     : arg;
                 String k = kVal.toUtf8String();
                 envOverrides.remove(k);
                 envUnset.add(k);
-                if (MH_UNSETENV != null) {
-                    try (Arena arena = Arena.ofConfined()) {
-                        MH_UNSETENV.invokeExact(arena.allocateFrom(k));
-                    } catch (Throwable ignored) {}
-                }
                 outRes[0] = Value.fromInt(1);
                 return true;
             }

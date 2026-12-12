@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>404 – Nicht gefunden</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <%@ include "_nav.esp" %>
+  <main class="container">
+    <div class="card">
+      <h1>404 – Seite nicht gefunden</h1>
+      <p>Der angeforderte Pfad <code><%= path %></code> existiert auf diesem Euphorix-Server nicht.</p>
+      <p><a href="/">Zurück zur Startseite</a></p>
+    </div>
+  </main>
+</body>
+</html>

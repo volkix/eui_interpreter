@@ -6,7 +6,6 @@ include std/pretty.e
 include std/filesys.e
 include std/io.e
 include std/math.e
-include std/eumem.e
 include std/serialize.e
 include std/datetime.e
 
@@ -479,10 +478,10 @@ map:for_each(m1, routine_id("Process_B"), "List of Items", 1)
 
 sequence efer = {
 --	{"The map is empty",0,0,0,0},
-	{"crc", "4F71AE10", 0, 1},
-	{"genre", "programming language", 0, 2},
-	{"version", "4.0", 0, 3},
-	{"application", "Euphoria", 0, 4},
+	{"application", "Euphoria", 0, 1},
+	{"version", "4.0", 0, 2},
+	{"genre", "programming language", 0, 3},
+	{"crc", "4F71AE10", 0, 4},
 	{"START", "application", "Euphoria", "List of Items", 1},
 	{"application", "Euphoria", "List of Items", 1},
 	{"crc", "4F71AE10", "List of Items", 2},

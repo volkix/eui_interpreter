@@ -15,7 +15,7 @@ import java.util.regex.*;
  *   java tools/RunAllTests.java [interpreter_bin] [filter_or_files...]
  * Examples:
  *   java tools/RunAllTests.java ./euphorix
- *   java tools/RunAllTests.java ./euphorix-standalone tests/t_gui.e
+ *   java tools/RunAllTests.java ./euphorix-standalone tests/t_vsui.e
  *   java tools/RunAllTests.java ./euphorix concurrency
  */
 public class RunAllTests {

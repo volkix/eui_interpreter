@@ -7,21 +7,29 @@ JAVA           := $(JDK25_HOME)/bin/java
 MVN            := JAVA_HOME=$(JDK25_HOME) mvn
 JAVA_SRCS      := $(wildcard java/src/main/java/eu/*.java java/src/main/java/eu/machine/*.java)
 JAVA_JAR       := euphorix.jar
+JAVA_AOT       := euphorix.aot
 JAVA_BIN       := euphorix
 JAVA_RT_JAR    := runtime.jar
+JAVA_RT_AOT    := runtime.aot
 JAVA_RT_BIN    := euphorix-rt
+HTTPD_BIN      := euphorix-httpd
 STANDALONE_BIN := euphorix-standalone
+AOT_TRAIN      := tools/aot_train.ex
 EU_STDLIB      := $(wildcard eu_include/std/*.e eu_include/std/*/*.e eu_include/euphoria/*.e)
 
-.PHONY: all java fatjar runtime standalone test test-java test-standalone website clean
+.PHONY: all java fatjar runtime aot httpd standalone test test-java test-standalone website clean
 
-all: java runtime standalone
+all: java runtime aot httpd standalone
 
-java: $(JAVA_JAR) $(JAVA_BIN) $(JAVA_RT_JAR) $(JAVA_RT_BIN)
+java: $(JAVA_JAR) $(JAVA_BIN) $(JAVA_RT_JAR) $(JAVA_RT_BIN) $(HTTPD_BIN) $(JAVA_AOT) $(JAVA_RT_AOT)
 
 fatjar: $(JAVA_JAR) $(JAVA_RT_JAR)
 
-runtime: $(JAVA_RT_JAR) $(JAVA_RT_BIN)
+runtime: $(JAVA_RT_JAR) $(JAVA_RT_BIN) $(JAVA_RT_AOT)
+
+aot: $(JAVA_AOT) $(JAVA_RT_AOT)
+
+httpd: $(HTTPD_BIN) $(JAVA_AOT)
 
 $(JAVA_JAR): pom.xml $(JAVA_SRCS) $(EU_STDLIB)
 	@rm -rf java/target/classes/eu_include
@@ -32,21 +40,61 @@ $(JAVA_RT_JAR): $(JAVA_JAR)
 	@ln -sf $(JAVA_RT_JAR) euphorix-rt.jar
 
 $(JAVA_BIN): $(JAVA_JAR)
-	@printf '#!/usr/bin/env bash\nDIR="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"\nexec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Dawt.useSystemAAFontSettings=lcd -Dswing.aatext=true -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine -Djdk.internal.httpclient.disableHostnameVerification=true -jar "$$DIR/$(JAVA_JAR)" "$$@"\n' > $(JAVA_BIN)
+	@printf '%s\n' \
+		'#!/usr/bin/env bash' \
+		'DIR="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"' \
+		'AOT_OPTS=()' \
+		'if [ -z "$${EUPHORIX_NO_AOT:-}" ] && [ -f "$$DIR/$(JAVA_AOT)" ] && [ ! "$$DIR/$(JAVA_JAR)" -nt "$$DIR/$(JAVA_AOT)" ]; then' \
+		'    AOT_OPTS=(-XX:AOTCache="$$DIR/$(JAVA_AOT)")' \
+		'fi' \
+		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_JAR)" "$$@"' \
+		> $(JAVA_BIN)
 	@chmod +x $(JAVA_BIN)
 	@ln -sf $(JAVA_BIN) eui-java
 	@ln -sf $(JAVA_BIN) eux
 
 $(JAVA_RT_BIN): $(JAVA_RT_JAR)
-	@printf '#!/usr/bin/env bash\nDIR="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"\nexec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Dawt.useSystemAAFontSettings=lcd -Dswing.aatext=true -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine -Djdk.internal.httpclient.disableHostnameVerification=true -jar "$$DIR/$(JAVA_RT_JAR)" "$$@"\n' > $(JAVA_RT_BIN)
+	@printf '%s\n' \
+		'#!/usr/bin/env bash' \
+		'DIR="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"' \
+		'AOT_OPTS=()' \
+		'if [ -z "$${EUPHORIX_NO_AOT:-}" ] && [ -f "$$DIR/$(JAVA_RT_AOT)" ] && [ ! "$$DIR/$(JAVA_RT_JAR)" -nt "$$DIR/$(JAVA_RT_AOT)" ]; then' \
+		'    AOT_OPTS=(-XX:AOTCache="$$DIR/$(JAVA_RT_AOT)")' \
+		'fi' \
+		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_RT_JAR)" "$$@"' \
+		> $(JAVA_RT_BIN)
 	@chmod +x $(JAVA_RT_BIN)
 	@ln -sf $(JAVA_RT_BIN) runtime
 	@ln -sf $(JAVA_RT_BIN) eui-rt
 
+$(HTTPD_BIN): $(JAVA_BIN)
+	@printf '%s\n' \
+		'#!/usr/bin/env bash' \
+		'DIR="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"' \
+		'exec "$$DIR/$(JAVA_BIN)" --serve "$$@"' \
+		> $(HTTPD_BIN)
+	@chmod +x $(HTTPD_BIN)
+
+$(JAVA_AOT): $(JAVA_JAR) $(AOT_TRAIN)
+	@rm -f $(JAVA_AOT) $(JAVA_AOT).config
+	@DIR="$$(pwd)"; \
+	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true \
+		-XX:AOTCacheOutput="$$DIR/$(JAVA_AOT)" -jar "$$DIR/$(JAVA_JAR)" "$$DIR/$(AOT_TRAIN)" >/dev/null
+	@echo "[AOT] Erstellt: $(JAVA_AOT) ($$(du -h $(JAVA_AOT) | awk '{print $$1}'))"
+
+$(JAVA_RT_AOT): $(JAVA_RT_JAR) $(JAVA_JAR) $(AOT_TRAIN)
+	@rm -f $(JAVA_RT_AOT) $(JAVA_RT_AOT).config
+	@DIR="$$(pwd)"; TMP_EXB="$$(mktemp /tmp/euphorix-aot-train-XXXXXX.exb)"; \
+	trap 'rm -f "$$TMP_EXB"' EXIT; \
+	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -jar "$$DIR/$(JAVA_JAR)" --compile "$$DIR/$(AOT_TRAIN)" -o "$$TMP_EXB" >/dev/null; \
+	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true \
+		-XX:AOTCacheOutput="$$DIR/$(JAVA_RT_AOT)" -jar "$$DIR/$(JAVA_RT_JAR)" "$$TMP_EXB" >/dev/null
+	@echo "[AOT] Erstellt: $(JAVA_RT_AOT) ($$(du -h $(JAVA_RT_AOT) | awk '{print $$1}'))"
+
 standalone: $(STANDALONE_BIN)
 
-$(STANDALONE_BIN): $(JAVA_JAR) tools/build_standalone.sh
-	./tools/build_standalone.sh $(STANDALONE_BIN)
+$(STANDALONE_BIN): $(JAVA_JAR) $(JAVA_RT_JAR) tools/build_standalone.sh $(AOT_TRAIN)
+	./tools/build_standalone.sh --no-build $(STANDALONE_BIN)
 	@ln -sf $(STANDALONE_BIN) eui-standalone
 	@ln -sf $(STANDALONE_BIN) eux-standalone
 
@@ -75,8 +123,10 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) examples/17_jsondb_relational_demo.ex
 	./$(JAVA_BIN) examples/esp_non_html_demo.ex
 	./$(JAVA_BIN) tests/t_esp.e
+	./$(JAVA_BIN) tests/t_httpd.e
+	./$(JAVA_BIN) tests/t_paket_b.e
+	./$(JAVA_BIN) tests/t_crud_gen.e
 	./$(JAVA_BIN) tests/t_vstui.e
-	./$(JAVA_BIN) tests/t_gui.e
 	./$(JAVA_BIN) tests/t_ui5.e
 	./$(JAVA_BIN) tests/t_vsui.e
 	./$(JAVA_BIN) tests/t_vsui_ext.e
@@ -111,8 +161,10 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/17_jsondb_relational_demo.ex
 	./$(STANDALONE_BIN) examples/esp_non_html_demo.ex
 	./$(STANDALONE_BIN) tests/t_esp.e
+	./$(STANDALONE_BIN) tests/t_httpd.e
+	./$(STANDALONE_BIN) tests/t_paket_b.e
+	./$(STANDALONE_BIN) tests/t_crud_gen.e
 	./$(STANDALONE_BIN) tests/t_vstui.e
-	./$(STANDALONE_BIN) tests/t_gui.e
 	./$(STANDALONE_BIN) tests/t_ui5.e
 	./$(STANDALONE_BIN) tests/t_vsui.e
 	./$(STANDALONE_BIN) tests/t_vsui_ext.e
@@ -126,4 +178,4 @@ website: $(JAVA_BIN)
 	./$(JAVA_BIN) tools/build_website.ex
 
 clean:
-	rm -rf java/target $(JAVA_JAR) eui.jar $(JAVA_BIN) eui-java eux $(STANDALONE_BIN) eui-standalone eux-standalone $(JAVA_RT_JAR) euphorix-rt.jar $(JAVA_RT_BIN) runtime eui-rt
+	rm -rf java/target $(JAVA_JAR) $(JAVA_AOT) $(JAVA_AOT).config eui.jar $(JAVA_BIN) eui-java eux $(HTTPD_BIN) $(STANDALONE_BIN) eui-standalone eux-standalone $(JAVA_RT_JAR) $(JAVA_RT_AOT) $(JAVA_RT_AOT).config euphorix-rt.jar $(JAVA_RT_BIN) runtime eui-rt

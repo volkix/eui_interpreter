@@ -6,6 +6,10 @@
 -- A **map** is a special array, often called an associative array or dictionary;
 -- in a map the data **values** (any Euphoria object) are indexed by **keys** (also any Euphoria object).
 --
+-- In Euphorix, maps are backed directly by the native Java VM ##CollectionsModule##
+-- (thread-safe ##LinkedHashMap## with O(1) lookup and deterministic insertion order),
+-- requiring no pseudo-memory layer.
+--
 -- When programming think in terms of //key:value// pairs.
 -- For example we can code things like this~:
 -- <eucode>
@@ -14,27 +18,19 @@
 --    put(custrec, "Address", "555 High Street")
 --    put(custrec, "Phone", 555675632)
 -- </eucode>
--- This creates three elements in the map, and they are indexed by ##"Name"##, 
+-- This creates three elements in the map, and they are indexed by ##"Name"##,
 -- ##"Address"## and ##"Phone"##, meaning that to get the data associated with those
 -- keys we can code~:
 -- <eucode>
 --    object data = get(custrec, "Phone")
 --    -- data now set to 555675632
 -- </eucode>
--- 
+--
 -- Note that //only one instance of a given key// can exist in a given map, meaning
 -- for example, we could not have two separate ##"Name"## values in the above ##custrec##
 -- map.
 --
 -- Maps automatically grow to accommodate all the elements placed into it.
---
--- Associative arrays can be implemented in many different ways, depending
--- on what efficiency trade-offs have been made. This implementation allows
--- you to specify how many items you expect the map to hold, or simply start
--- with the default size.
---
--- As the number of items in the map grows, the map may increase its size
--- to accommodate larger numbers of items.
 --
 
 namespace map
@@ -42,35 +38,39 @@ namespace map
 include std/hash.e
 include std/datetime.e
 include std/error.e
-include std/eumem.e
 include std/get.e
 include std/io.e
-include std/math.e
 include std/pretty.e
-include std/primes.e
 include std/search.e
 include std/serialize.e
 include std/sort.e
-include std/stats.e as stats
 include std/text.e
 include std/types.e
-include std/console.e
 include euphoria/info.e
 
-enum
-	MAP_SIZE,
-	MAP_SLOTS,
-	MAP_MAX,
-	$
+constant
+	M_MAP_NEW    = 350,
+	M_MAP_FREE   = 351,
+	M_MAP_VALID  = 352,
+	M_MAP_HAS    = 353,
+	M_MAP_GET    = 354,
+	M_MAP_PUT    = 355,
+	M_MAP_REMOVE = 356,
+	M_MAP_CLEAR  = 357,
+	M_MAP_SIZE   = 358,
+	M_MAP_KEYS   = 359,
+	M_MAP_VALUES = 360,
+	M_MAP_PAIRS  = 361,
+	M_MAP_CLONE  = 362,
+	M_MAP_REHASH = 363,
+	M_MAP_STATS  = 364
 
-enum
-	SLOT_HASH,
-	SLOT_KEY,
-	SLOT_VALUE,
-	$
+constant DEFAULT_SIZE = 8
 
-constant type_is_map   = "Eu:StdMap"
-
+procedure free_map(atom h)
+	machine_proc(M_MAP_FREE, h)
+end procedure
+constant FREE_MAP_RID = routine_id("free_map")
 
 --****
 -- === Operation Codes for Put
@@ -84,24 +84,6 @@ public enum
 	APPEND,
 	CONCAT,
 	LEAVE
-
-enum type EMPTY_KEY
-	EMPTY = -2,
-	REMOVED,
-	$
-end type
-
-
-constant
-	EMPTY_SLOT   = { EMPTY, 0, 0 },
-	REMOVED_SLOT = { REMOVED, 0, 0 },
-	$
-
-constant DEFAULT_HASH = HSIEH30
-
-function hash( object x )
-	return eu:hash( x, DEFAULT_HASH )
-end function
 
 --****
 -- === Types
@@ -122,44 +104,8 @@ public type map( object m )
 	if not atom( m ) then
 		return 0
 	end if
-	if length( eumem:ram_space ) < m then
-		return 0
-	end if
-	if m < 1 then
-		return 0
-	end if
-	if length( eumem:ram_space[m] ) != MAP_MAX then
-		return 0
-	end if
-	if not atom( eumem:ram_space[m][MAP_SIZE] ) then
-		return 0
-	end if
-	if not sequence( eumem:ram_space[m][MAP_SLOTS] ) then
-		return 0
-	end if
-	if not atom( eumem:ram_space[m][MAP_MAX] ) then
-		return 0
-	end if
-	return 1
+	return machine_func( M_MAP_VALID, m )
 end type
-
-constant
-	DEFAULT_SIZE  = 8,
-	$
-
-function new_map_seq( integer size )
-	integer slots = DEFAULT_SIZE * 2
-	if size <= DEFAULT_SIZE then
-		size = DEFAULT_SIZE
-	else
-		size = floor( size * 1.5 )
-		while slots < size do
-			-- TODO: check for overflow
-			slots *= 2
-		end while
-	end if
-	return { 0, repeat( EMPTY_SLOT, slots ), floor( size * 2/3 ) }
-end function
 
 --****
 -- === Routines
@@ -170,15 +116,10 @@ end function
 --
 -- Parameters:
 --   # ##key_p## : The data for which you want a hash value calculated.
---   # ##max_hash_p## :  The returned value will be no larger than this value.
+--   # ##max_hash_p## : The returned value will be no larger than this value.
 --
 -- Returns:
 --   An **integer**, the value of which depends only on the supplied data.
---
--- Comments:
---   This is used whenever you need a single number to represent the data you supply.
---   It can calculate the number based on all the data you give it, which can be
---   an atom or sequence of any value.
 --
 -- Example 1:
 --   <eucode>
@@ -191,9 +132,8 @@ end function
 public function calc_hash(object key_p, integer max_hash_p)
 	integer ret_
 
-    ret_ = eu:hash(key_p, stdhash:HSIEH30)
+	ret_ = eu:hash(key_p, stdhash:HSIEH30)
 	return remainder(ret_, max_hash_p) + 1 -- 1-based
-
 end function
 
 --**
@@ -201,20 +141,19 @@ end function
 --
 -- Parameters:
 -- # ##new_value_p## : unused
--- value.
 --
 -- Returns:
---Zero..
+-- Zero.
 --
 public function threshold(integer new_value_p = 0)
 	return 0
 end function
-	
+
 --**
--- deprecated
+-- deprecated.
 --
 -- Parameters:
--- # ##m## : A map
+-- # ##the_map_p## : A map
 --
 -- Returns:
 -- Zero.
@@ -222,24 +161,23 @@ end function
 public function type_of(map the_map_p)
 	return 0
 end function
-	
+
 --**
--- changes the width (that is the number of buckets) of a map. 
+-- changes the capacity of a map.
 --
 -- Parameters:
---   # ##m## : the map to resize
+--   # ##the_map_p## : the map to resize
 --   # ##requested_size_p## : a lower limit for the new size.
 --
 -- Comments:
--- If ##requested_size_p## is not greater than zero, a new width is automatically derived from the current one.
--- 
+-- If ##requested_size_p## is not greater than zero, a new capacity is automatically derived from the current size.
+--
 -- See Also:
 --		[[:statistics]], [[:optimize]]
 
 public procedure rehash( map the_map_p, integer requested_size_p = 0 )
-	eumem:ram_space[the_map_p] = rehash_seq( eumem:ram_space[the_map_p], requested_size_p )
+	machine_proc( M_MAP_REHASH, { the_map_p, requested_size_p } )
 end procedure
-
 
 --**
 -- creates a new map data structure.
@@ -252,93 +190,19 @@ end procedure
 --		An empty **map**.
 --
 -- Comments:
---   A new object of type map is created.  The resources allocated for the map will
---   be automatically cleaned up if the reference count of the returned value drops
---  to zero, or if passed in a call to [[:delete]].
+--   A new object of type map is created. The resources allocated for the map can
+--   be released explicitly by passing it to [[:delete]].
 --
 -- Example 1:
 --   <eucode>
 --   map m = new()  -- m is now an empty map
---   x = new()    -- the resources for the map previously stored in x are released automatically
---   delete( m )  -- the resources for the map are released
+--   delete( m )    -- the resources for the map are released
 --   </eucode>
 
 public function new( integer initial_size_p = DEFAULT_SIZE )
-	return eumem:malloc( new_map_seq( initial_size_p ) )
+	atom h = machine_func( M_MAP_NEW, initial_size_p )
+	return delete_routine( h, FREE_MAP_RID )
 end function
-
-function lookup( object key, integer hashval = hash( key ), sequence slots )
-	integer mask = length( slots ) - 1
-	integer index = and_bits( hashval, mask ) + 1
-	integer index_hash = index
-	sequence slot
-
-	integer perturb = hashval
-	integer this_hash
-	object this_key
-	integer looks = 0
-	integer removed_slot = 0
-	while this_hash != hashval or not equal( this_key, key ) with entry do
-		index_hash *= 4
-		index_hash += index
-		index_hash += perturb
-		index_hash += 1
-		index_hash = and_bits( 0xffff_ffff, index_hash )
-		index = and_bits( mask, index_hash )
-		index += 1
-		perturb = floor( perturb / 32 )
-	entry
-		slot = slots[index]
-		this_hash = slot[SLOT_HASH]
-		if this_hash = EMPTY then
-			return index
-		elsif looks > length( slots ) then
-			return removed_slot
-		elsif this_hash = REMOVED then
-			removed_slot = index
-		end if
-		this_key = slot[SLOT_KEY]
-		looks += 1
-	end while
-	return index
-end function
-
-
-function rehash_seq( sequence old_map, integer size = 0 )
-	integer old_size = old_map[MAP_SIZE]
-	integer index
-
-	if size = 0 then
-		if old_size > 50_000 then
-			size = old_size * 2
-		else
-			size = old_size * 4
-		end if
-	elsif size < old_size then
-		size = old_size
-		if size < DEFAULT_SIZE then
-			size = DEFAULT_SIZE
-		end if
-	end if
-
-	sequence new_map = new_map_seq( size )
-	sequence slots = new_map[MAP_SLOTS]
-	new_map[MAP_SLOTS] = 0
-	new_map[MAP_SIZE] = old_map[MAP_SIZE]
-
-	sequence old_slots = old_map[MAP_SLOTS]
-	for i = 1 to length( old_slots ) do
-		sequence old_slot = old_slots[i]
-		integer old_hash = old_slot[SLOT_HASH]
-		if old_hash != -1 then
-			index = lookup( old_slot[SLOT_KEY], old_hash, slots )
-			slots[index] = old_slot
-		end if
-	end for
-	new_map[MAP_SLOTS] = slots
-	return new_map
-end function
-
 
 --**
 -- returns either the supplied map or a new map.
@@ -350,17 +214,13 @@ end function
 --
 -- Returns:
 -- A **map**,
---		If ##m## is an existing map then it is returned otherwise this 
+--		If ##the_map_p## is an existing map then it is returned otherwise this
 --      returns a new empty **map**.
---
--- Comments:
---   This is used to return a new map if the supplied variable isn't already
---   a map.
 --
 -- Example 1:
 --   <eucode>
 --   map m = new_extra( foo() ) -- If foo() returns a map it is used, otherwise
---                              --  a new map is created.
+--                              -- a new map is created.
 --   </eucode>
 --
 
@@ -405,28 +265,27 @@ public function compare(map map_1_p, map map_2_p, integer scope_p = 'd')
 	if map_1_p = map_2_p then
 		return 0
 	end if
-	
+
 	switch scope_p do
 		case 'v', 'V' then
 			data_set_1_ = stdsort:sort(values(map_1_p))
 			data_set_2_ = stdsort:sort(values(map_2_p))
-			
+
 		case 'k', 'K' then
 			data_set_1_ = keys(map_1_p, 1)
 			data_set_2_ = keys(map_2_p, 1)
-			
+
 		case else
 			data_set_1_ = pairs(map_1_p, 1)
 			data_set_2_ = pairs(map_2_p, 1)
 
 	end switch
-				
+
 	if equal(data_set_1_, data_set_2_) then
 		return 1
 	end if
-	
+
 	return -1
-	
 end function
 
 --**
@@ -434,7 +293,7 @@ end function
 --
 -- Parameters:
 -- 		# ##the_map_p## : the map to inspect
---		# ##the_key_p## : an object to be looked up
+--		# ##key## : an object to be looked up
 --
 -- Returns:
 --		An **integer**, 0 if not present, 1 if present.
@@ -453,11 +312,7 @@ end function
 --
 
 public function has( map the_map_p, object key )
-	integer hashval = hash( key )
-	sequence slots = eumem:ram_space[the_map_p][MAP_SLOTS]
-	integer index = lookup( key, hashval, slots )
-
-	return hashval = slots[index][SLOT_HASH]
+	return machine_func( M_MAP_HAS, { the_map_p, key } )
 end function
 
 --**
@@ -465,13 +320,13 @@ end function
 --
 -- Parameters:
 --		# ##the_map_p## : the map to inspect
---		# ##the_key_p## : an object, the the_key_p being looked tp
---		# ##default_value_p## : an object, a default value returned if ##the_key_p## not found.
+--		# ##key## : an object, the key being looked up
+--		# ##default## : an object, a default value returned if ##key## is not found.
 --                         The default is 0.
 --
 -- Returns:
---		An **object**, the value that corresponds to ##the_key_p## in ##the_map_p##. 
---      If ##the_key_p## is not in ##the_map_p##, ##default_value_p## is returned instead.
+--		An **object**, the value that corresponds to ##key## in ##the_map_p##.
+--      If ##key## is not in ##the_map_p##, ##default## is returned instead.
 --
 -- Example 1:
 --   <eucode>
@@ -494,24 +349,17 @@ end function
 --
 
 public function get( map the_map_p, object key, object default = 0 )
-	integer hashval = hash( key )
-	sequence slots = eumem:ram_space[the_map_p][MAP_SLOTS]
-	integer index = lookup( key, hashval, slots )
-	sequence slot = slots[index]
-	if hashval = slot[SLOT_HASH] then
-		return slot[SLOT_VALUE]
-	end if
-	return default
+	return machine_func( M_MAP_GET, { the_map_p, key, default } )
 end function
 
 --**
 -- returns the value given a nested key.
 --
 -- Comments:
--- Returns the value that corresponds to the object ##the_keys_p## in the nested map 
--- the_map_p.  ##the_keys_p## is a sequence of keys.  If any key is not in the map, the 
+-- Returns the value that corresponds to the object ##the_keys_p## in the nested map
+-- the_map_p. ##the_keys_p## is a sequence of keys. If any key is not in the map, the
 -- object default_value_p is returned instead.
--- 
+--
 
 public function nested_get( map the_map_p, sequence the_keys_p, object default_value_p = 0)
 	for i = 1 to length( the_keys_p ) - 1 do
@@ -534,22 +382,22 @@ end function
 --
 -- Parameters:
 --		# ##the_map_p## : the map where an entry is being added or updated
---		# ##the_key_p## : an object, the the_key_p to look up
---		# ##the_value_p## : an object, the value to add, or to use for updating.
---		# ##operation## : an integer, indicating what is to be done with ##the_value_p##. Defaults to PUT.
---		# ##trigger_p## : Deprecated. This parameter defaults to zero and is not used.
+--		# ##key## : an object, the key to look up
+--		# ##val## : an object, the value to add, or to use for updating.
+--		# ##op## : an integer, indicating what is to be done with ##val##. Defaults to PUT.
+--		# ##deprecated## : Deprecated. This parameter defaults to zero and is not used.
 --
 -- Comments:
--- * The operation parameter can be used to modify the existing value.  Valid operations are: 
--- 
--- ** ##PUT## ~--  This is the default, and it replaces any value in there already
--- ** ##ADD## ~--  Equivalent to using the += operator 
--- ** ##SUBTRACT## ~--  Equivalent to using the -= operator 
--- ** ##MULTIPLY## ~--  Equivalent to using the *= operator
--- ** ##DIVIDE## ~-- Equivalent to using the /= operator 
--- ** ##APPEND## ~-- Appends the value to the existing data 
+-- * The operation parameter can be used to modify the existing value. Valid operations are:
+--
+-- ** ##PUT## ~-- This is the default, and it replaces any value in there already
+-- ** ##ADD## ~-- Equivalent to using the += operator
+-- ** ##SUBTRACT## ~-- Equivalent to using the -= operator
+-- ** ##MULTIPLY## ~-- Equivalent to using the *= operator
+-- ** ##DIVIDE## ~-- Equivalent to using the /= operator
+-- ** ##APPEND## ~-- Appends the value to the existing data
 -- ** ##CONCAT## ~-- Equivalent to using the &= operator
--- ** ##LEAVE## ~--  If it already exists, the current value is left unchanged
+-- ** ##LEAVE## ~-- If it already exists, the current value is left unchanged
 --               otherwise the new value is added to the map.
 --
 -- Example 1:
@@ -564,113 +412,83 @@ end function
 --   </eucode>
 --
 -- See Also:
---		[[:remove]], [[:has]],  [[:nested_put]]
+--		[[:remove]], [[:has]], [[:nested_put]]
 --
 
 public procedure put( map the_map_p, object key, object val, object op = PUT, object deprecated = 0 )
-	integer hashval = hash( key )
-	sequence the_map_seq = eumem:ram_space[the_map_p]
-	eumem:ram_space[the_map_p] = 0
-	sequence slots = the_map_seq[MAP_SLOTS]
-
-	integer index = lookup( key, hashval, slots )
-	integer old_hash = slots[index][SLOT_HASH]
-
-	if old_hash < 0 then
-		-- adding to the map, so check size
-		if the_map_seq[MAP_SIZE] > the_map_seq[MAP_MAX] then
-			slots = {}
-			the_map_seq = rehash_seq( the_map_seq )
-			slots = the_map_seq[MAP_SLOTS]
-			index = lookup( key, hashval, slots )
-			old_hash = slots[index][SLOT_HASH]
-		end if
-		the_map_seq[MAP_SIZE] += 1
+	if equal( op, PUT ) then
+		machine_proc( M_MAP_PUT, { the_map_p, key, val } )
+		return
 	end if
 
-	the_map_seq[MAP_SLOTS] = 0
+	integer exists = machine_func( M_MAP_HAS, { the_map_p, key } )
+	object old_val = 0
+	if exists then
+		old_val = machine_func( M_MAP_GET, { the_map_p, key, 0 } )
+	end if
 
 	switch op do
-		case PUT then
-			slots[index] = { hashval, key, val }
 		case ADD then
-			if old_hash < 0 then
-				slots[index] = { hashval, key, val }
+			if not exists then
+				machine_proc( M_MAP_PUT, { the_map_p, key, val } )
 			else
-				slots[index] = { hashval, key, val + slots[index][SLOT_VALUE] }
+				machine_proc( M_MAP_PUT, { the_map_p, key, val + old_val } )
 			end if
+
 		case SUBTRACT then
-			if old_hash < 0 then
-				slots[index] = { hashval, key, val }
+			if not exists then
+				machine_proc( M_MAP_PUT, { the_map_p, key, val } )
 			else
-				slots[index] = { hashval, key, slots[index][SLOT_VALUE] - val }
+				machine_proc( M_MAP_PUT, { the_map_p, key, old_val - val } )
 			end if
 
 		case MULTIPLY then
-			if old_hash < 0 then
+			if not exists then
 				error:crash("Inappropriate initial operation given to map.e:put()")
 			else
-				slots[index] = { hashval, key, val * slots[index][SLOT_VALUE] }
+				machine_proc( M_MAP_PUT, { the_map_p, key, val * old_val } )
 			end if
 
 		case DIVIDE then
-			if old_hash < 0 then
+			if not exists then
 				error:crash("Inappropriate initial operation given to map.e:put()")
 			else
-				slots[index] = { hashval, key, slots[index][SLOT_VALUE] / val }
+				machine_proc( M_MAP_PUT, { the_map_p, key, old_val / val } )
 			end if
 
 		case APPEND then
-			if old_hash < 0 then
-				slots[index] = { hashval, key, {val} }
+			if not exists then
+				machine_proc( M_MAP_PUT, { the_map_p, key, { val } } )
 			else
-				slots[index] = { hashval, key, append( slots[index][SLOT_VALUE], val ) }
+				machine_proc( M_MAP_PUT, { the_map_p, key, append( old_val, val ) } )
 			end if
 
 		case CONCAT then
-			if old_hash < 0 then
-				slots[index] = { hashval, key, val }
+			if not exists then
+				machine_proc( M_MAP_PUT, { the_map_p, key, val } )
 			else
-				slots[index] = { hashval, key, slots[index][SLOT_VALUE] & val }
+				machine_proc( M_MAP_PUT, { the_map_p, key, old_val & val } )
 			end if
 
 		case LEAVE then
-			if old_hash < 0 then
-				slots[index] = { hashval, key, val }
+			if not exists then
+				machine_proc( M_MAP_PUT, { the_map_p, key, val } )
 			end if
+
 		case else
 			error:crash("Unknown operation given to map.e:put()")
-			
 	end switch
-
-	the_map_seq[MAP_SLOTS] = slots
-	eumem:ram_space[the_map_p] = the_map_seq
 end procedure
 
-
 --**
--- adds or updates an entry on a map.
+-- adds or updates an entry on a nested map.
 --
 -- Parameters:
 --		# ##the_map_p## : the map where an entry is being added or updated
 --		# ##the_keys_p## : a sequence of keys for the nested maps
 --		# ##the_value_p## : an object, the value to add, or to use for updating.
---		# ##operation_p## : an integer, indicating what is to be done with ##value##. Defaults to PUT.
+--		# ##operation_p## : an integer, indicating what is to be done with ##the_value_p##. Defaults to PUT.
 --		# ##deprecated_trigger_p## : Deprecated. This parameter defaults to zero and is not used.
---
---
--- Comments:
--- Valid operations are~: 
--- 
--- * ##PUT## ~--  This is the default, and it replaces any value in there already
--- * ##ADD## ~--  Equivalent to using the += operator 
--- * ##SUBTRACT## ~--  Equivalent to using the -= operator 
--- * ##MULTIPLY## ~--  Equivalent to using the *= operator 
--- * ##DIVIDE## ~-- Equivalent to using the /= operator 
--- * ##APPEND## ~-- Appends the value to the existing data 
--- * ##CONCAT## ~-- Equivalent to using the &= operator
---
---   * If existing entry with the same key is already in the map, the value of the entry is updated.
 --
 -- Example 1:
 -- <eucode>
@@ -678,7 +496,7 @@ end procedure
 -- city_population = new()
 -- nested_put(city_population, {"United States", "California", "Los Angeles"},
 --     3819951 )
--- nested_put(city_population, {"Canada",        "Ontario",    "Toronto"},     
+-- nested_put(city_population, {"Canada",        "Ontario",    "Toronto"},
 --     2503281 )
 -- </eucode>
 --
@@ -707,7 +525,7 @@ end procedure
 --		# ##key## : an object, the key to remove.
 --
 -- Comments:
---   * If ##key## is not on ##the_map_p##, the ##the_map_p## is returned unchanged.
+--   * If ##key## is not on ##the_map_p##, the map is unchanged.
 --   * If you need to remove all entries, see [[:clear]]
 --
 -- Example 1:
@@ -722,15 +540,7 @@ end procedure
 -- See Also:
 --		[[:clear]], [[:has]]
 public procedure remove( map the_map_p, object key )
-	integer hashval = hash( key )
-	sequence slots = eumem:ram_space[the_map_p][MAP_SLOTS]
-
-	integer index = lookup( key, hashval, slots )
-	if hashval = slots[index][SLOT_HASH] then
-		slots = {}
-		eumem:ram_space[the_map_p][MAP_SLOTS][index] = REMOVED_SLOT
-		eumem:ram_space[the_map_p][MAP_SIZE] -= 1
-	end if
+	machine_proc( M_MAP_REMOVE, { the_map_p, key } )
 end procedure
 
 --**
@@ -749,8 +559,6 @@ end procedure
 --   the_map_p = new()
 --   put(the_map_p, "Amy", 66.9)
 --   put(the_map_p, "Betty", 67.8)
---   put(the_map_p, "Claire", 64.1)
---   ...
 --   clear(the_map_p)
 --   -- the_map_p is now an empty map again
 --   </eucode>
@@ -760,8 +568,7 @@ end procedure
 --
 
 public procedure clear( map the_map_p )
-	eumem:ram_space[the_map_p][MAP_SLOTS] = repeat( EMPTY_SLOT, length( eumem:ram_space[the_map_p][MAP_SLOTS] ) )
-	eumem:ram_space[the_map_p][MAP_SIZE]  = 0
+	machine_proc( M_MAP_CLEAR, the_map_p )
 end procedure
 
 --**
@@ -773,12 +580,9 @@ end procedure
 -- Returns:
 --   An **integer**, the number of entries it has.
 --
--- Comments:
---   For an empty map, size will be zero
---
 -- Example 1:
 --   <eucode>
---   map the_map_p
+--   map the_map_p = new()
 --   put(the_map_p, 1, "a")
 --   put(the_map_p, 2, "b")
 --   ? size(the_map_p) -- outputs 2
@@ -789,7 +593,7 @@ end procedure
 --
 
 public function size( map the_map_p )
-	return eumem:ram_space[the_map_p][MAP_SIZE]
+	return machine_func( M_MAP_SIZE, the_map_p )
 end function
 
 public enum
@@ -808,10 +612,10 @@ public enum
 --   # ##the_map_p## : the map being queried
 --
 -- Returns:
---   A  **sequence**, of 7 integers:
---       * ##NUM_ENTRIES## ~-- number of entries
---       * ##NUM_IN_USE## ~-- number of buckets in use
---       * ##NUM_BUCKETS## ~-- number of buckets
+--   A **sequence**, of 7 integers:
+--       * ##NUM_ENTRIES## ~-- bucket table capacity
+--       * ##NUM_IN_USE## ~-- number of entries in use
+--       * ##NUM_BUCKETS## ~-- number of occupied buckets
 --       * ##LARGEST_BUCKET## ~-- size of largest bucket
 --       * ##SMALLEST_BUCKET## ~-- size of smallest bucket
 --       * ##AVERAGE_BUCKET## ~-- average size for a bucket
@@ -825,36 +629,7 @@ public enum
 --
 
 public function statistics(map the_map_p)
-	sequence statistic_set_
-	sequence lengths_
-	integer length_
-	sequence temp_map_
-	
-	temp_map_ = eumem:ram_space[the_map_p]
-	sequence slots = temp_map_[MAP_SLOTS]
-	statistic_set_ = repeat( 0, STDEV_BUCKET )
-
-	statistic_set_[NUM_ENTRIES] = length( slots )
-	
-	map hashes = new()
-	
-	for i = 1 to length( slots ) do
-		sequence slot = slots[i]
-		if slot[SLOT_HASH] != -1 then
-			put( hashes, slot[SLOT_HASH], 1, ADD )
-		end if
-	end for
-	sequence buckets = values( hashes )
-	if length( buckets ) then
-		statistic_set_[NUM_BUCKETS]     = length( buckets )
-		statistic_set_[NUM_IN_USE]      = length( buckets )
-		statistic_set_[SMALLEST_BUCKET] = 1
-		statistic_set_[LARGEST_BUCKET]  = 1
-		statistic_set_[STDEV_BUCKET]    = 0
-		statistic_set_[AVERAGE_BUCKET]  = 1
-	end if
-	
-	return statistic_set_
+	return machine_func( M_MAP_STATS, the_map_p )
 end function
 
 --**
@@ -862,27 +637,21 @@ end function
 --
 -- Parameters:
 --   # ##the_map_p##: the map being queried
---   # ##sorted_result##: optional integer. 0 [default] means do not sort the
---                        output and 1 means to sort the output before returning.
+--   # ##sorted_result##: optional integer. 0 [default] means insertion order
+--                        and 1 means to sort the output before returning.
 --
 -- Returns:
 --   A **sequence** made of all the keys in the map.
 --
--- Comments:
---   If ##sorted_result## is not used, the order of the keys returned is not predicable. 
---
 -- Example 1:
 --   <eucode>
---   map the_map_p
---   the_map_p = new()
+--   map the_map_p = new()
 --   put(the_map_p, 10, "ten")
 --   put(the_map_p, 20, "twenty")
 --   put(the_map_p, 30, "thirty")
 --   put(the_map_p, 40, "forty")
 --
---   sequence keys
---   keys = keys(the_map_p) -- keys might be {20,40,10,30} or some other order
---   keys = keys(the_map_p, 1) -- keys will be {10,20,30,40}
+--   sequence k = keys(the_map_p, 1) -- {10,20,30,40}
 --   </eucode>
 --
 -- See Also:
@@ -890,22 +659,7 @@ end function
 --
 
 public function keys( map the_map_p, integer sorted_result = 0 )
-	sequence slots = eumem:ram_space[the_map_p][MAP_SLOTS]
-	sequence keys = repeat( 0, eumem:ram_space[the_map_p][MAP_SIZE] )
-	integer kx = 0
-	for i = 1 to length( slots ) do
-		if slots[i][SLOT_HASH] >= 0 then
-			kx += 1
-			keys[kx] = slots[i][SLOT_KEY]
-			if kx = length( keys ) then
-				exit
-			end if
-		end if
-	end for
-	if sorted_result then
-		return stdsort:sort( keys )
-	end if
-	return keys
+	return machine_func( M_MAP_KEYS, { the_map_p, sorted_result } )
 end function
 
 --**
@@ -913,59 +667,25 @@ end function
 --
 -- Parameters:
 --   # ##the_map## : the map being queried
---   # ##keys## : optional, key list of values to return. 
+--   # ##keys## : optional, key list of values to return.
 --   # ##default_values## : optional default values for keys list
 --
 -- Returns:
 --   A **sequence**, of all values stored in ##the_map##.
 --
--- Comments:
---   * The order of the values returned may not be the same as the putting order. 
---   * Duplicate values are not removed.
---   * You use the ##keys## parameter to return a specific set of values from
---     the map. They are returned in the same order as the ##keys## parameter. If
---     no ##default_values## is given and one is needed, 0 will be used.
---   * If ##default_values## is an atom, it represents the default value for all
---     values in ##keys##.
---   * If ##default_values## is a sequence, and its length is less than ##keys##,
---     then the last item in ##default_values## is used for the rest of the ##keys##.
---
 -- Example 1:
 --   <eucode>
---   map the_map_p
---   the_map_p = new()
+--   map the_map_p = new()
 --   put(the_map_p, 10, "ten")
 --   put(the_map_p, 20, "twenty")
---   put(the_map_p, 30, "thirty")
---   put(the_map_p, 40, "forty")
---
---   sequence values
---   values = values(the_map_p)
---   -- values might be {"twenty","forty","ten","thirty"}
---   -- or some other order
---   </eucode>
---
--- Example 2:
---   <eucode>
---   map the_map_p
---   the_map_p = new()
---   put(the_map_p, 10, "ten")
---   put(the_map_p, 20, "twenty")
---   put(the_map_p, 30, "thirty")
---   put(the_map_p, 40, "forty")
---
---   sequence values
---   values = values(the_map_p, { 10, 50, 30, 9000 })
---   -- values WILL be { "ten", 0, "thirty", 0 }
---   values = values(the_map_p, { 10, 50, 30, 9000 }, {-1,-2,-3,-4})
---   -- values WILL be { "ten", -2, "thirty", -4 }
+--   sequence v = values(the_map_p, { 10, 50 }, -1) -- { "ten", -1 }
 --   </eucode>
 --
 -- See Also:
 --   [[:get]], [[:keys]], [[:pairs]]
 --
 
-public function values( map the_map, object keys=0, object default_values=0 )
+public function values( map the_map, object keys = 0, object default_values = 0 )
 	if sequence(keys) then
 		if atom(default_values) then
 			default_values = repeat(default_values, length(keys))
@@ -980,53 +700,27 @@ public function values( map the_map, object keys=0, object default_values=0 )
 		return keys
 	end if
 
-	sequence slots = eumem:ram_space[the_map][MAP_SLOTS]
-	sequence values = repeat( 0, eumem:ram_space[the_map][MAP_SIZE] )
-	integer vx = 0
-	for i = 1 to length( slots ) do
-		if slots[i][SLOT_HASH] >= 0 then
-			vx += 1
-			values[vx] = slots[i][SLOT_VALUE]
-			if vx = length( values ) then
-				exit
-			end if
-		end if
-	end for
-	return values
+	return machine_func( M_MAP_VALUES, the_map )
 end function
 
 --**
---
 -- returns all key:value pairs in a map.
 --
 -- Parameters:
---   # ##the_map_p## : the map to get the data from
---   # ##sorted_result## : optional integer. 0 [default] means do not sort the
---                         output and 1 means to sort the output before returning.
+--   # ##the_map## : the map to get the data from
+--   # ##sorted_result## : optional integer. 0 [default] means insertion order
+--                         and 1 means to sort the output before returning.
 --
 -- Returns:
---   A **sequence**, of all key:value pairs stored in ##the_map_p##. Each pair is a 
+--   A **sequence**, of all key:value pairs stored in ##the_map##. Each pair is a
 --   sub-sequence in the form ##{key, value}##
---
--- Comments:
---   If ##sorted_result## is not used, the order of the values returned is not predicable. 
 --
 -- Example 1:
 -- <eucode>
--- map the_map_p
---
--- the_map_p = new()
+-- map the_map_p = new()
 -- put(the_map_p, 10, "ten")
 -- put(the_map_p, 20, "twenty")
--- put(the_map_p, 30, "thirty")
--- put(the_map_p, 40, "forty")
---
--- sequence keyvals
--- keyvals = pairs(the_map_p) 
--- -- might be {{20,"twenty"},{40,"forty"},{10,"ten"},{30,"thirty"}}
---
--- keyvals = pairs(the_map_p, 1) 
--- -- will be {{10,"ten"},{20,"twenty"},{30,"thirty"},{40,"forty"}}
+-- sequence keyvals = pairs(the_map_p, 1) -- {{10,"ten"},{20,"twenty"}}
 -- </eucode>
 --
 -- See Also:
@@ -1034,22 +728,7 @@ end function
 --
 
 public function pairs( map the_map, integer sorted_result = 0 )
-	sequence slots = eumem:ram_space[the_map][MAP_SLOTS]
-	sequence pairs = repeat( 0, eumem:ram_space[the_map][MAP_SIZE] )
-	integer px = 0
-	for i = 1 to length( slots ) do
-		if slots[i][SLOT_HASH] >= 0 then
-			px += 1
-			pairs[px] = { slots[i][SLOT_KEY], slots[i][SLOT_VALUE] }
-			if px = length( pairs ) then
-				exit
-			end if
-		end if
-	end for
-	if sorted_result then
-		return stdsort:sort( pairs )
-	end if
-	return pairs
+	return machine_func( M_MAP_PAIRS, { the_map, sorted_result } )
 end function
 
 --**
@@ -1060,11 +739,6 @@ end function
 --		# ##the_map_p## : the map being optimized
 --		# ##deprecated_max_p## : unused
 --      # ##deprecated_grow_p## : unused.
---
--- Comments:
---      This rehashes the map until either the maximum bucket size is less than
---      the desired maximum or the maximum bucket size is less than the largest
---      size statistically expected (mean + 3 standard deviations).
 --
 -- See Also:
 --		[[:statistics]], [[:rehash]]
@@ -1078,44 +752,13 @@ end procedure
 -- loads a map from a file.
 --
 -- Parameters:
---		# ##file_name_p## : The file to load from. This file may have been created
+--		# ##input_file_name## : The file to load from. This file may have been created
 --                          by the [[:save_map]] function. This can either be a
 --                          name of a file or an already opened file handle.
 --
 -- Returns:
---		Either a **map**, with all the entries found in ##file_name_p##, or **-1**
+--		Either a **map**, with all the entries found in ##input_file_name##, or **-1**
 --      if the file failed to open, or **-2** if the file is incorrectly formatted.
---
--- Comments:
--- If ##file_name_p## is an already opened file handle, this routine will read
--- from that file and not close it. Otherwise, the named file will be opened and
--- closed by this routine.
---
--- The input file can be either one created by the [[:save_map]] function or
--- a manually created or edited text file. See [[:save_map]] for details about
--- the required layout of the text file.
---
---
--- Example 1:
--- <eucode>
--- include std/error.e
---
--- object loaded
--- map AppOptions
--- sequence SavedMap = "c:\\myapp\\options.txt"
---
--- loaded = load_map(SavedMap)
--- if equal(loaded, -1) then
---     crash("Map '%s' failed to open", SavedMap)
--- end iF
--- 
--- -- By now we know that it was loaded and a new map created,
--- -- so we can assign it to a 'map' variable.
--- AppOptions = loaded
--- if get(AppOptions, "verbose", 1) = 3 then
---     ShowIntructions()
--- end if
--- </eucode>
 --
 -- See Also:
 --   [[:new]], [[:save_map]]
@@ -1131,7 +774,7 @@ public function load_map(object input_file_name)
 	object data_key
 	sequence conv_res
 	atom new_map
-	sequence line_conts =   ",${"
+	sequence line_conts = ",${"
 
 	if sequence(input_file_name) then
 		file_handle = open(input_file_name, "rb")
@@ -1143,10 +786,10 @@ public function load_map(object input_file_name)
 		return -1
 	end if
 
-	new_map = new(DEFAULT_SIZE) -- Assume a small map initially.
+	new_map = new(DEFAULT_SIZE)
 
 	-- Look for a non-printable byte in the first 10 bytes. If none are found
-	-- then this is a text-formated file otherwise it is a 'raw' saved file.
+	-- then this is a text-formatted file otherwise it is a 'raw' saved file.
 
 	for i = 1 to 10 do
 		delim_pos = getc(file_handle)
@@ -1155,12 +798,12 @@ public function load_map(object input_file_name)
 		end if
 
 		if not t_print(delim_pos) then
-	    	if not t_space(delim_pos) then
-	    		exit
-	    	end if
-	    end if
+			if not t_space(delim_pos) then
+				exit
+			end if
+		end if
 
-	    delim_pos = -1
+		delim_pos = -1
 	end for
 
 	if delim_pos = -1 then
@@ -1195,7 +838,7 @@ public function load_map(object input_file_name)
 
 					data_value = text:trim(logical_line[delim_pos+1..$])
 					if data_value[1] = '\"' and data_value[$] = '\"' then
-					    data_value = data_value[2..$-1]
+						data_value = data_value[2..$-1]
 					end if
 					data_value = search:match_replace("\\#2C", data_value, ",")
 					data_value = search:match_replace("\\#24", data_value, "$")
@@ -1220,7 +863,7 @@ public function load_map(object input_file_name)
 				if atom(logical_line) then
 					logical_line = ""
 				end if
-				
+
 				has_comment = match("--", line_in)
 
 				if has_comment != 0 then
@@ -1233,9 +876,6 @@ public function load_map(object input_file_name)
 
 				if length(line_in) then
 					if not find(line_in[$], line_conts) then
-						-- This line is not being continued.
-
-						-- Remove any ",$" combinations.
 						logical_line = search:match_replace(`",$"`, logical_line, "")
 						logical_line = search:match_replace(`,$`, logical_line, "")
 						exit
@@ -1243,46 +883,44 @@ public function load_map(object input_file_name)
 				end if
 			entry
 				line_in = gets(file_handle)
-                integer in_quote = 0, last_in = -1, cur_in = -1
-                if not equal(line_in, -1) then
-                    for i = 1 to length(line_in) do
-                        cur_in = line_in[i]
-                        if cur_in = '"' then
-                            in_quote = not in_quote
-                        elsif in_quote then
-                            if cur_in = '=' then
-                                cur_in = -2 
-                            elsif cur_in = '#' then
-                                cur_in = -3 
-                            elsif cur_in = '$' then
-                                cur_in = -4
-                            elsif cur_in = ',' then
-                                cur_in = -5
-                            elsif cur_in = '-' and last_in = '-' then
-                                cur_in = -6
-                                line_in[i-1] = -6
-                            end if
-                        end if
-                        line_in[i] = cur_in
-                        last_in = cur_in
-                    end for
-                end if
+				integer in_quote = 0, last_in = -1, cur_in = -1
+				if not equal(line_in, -1) then
+					for i = 1 to length(line_in) do
+						cur_in = line_in[i]
+						if cur_in = '"' then
+							in_quote = not in_quote
+						elsif in_quote then
+							if cur_in = '=' then
+								cur_in = -2
+							elsif cur_in = '#' then
+								cur_in = -3
+							elsif cur_in = '$' then
+								cur_in = -4
+							elsif cur_in = ',' then
+								cur_in = -5
+							elsif cur_in = '-' and last_in = '-' then
+								cur_in = -6
+								line_in[i-1] = -6
+							end if
+						end if
+						line_in[i] = cur_in
+						last_in = cur_in
+					end for
+				end if
 			end while
 		end while
 	else
 		io:seek(file_handle, 0)
-		line_in  = serialize:deserialize(file_handle)
+		line_in = serialize:deserialize(file_handle)
 		if atom(line_in) then
-			-- failed to decode the file.
 			return -2
 		end if
 
 		if length(line_in) > 1 then
 			switch line_in[1] do
 				case 1, 2 then
-					-- Saved Map Format version 1 and 2
 					data_key   = serialize:deserialize(file_handle)
-					data_value =  serialize:deserialize(file_handle)
+					data_value = serialize:deserialize(file_handle)
 
 					for i = 1 to length(data_key) do
 						put(new_map, data_key[i], data_value[i])
@@ -1291,7 +929,6 @@ public function load_map(object input_file_name)
 					return -2
 			end switch
 		else
-			-- Bad file format
 			return -2
 		end if
 	end if
@@ -1299,8 +936,6 @@ public function load_map(object input_file_name)
 	if sequence(input_file_name) then
 		close(file_handle)
 	end if
-
-	optimize(new_map)
 
 	return new_map
 end function
@@ -1313,88 +948,15 @@ public enum
 -- saves a map to a file.
 --
 -- Parameters:
---		# ##m## : a map.
+--		# ##the_map_## : a map.
 --		# ##file_name_p## : Either a sequence, the name of the file to save to,
 --                         or an open file handle as returned by [[:open]]().
---		# ##type## : an integer. SM_TEXT for a human-readable format (default),
+--		# ##type_## : an integer. SM_TEXT for a human-readable format (default),
 --                SM_RAW for a smaller and faster format, but not human-readable.
 --
 -- Returns:
 --	An **integer**, the number of keys saved to the file, or -1 if the
 --                    save failed.
---
--- Comments:
--- If ##file_name_p## is an already opened file handle, this routine will write
--- to that file and not close it. Otherwise, the named file will be created and
--- closed by this routine.
---
--- The SM_TEXT type saves the map keys and values in a text format which can
--- be read and edited by standard text editor. Each entry in the map is saved as
--- a KEY/VALUE pair in the form \\
--- {{{
--- key = value
--- }}}
--- Note that if the 'key' value is a normal string value, it can be enclosed in
--- double quotes. If it is not thus quoted, the first character of the key
--- determines its Euphoria value type. A dash or digit implies an atom, an left-brace
--- implies a sequence, an alphabetic character implies a text string that extends to the
--- next equal '=' symbol, and anything else is ignored. 
---
--- Note that if a line contains a double-dash, then all text from the double-dash
--- to the end of the line will be ignored. This is so you can optionally add
--- comments to the saved map. Also, any blank lines are ignored too.
---
--- All text after the '=' symbol is assumed to be the map item's value data.
---
--- Because some map data can be rather long, it is possible to split the text into
--- multiple lines, which will be considered by [[:load_map]] as a single //logical//
--- line. If an line ends with a comma (,) or a dollar sign ($), then the next actual
--- line is appended to the end of it. After all these physical lines have been
--- joined into one logical line, all combinations of `",$"` and `,$` are removed.
---
--- For example~:
--- {{{
--- one = {"first",
---        "second",
---        "third",
---        $
---       }
--- second = "A long text ",$
---        "line that has been",$
---        " split into three lines"
--- third = {"first",
---        "second",
---        "third"}
--- }}}
--- is equivalent to
--- {{{
--- one = {"first","second","third"}
--- second = "A long text line that has been split into three lines"
--- third = {"first","second","third"}
--- }}}
---
--- The SM_RAW type saves the map in an efficient manner. It is generally smaller
--- than the text format and is faster to process, but it is not human readable and
--- standard text editors can not be used to edit it. In this format, the file will
--- contain three serialized sequences~:
--- # Header sequence: {integer:format version, string: date and time of save (YYMMDDhhmmss),
---                     sequence: euphoria version {major, minor, revision, patch}}
--- # Keys. A list of all the keys
--- # Values. A list of the corresponding values for the keys.
---
--- Example 1:
--- <eucode>
--- include std/error.e
---
--- map AppOptions
--- if save_map(AppOptions, "c:\myapp\options.txt") = -1
---     crash("Failed to save application options")
--- end if
---
--- if save_map(AppOptions, "c:\myapp\options.dat", SM_RAW) = -1
---     crash("Failed to save application options")
--- end if
--- </eucode>
 --
 -- See Also:
 --   [[:load_map]]
@@ -1404,7 +966,7 @@ public function save_map(map the_map_, object file_name_p, integer type_ = SM_TE
 	integer file_handle_ = -2
 	sequence keys_
 	sequence values_
-	
+
 	if sequence(file_name_p) then
 		if type_ = SM_TEXT then
 			file_handle_ = open(file_name_p, "w")
@@ -1414,20 +976,20 @@ public function save_map(map the_map_, object file_name_p, integer type_ = SM_TE
 	else
 		file_handle_ = file_name_p
 	end if
-	
+
 	if file_handle_ < 0 then
 		return -1
 	end if
-	
+
 	keys_ = keys(the_map_)
 	values_ = values(the_map_)
-	
+
 	if type_ = SM_RAW then
 		puts(file_handle_, serialize:serialize({
 				2, -- saved map version
 				datetime:format(now_gmt(), "%Y%m%d%H%M%S" ), -- date of this saved map
 				info:version_string()} -- Euphoria version
-			 	))	
+				))
 		puts(file_handle_, serialize:serialize(keys_))
 		puts(file_handle_, serialize:serialize(values_))
 	else
@@ -1446,15 +1008,15 @@ public function save_map(map the_map_, object file_name_p, integer type_ = SM_TE
 			values_[i] = search:match_replace(",", values_[i], "\\#2C")
 			values_[i] = search:match_replace("=", values_[i], "\\#3D")
 			values_[i] = search:match_replace("-", values_[i], "\\-")
-				
+
 			printf(file_handle_, "%s = %s\n", {keys_[i], values_[i]})
 		end for
 	end if
-	
+
 	if sequence(file_name_p) then
 		close(file_handle_)
 	end if
-	
+
 	return length(keys_)
 end function
 
@@ -1468,79 +1030,24 @@ end function
 --                         The default is PUT.
 --
 -- Returns:
---   If ##dest_map##  was not provided, an exact duplicate of ##source_map## otherwise
+--   If ##dest_map## was not provided, an exact duplicate of ##source_map## otherwise
 --   ##dest_map##, which does not have to be empty, is returned with the
 --   new values copied from ##source_map##, according to the ##put_operation## value.
---
--- Example 1:
---   <eucode>
---   map m1 = new()
---   put(m1, 1, "one")
---   put(m1, 2, "two")
---
---   map m2 = copy(m1)
---   printf(1, "%s, %s\n", { get(m2, 1), get(m2, 2) })
---   -- one, two
---
---   put(m1, 1, "one hundred")
---   printf(1, "%s, %s\n", { get(m1, 1), get(m1, 2) })
---   -- one hundred, two
---
---   printf(1, "%s, %s\n", { get(m2, 1), get(m2, 2) })
---   -- one, two
---   </eucode>
---
--- Example 2:
---   <eucode>
---   map m1 = new()
---   map m2 = new()
---
---   put(m1, 1, "one")
---   put(m1, 2, "two")
---   put(m2, 3, "three")
---
---   copy(m1, m2)
---
---   ? keys(m2)
---   -- { 1, 2, 3 }
---   </eucode>
---
--- Example 3:
---   <eucode>
---   map m1 = new()
---   map m2 = new()
---
---   put(m1, "XY", 1)
---   put(m1, "AB", 2)
---   put(m2, "XY", 3)
---
---   pairs(m1) --> { {"AB", 2}, {"XY", 1} }
---   pairs(m2) --> { {"XY", 3} }
---
---   -- Add same keys' values.
---   copy(m1, m2, ADD)
---
---   pairs(m2) --> { {"AB", 2}, {"XY", 4} }
---   </eucode>
 --
 -- See Also:
 --   [[:put]]
 --
 
-public function copy(map source_map, object dest_map=0, integer put_operation = PUT)
+public function copy(map source_map, object dest_map = 0, integer put_operation = PUT)
 	if map(dest_map) then
-		-- Copies the contents of one map to another map.
 		sequence kv = pairs( source_map )
 		for i = 1 to length( kv ) do
 			put( dest_map, kv[i][1], kv[i][2], put_operation )
 		end for
 		return dest_map
 	else
-		atom temp_map = eumem:malloc()
-
-	 	eumem:ram_space[temp_map] = eumem:ram_space[source_map]
-
-		return temp_map
+		atom h = machine_func( M_MAP_CLONE, source_map )
+		return delete_routine( h, FREE_MAP_RID )
 	end if
 end function
 
@@ -1548,37 +1055,25 @@ end function
 -- converts a set of key:value pairs to a map.
 --
 -- Parameters:
---   # ##kv_pairs## : A seqeuence containing any number of subsequences that
+--   # ##kv_pairs## : A sequence containing any number of subsequences that
 --                   have the format {KEY, VALUE}. These are loaded into a
 --                   new map which is then returned by this function.
 --
 -- Returns:
 --   A **map**, containing the data from ##kv_pairs##
 --
--- Example 1:
--- <eucode>
--- map m1 = new_from_kvpairs( {
---     { "application", "Euphoria" },
---     { "version", "4.0" },
---     { "genre", "programming language" },
---     { "crc", 0x4F71AE10 }
--- })
---
--- v = map:get(m1, "application") --> "Euphoria"
--- </eucode>
---
 
 public function new_from_kvpairs(sequence kv_pairs)
 	object new_map
-	
+
 	new_map = new( floor(7 * length(kv_pairs) / 2) )
 	for i = 1 to length(kv_pairs) do
 		if length(kv_pairs[i]) = 2 then
 			put(new_map, kv_pairs[i][1], kv_pairs[i][2])
 		end if
 	end for
-	
-	return new_map	
+
+	return new_map
 end function
 
 --**
@@ -1592,31 +1087,9 @@ end function
 -- Returns:
 --   A **map**, containing the data from ##kv_string##
 --
--- Comments:
--- This function actually calls ##[[:keyvalues]]## to convert the string to
--- key-value pairs, which are then used to create the map.
---
--- Example 1:
--- Given that a file called "xyz.config" contains the lines ...
--- {{{
--- 	application = Euphoria,
--- 	version     = 4.0,
--- 	genre       = "programming language",
--- 	crc         = 4F71AE10
--- }}}
---
--- <eucode>
--- map m1 = new_from_string( read_file("xyz.config", TEXT_MODE))
--- 
--- printf(1, "%s\n", {map:get(m1, "application")}) --> "Euphoria"
--- printf(1, "%s\n", {map:get(m1, "genre")})       --> "programming language"
--- printf(1, "%s\n", {map:get(m1, "version")})     --> "4.0"
--- printf(1, "%s\n", {map:get(m1, "crc")})         --> "4F71AE10"  
--- </eucode>
---
 
 public function new_from_string(sequence kv_string)
-	return new_from_kvpairs( text:keyvalues (kv_string) )
+	return new_from_kvpairs( text:keyvalues(kv_string) )
 end function
 
 --**
@@ -1629,8 +1102,8 @@ end function
 --                    of the user defined routine. By default, zero (0) is used.
 --   # ##in_sorted_order##: An integer. Optional. If non-zero the items in the
 --                    map are processed in ascending key sequence otherwise
---                    the order is undefined. By default they are not sorted.
---   # ##signal_boundary##: A integer; 0 (the default) means that the user 
+--                    insertion order is used. By default they are not sorted.
+--   # ##signal_boundary##: An integer; 0 (the default) means that the user
 --                    routine is not called if the map is empty and when the
 --                    last item is passed to the user routine, the Progress Code
 --                    is not negative.
@@ -1639,110 +1112,30 @@ end function
 -- An integer: 0 means that all the items were processed, and anything else is whatever
 -- was returned by the user routine to abort the ##for_each## process.
 --
--- Comments:
--- * The user defined routine is a function that must accept four parameters.
--- ## Object: an Item Key
--- ## Object: an Item Value
--- ## Object: The ##user_data## value. This is never used by ##for_each## itself, 
--- merely passed to the user routine.
--- ## Integer: Progress code.
--- *** The ##abs## value of the progress code is the ordinal call number. That
--- is 1 means the first call, 2 means the second call, etc ...
--- *** If the progress code is negative, it is also the last call to the routine.
--- *** If the progress code is zero, it means that the map is empty and thus the
--- item key and value cannot be used.
--- *** **note** that if ##signal_boundary## is zero, the Progress Code is never
---     less than 1.
--- * The user routine must return 0 to get the next map item. Anything else will
--- cause ##for_each## to stop running, and is returned to whatever called 
--- ##for_each##.
--- * Note that any changes that the user routine makes to the map do not affect the
--- order or number of times the routine is called. ##for_each## takes a copy of the
--- map keys and data before the first call to the user routine and uses the copied
--- data to call the user routine. 
---
--- Example 1:
--- <eucode>
--- include std/map.e
--- include std/math.e
--- include std/io.e
---
--- function Process_A(object k, object v, object d, integer pc)
---     writefln("[] = []", {k, v})
---     return 0
--- end function
---
--- function Process_B(object k, object v, object d, integer pc)
---     if pc = 0 then
---       writefln("The map is empty")
---     else
---       integer c
---       c = abs(pc)
---       if c = 1 then
---           writefln("---[]---", {d}) -- Write the report title.
---       end if
---       writefln("[]: [:15] = []", {c, k, v})
---       if pc < 0 then
---           writefln(repeat('-', length(d) + 6), {}) -- Write the report end.
---       end if
---     end if
---     return 0
--- end function
---
--- map m1 = new()
--- map:put(m1, "application", "Euphoria")
--- map:put(m1, "version", "4.0")
--- map:put(m1, "genre", "programming language")
--- map:put(m1, "crc", "4F71AE10")
---
--- -- Unsorted 
--- map:for_each(m1, routine_id("Process_A"))
--- -- Sorted
--- map:for_each(m1, routine_id("Process_B"), "List of Items", 1)  
--- </eucode>
---
--- The output from the first call could be...
--- {{{
--- application = Euphoria
--- version = 4.0
--- genre = programming language
--- crc = 4F71AE10
--- }}}
---
--- The output from the second call should be...
--- {{{
--- ---List of Items---
--- 1: application     = Euphoria
--- 2: crc             = 4F71AE10
--- 3: genre           = programming language
--- 4: version         = 4.0
--- -------------------
--- }}}
---
 
-public function for_each(map source_map, integer user_rid, object user_data = 0, 
+public function for_each(map source_map, integer user_rid, object user_data = 0,
 			integer in_sorted_order = 0, integer signal_boundary = 0)
 	sequence lKV
 	object lRes
 	integer progress_code
-	
-	lKV = pairs(source_map, in_sorted_order)	
+
+	lKV = pairs(source_map, in_sorted_order)
 	if length(lKV) = 0 and signal_boundary != 0 then
 		return call_func(user_rid, {0,0,user_data,0} )
 	end if
-	
+
 	for i = 1 to length(lKV) do
 		if i = length(lKV) and signal_boundary then
 			progress_code = -i
 		else
 			progress_code = i
 		end if
-	
+
 		lRes = call_func(user_rid, {lKV[i][1], lKV[i][2], user_data, progress_code})
 		if not equal(lRes, 0) then
 			return lRes
 		end if
 	end for
-	
+
 	return 0
 end function

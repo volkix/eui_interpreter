@@ -115,13 +115,6 @@ public final class RuntimeMain {
     }
 
     public static void main(String[] args) {
-        if (System.getProperty("awt.useSystemAAFontSettings") == null) {
-            System.setProperty("awt.useSystemAAFontSettings", "lcd");
-        }
-        if (System.getProperty("swing.aatext") == null) {
-            System.setProperty("swing.aatext", "true");
-        }
-
         boolean dumpBytecode = false;
         boolean benchmarkTime = false;
         String runBoundFile = null;

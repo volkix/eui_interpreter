@@ -2,9 +2,8 @@
 -- Euphorix 1.0 Demo 17: Relationales ERP-/Shop-Modell auf Basis von std/jsondb.e
 -- ==============================================================================
 --
--- Zeigt, wie std/jsondb.e (auf Basis von EDS + Jackson JSON + JSON-Schema 2020-12)
--- ein vollwertiges relationales Datenmodell analog SQLite abbildet – komplett ohne
--- externe Datenbank-Engine:
+-- Zeigt, wie std/jsondb.e (auf Basis von SQLite 3 WAL + Jackson JSON + JSON-Schema 2020-12)
+-- ein vollwertiges relationales Datenmodell mit ACID-Garantien abbildet:
 --
 --   1. Schema-Enforcement (analog CHECK / NOT NULL) für 5 verknüpfte Collections:
 --      kategorien (1) ──< produkte (N) ──< positionen (M:N) >── bestellungen (N) >── (1) kunden
@@ -463,6 +462,8 @@ puts(io:SCREEN, "   ✓ Alle Collections, Relationen & Sekundärindizes nach Neu
 -- Aufräumen
 jsondb:close_db(db2)
 fs:delete_file(db_path)
+fs:delete_file(db_path & "-wal")
+fs:delete_file(db_path & "-shm")
 
 puts(io:SCREEN, "=========================================================================\n")
 puts(io:SCREEN, "  ✓ Relationales JSONDB-Demo (17_jsondb_relational_demo.ex) BESTANDEN!\n")

@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class PgSqlModule implements MachineModule {
 
-    private static final int[] IDS = {250, 251, 252, 253, 254, 255};
+    private static final int[] IDS = {250, 251, 252, 253, 254, 255, 401, 402, 403, 404};
 
     static {
         try {
@@ -69,8 +69,23 @@ public final class PgSqlModule implements MachineModule {
         }
     }
 
+    private static final class PgPoolInstance {
+        final String connStr;
+        final int maxSize;
+        final java.util.concurrent.BlockingQueue<Long> idle = new java.util.concurrent.LinkedBlockingQueue<>();
+        final java.util.concurrent.atomic.AtomicInteger totalCreated = new java.util.concurrent.atomic.AtomicInteger(0);
+        volatile boolean closed = false;
+
+        PgPoolInstance(String connStr, int maxSize) {
+            this.connStr = connStr;
+            this.maxSize = Math.max(1, maxSize);
+        }
+    }
+
     private final Map<Long, PgConnInstance> pgDbs = new ConcurrentHashMap<>();
+    private final Map<Long, PgPoolInstance> pgPools = new ConcurrentHashMap<>();
     private final AtomicLong nextPgId = new AtomicLong(1);
+    private final AtomicLong nextPoolId = new AtomicLong(1);
     private volatile String lastPgError = "";
 
     @Override
@@ -87,8 +102,94 @@ public final class PgSqlModule implements MachineModule {
             case 253 -> execPgCall(arg, true);
             case 254 -> execPgInfo(arg);
             case 255 -> execPgEscape(arg);
+            case 401 -> execPgPoolOpen(arg);
+            case 402 -> execPgPoolAcquire(arg);
+            case 403 -> execPgPoolRelease(arg);
+            case 404 -> execPgPoolClose(arg);
             default -> Value.fromInt(0);
         };
+    }
+
+    private Value execPgPoolOpen(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 1) return Value.fromInt(0);
+        String connStr = arg.asSeq().get(0).toUtf8String();
+        int maxSize = (arg.asSeq().size() >= 2) ? (int) arg.asSeq().get(1).toIntCoerce() : 10;
+        long poolId = nextPoolId.getAndIncrement();
+        pgPools.put(poolId, new PgPoolInstance(connStr, maxSize));
+        return Value.fromInt(poolId);
+    }
+
+    private Value execPgPoolAcquire(Value arg) {
+        long poolId = arg.isSeq() && arg.asSeq().size() >= 1 ? arg.asSeq().get(0).toIntCoerce() : arg.toIntCoerce();
+        long timeoutMs = arg.isSeq() && arg.asSeq().size() >= 2 ? arg.asSeq().get(1).toIntCoerce() : 5000L;
+        PgPoolInstance pool = pgPools.get(poolId);
+        if (pool == null || pool.closed) {
+            lastPgError = "Invalid or closed PostgreSQL pool";
+            return Value.fromInt(0);
+        }
+        // Try idle connection first (validate JDBC liveness)
+        Long idleId;
+        while ((idleId = pool.idle.poll()) != null) {
+            PgConnInstance inst = pgDbs.get(idleId);
+            if (inst != null && inst.isValid()) {
+                try {
+                    if (inst.jdbcConn == null || inst.jdbcConn.isValid(2)) {
+                        return Value.fromInt(idleId);
+                    }
+                } catch (SQLException ignored) {}
+                pgDbs.remove(idleId);
+                inst.closeQuietly();
+            }
+            pool.totalCreated.decrementAndGet();
+        }
+        // Create new connection if under maxSize
+        if (pool.totalCreated.incrementAndGet() <= pool.maxSize) {
+            Value opened = execPgOpen(Value.fromString(pool.connStr));
+            if (opened.toIntCoerce() > 0) {
+                return opened;
+            }
+            pool.totalCreated.decrementAndGet();
+            return Value.fromInt(0);
+        }
+        pool.totalCreated.decrementAndGet();
+        // Wait for an idle connection to be returned
+        try {
+            Long waited = pool.idle.poll(Math.max(100L, timeoutMs), java.util.concurrent.TimeUnit.MILLISECONDS);
+            return Value.fromInt(waited != null ? waited : 0);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Value.fromInt(0);
+        }
+    }
+
+    private Value execPgPoolRelease(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 2) return Value.fromInt(0);
+        long poolId = arg.asSeq().get(0).toIntCoerce();
+        long connId = arg.asSeq().get(1).toIntCoerce();
+        PgPoolInstance pool = pgPools.get(poolId);
+        PgConnInstance inst = pgDbs.get(connId);
+        if (pool == null || pool.closed || inst == null || !inst.isValid()) {
+            if (inst != null) {
+                pgDbs.remove(connId);
+                inst.closeQuietly();
+            }
+            return Value.fromInt(0);
+        }
+        pool.idle.offer(connId);
+        return Value.fromInt(1);
+    }
+
+    private Value execPgPoolClose(Value arg) {
+        long poolId = arg.toIntCoerce();
+        PgPoolInstance pool = pgPools.remove(poolId);
+        if (pool == null) return Value.fromInt(0);
+        pool.closed = true;
+        Long id;
+        while ((id = pool.idle.poll()) != null) {
+            PgConnInstance inst = pgDbs.remove(id);
+            if (inst != null) inst.closeQuietly();
+        }
+        return Value.fromInt(1);
     }
 
     private static final class PgConnParams {

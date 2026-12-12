@@ -244,6 +244,7 @@ window.initVsNumInputs = function(root) {
     copyAttrs.forEach(function(attr) {
       if (elem.hasAttribute(attr)) numEl.setAttribute(attr, elem.getAttribute(attr));
     });
+    if (elem.hasAttribute('required')) numEl.required = true;
     if (elem.hasAttribute('readonly')) numEl.readOnly = true;
     if (elem.hasAttribute('disabled')) numEl.disabled = true;
 
@@ -556,8 +557,38 @@ window.applyVsPatches = function(patches) {
   });
 };
 
+// Convenience global modal helpers (open/close + Escape & backdrop click)
+window.vsModalOpen = function(id) {
+  var m = document.getElementById(id);
+  if (!m) return;
+  m.style.display = 'flex';
+  if (window.initVsNumInputs) window.initVsNumInputs(m);
+  setTimeout(function() {
+    var first = m.querySelector('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    if (first && typeof first.focus === 'function') first.focus();
+  }, 30);
+};
+window.vsModalClose = function(id) {
+  var m = document.getElementById(id);
+  if (m) m.style.display = 'none';
+};
+
+// Convenience global toast helper (works both in vsui:app and ESP pages)
+window.vsToast = function(text, toastType, duration) {
+  if (window._vs_ui && typeof window._vs_ui.vstoast === 'function') {
+    window._vs_ui.vstoast(text, toastType || 'info', duration || 3200);
+  } else {
+    var t = document.createElement('div');
+    t.className = 'vs-toast vs-toast-' + (toastType || 'info') + ' show';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function() { t.remove(); }, duration || 3200);
+  }
+};
+
 // Dispatch event from frontend to Euphorix backend
 window.sendVsEvent = function(eventName, eventData) {
+  if (window._vs_bridge_enabled === false) return;
   var data = Object.assign({}, eventData || {});
   
   // Collect input values
@@ -608,17 +639,23 @@ window.sendVsEvent = function(eventName, eventData) {
   });
 };
 
-// Wire up global click on .vs-button elements
+// Wire up global click on .vs-button elements & modal close
 document.addEventListener('click', function(ev) {
   var closeBtn = ev.target.closest('[data-vs-close]');
   if (closeBtn) {
     var modalId = closeBtn.getAttribute('data-vs-close');
-    var m = document.getElementById(modalId);
-    if (m) m.style.display = 'none';
+    window.vsModalClose(modalId);
+    return;
+  }
+  if (ev.target && ev.target.classList && ev.target.classList.contains('blocker') && ev.target.id) {
+    ev.target.style.display = 'none';
+    return;
   }
 
   var btn = ev.target.closest('.vs-button, [data-vs-click]');
   if (btn) {
+    if (window._vs_bridge_enabled === false) return;
+    if (btn.type === 'submit' || btn.type === 'reset' || btn.hasAttribute('data-vs-native')) return;
     if (btn.closest('.vs-upload-dropzone') && !btn.hasAttribute('data-vs-click')) {
       return;
     }
@@ -637,6 +674,7 @@ document.addEventListener('click', function(ev) {
 
 // Wire up change on input, select, textarea
 document.addEventListener('change', function(ev) {
+  if (window._vs_bridge_enabled === false) return;
   var inp = ev.target.closest('.vs-input, .vs-check, .vs-combo, select, textarea');
   if (inp && inp.id) {
     window.sendVsEvent('changevalue', { id: inp.id, value: inp.value });
@@ -788,9 +826,20 @@ window.vsToggleTheme = function() {
   } catch(e){}
 })();
 
-// Power User Keyboard Shortcuts
+// Power User Keyboard Shortcuts & Escape closes open modals
 document.addEventListener('keydown', function(ev) {
   var key = ev.key.toLowerCase();
+  if (key === 'escape') {
+    var openModals = document.querySelectorAll('.blocker');
+    var closedAny = false;
+    openModals.forEach(function(m) {
+      if (m.style.display === 'flex' || m.style.display === 'block') {
+        m.style.display = 'none';
+        closedAny = true;
+      }
+    });
+    if (closedAny) return;
+  }
   var mod = (ev.ctrlKey || ev.metaKey) ? 'ctrl+' : (ev.altKey ? 'alt+' : '');
   var stroke = mod + key;
   var isForm = ev.target.matches('input, select, textarea');
@@ -807,7 +856,7 @@ document.addEventListener('keydown', function(ev) {
 });
 
 // PWA Service Worker Registration
-if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+if (window._vs_pwa_enabled !== false && 'serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
   navigator.serviceWorker.register('/sw.js').catch(function(){});
 }
 </script>`
@@ -818,7 +867,12 @@ end function
 public function page(sequence title, object content, sequence options = {})
     sequence cont_id = get_opt(options, "container_id", "cont")
     sequence extra_head = get_opt(options, "head", "")
+    integer bridge_on = not equal(get_opt(options, "bridge", "1"), "0")
     sequence body_html = to_content_string(content)
+    sequence bridge_flag_script = ""
+    if not bridge_on then
+        bridge_flag_script = "\n  <script>window._vs_bridge_enabled=false;window._vs_pwa_enabled=false;</script>"
+    end if
 
     sequence doc = `<!DOCTYPE html>
 <html lang="de">
@@ -843,7 +897,7 @@ public function page(sequence title, object content, sequence options = {})
         }
       } catch(e){}
     })();
-  </script>
+  </script>` & bridge_flag_script & `
   ` & extra_head & `
 </head>
 <body>
@@ -919,9 +973,20 @@ end function
 public function button(sequence id, sequence text, sequence options = {})
     sequence action = get_opt(options, "action", id)
     sequence style  = get_style_opt(options, "")
+    sequence btype  = get_opt(options, "type", "")
+    sequence extra_cls = get_opt(options, "class", "")
     integer disabled = equal(get_opt(options, "disabled", "0"), "1")
 
-    sequence html = sprintf("<button id=\"%s\" class=\"vs-button\" data-vs-click=\"%s\"", {id, action})
+    sequence cls = "vs-button"
+    if length(extra_cls) > 0 then cls &= " " & extra_cls end if
+
+    sequence html = sprintf("<button id=\"%s\" class=\"%s\"", {id, escape_html(cls)})
+    if length(btype) > 0 then
+        html &= sprintf(" type=\"%s\"", {escape_html(btype)})
+    end if
+    if not equal(btype, "submit") and not equal(btype, "reset") then
+        html &= sprintf(" data-vs-click=\"%s\"", {action})
+    end if
     if length(style) > 0 then html &= sprintf(" style=\"%s\"", {style}) end if
     if disabled then html &= " disabled" end if
 
@@ -945,13 +1010,17 @@ public function input(sequence id, sequence value = "", sequence options = {})
     sequence ph    = get_opt(options, "placeholder", "")
     sequence style = get_style_opt(options, "")
     sequence itype = get_opt(options, "type", "text")
+    sequence iname = get_opt(options, "name", "")
     integer readonly = equal(get_opt(options, "readonly", "0"), "1")
+    integer required = equal(get_opt(options, "required", "0"), "1")
 
     sequence html = sprintf("<input id=\"%s\" class=\"vs-input\" type=\"%s\" value=\"%s\"",
                             {id, itype, escape_html(value)})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
     if length(ph) > 0 then html &= sprintf(" placeholder=\"%s\"", {escape_html(ph)}) end if
     if length(style) > 0 then html &= sprintf(" style=\"%s\"", {style}) end if
     if readonly then html &= " readonly" end if
+    if required then html &= " required" end if
     html &= " />"
     return html
 end function
@@ -1057,7 +1126,9 @@ public function numinput(sequence id, object value = 0, object nk_or_options = 2
     sequence style    = get_style_opt(opts, "")
     sequence ph       = get_opt(opts, "placeholder", "")
     sequence itype    = get_opt(opts, "type", "text")
+    sequence iname    = get_opt(opts, "name", "")
     integer readonly  = equal(get_opt(opts, "readonly", "0"), "1")
+    integer required  = equal(get_opt(opts, "required", "0"), "1")
     sequence min_val  = get_opt(opts, "min", "")
     sequence max_val  = get_opt(opts, "max", "")
     sequence step_val = get_opt(opts, "step", "")
@@ -1076,12 +1147,14 @@ public function numinput(sequence id, object value = 0, object nk_or_options = 2
     sequence imode = iff(nk = 0, "numeric", "decimal")
     sequence html = sprintf("<input id=\"%s\" class=\"vs-input vs-number\" type=\"%s\" inputmode=\"%s\" data-vs-type=\"vsnuminput\" data-nk=\"%d\" value=\"%s\"",
                             {id, itype, imode, nk, escape_html(val_str)})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
     if length(ph) > 0 then html &= sprintf(" placeholder=\"%s\"", {escape_html(ph)}) end if
     if length(style) > 0 then html &= sprintf(" style=\"%s\"", {style}) end if
     if length(min_val) > 0 then html &= sprintf(" min=\"%s\"", {min_val}) end if
     if length(max_val) > 0 then html &= sprintf(" max=\"%s\"", {max_val}) end if
     if length(step_val) > 0 then html &= sprintf(" step=\"%s\"", {step_val}) end if
     if readonly then html &= " readonly" end if
+    if required then html &= " required" end if
     html &= " />"
     return html
 end function
@@ -1090,24 +1163,41 @@ end function
 -- Construct a date input.vs-input.
 public function dateinput(sequence id, sequence value = "", sequence options = {})
     sequence style = get_style_opt(options, "")
-    return sprintf("<input id=\"%s\" class=\"vs-input\" type=\"date\" value=\"%s\" style=\"%s\" />",
-                   {id, escape_html(value), style})
+    sequence iname = get_opt(options, "name", "")
+    integer required = equal(get_opt(options, "required", "0"), "1")
+    sequence html = sprintf("<input id=\"%s\" class=\"vs-input\" type=\"date\" value=\"%s\" style=\"%s\"",
+                            {id, escape_html(value), style})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
+    if required then html &= " required" end if
+    html &= " />"
+    return html
 end function
 
 --**
 -- Construct a time input.vs-input.
 public function timeinput(sequence id, sequence value = "", sequence options = {})
     sequence style = get_style_opt(options, "")
-    return sprintf("<input id=\"%s\" class=\"vs-input\" type=\"time\" value=\"%s\" style=\"%s\" />",
-                   {id, escape_html(value), style})
+    sequence iname = get_opt(options, "name", "")
+    integer required = equal(get_opt(options, "required", "0"), "1")
+    sequence html = sprintf("<input id=\"%s\" class=\"vs-input\" type=\"time\" value=\"%s\" style=\"%s\"",
+                            {id, escape_html(value), style})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
+    if required then html &= " required" end if
+    html &= " />"
+    return html
 end function
 
 --**
 -- Construct an input.vs-check checkbox with label.
 public function check(sequence id, sequence label_text, integer checked = 0, sequence options = {})
+    sequence iname = get_opt(options, "name", "")
+    sequence ival  = get_opt(options, "value", "")
+    sequence extra = ""
+    if length(iname) > 0 then extra &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
+    if length(ival) > 0 then extra &= sprintf(" value=\"%s\"", {escape_html(ival)}) end if
     sequence html = sprintf("<label class=\"vs-label\" style=\"display:inline-flex; align-items:center; gap:4px; cursor:pointer;\">" &
-                            "<input id=\"%s\" class=\"vs-check\" type=\"checkbox\"%s /><span>%s</span></label>",
-                            {id, iff(checked, " checked", ""), escape_html(label_text)})
+                            "<input id=\"%s\" class=\"vs-check\" type=\"checkbox\"%s%s /><span>%s</span></label>",
+                            {id, extra, iff(checked, " checked", ""), escape_html(label_text)})
     return html
 end function
 
@@ -1116,16 +1206,28 @@ end function
 public function textarea(sequence id, sequence value = "", integer rows = 4, sequence options = {})
     sequence ph    = get_opt(options, "placeholder", "")
     sequence style = get_style_opt(options, "height:auto; min-height:80px;")
-    return sprintf("<textarea id=\"%s\" class=\"vs-input\" rows=\"%d\" placeholder=\"%s\" style=\"%s\">%s</textarea>",
-                   {id, rows, escape_html(ph), style, escape_html(value)})
+    sequence iname = get_opt(options, "name", "")
+    integer required = equal(get_opt(options, "required", "0"), "1")
+    sequence html = sprintf("<textarea id=\"%s\" class=\"vs-input\" rows=\"%d\" placeholder=\"%s\" style=\"%s\"",
+                            {id, rows, escape_html(ph), style})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
+    if required then html &= " required" end if
+    html &= sprintf(">%s</textarea>", {escape_html(value)})
+    return html
 end function
 
 --**
 -- Construct a select.vs-combo dropdown.
 public function combo(sequence id, sequence options_list, sequence selected_val = "", sequence options = {})
     sequence style = get_style_opt(options, "")
+    sequence iname = get_opt(options, "name", "")
+    sequence title_attr = get_opt(options, "title", "")
+    integer required = equal(get_opt(options, "required", "0"), "1")
     sequence html = sprintf("<select id=\"%s\" class=\"vs-input vs-combo\"", {id})
+    if length(iname) > 0 then html &= sprintf(" name=\"%s\"", {escape_html(iname)}) end if
+    if length(title_attr) > 0 then html &= sprintf(" title=\"%s\"", {escape_html(title_attr)}) end if
     if length(style) > 0 then html &= sprintf(" style=\"%s\"", {style}) end if
+    if required then html &= " required" end if
     html &= ">\n"
     for i = 1 to length(options_list) do
         sequence itm = options_list[i]
@@ -1170,7 +1272,7 @@ public function panel(sequence id, sequence title, object content, sequence opti
     sequence html = sprintf("<div id=\"%s\" class=\"vs-panel\" style=\"%s\">\n", {id, style})
     html &= sprintf("  <div class=\"vs-panel-header\" style=\"padding: 6px 12px; font-weight: bold;\">%s</div>\n",
                     {escape_html(title)})
-    html &= "  <div class=\"vs-panel-content\" style=\"padding: 12px; background: white;\">\n"
+    html &= "  <div class=\"vs-panel-content\" style=\"padding: 12px; background: var(--vs-panel-bgcolor, white);\">\n"
     html &= to_content_string(content)
     html &= "\n  </div>\n</div>\n"
     return html
@@ -1365,16 +1467,17 @@ end function
 --**
 -- Construct a .vs-modal dialog overlay.
 public function modal(sequence id, sequence title, object content, object footer_buttons = {}, sequence options = {})
-    sequence html = sprintf("<div id=\"%s\" class=\"blocker\" style=\"display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; " &
-                            "background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;\">\n", {id})
-    html &= "  <div class=\"vs-panel\" style=\"background:white; border:2px solid var(--vs-blau,#41518b); width:90%; max-width:560px; box-shadow:0 6px 20px rgba(0,0,0,0.4);\">\n"
-    html &= sprintf("    <div class=\"vs-panel-header\" style=\"display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--vs-blau,#41518b); color:white;\">\n" &
-                    "      <span>%s</span><button type=\"button\" data-vs-close=\"%s\" style=\"all:unset; cursor:pointer; font-weight:bold; font-size:16px;\">✕</button>\n" &
-                    "    </div>\n", {escape_html(title), id})
-    html &= sprintf("    <div class=\"vs-panel-content\" style=\"padding:16px; font-size:13px; line-height:1.5;\">%s</div>\n",
+    sequence max_w = get_opt(options, "max_width", "560px")
+    sequence html = sprintf("<div id=\"%s\" class=\"blocker\" style=\"display:none; opacity:1; position:fixed; top:0; left:0; width:100vw; height:100vh; " &
+                            "background:rgba(15,23,42,0.55); backdrop-filter:blur(2px); z-index:9999; align-items:center; justify-content:center; padding:16px;\">\n", {id})
+    html &= sprintf("  <div class=\"vs-panel vs-modal-dialog\" style=\"background:var(--vs-panel-bgcolor,white); border:2px solid var(--vs-blau,#41518b); width:100%%; max-width:%s; max-height:90vh; display:flex; flex-direction:column; border-radius:8px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.35);\">\n", {max_w})
+    html &= sprintf("    <div class=\"vs-panel-header\" style=\"display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:var(--vs-blau,#41518b); color:white; font-weight:600;\">\n" &
+                    "      <span id=\"%s_title\">%s</span><button type=\"button\" data-vs-close=\"%s\" title=\"Schließen (Esc)\" style=\"all:unset; cursor:pointer; font-weight:bold; font-size:17px; padding:2px 6px; border-radius:4px;\">✕</button>\n" &
+                    "    </div>\n", {id, escape_html(title), id})
+    html &= sprintf("    <div class=\"vs-panel-content\" style=\"padding:18px; font-size:13px; line-height:1.5; overflow-y:auto; background:var(--vs-panel-bgcolor,white);\">%s</div>\n",
                     {to_content_string(content)})
     if length(to_content_string(footer_buttons)) > 0 then
-        html &= sprintf("    <div style=\"padding:8px 12px; background:#f5f5f5; border-top:1px solid silver; display:flex; justify-content:flex-end; gap:8px;\">%s</div>\n",
+        html &= sprintf("    <div class=\"vs-modal-footer\" style=\"padding:10px 16px; border-top:1px solid var(--vs-panel-border-color, #d9e1ec); display:flex; justify-content:flex-end; gap:8px;\">%s</div>\n",
                         {to_content_string(footer_buttons)})
     end if
     html &= "  </div>\n</div>\n"

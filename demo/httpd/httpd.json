@@ -1,0 +1,56 @@
+{
+  "host": "127.0.0.1",
+  "root": "./www",
+  "http_port": 8080,
+  "https_port": 8443,
+  "redirect_https": false,
+  "tls": {
+    "cert": "",
+    "key": "",
+    "keystore": "",
+    "keystore_password": "",
+    "self_signed": true,
+    "self_signed_dir": "../../.httpd_tls",
+    "self_signed_hosts": "localhost,127.0.0.1",
+    "reload_interval_seconds": 10
+  },
+  "index_files": ["index.esp", "index.html", "index.htm"],
+  "clean_esp_urls": true,
+  "directory_listing": false,
+  "gzip": true,
+  "gzip_min_bytes": 1024,
+  "cache_control": "public, max-age=3600",
+  "esp": {
+    "enabled": true,
+    "dev_errors": true,
+    "cache_dir": "../../.esp_cache",
+    "euphorix_bin": "",
+    "include_dirs": []
+  },
+  "proxies": [],
+  "auth": [],
+  "rate_limit": {
+    "enabled": false,
+    "requests_per_second": 30,
+    "burst": 60
+  },
+  "access": {
+    "allow": [],
+    "deny": [],
+    "paths": []
+  },
+  "vhosts": {},
+  "error_pages": {
+    "404": "404.esp",
+    "500": ""
+  },
+  "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "access_log": true,
+  "access_log_file": "",
+  "access_log_max_mb": 20,
+  "access_log_backups": 5
+}

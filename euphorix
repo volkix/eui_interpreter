@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec /home/volkix/prg/jdk25/bin/java --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Dawt.useSystemAAFontSettings=lcd -Dswing.aatext=true -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine -Djdk.internal.httpclient.disableHostnameVerification=true -jar "$DIR/euphorix.jar" "$@"
+AOT_OPTS=()
+if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ -f "$DIR/euphorix.aot" ] && [ ! "$DIR/euphorix.jar" -nt "$DIR/euphorix.aot" ]; then
+    AOT_OPTS=(-XX:AOTCache="$DIR/euphorix.aot")
+fi
+exec /home/volkix/prg/jdk25/bin/java --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "${AOT_OPTS[@]}" -jar "$DIR/euphorix.jar" "$@"

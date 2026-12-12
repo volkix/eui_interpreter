@@ -88,6 +88,89 @@ sequence esp_dir_routes = {}
 -- Letzter Fehler (falls render/exec fehlschlägt)
 sequence last_error = ""
 
+-- Per-Request HTTP-Response-Metadaten (Status, Content-Type, Header/Cookies/Redirect)
+integer  esp_resp_status       = 200
+sequence esp_resp_content_type = "text/html; charset=utf-8"
+sequence esp_resp_headers      = {}
+
+--**
+-- Setzt die HTTP-Response-Metadaten für den nächsten ESP-Request auf Standardwerte zurück.
+public procedure reset_response()
+    esp_resp_status       = 200
+    esp_resp_content_type = "text/html; charset=utf-8"
+    esp_resp_headers      = {}
+end procedure
+
+--**
+-- Setzt den HTTP-Statuscode der ESP-Antwort (z. B. 201, 302, 400, 404).
+public procedure set_status(integer code)
+    if code >= 100 and code <= 599 then
+        esp_resp_status = code
+    end if
+end procedure
+
+--**
+-- Setzt den Content-Type der ESP-Antwort (z. B. `"application/json; charset=utf-8"`).
+public procedure set_content_type(sequence ctype)
+    if length(ctype) > 0 then
+        esp_resp_content_type = ctype
+    end if
+end procedure
+
+--**
+-- Fügt einen HTTP-Antwort-Header hinzu (z. B. `set_header("X-App", "Euphorix")`).
+public procedure set_header(sequence name, sequence val)
+    if length(name) > 0 then
+        esp_resp_headers = append(esp_resp_headers, {name, val})
+    end if
+end procedure
+
+--**
+-- Setzt ein HTTP-Cookie per `Set-Cookie`-Header.
+public procedure set_cookie(sequence name, sequence val, integer max_age = -1,
+                            sequence path = "/", integer http_only = 1,
+                            integer secure = 0, sequence same_site = "Lax")
+    sequence hdr = name & "=" & val & "; Path=" & path
+    if max_age >= 0 then
+        hdr &= sprintf("; Max-Age=%d", {max_age})
+    end if
+    if http_only then
+        hdr &= "; HttpOnly"
+    end if
+    if secure then
+        hdr &= "; Secure"
+    end if
+    if length(same_site) > 0 then
+        hdr &= "; SameSite=" & same_site
+    end if
+    esp_resp_headers = append(esp_resp_headers, {"Set-Cookie", hdr})
+end procedure
+
+--**
+-- Löscht ein HTTP-Cookie (setzt `Max-Age=0`).
+public procedure delete_cookie(sequence name, sequence path = "/")
+    set_cookie(name, "", 0, path, 1, 0, "Lax")
+end procedure
+
+--**
+-- Sendet einen HTTP-Redirect (`302 Found` oder z. B. `301` / `303`) über den `Location`-Header.
+public procedure redirect(sequence url, integer status = 302)
+    esp_resp_status = status
+    esp_resp_headers = append(esp_resp_headers, {"Location", url})
+end procedure
+
+--**
+-- Liefert die aktuellen HTTP-Response-Metadaten als `{status, content_type, headers}`.
+public function get_response_meta()
+    return {esp_resp_status, esp_resp_content_type, esp_resp_headers}
+end function
+
+--**
+-- Serialisiert die aktuellen Response-Metadaten als Euphoria-Literal (für JSP-Subprozesse).
+public function encode_response_meta()
+    return to_eu_literal({esp_resp_status, esp_resp_content_type, esp_resp_headers})
+end function
+
 -- =============================================================================
 -- 2. Hilfsfunktionen (Strings, HTML-Escaping, DIN 5008, Kontext, Query-Parser)
 -- =============================================================================
@@ -945,6 +1028,44 @@ function call_template_func(sequence fn_name, sequence args, sequence env)
         dt:datetime d = dt:now()
         return sprintf("%02d.%02d.%04d %02d:%02d:%02d",
                        {d[dt:DAY], d[dt:MONTH], d[dt:YEAR], d[dt:HOUR], d[dt:MINUTE], d[dt:SECOND]})
+    elsif equal(low, "set_status") then
+        if argc >= 1 and atom(args[1]) then set_status(floor(args[1])) end if
+        return ""
+    elsif equal(low, "set_content_type") then
+        if argc >= 1 then set_content_type(to_str(args[1])) end if
+        return ""
+    elsif equal(low, "set_header") then
+        if argc >= 2 then set_header(to_str(args[1]), to_str(args[2])) end if
+        return ""
+    elsif equal(low, "set_cookie") then
+        if argc >= 2 then
+            integer ma = -1
+            sequence pth = "/"
+            integer ho = 1
+            integer sc = 0
+            sequence ss = "Lax"
+            if argc >= 3 and atom(args[3]) then ma = floor(args[3]) end if
+            if argc >= 4 then pth = to_str(args[4]) end if
+            if argc >= 5 and atom(args[5]) then ho = floor(args[5]) end if
+            if argc >= 6 and atom(args[6]) then sc = floor(args[6]) end if
+            if argc >= 7 then ss = to_str(args[7]) end if
+            set_cookie(to_str(args[1]), to_str(args[2]), ma, pth, ho, sc, ss)
+        end if
+        return ""
+    elsif equal(low, "delete_cookie") then
+        if argc >= 1 then
+            sequence pth = "/"
+            if argc >= 2 then pth = to_str(args[2]) end if
+            delete_cookie(to_str(args[1]), pth)
+        end if
+        return ""
+    elsif equal(low, "redirect") then
+        if argc >= 1 then
+            integer st = 302
+            if argc >= 2 and atom(args[2]) then st = floor(args[2]) end if
+            redirect(to_str(args[1]), st)
+        end if
+        return ""
     end if
 
     last_error = sprintf("Unbekannte Template-Funktion: '%s'", {fn_name})
@@ -1710,6 +1831,112 @@ function extract_page_includes(sequence page_args)
 end function
 
 --**
+-- Transpiliert eine `.esp`-Datei für die extrem schnelle In-Process-Bytecode-Ausführung
+-- direkt im `HttpdServer` (ohne Subprozess-Start pro Request, mit vollem Hot-Reload).
+-- Rückgabe: `{is_jsp (0|1), eu_code, dep_files, layout_file, error}`
+public function transpile_inproc(sequence filepath)
+    last_error = ""
+    object src = io:read_file(filepath)
+    if not sequence(src) then
+        last_error = "ESP-Template nicht gefunden: " & filepath
+        return {0, "", {filepath}, "", last_error}
+    end if
+    sequence base_dir = fs:dirname(filepath)
+    sequence raw_tokens = tokenize_template(src)
+    if length(last_error) > 0 then
+        return {0, "", {filepath}, "", last_error}
+    end if
+
+    -- Alle inkludierten Partial-Dateien für Hot-Reload-Überwachung sammeln
+    sequence dep_files = {filepath}
+    for i = 1 to length(raw_tokens) do
+        if raw_tokens[i][1] = T_DIRECTIVE then
+            sequence d = parse_directive(raw_tokens[i][2])
+            if equal(d[1], "include") or equal(d[1], "layout") then
+                if length(d[2]) > 0 then
+                    dep_files = append(dep_files, resolve_rel_path(base_dir, d[2]))
+                end if
+            end if
+        end if
+    end for
+
+    sequence exp = expand_includes(raw_tokens, base_dir, 0)
+    if length(last_error) > 0 then
+        return {0, "", dep_files, "", last_error}
+    end if
+    sequence tokens = exp[1]
+    sequence layout_file = exp[2]
+
+    if not needs_full_euphorix(tokens) then
+        return {0, "", dep_files, layout_file, ""}
+    end if
+
+    sequence page_includes = {}
+    sequence decl_blocks = {}
+    sequence body_lines = ""
+
+    for i = 1 to length(tokens) do
+        integer tt = tokens[i][1]
+        sequence tv = tokens[i][2]
+        if tt = T_DIRECTIVE then
+            sequence d = parse_directive(tv)
+            if equal(d[1], "page") then
+                page_includes &= extract_page_includes(d[2])
+            end if
+        elsif tt = T_DECL then
+            decl_blocks = append(decl_blocks, tv)
+        elsif tt = T_TEXT then
+            if length(tv) > 0 then
+                body_lines &= "    esp_out(\"" & escape_eu_string(tv) & "\")\n"
+            end if
+        elsif tt = T_EXPR_ESC then
+            if length(tv) > 0 then
+                body_lines &= "    esp_out_esc(" & tv & ")\n"
+            end if
+        elsif tt = T_EXPR_RAW then
+            if length(tv) > 0 then
+                body_lines &= "    esp_out_raw(" & tv & ")\n"
+            end if
+        elsif tt = T_CODE then
+            if length(tv) > 0 then
+                body_lines &= tv & "\n"
+            end if
+        end if
+    end for
+
+    sequence code = "-- Automatisch in-process generiert von std/esp.e (Euphorix Server Pages)\n"
+    code &= "include std/esp.e as esp\n"
+    for i = 1 to length(page_includes) do
+        code &= "include " & page_includes[i] & "\n"
+    end for
+    code &= "\n"
+    code &= "sequence __esp_buf = \"\"\n"
+    code &= "procedure esp_out(sequence s) __esp_buf &= s end procedure\n"
+    code &= "procedure esp_out_raw(object x) __esp_buf &= esp:to_str(x) end procedure\n"
+    code &= "procedure esp_out_esc(object x) __esp_buf &= esp:escape_html(esp:to_str(x)) end procedure\n"
+    code &= "sequence ctx = {}\n"
+    code &= "function esp_get(sequence k, object def = \"\") return esp:ctx_get(ctx, k, def) end function\n"
+    code &= "function esp_num(sequence k, atom def = 0.0) return esp:parse_num_de(esp:ctx_get(ctx, k, def), def) end function\n"
+    code &= "function esp_eur(atom v) return esp:format_num_de(v, 2) & \" €\" end function\n"
+    code &= "function esp_fmt(atom v, integer nk = 2) return esp:format_num_de(v, nk) end function\n\n"
+
+    for i = 1 to length(decl_blocks) do
+        code &= decl_blocks[i] & "\n\n"
+    end for
+
+    code &= "public function __esp_render_inproc(sequence __in_ctx, integer __init_status)\n"
+    code &= "    ctx = __in_ctx\n"
+    code &= "    __esp_buf = \"\"\n"
+    code &= "    esp:reset_response()\n"
+    code &= "    esp:set_status(__init_status)\n"
+    code &= body_lines
+    code &= "    return {__esp_buf, esp:get_response_meta()}\n"
+    code &= "end function\n"
+
+    return {1, code, dep_files, layout_file, ""}
+end function
+
+--**
 -- Transpiliert ein ESP-Template in vollständigen, ausführbaren Euphorix-Quellcode
 -- (wie der JSP-Servlet-Compiler). Unterstützt 100 % der Euphorix-Sprache inkl.
 -- `include`, eigenen Funktionen (`<%! ... %>`), `switch`, `vsui`, Datenbankzugriff etc.
@@ -1788,7 +2015,10 @@ public function transpile(sequence tpl, sequence base_dir = ".")
     end for
 
     code &= body_lines
-    code &= "\nputs(1, __esp_buf)\n"
+    code &= "\nif length(__esp_cmd) >= 4 then\n"
+    code &= "    __esp_io:write_file(__esp_cmd[4], esp:encode_response_meta())\n"
+    code &= "end if\n"
+    code &= "puts(1, __esp_buf)\n"
     return code
 end function
 
@@ -1796,13 +2026,16 @@ function run_euphorix_script(sequence script_path, sequence ctx)
     if not fs:file_exists(esp_cache_dir) then
         fs:create_directory(esp_cache_dir)
     end if
-    sequence ctx_file = sprintf("%s/ctx_%08x.dat", {esp_cache_dir, hash:hash(script_path & to_str(time()), hash:ADLER32)})
+    sequence uniq = sprintf("%08x_%06x", {hash:hash(script_path & to_str(time()), hash:ADLER32), rand(16777215)})
+    sequence ctx_file  = esp_cache_dir & "/ctx_" & uniq & ".dat"
+    sequence meta_file = esp_cache_dir & "/meta_" & uniq & ".dat"
     io:write_file(ctx_file, to_eu_literal(ctx))
 
-    sequence cmd = sprintf("%s \"%s\" \"%s\"", {esp_euphorix_bin, script_path, ctx_file})
+    sequence cmd = sprintf("%s \"%s\" \"%s\" \"%s\"", {esp_euphorix_bin, script_path, ctx_file, meta_file})
     object proc = pipeio:exec(cmd)
     if atom(proc) then
         fs:delete_file(ctx_file)
+        fs:delete_file(meta_file)
         last_error = "Konnte Euphorix-Laufzeit nicht starten: " & cmd
         return ""
     end if
@@ -1822,6 +2055,19 @@ function run_euphorix_script(sequence script_path, sequence ctx)
 
     pipeio:kill(proc)
     fs:delete_file(ctx_file)
+
+    if fs:file_exists(meta_file) then
+        object raw_meta = io:read_file(meta_file)
+        fs:delete_file(meta_file)
+        if sequence(raw_meta) and length(raw_meta) > 0 then
+            sequence parsed = get:value(raw_meta)
+            if length(parsed) = 2 and parsed[1] = get:GET_SUCCESS and sequence(parsed[2]) and length(parsed[2]) >= 3 then
+                if atom(parsed[2][1]) then esp_resp_status = floor(parsed[2][1]) end if
+                if sequence(parsed[2][2]) and length(parsed[2][2]) > 0 then esp_resp_content_type = parsed[2][2] end if
+                if sequence(parsed[2][3]) then esp_resp_headers = parsed[2][3] end if
+            end if
+        end if
+    end if
 
     if length(text:trim(err_buf)) > 0 and length(out_buf) = 0 then
         last_error = text:trim(err_buf)
@@ -1950,6 +2196,8 @@ end function
 --**
 -- Rendert eine `.esp`-Datei on-the-fly und gibt direkt ein `http:response_html(...)`-Tupel zurück.
 public function http_response(sequence filepath, sequence ctx = {}, integer status = 200)
+    reset_response()
+    esp_resp_status = status
     sequence html = render_file(filepath, ctx)
     if length(last_error) > 0 then
         if esp_dev_errors then
@@ -1957,7 +2205,8 @@ public function http_response(sequence filepath, sequence ctx = {}, integer stat
         end if
         return http:response_html(500, "<h1>500 Internal Server Error</h1>")
     end if
-    return http:response_html(status, html, {{"Cache-Control", "no-store"}})
+    sequence hdrs = append(esp_resp_headers, {"Cache-Control", "no-store"})
+    return http:response(esp_resp_status, html, esp_resp_content_type, hdrs)
 end function
 
 function handle_esp_dir_request(sequence req)

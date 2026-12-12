@@ -1,2 +1,9 @@
 /nbproject/
 /.esp_cache/
+**/.esp_cache/
+/.httpd_tls/
+**/.httpd_tls/
+/demo/crud_app/
+**/__pycache__/
+*.aot
+*.aot.config

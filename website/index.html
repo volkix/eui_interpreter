@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VS IT-Solutions – Euphorix Framework &amp; 47 Finanzrechner</title>
-  <meta name="description" content="VS IT-Solutions (Volker Schulte): Das Euphorix OpenEuphoria-Framework auf Java 25 inkl. ESP Template-Engine sowie 47 kostenlose deutsche Clean-Room Finanz- und Steuerrechner.">
+  <meta name="description" content="VS IT-Solutions (Volker Schulte): Das Euphorix OpenEuphoria-Framework auf Java 25 (Hybrid HTTP/HTTPS-Server, ESP, VS-UI CRUD-Generator, AOT-Cache) sowie 47 kostenlose deutsche Finanz- und Steuerrechner.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
@@ -18,14 +18,13 @@
       </a>
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
-        <span class="meta-tag">ESP Template-Engine</span>
-        <span class="meta-tag">47 Finanzrechner</span>
+        <span class="meta-tag">Java 25 · 42 MB Single-Binary</span>
         <span class="meta-tag">GPLv3 · Open Source</span>
       </div>
     </div>
   </header>
 
-  <!-- Flache, moderne Navigation (Underline-Stil) -->
+  <!-- Flache Navigation -->
   <nav class="navbar">
     <div class="nav-container">
       <a href="index.html" class="brand">
@@ -37,7 +36,7 @@
         <li><a href="index.html" class="active">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
         <li><a href="rechner.html">Finanzrechner (47)</a></li>
-        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
+        <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="referenz.html">Funktionsreferenz</a></li>
         <li><a href="impressum.html">Impressum</a></li>
         <li><a href="framework.html#downloads" class="nav-btn">Downloads</a></li>
@@ -45,129 +44,142 @@
     </div>
   </nav>
 
-  <!-- Flacher Intro-Bereich -->
+  <!-- Kompakter Hero -->
   <section class="hero">
     <div class="hero-container hero-centered">
-      <span class="hero-kicker">VS IT-Solutions · Volker Schulte · Software &amp; Finanzwerkzeuge</span>
-      <h1>Klare Software-Architektur.<br>Eigenes Framework &amp; 47 Finanzrechner.</h1>
+      <span class="hero-kicker">VS IT-Solutions · Volker Schulte</span>
+      <h1>Klare Software-Architektur.<br>Euphorix Framework &amp; 47 Finanzrechner.</h1>
       <p class="lead">
-        Entdecken Sie <strong>Euphorix</strong> – die eigenständige Java-25-Laufzeitumgebung für prozedurale OpenEuphoria-Software mit neuer On-the-Fly-Template-Engine (<strong>ESP</strong>) – sowie unsere komplett werbefreie Clean-Room-Suite aus <strong>47 deutschen Finanz- und Steuerrechnern</strong>.
+        <strong>Euphorix</strong> verbindet die prozedurale OpenEuphoria-Syntax mit einer eigenständigen Java-25-VM, eingebautem <strong>HTTP/HTTPS-Webserver</strong>, <strong>ESP-Templates</strong> und <strong>VS-UI CRUD-Generator</strong> – direkt im Praxiseinsatz für unsere 47 werbefreien Finanzrechner.
       </p>
+      <div class="hero-cta" style="justify-content:center;">
+        <a href="framework.html" class="btn btn-primary">Euphorix Framework entdecken →</a>
+        <a href="rechner.html" class="btn btn-emerald">47 Finanzrechner öffnen →</a>
+      </div>
+      <div class="hero-kpi-strip">
+        <span><strong>76</strong> Include-Module</span>
+        <span><strong>1.045</strong> dokumentierte Routinen</span>
+        <span><strong>42 MB</strong> Headless Single-Binary</span>
+        <span><strong>~120 ms</strong> Kaltstart (AOT-Cache)</span>
+        <span><strong>47</strong> Clean-Room Rechner</span>
+      </div>
     </div>
   </section>
 
-  <!-- ZWEI GROSSE HAUPT-CARDS: Framework & Finanzrechner -->
+  <!-- Zwei fokussierte Haupt-Cards -->
   <main class="portal-cards-section">
     <div class="portal-cards-grid">
 
-      <!-- GROSSE CARD 1: EUPHORIX FRAMEWORK -->
+      <!-- CARD 1: EUPHORIX FRAMEWORK -->
       <article class="big-card">
         <div>
-          <span class="big-card-kicker">Programmiersprache · VM · Enterprise-Framework</span>
-          <h2>Euphorix Framework &amp; Java-25-VM</h2>
+          <span class="big-card-kicker">Sprache · VM · Webserver · CRUD-Generator</span>
+          <h2>Euphorix Framework (Java 25 VM)</h2>
           <p class="big-card-desc">
-            <strong>Euphorix</strong> verbindet die außergewöhnlich klare, rein prozedurale Syntax von OpenEuphoria mit der vollen Leistungsfähigkeit einer modernen Java-25-Register-VM (65.536 Register, Loom Virtual Threads, CSP Channels). Ohne Node.js-Ballast oder komplexe OOP-Hierarchien entstehen schnelle Web-Apps, Microservices, Desktop-GUIs, Browser-TUIs und autonome KI-Agenten.
+            Autarke Register-VM für OpenEuphoria 4.x – komplett headless, ohne npm/Webpack und mit allem an Bord für Web-Apps, APIs und KI-Agenten.
           </p>
 
           <div class="big-card-stats">
             <div class="stat-tile">
-              <div class="stat-tile-val">75</div>
-              <div class="stat-tile-lbl">Include-Module</div>
+              <div class="stat-tile-val">76</div>
+              <div class="stat-tile-lbl">Module</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-tile-val">1.068</div>
-              <div class="stat-tile-lbl">Doku-Routinen</div>
+              <div class="stat-tile-val">1.045</div>
+              <div class="stat-tile-lbl">Routinen</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-tile-val">53 MB</div>
+              <div class="stat-tile-val">42 MB</div>
               <div class="stat-tile-lbl">Single-Binary</div>
             </div>
           </div>
 
           <ul class="big-card-list">
-            <li><strong>NEU – Euphorix Server Pages (<code>std/esp.e</code>):</strong> On-the-Fly Template-Engine im JSP-/PHP-Stil (<code>&lt;% ... %&gt;</code>, <code>&lt;%= ... %&gt;</code>, <code>&lt;%- ... %&gt;</code>) für HTML, E-Mails, Rechnungen, Nginx-Configs &amp; Markdown – ohne Vorab-Build.</li>
-            <li><strong>Zero-Build Web-UI &amp; Browser-TUI:</strong> Autarke <code>std/vsui.e</code>-Suite (22 Komponenten, DIN-5008-<code>vsnuminput</code>, DataGrid, Charts) plus Vollbild-TUI (<code>std/vstui.e</code>).</li>
-            <li><strong>Datenbanken &amp; KI integriert:</strong> SQLite 3, PostgreSQL, EDS, JSON-Datenbank (<code>std/jsondb.e</code>) sowie MCP Server/Client, Hybrid-RAG &amp; LLM-Client.</li>
-            <li><strong>IDE &amp; Quellcode-Schutz:</strong> LSP 3.17 für NetBeans &amp; VS Code, AOT-Bytecode (<code>.exb</code>) und schlanke Micro-Runtime ohne Compiler.</li>
+            <li><strong>Hybrid HTTP/HTTPS-Server (<code>euphorix-httpd</code>):</strong> Lighttpd-Ersatz mit SNI, TLS-Hot-Reload, Reverse Proxy, Rate-Limit, Basic-Auth &amp; ESP-Bytecode-Cache.</li>
+            <li><strong>ESP &amp; VS-UI CRUD-Generator:</strong> Aus einem JSON-Schema direkt kaskadierende Web-Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups &amp; nativem ESP-AJAX.</li>
+            <li><strong>Produktions-Suite integriert:</strong> SQLite 3, PostgreSQL-Pool, JSON-DB, SMTP-Mail, Migrationen, Logging, MCP/RAG/LLM &amp; VS-TUI.</li>
+            <li><strong>Schnell &amp; schützbar:</strong> JDK-25-AOT-Cache, LSP 3.17 für NetBeans/VS Code sowie AOT-Bytecode (<code>.exb</code>) + Micro-Runtime.</li>
           </ul>
         </div>
 
         <div class="big-card-actions">
-          <a href="framework.html" class="btn btn-primary">Zum Euphorix Framework →</a>
-          <a href="tutorial.html" class="btn btn-secondary">Tutorial &amp; Bibliotheken</a>
-          <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (HTML)</a>
-          <a href="downloads/FUNKTIONSREFERENZ.pdf" class="btn btn-secondary" download>Referenz als PDF</a>
+          <a href="framework.html" class="btn btn-primary">Zum Framework &amp; Downloads →</a>
+          <a href="tutorial.html" class="btn btn-secondary">12-Kapitel-Tutorial</a>
         </div>
       </article>
 
-      <!-- GROSSE CARD 2: FINANZ- & STEUERRECHNER -->
+      <!-- CARD 2: FINANZ- & STEUERRECHNER -->
       <article class="big-card big-card-finanz">
         <div>
-          <span class="big-card-kicker">Steuerjahr 2025 / 2026 / 2027 · DIN 5008 · Werbefrei</span>
-          <h2>Finanz- &amp; Steuerrechner-Suite (47 Clean-Room Rechner)</h2>
+          <span class="big-card-kicker">Steuerjahr 2025–2027 · DIN 5008 · Werbefrei</span>
+          <h2>47 Finanz- &amp; Steuerrechner</h2>
           <p class="big-card-desc">
-            Unsere von Grund auf neu entwickelte Sammlung aus <strong>47 präzisen Finanz-, Steuer-, Gehalts-, Renten- und Immobilienrechnern</strong> rechnet <strong>100 % nativ in der Euphorix VM</strong> (<code>eu_include/finanz/*.e</code> über <code>/api/rechner/&lt;id&gt;</code>) – ganz ohne doppelte JavaScript-Rechenlogik, ohne Werbung und ohne Tracking. Jedes numerische Feld nutzt echtes <code>vsnuminput</code> mit automatischer deutscher DIN-5008-Formatierung und klarer Einheiten- und Nachkommastellen-Logik.
+            Präzise Clean-Room-Rechensuite – rechnet 100 % nativ in der Euphorix VM (<code>eu_include/finanz/*.e</code>), ohne Werbung und ohne Tracking.
           </p>
 
           <div class="big-card-stats">
             <div class="stat-tile">
               <div class="stat-tile-val">47</div>
-              <div class="stat-tile-lbl">Clean-Room Rechner</div>
+              <div class="stat-tile-lbl">Rechner</div>
             </div>
             <div class="stat-tile">
               <div class="stat-tile-val">8</div>
-              <div class="stat-tile-lbl">Euphorix-Module</div>
+              <div class="stat-tile-lbl">Finanzmodule</div>
             </div>
             <div class="stat-tile">
               <div class="stat-tile-val">100 %</div>
-              <div class="stat-tile-lbl">Werbe- &amp; Trackingfrei</div>
+              <div class="stat-tile-lbl">Werbefrei</div>
             </div>
           </div>
 
           <ul class="big-card-list">
-            <li><strong>Steuern &amp; Einkommen:</strong> Einkommensteuer (§ 32a EStG 2025–2027), Abfindung (Fünftelregelung § 34), Brutto-Netto, Gehaltsrechner, Gewerbe- &amp; Grunderwerbsteuer.</li>
-            <li><strong>Kredit, Zinsen &amp; Geldanlage:</strong> Kreditrechner, Baufinanzierung/Hypothek, Umschuldung, Zinsrechner mit Abgeltungsteuer, Sparplan, Entnahmeplan &amp; Inflation.</li>
-            <li><strong>Rente, Familie &amp; Wohnen:</strong> Gesetzliche Rente, Rentenbesteuerung, Elterngeld, Unterhalt, Bürgergeld, Wärmepumpe, Photovoltaik &amp; Mieten vs. Kaufen.</li>
-            <li><strong>Zentrale Wissensdatenbank:</strong> Jeder Rechner enthält ein direkt aufrufbares Erläuterungs-Panel mit Rechengrundlagen und verwandten Rechnern.</li>
+            <li><strong>Steuern &amp; Gehalt:</strong> Einkommensteuer (§ 32a EStG 2025–2027), Abfindung (§ 34), Brutto-Netto, Gewerbe- &amp; Grunderwerbsteuer.</li>
+            <li><strong>Kredit &amp; Geldanlage:</strong> Kredit, Baufinanzierung, Umschuldung, Zinsrechner mit Abgeltungsteuer, Sparplan &amp; Inflation.</li>
+            <li><strong>Rente, Familie &amp; Energie:</strong> Gesetzliche Rente, Elterngeld, Unterhalt, Bürgergeld, Wärmepumpe &amp; Photovoltaik.</li>
+            <li><strong>DIN-5008-Eingabe:</strong> Echtes <code>vsnuminput</code> plus integrierte Wissensdatenbank mit Rechengrundlagen zu jedem Rechner.</li>
           </ul>
         </div>
 
         <div class="big-card-actions">
-          <a href="rechner.html" class="btn btn-emerald">Alle 47 Finanzrechner öffnen →</a>
-          <a href="rechner.html?calc=zinsrechner" class="btn btn-secondary">Zinsrechner</a>
-          <a href="rechner.html?calc=brutto-netto" class="btn btn-secondary">Brutto-Netto</a>
-          <a href="rechner.html?calc=kreditrechner" class="btn btn-secondary">Kreditrechner</a>
+          <a href="rechner.html" class="btn btn-emerald">Alle 47 Rechner öffnen →</a>
+          <a href="rechner.html?calc=brutto-netto" class="btn btn-secondary">Brutto-Netto-Rechner</a>
         </div>
       </article>
 
     </div>
   </main>
 
-  <!-- Neuigkeit: ESP Template-Engine & Dokumentation im Überblick -->
+  <!-- 4 klare Kacheln für Neuheiten & Direkteinstieg -->
   <section class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Aktuelle Highlights &amp; Direkteinstieg</h2>
-        <p>Alle neuen Werkzeuge, Handbücher und Downloads auf einen Blick – flach, strukturiert und direkt erreichbar.</p>
+        <h2>Neuheiten &amp; Direkteinstieg</h2>
+        <p>Die wichtigsten Werkzeuge, Dokumentationen und Referenzen auf einen Blick.</p>
       </div>
-      <div class="feature-grid">
-        <div class="feature-card feature-card-new">
-          <div class="feature-icon">ESP</div>
-          <h3>NEU: Euphorix Server Pages (<code>std/esp.e</code>)</h3>
-          <p>Mischen Sie Euphorix-Code wie in JSP oder PHP direkt mit HTML oder beliebigen Textformaten (E-Mails, Rechnungen, Nginx-Configs, Markdown) – on-the-fly beim Aufruf gerendert.</p>
-          <p style="margin-top:12px;"><a href="framework.html#esp" style="color:var(--primary); font-weight:600; text-decoration:none;">ESP-Beispiele ansehen →</a></p>
+      <div class="highlights-grid-4">
+        <div class="highlight-tile">
+          <span class="highlight-badge highlight-badge-new">Neu</span>
+          <h3>Hybrid HTTP/HTTPS-Server</h3>
+          <p>Eigenständiger Server (<code>euphorix-httpd</code>) für statische Dateien, ESP-Seiten, TLS-Hot-Reload, SNI-VHosts &amp; Reverse Proxy.</p>
+          <a href="framework.html#code-examples" class="highlight-link">Konfiguration ansehen →</a>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">API</div>
-          <h3>Vollständige Funktionsreferenz</h3>
-          <p>Alle 79 eingebauten Built-in-Routinen sowie alle 989 öffentlichen Funktionen und Prozeduren sämtlicher 75 <code>eu_include/</code>-Module mit Erklärung und Praxisbeispiel.</p>
-          <p style="margin-top:12px;"><a href="referenz.html" style="color:var(--primary); font-weight:600; text-decoration:none;">Im Browser öffnen →</a> &nbsp;·&nbsp; <a href="downloads/FUNKTIONSREFERENZ.pdf" style="color:var(--text-muted); font-weight:600; text-decoration:none;" download>PDF herunterladen</a></p>
+        <div class="highlight-tile">
+          <span class="highlight-badge highlight-badge-new">Neu</span>
+          <h3>VS-UI CRUD-Generator</h3>
+          <p><code>--crud-gen</code> erzeugt aus JSON-Schemas kaskadierende Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups &amp; nativem ESP-AJAX.</p>
+          <a href="framework.html#quickstart" class="highlight-link">In 2 Befehlen starten →</a>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">DOC</div>
-          <h3>Handbücher &amp; 12-Kapitel-Tutorial</h3>
-          <p>20 Kapitel im deutschen Handbuch und englischen Manual plus interaktives Online-Tutorial mit Live-Suche und Kategoriefilter.</p>
-          <p style="margin-top:12px;"><a href="framework.html#downloads" style="color:var(--primary); font-weight:600; text-decoration:none;">Zu Handbüchern &amp; Downloads →</a></p>
+        <div class="highlight-tile">
+          <span class="highlight-badge">Referenz</span>
+          <h3>1.045 Routinen (API)</h3>
+          <p>Alle 79 Built-ins und 966 öffentlichen Funktionen sämtlicher 76 <code>eu_include/</code>-Module mit Suchfilter und Praxisbeispiel.</p>
+          <a href="referenz.html" class="highlight-link">Referenz öffnen →</a>
+        </div>
+        <div class="highlight-tile">
+          <span class="highlight-badge">Doku</span>
+          <h3>Handbuch (21 Kap.) &amp; Tutorial</h3>
+          <p>Deutsches Handbuch, englisches Manual als PDF/Markdown sowie 12 lauffähige Tutorial-Kapitel für den schnellen Einstieg.</p>
+          <a href="framework.html#downloads" class="highlight-link">Zu den Downloads →</a>
         </div>
       </div>
     </div>

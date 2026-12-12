@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Euphorix Tutorial - Kapitel 1: Sequenzen, Algorithmen & Collections
 -- Behandelte Module: std/sequence.e, std/map.e, std/stack.e, std/sort.e,
---                    std/search.e, std/serialize.e, std/eumem.e
+--                    std/search.e, std/serialize.e
 -- Ausführen mit: ./euphorix tutorial/01_datenstrukturen.ex
 -- =============================================================================
 
@@ -11,7 +11,6 @@ include std/stack.e
 include std/sort.e
 include std/search.e
 include std/serialize.e
-include std/eumem.e as eumem
 
 puts(1, "=====================================================================\n")
 puts(1, "  KAPITEL 1: Sequenzen, Maps & Collections\n")
@@ -47,8 +46,8 @@ printf(1, "Spalte 2 (Artikel): %s\n\n", {join(artikel_namen, ", ")})
 
 
 -- -----------------------------------------------------------------------------
--- 2. std/map.e - Assoziative Hash-Maps (Key-Value)
--- Schneller wahlfreier Zugriff über Schlüssel beliebigen Typs.
+-- 2. std/map.e - Assoziative Hash-Maps (Key-Value, nativ Java-VM-basiert)
+-- Thread-sicherer O(1)-Zugriff über Schlüssel beliebigen Typs (CollectionsModule).
 -- -----------------------------------------------------------------------------
 puts(1, "--- 2. std/map.e ---\n")
 map:map laender = map:new()
@@ -62,8 +61,8 @@ printf(1, "Anzahl Länder in Map: %d\n\n", {map:size(laender)})
 
 
 -- -----------------------------------------------------------------------------
--- 3. std/stack.e - LIFO-Stapel (Last-In-First-Out)
--- Perfekt für Undo-Verläufe, Parser und Callstacks.
+-- 3. std/stack.e - LIFO/FIFO-Stapel (nativ Java-VM-basiert, O(1) Ring-Deque)
+-- Perfekt für Undo-Verläufe, Warteschlangen, Parser und Callstacks.
 -- -----------------------------------------------------------------------------
 puts(1, "--- 3. std/stack.e ---\n")
 stack:stack st = stack:new()
@@ -110,17 +109,4 @@ object wiederhergestellt = res[1]
 
 printf(1, "Originalgröße Struktur:  %d Elemente\n", {length(datenpaket)})
 printf(1, "Serialisierte Bytegröße: %d Bytes\n", {length(bytes)})
-printf(1, "Wiederherstellung identisch: %d (1 = Ja)\n\n", {equal(datenpaket, wiederhergestellt)})
-
-
--- -----------------------------------------------------------------------------
--- 7. std/eumem.e - Pseudo-Memory Heap (Pass-by-Reference für Datenstrukturen)
--- Verwaltet Referenz-Handles auf Sequenzen (Basis für std/map.e & std/stack.e).
--- -----------------------------------------------------------------------------
-puts(1, "--- 7. std/eumem.e ---\n")
-atom handle = eumem:malloc({"Euphorix-Objekt", 2026}, 0)
-printf(1, "Handle allokiert: #%d | Gültig: %d | Inhalt: %s\n", {
-    handle, eumem:valid(handle, 2), sprint(eumem:ram_space[handle])
-})
-eumem:free(handle)
-puts(1, "Pseudo-Memory Handle sauber freigegeben.\n")
+printf(1, "Wiederherstellung identisch: %d (1 = Ja)\n", {equal(datenpaket, wiederhergestellt)})

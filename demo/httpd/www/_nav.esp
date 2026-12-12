@@ -1,0 +1,13 @@
+<div class="topbar">
+  <a class="brand" href="/">Euphorix HTTPD</a>
+  <div class="nav-links">
+    <a href="/">Start (ESP)</a>
+    <a href="/rechner">Kreditrechner (JSP-Modus)</a>
+    <a href="/info.html">Statisch (HTML)</a>
+    <% if is_https then %>
+      <span class="badge badge-https">HTTPS / TLS</span>
+    <% else %>
+      <span class="badge badge-http">HTTP</span>
+    <% end if %>
+  </div>
+</div>

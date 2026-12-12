@@ -524,8 +524,9 @@ public final class LspServer {
             String partial = incMatcher.group(1).toLowerCase();
             String[] stdIncludes = {
                 "std/io.e", "std/vsui.e", "std/map.e", "std/json.e", "std/json_schema.e",
-                "std/mcp.e", "std/rag.e", "std/llm.e", "std/gui.e", "std/thread.e", "std/channel.e",
-                "std/task.e", "std/cron.e", "std/sqlite.e", "std/pgsql.e", "std/eds.e",
+                "std/mcp.e", "std/rag.e", "std/llm.e", "std/thread.e", "std/channel.e",
+                "std/task.e", "std/cron.e", "std/sqlite.e", "std/pgsql.e", "std/migrate.e",
+                "std/mail.e", "std/log.e", "std/env.e", "std/esp.e", "std/vstui.e",
                 "std/utf8.e", "std/xml.e", "std/excel.e", "std/csv.e", "std/pdf_report.e",
                 "std/auth.e", "std/session.e", "std/sse.e", "std/socket.e", "std/net/dns.e",
                 "std/net/url.e", "std/ui5.e", "std/sequence.e", "std/text.e", "std/regex.e",

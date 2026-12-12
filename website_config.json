@@ -15,8 +15,8 @@
       "source_path": "euphorix-standalone",
       "title": "Euphorix Standalone (Linux 64-Bit)",
       "badge": "Empfohlen",
-      "size": "53 MB",
-      "description": "Vollständig autarke Single-Binary für 64-Bit Linux. Enthält die komplette Java 25 VM und Standardbibliothek – kein vorinstalliertes Java erforderlich!",
+      "size": "42 MB",
+      "description": "Vollständig autarke Headless Single-Binary für 64-Bit Linux (inkl. Project Leyden AOT-Cache, Hybrid HTTP/HTTPS-Server & CRUD-Generator) – kein vorinstalliertes Java erforderlich!",
       "cmd_install": "chmod +x euphorix-standalone && ./euphorix-standalone"
     },
     "jar": {
@@ -24,8 +24,8 @@
       "source_path": "euphorix.jar",
       "title": "Euphorix JAR-Paket",
       "badge": "Plattformunabhängig",
-      "size": "19 MB",
-      "description": "Portables Bytecode-Paket für Linux, Windows und macOS. Benötigt eine installierte Java 25+ Laufzeitumgebung.",
+      "size": "18 MB",
+      "description": "Portables Bytecode-Paket für Linux, Windows und macOS (ohne Swing-Ballast, inkl. HTTP/HTTPS-Server & CRUD-Generator). Benötigt Java 25+.",
       "cmd_install": "java -jar euphorix.jar"
     },
     "runtime": {
@@ -33,8 +33,8 @@
       "source_path": "runtime.jar",
       "title": "Euphorix Bytecode-Runtime",
       "badge": "Reine Laufzeit",
-      "size": "19 MB",
-      "description": "Reine Bytecode-Runtime (ohne Compiler/Quellcode) für geschützte Deployments und 10x schnelleren Start.",
+      "size": "18 MB",
+      "description": "Reine Bytecode-Runtime (ohne Compiler/Quellcode) mit JDK-25-AOT-Cache für geschützte Deployments und ultraschnellen Kaltstart.",
       "cmd_install": "java -jar runtime.jar app.exb"
     },
     "handbuch_pdf": {
@@ -43,7 +43,7 @@
       "title": "Deutsches Handbuch (PDF)",
       "badge": "PDF Dokument",
       "size": "3.4 MB",
-      "description": "Druckfertiges, formatiertes PDF-Dokument mit 20 thematischen Kapiteln inkl. Euphorix Server Pages (ESP), JSON-DB, VS-TUI, Finanzsuite, MCP/RAG/LLM und vollständiger API-Referenz (1.106 Routinen)."
+      "description": "Druckfertiges, formatiertes PDF-Dokument mit 21 thematischen Kapiteln inkl. Hybrid HTTP/HTTPS-Server, Euphorix Server Pages (ESP), VS-UI CRUD-Generator, JSON-DB, VS-TUI, Finanzsuite, MCP/RAG/LLM und vollständiger API-Referenz (1.045 Routinen)."
     },
     "manual_pdf": {
       "filename": "MANUAL.pdf",
@@ -51,7 +51,7 @@
       "title": "English Manual (PDF)",
       "badge": "PDF Document",
       "size": "3.5 MB",
-      "description": "Formatted, publication-quality PDF manual with 20 chapters including Euphorix Server Pages (ESP), JSON-DB, VS-TUI, Finance Suite, MCP/RAG/LLM, VM architecture, and full standard library docs."
+      "description": "Formatted, publication-quality PDF manual with 21 chapters including Hybrid HTTP/HTTPS Server, Euphorix Server Pages (ESP), VS-UI CRUD Generator, JSON-DB, VS-TUI, Finance Suite, MCP/RAG/LLM, VM architecture, and full standard library docs."
     },
     "handbuch_de": {
       "filename": "HANDBUCH.md",
@@ -59,7 +59,7 @@
       "title": "Deutsches Handbuch",
       "badge": "Deutsch",
       "size": "286 KB",
-      "description": "Vollständige Referenzdokumentation (20 Kapitel inkl. ESP Server Pages, 75 Include-Module, 1.068 Routinen)."
+      "description": "Vollständige Referenzdokumentation (21 Kapitel inkl. Hybrid HTTP/HTTPS-Server, ESP, CRUD-Generator, AOT-Cache & 76 Include-Module)."
     },
     "manual_en": {
       "filename": "MANUAL.md",
@@ -67,7 +67,7 @@
       "title": "English Developer Manual",
       "badge": "English",
       "size": "269 KB",
-      "description": "Developer manual, syntax guide, architecture details, and standard library documentation (20 chapters incl. ESP Server Pages)."
+      "description": "Developer manual, syntax guide, architecture details, Hybrid HTTP/HTTPS server, CRUD generator, AOT cache, and 76 standard library modules."
     }
   },
   "impressum": {

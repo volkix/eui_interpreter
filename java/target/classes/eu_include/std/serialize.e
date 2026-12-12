@@ -9,6 +9,10 @@ include std/convert.e
 include std/error.e
 include std/machine.e
 
+constant
+	M_SERIALIZE   = 385,
+	M_DESERIALIZE = 386
+
 -- Serialized format of Euphoria objects
 --
 -- First byte:
@@ -348,7 +352,12 @@ public function deserialize(object sdata, integer pos = 1)
 	if atom(sdata) then
 		return 0
 	end if
-	
+
+	sequence fast = machine_func(M_DESERIALIZE, {sdata, pos})
+	if length(fast) = 2 then
+		return fast
+	end if
+
 	return deserialize_object(sdata, pos, 0)
 	
 end function
@@ -409,55 +418,8 @@ end function
 --
 public function serialize(object x)
 -- return the serialized representation of a Euphoria object
--- as a sequence of bytes
-	sequence x4, s
-
-	if integer(x) then -- and x >= MIN4B and x <= MAX4B then
-		if x >= MIN1B and x <= MAX1B then
-			return {x - MIN1B}
-
-		elsif x >= MIN2B and x <= MAX2B then
-			x -= MIN2B
-			return {I2B, and_bits(x, #FF), floor(x / #100)}
-
-		elsif x >= MIN3B and x <= MAX3B then
-			x -= MIN3B
-			return {I3B, and_bits(x, #FF), and_bits(floor(x / #100), #FF), floor(x / #10000)}
-
-		elsif x >= MIN4B and x <= MAX4B then
-			return I4B & convert:int_to_bytes(x-MIN4B)
-		
-		else
-			return S4B & I8B & repeat( 0, 3 ) & int_to_bytes(x, 8)
-		end if
-
-	elsif atom(x) then
-		-- floating point
-		x4 = convert:atom_to_float32(x)
-		if x = convert:float32_to_atom(x4) then
-			-- can represent as 4-byte float
-			return F4B & x4
-		else
-			x4 = convert:atom_to_float64( x )
-			if x = convert:float64_to_atom( x4 ) then
-				return F8B & convert:atom_to_float64(x)
-			else
-				return S4B & F10B & repeat( 0, 3 ) & convert:atom_to_float80( x )
-			end if
-		end if
-
-	else
-		-- sequence
-		if length(x) <= 255 then
-			s = {S1B, length(x)}
-		else
-			s = S4B & convert:int_to_bytes(length(x))
-		end if
-		for i = 1 to length(x) do
-			s &= serialize(x[i])
-		end for
-		return s
-	end if
+-- as a sequence of bytes (natively accelerated via StdAccelModule)
+	return machine_func(M_SERIALIZE, x)
 end function
 
 --**

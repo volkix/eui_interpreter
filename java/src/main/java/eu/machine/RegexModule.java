@@ -4,8 +4,6 @@ import eu.Sequence;
 import eu.VM;
 import eu.Value;
 
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -43,11 +41,11 @@ public final class RegexModule implements MachineModule {
     @Override
     public Value execute(int funcId, Value arg, VM vm, int destAbsReg) {
         Value[] outRes = { Value.fromInt(0) };
-        dispatch(funcId, arg, outRes);
+        dispatch(funcId, arg, vm, outRes);
         return outRes[0];
     }
 
-    private void dispatch(int funcId, Value arg, Value[] outRes) {
+    private void dispatch(int funcId, Value arg, VM vm, Value[] outRes) {
         switch (funcId) {
             case 68 -> { // M_PCRE_COMPILE: `{pattern, options}`
                 if (!arg.isSeq() || arg.asSeq().size() < 2) {
@@ -104,7 +102,7 @@ public final class RegexModule implements MachineModule {
                         outRes[0] = Value.fromInt(-1);
                         return;
                     }
-                    subjectBytes = MemorySegment.ofAddress(addr).reinterpret(len).toArray(ValueLayout.JAVA_BYTE);
+                    subjectBytes = vm.readVirtualBytes(addr, len);
                 }
 
                 int startFrom = (int) Math.max(1L, s.get(4).toIntCoerce()) - 1;

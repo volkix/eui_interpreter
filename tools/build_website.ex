@@ -1605,15 +1605,15 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div class="feature-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </div>
-          <h3>52 MB Autarkes Single-Binary</h3>
-          <p>Zero-Dependency Linux-Executable: Bettet Mini-JRE, runtime.jar, Webserver und alle 22 VS-UI-Assets fest ein. Kein Java nötig, läuft sofort – ideal hinter <strong>lighttpd</strong> oder Nginx.</p>
+          <h3>42 MB Autarkes Single-Binary + AOT-Cache</h3>
+          <p>Zero-Dependency Linux-Executable (headless ohne Swing-Ballast): Bettet Mini-JRE, runtime.jar, Hybrid HTTP/HTTPS-Server, CRUD-Generator und alle 22 VS-UI-Assets ein – inkl. automatischem JDK-25-AOT-Cache (~130 ms Kaltstart).</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           </div>
-          <h3>Enterprise-DB &amp; 320+ Routinen</h3>
-          <p>SQLite 3.47 &amp; PostgreSQL (JDBC), UTF-8 Unicode, RFC 9535 JSONPath, XML DOM/XPath, Swing-Desktop-GUI, ESP Server Pages, MCP KI-Agenten und 75 Standard-Module.</p>
+          <h3>Enterprise-DB, Mail, CRUD-Gen &amp; 76 Module</h3>
+          <p>SQLite 3.47, PostgreSQL (inkl. Connection-Pool), Schema-Migrationen, SMTP-Mail, strukturiertes Logging, ESP Server Pages, Hybrid HTTP/HTTPS-Server, JSON-Schema CRUD-Generator und MCP KI-Agenten.</p>
         </div>
       </div>
     </div>
@@ -1678,7 +1678,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div>
             <h3>%s</h3>
             <div class="download-meta">
-              <span>20 Kapitel</span> • <span>1.068 Routinen</span>
+              <span>20 Kapitel</span> • <span>1.038 Routinen</span>
             </div>
             <p>%s</p>
           </div>
@@ -1959,7 +1959,7 @@ $HTTP["url"] =~ "^/api/" {
     puts(1, "  ├── website/framework.html        (Euphorix Framework, ESP Code-Vorschau & Downloads)\n")
     puts(1, "  ├── website/rechner.html          (47 deutsche Clean-Room Finanz- & Steuerrechner)\n")
     puts(1, "  ├── website/tutorial.html         (Interaktives Tutorial & Bibliotheken inkl. ESP)\n")
-    puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 75 Module)\n")
+    puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 73 Module)\n")
     puts(1, "  ├── website/impressum.html        (Rechtssicheres Impressum & Datenschutz)\n")
     puts(1, "  ├── website/css/style.css         (Modernes, responsives CSS-Theme)\n")
     puts(1, "  ├── website/js/main.js            (Echtzeit-Suche, Tab-Wechsler, Copy-Buttons)\n")

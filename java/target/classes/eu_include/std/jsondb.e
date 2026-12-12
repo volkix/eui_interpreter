@@ -1,68 +1,119 @@
 --****
--- == Embedded JSON Document Database with Indexing & Schema Filtering (std/jsondb.e)
+-- == Embedded JSON Document Database with SQLite Backend, Indexing & Schema Filtering (std/jsondb.e)
 --
--- Provides a high-performance, embedded JSON document store built directly on top of
--- the Euphoria Database System (std/eds.e), JSON parser (std/json.e), and
--- JSON-Schema Draft 2020-12 validator (std/json_schema.e).
+-- Provides a high-performance, ACID-compliant, thread-safe embedded JSON document store
+-- built on top of SQLite 3 (`std/sqlite.e` with WAL mode and native `json_extract()` B-Tree
+-- expression indexes), JSON parser (`std/json.e`), and JSON-Schema Draft 2020-12 validator
+-- (`std/json_schema.e`).
 --
 -- Features:
--- * **Multi-Instance Support**: Open and operate multiple JSON databases concurrently via handles.
--- * **Collections**: Schema-flexible JSON document collections (stored as EDS tables).
--- * **Secondary Indexing**: Arbitrary dot-path indexes (e.g. `"email"`, `"adresse.stadt"`, `"status"`).
--- * **O(log N) Binary Search**: Instant indexed lookups via EDS sorted B-tree keys.
--- * **Range Queries**: Fast indexed range scanning (`find_range`).
+-- * **ACID & Crash-Safe**: Powered by SQLite WAL mode; atomic `insert`, `update`, and `delete`.
+-- * **Multi-Instance & Thread-Safe**: Open and operate multiple JSON databases concurrently via handles (`":memory:"` or files).
+-- * **Collections**: Schema-flexible JSON document collections (backed by SQLite tables).
+-- * **Native B-Tree Secondary Indexes**: Arbitrary dot-path indexes (e.g. `"email"`, `"adresse.stadt"`, `"status"`) via SQLite expression indexes on `json_extract()`.
+-- * **O(log N) Indexed Lookups & Range Queries**: Fast `find_by` and `find_range` queries.
 -- * **JSON-Schema Search (`find_by_schema`)**: Filter and find documents using declarative JSON Schemas.
--- * **Schema Enforcement**: Optional collection-level schema validation on insert and update.
+-- * **Schema Enforcement**: Optional collection-level schema validation on `insert` and `update` (validates BEFORE mutating data).
 --
 -- Namespace: `jsondb`
 --
 
 namespace jsondb
 
-include std/eds.e as eds
+include std/sqlite.e as sqlite
 include std/json.e as json
 include std/json_schema.e as schema
-include std/convert.e as conv
-include std/search.e as search
+include std/filesys.e as filesys
 
 public constant JSONDB_HANDLE = -888999
 
 constant META_TABLE = "__jsondb_meta__"
 
+-- Currently active handle: {JSONDB_HANDLE, sqlite_db_id, filepath}
 sequence current_jsondb = {}
+
+-- Registry of open DB handles: list of {filepath, handle}
+sequence open_dbs = {}
 
 public function is_db(object o)
     if not sequence(o) then return 0 end if
-    if length(o) != 2 then return 0 end if
+    if length(o) != 3 then return 0 end if
     return equal(o[1], JSONDB_HANDLE)
 end function
 
-procedure activate_db(object db)
+function active_sql_id(object db = {})
     if is_db(db) then
-        eds:db_select(db[2])
         current_jsondb = db
+        return db[2]
     end if
+    if is_db(current_jsondb) then
+        return current_jsondb[2]
+    end if
+    return -1
+end function
+
+procedure register_handle(sequence filepath, sequence handle)
+    for i = 1 to length(open_dbs) do
+        if equal(open_dbs[i][1], filepath) then
+            open_dbs[i][2] = handle
+            return
+        end if
+    end for
+    open_dbs = append(open_dbs, {filepath, handle})
+end procedure
+
+procedure unregister_handle(integer sql_id)
+    sequence next_list = {}
+    for i = 1 to length(open_dbs) do
+        if open_dbs[i][2][2] != sql_id then
+            next_list = append(next_list, open_dbs[i])
+        end if
+    end for
+    open_dbs = next_list
 end procedure
 
 -- =============================================================================
 -- Internal Helpers
 -- =============================================================================
 
-function sanitize_field(sequence field_path)
+function sanitize_ident(sequence name)
     sequence out = ""
-    for i = 1 to length(field_path) do
-        integer c = field_path[i]
-        if (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') then
+    for i = 1 to length(name) do
+        integer c = name[i]
+        if (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c = '_' then
             out &= c
         else
             out &= '_'
         end if
     end for
+    if length(out) = 0 then
+        return "default"
+    end if
     return out
 end function
 
-function idx_table_name(sequence col_name, sequence field_path)
-    return "__idx_" & col_name & "__" & sanitize_field(field_path)
+function col_table_name(sequence col_name)
+    return "col_" & sanitize_ident(col_name)
+end function
+
+function idx_sql_name(sequence col_name, sequence field_path)
+    return "idx_" & sanitize_ident(col_name) & "__" & sanitize_ident(field_path)
+end function
+
+function to_json_path(sequence field_path)
+    sequence clean = ""
+    for i = 1 to length(field_path) do
+        integer c = field_path[i]
+        if c = '\'' then
+            clean &= "''"
+        else
+            clean &= c
+        end if
+    end for
+    if length(clean) > 0 and clean[1] = '$' then
+        return clean
+    end if
+    return "$." & clean
 end function
 
 function is_raw_json(object v)
@@ -94,112 +145,202 @@ function to_json_ast(object doc)
     return doc
 end function
 
-function get_meta(sequence col_name)
-    eds:db_select_table(META_TABLE)
-    integer pos = eds:db_find_key(col_name)
-    if pos > 0 then
-        return eds:db_record_data(pos)
+function parse_indexes_json(sequence idx_json)
+    sequence p = json:parse(idx_json)
+    if p[1] != 1 then return {} end if
+    sequence ast = p[2]
+    if length(ast) = 2 and equal(ast[1], json:JSON_ARRAY) then
+        sequence items = ast[2]
+        sequence out = {}
+        for i = 1 to length(items) do
+            if sequence(items[i]) and length(items[i]) = 2 and equal(items[i][1], json:JSON_STRING) then
+                out = append(out, items[i][2])
+            elsif sequence(items[i]) then
+                out = append(out, items[i])
+            end if
+        end for
+        return out
     end if
     return {}
 end function
 
-procedure set_meta(sequence col_name, sequence meta_data)
-    eds:db_select_table(META_TABLE)
-    integer pos = eds:db_find_key(col_name)
-    if pos > 0 then
-        eds:db_replace_data(pos, meta_data)
-    else
-        eds:db_insert(col_name, meta_data)
+function encode_indexes_json(sequence idx_list)
+    sequence arr = {}
+    for i = 1 to length(idx_list) do
+        arr = append(arr, {json:JSON_STRING, idx_list[i]})
+    end for
+    return json:stringify({json:JSON_ARRAY, arr})
+end function
+
+-- Returns {col_name, table_name, schema_str, indexes_list, next_id} or {}
+function get_meta(integer sql_id, sequence col_name)
+    if sql_id <= 0 then return {} end if
+    sequence row = sqlite:query_one(
+        sql_id,
+        "SELECT col_name, table_name, schema_str, indexes_json, next_id FROM " & META_TABLE & " WHERE col_name = ?;",
+        {col_name}
+    )
+    if length(row) < 5 then
+        return {}
     end if
-end procedure
+    return {row[1], row[2], row[3], parse_indexes_json(row[4]), row[5]}
+end function
+
+function init_pragmas(integer sql_id, sequence filepath)
+    sqlite:exec(sql_id, "PRAGMA busy_timeout = 5000;")
+    if not equal(filepath, ":memory:") then
+        sqlite:exec(sql_id, "PRAGMA journal_mode = WAL;")
+        sqlite:exec(sql_id, "PRAGMA synchronous = NORMAL;")
+    end if
+    return 1
+end function
+
+function ensure_meta_table(integer sql_id)
+    return sqlite:exec(sql_id,
+        "CREATE TABLE IF NOT EXISTS " & META_TABLE & " (" &
+        "  col_name TEXT PRIMARY KEY," &
+        "  table_name TEXT NOT NULL," &
+        "  schema_str TEXT NOT NULL DEFAULT ''," &
+        "  indexes_json TEXT NOT NULL DEFAULT '[]'," &
+        "  next_id INTEGER NOT NULL DEFAULT 1" &
+        ");"
+    )
+end function
 
 -- =============================================================================
 -- 1. Database & Collection Management
 -- =============================================================================
 
 --**
--- Create a new JSON database file.
+-- Create a new SQLite-backed JSON database file (or `":memory:"`).
 -- Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
 public function create_db(sequence filepath)
-    integer res = eds:db_create(filepath)
-    if res != eds:DB_OK then
-        return {0, sprintf("Fehler beim Erstellen der Datenbank: %d", {res})}
+    if not equal(filepath, ":memory:") and filesys:file_exists(filepath) then
+        return {0, sprintf("Datenbankdatei '%s' existiert bereits.", {filepath})}
     end if
-    res = eds:db_create_table(META_TABLE)
-    if res != eds:DB_OK then
-        return {0, sprintf("Fehler beim Erstellen der Meta-Tabelle: %d", {res})}
+    integer sql_id = sqlite:open(filepath)
+    if sql_id <= 0 then
+        return {0, "Fehler beim Erstellen der SQLite-Datenbank: " & sqlite:errmsg()}
     end if
-    sequence handle = {JSONDB_HANDLE, filepath}
+    init_pragmas(sql_id, filepath)
+    if ensure_meta_table(sql_id) = 0 then
+        sqlite:close(sql_id)
+        return {0, "Fehler beim Erstellen der Meta-Tabelle: " & sqlite:errmsg(sql_id)}
+    end if
+    sequence handle = {JSONDB_HANDLE, sql_id, filepath}
     current_jsondb = handle
+    register_handle(filepath, handle)
     return {1, handle}
 end function
 
 --**
--- Open an existing JSON database file.
+-- Open an existing SQLite-backed JSON database file.
 -- Returns `{1, db_handle}` on success, or `{0, error_message}` on failure.
 public function open_db(sequence filepath)
-    integer res = eds:db_open(filepath, eds:DB_LOCK_NO)
-    if res != eds:DB_OK then
-        return {0, sprintf("Fehler beim Öffnen der Datenbank: %d", {res})}
+    if not equal(filepath, ":memory:") and not filesys:file_exists(filepath) then
+        return {0, sprintf("Datenbankdatei '%s' nicht gefunden.", {filepath})}
     end if
-    integer tbl_res = eds:db_select_table(META_TABLE)
-    if tbl_res != eds:DB_OK then
+    integer sql_id = sqlite:open(filepath)
+    if sql_id <= 0 then
+        return {0, "Fehler beim Öffnen der SQLite-Datenbank: " & sqlite:errmsg()}
+    end if
+    init_pragmas(sql_id, filepath)
+    sequence chk = sqlite:query_one(
+        sql_id,
+        "SELECT name FROM sqlite_master WHERE type='table' AND name=?;",
+        {META_TABLE}
+    )
+    if length(chk) = 0 then
+        sqlite:close(sql_id)
         return {0, "Ungültige JSON-Datenbank: Meta-Tabelle fehlt."}
     end if
-    sequence handle = {JSONDB_HANDLE, filepath}
+    sequence handle = {JSONDB_HANDLE, sql_id, filepath}
     current_jsondb = handle
+    register_handle(filepath, handle)
     return {1, handle}
 end function
 
 --**
 -- Switch the active database to the given handle or file path.
 public function select_db(object db_or_path)
-    sequence path = ""
     if is_db(db_or_path) then
-        path = db_or_path[2]
-    elsif sequence(db_or_path) then
-        path = db_or_path
-    end if
-    integer res = eds:db_select(path)
-    if res = eds:DB_OK then
-        current_jsondb = {JSONDB_HANDLE, path}
+        current_jsondb = db_or_path
         return {1, current_jsondb}
+    elsif sequence(db_or_path) then
+        for i = 1 to length(open_dbs) do
+            if equal(open_dbs[i][1], db_or_path) then
+                current_jsondb = open_dbs[i][2]
+                return {1, current_jsondb}
+            end if
+        end for
     end if
-    return {0, sprintf("Konnte Datenbank '%s' nicht auswählen.", {path})}
+    return {0, "Konnte Datenbank nicht auswählen."}
 end function
 
 --**
 -- Close a specific JSON database by handle, or close the currently active database.
 public procedure close_db(object db = {})
-    if is_db(db) then
-        eds:db_select(db[2])
+    integer sql_id = active_sql_id(db)
+    if sql_id > 0 then
+        sqlite:close(sql_id)
+        unregister_handle(sql_id)
+        if is_db(current_jsondb) and current_jsondb[2] = sql_id then
+            current_jsondb = {}
+        end if
     end if
-    eds:db_close()
 end procedure
+
+--**
+-- Transaction helpers for multi-document ACID operations.
+public function begin(object db = {})
+    integer sql_id = active_sql_id(db)
+    if sql_id <= 0 then return 0 end if
+    return sqlite:begin(sql_id)
+end function
+
+public function commit(object db = {})
+    integer sql_id = active_sql_id(db)
+    if sql_id <= 0 then return 0 end if
+    return sqlite:commit(sql_id)
+end function
+
+public function rollback(object db = {})
+    integer sql_id = active_sql_id(db)
+    if sql_id <= 0 then return 0 end if
+    return sqlite:rollback(sql_id)
+end function
 
 --**
 -- Create a new document collection with optional JSON-Schema enforcement.
 -- Supports both `create_collection(db, "name", schema)` and `create_collection("name", schema)`.
 public function create_collection(object db_or_col, object col_or_schema = {}, object schema_or_str = {})
+    integer sql_id = -1
     sequence col_name = ""
     object schema_def = {}
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_schema
         schema_def = schema_or_str
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         schema_def = col_or_schema
     end if
 
-    eds:db_select_table(META_TABLE)
-    if length(get_meta(col_name)) > 0 then
+    if sql_id <= 0 then
+        return {0, "Keine aktive JSON-Datenbank geöffnet."}
+    end if
+    if length(get_meta(sql_id, col_name)) > 0 then
         return {0, sprintf("Collection '%s' existiert bereits.", {col_name})}
     end if
 
-    integer res = eds:db_create_table(col_name)
-    if res != eds:DB_OK and res != eds:DB_EXISTS_ALREADY then
-        return {0, sprintf("Fehler beim Erstellen der Collection '%s': %d", {col_name, res})}
+    sequence tbl = col_table_name(col_name)
+    integer ok = sqlite:exec(
+        sql_id,
+        "CREATE TABLE IF NOT EXISTS \"" & tbl & "\" (id PRIMARY KEY NOT NULL, doc TEXT NOT NULL);"
+    )
+    if ok = 0 then
+        return {0, sprintf("Fehler beim Erstellen der Collection '%s': %s", {col_name, sqlite:errmsg(sql_id)})}
     end if
 
     sequence schema_str = ""
@@ -207,128 +348,133 @@ public function create_collection(object db_or_col, object col_or_schema = {}, o
         schema_str = to_json_str(schema_def)
     end if
 
-    -- Meta format: {col_name, schema_str, indexes_list, next_id_counter}
-    sequence meta = {col_name, schema_str, {}, 1}
-    set_meta(col_name, meta)
+    sqlite:exec(
+        sql_id,
+        "INSERT INTO " & META_TABLE & " (col_name, table_name, schema_str, indexes_json, next_id) VALUES (?, ?, ?, '[]', 1);",
+        {col_name, tbl, schema_str}
+    )
     return {1, col_name}
 end function
 
 --**
 -- Set or update the JSON-Schema for a collection.
 public function set_collection_schema(object db_or_col, object col_or_schema, object schema_or_str = {})
+    integer sql_id = -1
     sequence col_name = ""
     object schema_def = {}
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_schema
         schema_def = schema_or_str
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         schema_def = col_or_schema
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then
         return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
     end if
-    meta[2] = to_json_str(schema_def)
-    set_meta(col_name, meta)
+    sequence schema_str = ""
+    if sequence(schema_def) and length(schema_def) > 0 then
+        schema_str = to_json_str(schema_def)
+    end if
+    sqlite:exec(
+        sql_id,
+        "UPDATE " & META_TABLE & " SET schema_str = ? WHERE col_name = ?;",
+        {schema_str, col_name}
+    )
     return {1, col_name}
 end function
 
 --**
 -- Return a list of all collections in the database.
 public function list_collections(object db = {})
-    if is_db(db) then activate_db(db) end if
-    eds:db_select_table(META_TABLE)
-    integer total = eds:db_table_size()
+    integer sql_id = active_sql_id(db)
+    if sql_id <= 0 then return {} end if
+    sequence rows = sqlite:query(sql_id, "SELECT col_name FROM " & META_TABLE & " ORDER BY col_name;")
     sequence cols = {}
-    for i = 1 to total do
-        cols = append(cols, eds:db_record_key(i))
+    for i = 1 to length(rows) do
+        cols = append(cols, rows[i][1])
     end for
     return cols
 end function
 
 -- =============================================================================
--- 2. Index Management
+-- 2. Index Management (Native SQLite B-Tree Expression Indexes)
 -- =============================================================================
 
 --**
--- Create a secondary index on a field path (e.g. `"email"`, `"adresse.stadt"`, `"status"`).
--- Automatically backfills the index with all existing documents in the collection.
+-- Create a secondary B-Tree index on a JSON dot-path (e.g. `"email"`, `"adresse.stadt"`, `"status"`).
+-- SQLite automatically indexes existing documents and keeps the index transactionally consistent.
 public function create_index(object db_or_col, sequence col_or_field, sequence field_path = "")
+    integer sql_id = -1
     sequence col_name = ""
     sequence target_path = ""
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_field
         target_path = field_path
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         target_path = col_or_field
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then
         return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
     end if
 
-    sequence indexes = meta[3]
+    sequence tbl = meta[2]
+    sequence indexes = meta[4]
     for i = 1 to length(indexes) do
         if equal(indexes[i], target_path) then
             return {1, "Index existiert bereits."}
         end if
     end for
 
-    sequence idx_name = idx_table_name(col_name, target_path)
-    integer res = eds:db_create_table(idx_name)
-    if res != eds:DB_OK and res != eds:DB_EXISTS_ALREADY then
-        return {0, sprintf("Fehler beim Erstellen der Index-Tabelle '%s': %d", {idx_name, res})}
+    sequence idx_name = idx_sql_name(col_name, target_path)
+    sequence jpath = to_json_path(target_path)
+    sequence ddl = "CREATE INDEX IF NOT EXISTS \"" & idx_name & "\" ON \"" & tbl &
+                   "\" (json_extract(doc, '" & jpath & "'));"
+    if sqlite:exec(sql_id, ddl) = 0 then
+        return {0, sprintf("Fehler beim Erstellen des Index '%s': %s", {idx_name, sqlite:errmsg(sql_id)})}
     end if
 
-    -- Backfill index with existing collection records
-    eds:db_select_table(col_name)
-    integer total = eds:db_table_size()
-    for i = 1 to total do
-        object doc_id = eds:db_record_key(i)
-        sequence json_str = eds:db_record_data(i)
-        sequence ast = to_json_ast(json_str)
-        if json:has(ast, target_path) then
-            object field_val = json:get(ast, target_path)
-            eds:db_select_table(idx_name)
-            eds:db_insert({field_val, doc_id}, doc_id)
-            eds:db_select_table(col_name)
-        end if
-    end for
-
-    -- Save index in metadata
     indexes = append(indexes, target_path)
-    meta[3] = indexes
-    set_meta(col_name, meta)
+    sqlite:exec(
+        sql_id,
+        "UPDATE " & META_TABLE & " SET indexes_json = ? WHERE col_name = ?;",
+        {encode_indexes_json(indexes), col_name}
+    )
     return {1, target_path}
 end function
 
 --**
 -- List all registered secondary indexes for a collection.
 public function list_indexes(object db_or_col, sequence col_name = "")
+    integer sql_id = -1
     sequence target_col = col_name
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
     else
+        sql_id = active_sql_id()
         target_col = db_or_col
     end if
-    sequence meta = get_meta(target_col)
+    sequence meta = get_meta(sql_id, target_col)
     if length(meta) = 0 then return {} end if
-    return meta[3]
+    return meta[4]
 end function
 
 -- =============================================================================
--- 3. Document CRUD Operations
+-- 3. Document CRUD Operations (ACID-Compliant)
 -- =============================================================================
 
 --**
 -- Insert a new JSON document into a collection.
--- Validates against the collection schema if defined and updates all secondary indexes.
+-- Validates against the collection schema if defined; SQLite maintains all secondary indexes atomically.
 --
 -- Supports both:
 --   `insert(db, "kunden", doc, custom_id)`
@@ -336,31 +482,33 @@ end function
 --
 -- Returns `{1, doc_id}` on success, or `{0, error_message}` on failure.
 public function insert(object db_or_col, object col_or_doc, object doc_or_id = {}, object custom_id = {})
+    integer sql_id = -1
     sequence col_name = ""
     object doc_or_str = {}
     object doc_id_opt = {}
 
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_doc
         doc_or_str = doc_or_id
         doc_id_opt = custom_id
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         doc_or_str = col_or_doc
         doc_id_opt = doc_or_id
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then
         return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
     end if
 
+    sequence tbl = meta[2]
+    sequence schema_str = meta[3]
     sequence json_str = to_json_str(doc_or_str)
-    sequence ast = to_json_ast(doc_or_str)
 
     -- 1. Validate against collection schema if defined
-    sequence schema_str = meta[2]
     if length(schema_str) > 0 then
         sequence val_res = schema:validate(json_str, schema_str)
         if val_res[schema:VALID] = 0 then
@@ -375,35 +523,37 @@ public function insert(object db_or_col, object col_or_doc, object doc_or_id = {
 
     -- 2. Determine document ID
     object doc_id = doc_id_opt
-    if length(doc_id) = 0 then
+    integer generated_id = 0
+    integer next_num = meta[5]
+    if sequence(doc_id) and length(doc_id) = 0 then
+        sequence ast = to_json_ast(doc_or_str)
         if json:has(ast, "_id") then
             doc_id = json:get(ast, "_id")
         else
-            integer next_num = meta[4]
             doc_id = sprintf("doc_%d", {next_num})
-            meta[4] = next_num + 1
-            set_meta(col_name, meta)
+            generated_id = 1
         end if
     end if
 
-    -- 3. Insert into collection table
-    eds:db_select_table(col_name)
-    integer res = eds:db_insert(doc_id, json_str)
-    if res != eds:DB_OK then
-        return {0, sprintf("Dokument mit ID '%s' existiert bereits.", {sprint(doc_id)})}
+    -- 3. Insert into SQLite collection table (atomic with all B-Tree indexes)
+    integer ok = sqlite:exec(
+        sql_id,
+        "INSERT INTO \"" & tbl & "\" (id, doc) VALUES (?, ?);",
+        {doc_id, json_str}
+    )
+    if ok = 0 then
+        return {0, sprintf("Dokument mit ID '%s' existiert bereits oder ungültig (%s).", {
+            sprint(doc_id), sqlite:errmsg(sql_id)
+        })}
     end if
 
-    -- 4. Update all secondary indexes
-    sequence indexes = meta[3]
-    for i = 1 to length(indexes) do
-        sequence field_path = indexes[i]
-        if json:has(ast, field_path) then
-            object field_val = json:get(ast, field_path)
-            sequence idx_name = idx_table_name(col_name, field_path)
-            eds:db_select_table(idx_name)
-            eds:db_insert({field_val, doc_id}, doc_id)
-        end if
-    end for
+    if generated_id then
+        sqlite:exec(
+            sql_id,
+            "UPDATE " & META_TABLE & " SET next_id = ? WHERE col_name = ?;",
+            {next_num + 1, col_name}
+        )
+    end if
 
     return {1, doc_id}
 end function
@@ -411,292 +561,257 @@ end function
 --**
 -- Retrieve a document by its primary ID.
 public function get(object db_or_col, object col_or_id, object doc_id = {})
+    integer sql_id = -1
     sequence col_name = ""
     object target_id = {}
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_id
         target_id = doc_id
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         target_id = col_or_id
     end if
 
-    eds:db_select_table(col_name)
-    integer pos = eds:db_find_key(target_id)
-    if pos <= 0 then
-        return {0, sprintf("Dokument '%s' nicht gefunden.", {sprint(target_id)})}
-    end if
-    return {1, eds:db_record_data(pos)}
-end function
-
---**
--- Delete a document by its ID and clean up all secondary indexes.
-public function delete(object db_or_col, object col_or_id, object doc_id = {})
-    sequence col_name = ""
-    object target_id = {}
-    if is_db(db_or_col) then
-        activate_db(db_or_col)
-        col_name = col_or_id
-        target_id = doc_id
-    else
-        col_name = db_or_col
-        target_id = col_or_id
-    end if
-
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then
         return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
     end if
 
-    eds:db_select_table(col_name)
-    integer pos = eds:db_find_key(target_id)
-    if pos <= 0 then
+    sequence row = sqlite:query_one(
+        sql_id,
+        "SELECT doc FROM \"" & meta[2] & "\" WHERE id = ?;",
+        {target_id}
+    )
+    if length(row) = 0 then
         return {0, sprintf("Dokument '%s' nicht gefunden.", {sprint(target_id)})}
     end if
+    return {1, row[1]}
+end function
 
-    sequence json_str = eds:db_record_data(pos)
-    sequence ast = to_json_ast(json_str)
+--**
+-- Delete a document by its ID (SQLite cleans up all secondary indexes atomically).
+public function delete(object db_or_col, object col_or_id, object doc_id = {})
+    integer sql_id = -1
+    sequence col_name = ""
+    object target_id = {}
+    if is_db(db_or_col) then
+        sql_id = active_sql_id(db_or_col)
+        col_name = col_or_id
+        target_id = doc_id
+    else
+        sql_id = active_sql_id()
+        col_name = db_or_col
+        target_id = col_or_id
+    end if
 
-    -- Remove from secondary indexes
-    sequence indexes = meta[3]
-    for i = 1 to length(indexes) do
-        sequence field_path = indexes[i]
-        if json:has(ast, field_path) then
-            object field_val = json:get(ast, field_path)
-            sequence idx_name = idx_table_name(col_name, field_path)
-            eds:db_select_table(idx_name)
-            integer idx_pos = eds:db_find_key({field_val, target_id})
-            if idx_pos > 0 then
-                eds:db_delete_record(idx_pos)
-            end if
-        end if
-    end for
+    sequence meta = get_meta(sql_id, col_name)
+    if length(meta) = 0 then
+        return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
+    end if
 
-    -- Delete from collection table
-    eds:db_select_table(col_name)
-    eds:db_delete_record(pos)
+    sqlite:exec(
+        sql_id,
+        "DELETE FROM \"" & meta[2] & "\" WHERE id = ?;",
+        {target_id}
+    )
+    if sqlite:changes(sql_id) = 0 then
+        return {0, sprintf("Dokument '%s' nicht gefunden.", {sprint(target_id)})}
+    end if
     return {1, target_id}
 end function
 
 --**
--- Update an existing document by ID.
+-- Atomically update an existing document by ID.
+-- Validates the new document against the collection schema BEFORE updating,
+-- guaranteeing the existing document is never lost on validation failure.
 public function update(object db_or_col, object col_or_id, object id_or_doc = {}, object new_doc = {})
+    integer sql_id = -1
     sequence col_name = ""
     object target_id = {}
     object doc_content = {}
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_id
         target_id = id_or_doc
         doc_content = new_doc
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         target_id = col_or_id
         doc_content = id_or_doc
     end if
 
-    sequence del_res = delete(col_name, target_id)
-    if del_res[1] = 0 then
-        return del_res
+    sequence meta = get_meta(sql_id, col_name)
+    if length(meta) = 0 then
+        return {0, sprintf("Collection '%s' nicht gefunden.", {col_name})}
     end if
-    return insert(col_name, doc_content, target_id)
+
+    sequence tbl = meta[2]
+    sequence schema_str = meta[3]
+    sequence json_str = to_json_str(doc_content)
+
+    -- 1. Validate BEFORE modifying anything (crash- & validation-safe!)
+    if length(schema_str) > 0 then
+        sequence val_res = schema:validate(json_str, schema_str)
+        if val_res[schema:VALID] = 0 then
+            sequence errs = schema:format_errors(val_res)
+            sequence msg = "Dokument entspricht nicht dem JSON-Schema:"
+            for e = 1 to length(errs) do
+                msg &= "\n  • " & errs[e]
+            end for
+            return {0, msg}
+        end if
+    end if
+
+    -- 2. Atomic SQLite UPDATE (updates document & all B-Tree indexes together)
+    integer ok = sqlite:exec(
+        sql_id,
+        "UPDATE \"" & tbl & "\" SET doc = ? WHERE id = ?;",
+        {json_str, target_id}
+    )
+    if ok = 0 then
+        return {0, "Fehler beim Aktualisieren: " & sqlite:errmsg(sql_id)}
+    end if
+    if sqlite:changes(sql_id) = 0 then
+        return {0, sprintf("Dokument '%s' nicht gefunden.", {sprint(target_id)})}
+    end if
+    return {1, target_id}
 end function
 
 --**
 -- Return the total number of documents in a collection.
 public function count(object db_or_col, sequence col_name = "")
+    integer sql_id = -1
     sequence target_col = col_name
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
     else
+        sql_id = active_sql_id()
         target_col = db_or_col
     end if
-    eds:db_select_table(target_col)
-    return eds:db_table_size()
+    sequence meta = get_meta(sql_id, target_col)
+    if length(meta) = 0 then return 0 end if
+    return sqlite:query_value(sql_id, "SELECT COUNT(*) FROM \"" & meta[2] & "\";", {}, 0)
 end function
 
 -- =============================================================================
--- 4. Searching & Querying (Indexed & JSON-Schema)
+-- 4. Searching & Querying (SQLite B-Tree Indexed & JSON-Schema)
 -- =============================================================================
 
 --**
 -- Return all documents in a collection as a list of `{doc_id, json_string}` tuples.
 public function find_all(object db_or_col, sequence col_name = "")
+    integer sql_id = -1
     sequence target_col = col_name
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
     else
+        sql_id = active_sql_id()
         target_col = db_or_col
     end if
-    eds:db_select_table(target_col)
-    integer total = eds:db_table_size()
-    sequence list = {}
-    for i = 1 to total do
-        list = append(list, {eds:db_record_key(i), eds:db_record_data(i)})
-    end for
-    return list
+    sequence meta = get_meta(sql_id, target_col)
+    if length(meta) = 0 then return {} end if
+    return sqlite:query(sql_id, "SELECT id, doc FROM \"" & meta[2] & "\" ORDER BY id;")
 end function
 
 --**
--- Find documents by exact match on a field path.
--- Uses the secondary index for instant O(log N) binary search if an index exists.
--- Otherwise performs a full collection scan.
+-- Find documents by exact match on a JSON dot-path.
+-- Automatically uses the SQLite B-Tree expression index for O(log N) lookup if created.
 public function find_by(object db_or_col, object col_or_field, object field_or_val = {}, object search_val = {})
+    integer sql_id = -1
     sequence col_name = ""
     sequence field_path = ""
     object target_val = {}
 
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_field
         field_path = field_or_val
         target_val = search_val
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         field_path = col_or_field
         target_val = field_or_val
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then return {} end if
 
-    -- Check if index exists for this field
-    integer has_idx = 0
-    sequence indexes = meta[3]
-    for i = 1 to length(indexes) do
-        if equal(indexes[i], field_path) then
-            has_idx = 1
-            exit
-        end if
-    end for
-
-    sequence results = {}
-
-    if has_idx then
-        -- Fast Indexed Search: O(log N) binary lookup
-        sequence idx_name = idx_table_name(col_name, field_path)
-        eds:db_select_table(idx_name)
-
-        integer pos = eds:db_find_key({target_val, 0})
-        if pos < 0 then
-            pos = -pos
-        end if
-
-        integer total = eds:db_table_size()
-        while pos <= total do
-            object idx_key = eds:db_record_key(pos)
-            if not equal(idx_key[1], target_val) then
-                exit
-            end if
-
-            object doc_id = idx_key[2]
-            eds:db_select_table(col_name)
-            integer main_pos = eds:db_find_key(doc_id)
-            if main_pos > 0 then
-                results = append(results, {doc_id, eds:db_record_data(main_pos)})
-            end if
-
-            eds:db_select_table(idx_name)
-            pos += 1
-        end while
-    else
-        -- Full collection scan
-        eds:db_select_table(col_name)
-        integer total = eds:db_table_size()
-        for i = 1 to total do
-            object doc_id = eds:db_record_key(i)
-            sequence json_str = eds:db_record_data(i)
-            sequence ast = to_json_ast(json_str)
-            if json:has(ast, field_path) and equal(json:get(ast, field_path), target_val) then
-                results = append(results, {doc_id, json_str})
-            end if
-        end for
-    end if
-
-    return results
+    sequence jpath = to_json_path(field_path)
+    return sqlite:query(
+        sql_id,
+        "SELECT id, doc FROM \"" & meta[2] & "\" WHERE json_extract(doc, '" & jpath & "') = ? ORDER BY id;",
+        {target_val}
+    )
 end function
 
 --**
--- Find documents within a numeric range on an indexed field: `min_val <= field_value <= max_val`.
+-- Find documents within a numeric range on a field path: `min_val <= field_value <= max_val`.
+-- Automatically uses the SQLite B-Tree expression index if created.
 public function find_range(object db_or_col, object col_or_field, object field_or_min = {}, object min_or_max = {}, atom max_val = 0)
+    integer sql_id = -1
     sequence col_name = ""
     sequence field_path = ""
     atom min_v = 0.0
     atom max_v = 0.0
 
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_field
         field_path = field_or_min
         min_v = min_or_max
         max_v = max_val
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         field_path = col_or_field
         min_v = field_or_min
         max_v = min_or_max
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then return {} end if
 
-    sequence idx_name = idx_table_name(col_name, field_path)
-    eds:db_select_table(idx_name)
-
-    integer pos = eds:db_find_key({min_v, 0})
-    if pos < 0 then pos = -pos end if
-
-    integer total = eds:db_table_size()
-    sequence results = {}
-
-    while pos <= total do
-        object idx_key = eds:db_record_key(pos)
-        atom val = idx_key[1]
-        if val > max_v then exit end if
-
-        object doc_id = idx_key[2]
-        eds:db_select_table(col_name)
-        integer main_pos = eds:db_find_key(doc_id)
-        if main_pos > 0 then
-            results = append(results, {doc_id, eds:db_record_data(main_pos)})
-        end if
-
-        eds:db_select_table(idx_name)
-        pos += 1
-    end while
-
-    return results
+    sequence jpath = to_json_path(field_path)
+    return sqlite:query(
+        sql_id,
+        "SELECT id, doc FROM \"" & meta[2] & "\" " &
+        "WHERE json_extract(doc, '" & jpath & "') >= ? AND json_extract(doc, '" & jpath & "') <= ? " &
+        "ORDER BY json_extract(doc, '" & jpath & "'), id;",
+        {min_v, max_v}
+    )
 end function
 
 --**
 -- Search documents in a collection using a declarative JSON-Schema.
 -- Every document is evaluated against the provided JSON-Schema Draft 2020-12 specification.
 public function find_by_schema(object db_or_col, object col_or_schema, object schema_or_str = {})
+    integer sql_id = -1
     sequence col_name = ""
     object schema_def = {}
     if is_db(db_or_col) then
-        activate_db(db_or_col)
+        sql_id = active_sql_id(db_or_col)
         col_name = col_or_schema
         schema_def = schema_or_str
     else
+        sql_id = active_sql_id()
         col_name = db_or_col
         schema_def = col_or_schema
     end if
 
-    sequence meta = get_meta(col_name)
+    sequence meta = get_meta(sql_id, col_name)
     if length(meta) = 0 then return {} end if
 
     sequence schema_str = to_json_str(schema_def)
-    eds:db_select_table(col_name)
-    integer total = eds:db_table_size()
+    sequence rows = sqlite:query(sql_id, "SELECT id, doc FROM \"" & meta[2] & "\" ORDER BY id;")
     sequence matches = {}
 
-    for i = 1 to total do
-        object doc_id = eds:db_record_key(i)
-        sequence json_str = eds:db_record_data(i)
-        if schema:is_valid(json_str, schema_str) then
-            matches = append(matches, {doc_id, json_str})
+    for i = 1 to length(rows) do
+        if schema:is_valid(rows[i][2], schema_str) then
+            matches = append(matches, {rows[i][1], rows[i][2]})
         end if
     end for
 

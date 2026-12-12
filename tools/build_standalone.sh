@@ -12,9 +12,14 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JDK25="${JDK25_HOME:-/home/volkix/prg/jdk25}"
 OUTPUT=""
 APP_SRC=""
+SKIP_BUILD=0
 
 while [ $# -gt 0 ]; do
     case "$1" in
+        --no-build)
+            SKIP_BUILD=1
+            shift
+            ;;
         --app)
             APP_SRC="$2"
             shift 2
@@ -53,16 +58,20 @@ if [ ! -x "$JDK25/bin/jlink" ]; then
     exit 1
 fi
 
-echo "2. Baue euphorix.jar mit Maven..."
-(cd "$DIR" && JAVA_HOME="$JDK25" mvn -q package -DskipTests)
+if [ "$SKIP_BUILD" -eq 0 ] || [ ! -f "$DIR/euphorix.jar" ]; then
+    echo "2. Baue euphorix.jar mit Maven..."
+    (cd "$DIR" && JAVA_HOME="$JDK25" mvn -q package -DskipTests)
+else
+    echo "2. Nutze vorhandenes euphorix.jar (--no-build)..."
+fi
 
 rm -rf "$BUILD_TMP"
 mkdir -p "$BUILD_TMP"
 trap 'rm -rf "$BUILD_TMP"' EXIT
 
-echo "3. Erstelle minimales Java-25-JRE mit jlink (ca. 60 MB)..."
+echo "3. Erstelle minimales Java-25-JRE mit jlink (headless, ohne java.desktop)..."
 "$JDK25/bin/jlink" \
-    --add-modules java.base,java.desktop,java.management,java.naming,java.net.http,java.security.jgss,java.sql,java.xml,jdk.httpserver,jdk.unsupported \
+    --add-modules java.base,java.management,java.naming,java.net.http,java.security.jgss,java.sql,java.xml,jdk.httpserver,jdk.unsupported \
     --strip-debug \
     --no-man-pages \
     --no-header-files \
@@ -87,9 +96,18 @@ fi
 if [ -n "$APP_SRC" ] && [ -f "$DIR/runtime.jar" ]; then
     cp "$DIR/runtime.jar" "$BUILD_TMP/runtime.jar"
     PAYLOAD_ITEMS="jre runtime.jar"
+    if [ -f "$DIR/tools/aot_train.ex" ]; then
+        "$JDK25/bin/java" --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 \
+            -jar "$JAR_SRC" --compile "$DIR/tools/aot_train.ex" -o "$BUILD_TMP/aot_train.exb" >/dev/null
+        PAYLOAD_ITEMS="$PAYLOAD_ITEMS aot_train.exb"
+    fi
 else
     cp "$JAR_SRC" "$BUILD_TMP/euphorix.jar"
     PAYLOAD_ITEMS="jre euphorix.jar"
+    if [ -f "$DIR/tools/aot_train.ex" ]; then
+        cp "$DIR/tools/aot_train.ex" "$BUILD_TMP/aot_train.ex"
+        PAYLOAD_ITEMS="$PAYLOAD_ITEMS aot_train.ex"
+    fi
 fi
 
 # Statische Web-Assets für VS-UI einbinden
@@ -124,40 +142,57 @@ export VSUI_STATIC_DIR="$TARGET_DIR/html"
 export EUPHORIX_HTML="$TARGET_DIR/html"
 
 RUNNER_JAR="$TARGET_DIR/runtime.jar"
-if [ ! -f "$RUNNER_JAR" ]; then RUNNER_JAR="$TARGET_DIR/euphorix.jar"; fi
+AOT_CACHE="$TARGET_DIR/runtime.aot"
+AOT_TRAIN="$TARGET_DIR/aot_train.exb"
+if [ ! -f "$RUNNER_JAR" ]; then
+    RUNNER_JAR="$TARGET_DIR/euphorix.jar"
+    AOT_CACHE="$TARGET_DIR/euphorix.aot"
+    AOT_TRAIN="$TARGET_DIR/aot_train.ex"
+fi
 
-if [ -f "$TARGET_DIR/app.exb" ]; then
-    if [ $# -eq 0 ]; then
+# Einmaligen Project-Leyden-AOT-Cache lokal im Cache-Verzeichnis erzeugen (JDK 25 JEP 514/515)
+if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ ! -f "$AOT_CACHE" ] && [ -f "$AOT_TRAIN" ]; then
+    AOT_TMP="$AOT_CACHE.$$"
+    if "$TARGET_DIR/jre/bin/java" \
+        --enable-native-access=ALL-UNNAMED \
+        -Dfile.encoding=UTF-8 \
+        -Dvsui.static.dir="$TARGET_DIR/html" \
+        -Djdk.internal.httpclient.disableHostnameVerification=true \
+        -XX:AOTCacheOutput="$AOT_TMP" \
+        -jar "$RUNNER_JAR" "$AOT_TRAIN" >/dev/null 2>&1; then
+        mv -f "$AOT_TMP" "$AOT_CACHE" 2>/dev/null || rm -f "$AOT_TMP"
+    else
+        rm -f "$AOT_TMP" "$AOT_TMP.config"
+    fi
+fi
+
+run_vm() {
+    if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ -f "$AOT_CACHE" ]; then
         exec "$TARGET_DIR/jre/bin/java" \
             --enable-native-access=ALL-UNNAMED \
             -Dfile.encoding=UTF-8 \
             -Dvsui.static.dir="$TARGET_DIR/html" \
-            -Dawt.useSystemAAFontSettings=lcd \
-            -Dswing.aatext=true \
-            -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine \
             -Djdk.internal.httpclient.disableHostnameVerification=true \
-            -jar "$RUNNER_JAR" "$TARGET_DIR/app.exb"
+            -XX:AOTCache="$AOT_CACHE" \
+            -jar "$RUNNER_JAR" "$@"
     else
         exec "$TARGET_DIR/jre/bin/java" \
             --enable-native-access=ALL-UNNAMED \
             -Dfile.encoding=UTF-8 \
             -Dvsui.static.dir="$TARGET_DIR/html" \
-            -Dawt.useSystemAAFontSettings=lcd \
-            -Dswing.aatext=true \
-            -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine \
             -Djdk.internal.httpclient.disableHostnameVerification=true \
-            -jar "$RUNNER_JAR" "$TARGET_DIR/app.exb" "$@"
+            -jar "$RUNNER_JAR" "$@"
+    fi
+}
+
+if [ -f "$TARGET_DIR/app.exb" ]; then
+    if [ $# -eq 0 ]; then
+        run_vm "$TARGET_DIR/app.exb"
+    else
+        run_vm "$TARGET_DIR/app.exb" "$@"
     fi
 else
-    exec "$TARGET_DIR/jre/bin/java" \
-        --enable-native-access=ALL-UNNAMED \
-        -Dfile.encoding=UTF-8 \
-        -Dvsui.static.dir="$TARGET_DIR/html" \
-        -Dawt.useSystemAAFontSettings=lcd \
-        -Dswing.aatext=true \
-        -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine \
-        -Djdk.internal.httpclient.disableHostnameVerification=true \
-        -jar "$RUNNER_JAR" "$@"
+    run_vm "$@"
 fi
 
 __PAYLOAD_BELOW__

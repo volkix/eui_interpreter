@@ -235,9 +235,13 @@ public final class HttpModule implements MachineModule {
     }
 
     private static SSLContext createServerSslContextFromPem(String certPemPath, String keyPemPath) throws Exception {
-        Certificate cert;
+        Certificate[] chain;
         try (InputStream cis = Files.newInputStream(Path.of(certPemPath))) {
-            cert = CertificateFactory.getInstance("X.509").generateCertificate(cis);
+            var certs = CertificateFactory.getInstance("X.509").generateCertificates(cis);
+            if (certs.isEmpty()) {
+                throw new IOException("No X.509 certificates found in " + certPemPath);
+            }
+            chain = certs.toArray(new Certificate[0]);
         }
         String keyPem = Files.readString(Path.of(keyPemPath), StandardCharsets.US_ASCII);
         String b64 = keyPem
@@ -250,16 +254,20 @@ public final class HttpModule implements MachineModule {
             der = wrapPkcs1ToPkcs8(der);
         }
         PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(der);
-        PrivateKey privKey;
-        try {
-            privKey = KeyFactory.getInstance("RSA").generatePrivate(keySpec);
-        } catch (Exception e) {
-            privKey = KeyFactory.getInstance("EC").generatePrivate(keySpec);
+        PrivateKey privKey = null;
+        for (String alg : List.of("RSA", "EC", "Ed25519", "EdDSA")) {
+            try {
+                privKey = KeyFactory.getInstance(alg).generatePrivate(keySpec);
+                break;
+            } catch (Exception ignored) {}
+        }
+        if (privKey == null) {
+            throw new IOException("Unsupported private key format in " + keyPemPath);
         }
 
         KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
         ks.load(null, null);
-        ks.setKeyEntry("server", privKey, new char[0], new Certificate[]{cert});
+        ks.setKeyEntry("server", privKey, new char[0], chain);
 
         KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         kmf.init(ks, new char[0]);

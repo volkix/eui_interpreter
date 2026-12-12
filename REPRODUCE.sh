@@ -108,9 +108,6 @@ fi
 exec "$JAVA_BIN" \
     --enable-native-access=ALL-UNNAMED \
     -Dfile.encoding=UTF-8 \
-    -Dawt.useSystemAAFontSettings=lcd \
-    -Dswing.aatext=true \
-    -Dsun.java2d.renderer=sun.java2d.marlin.MarlinRenderingEngine \
     -Djdk.internal.httpclient.disableHostnameVerification=true \
     -jar "$DIR/euphorix.jar" "$@"
 EOF
@@ -173,7 +170,6 @@ run_tests() {
     log_ok "Moderne Subsysteme & Business-Module erfolgreich validiert."
 
     log_info "4/4: UI-, Sicherheits- & Nebenläufigkeits-Tests..."
-    ./euphorix tests/t_gui.e >/dev/null
     ./euphorix tests/t_ui5.e >/dev/null
     ./euphorix tests/t_vsui.e >/dev/null
     ./euphorix tests/t_vsui_ext.e >/dev/null

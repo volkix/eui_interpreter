@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Euphorix Framework &amp; Java 25 VM – VS IT-Solutions</title>
-  <meta name="description" content="Euphorix 1.0: Prozedurale OpenEuphoria-Sprache auf Java 25 mit ESP On-the-Fly Template-Engine, VS-UI, VSTUI, JSON-DB, MCP/RAG/LLM und AOT-Bytecode.">
+  <meta name="description" content="Euphorix 1.0: Prozedurale OpenEuphoria-Sprache auf Java 25 mit Hybrid HTTP/HTTPS-Server, ESP-Engine, kaskadierendem VS-UI CRUD-Generator, Project Leyden AOT-Cache, VS-TUI, JSON-DB und MCP/RAG/LLM.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
@@ -18,9 +18,8 @@
       </a>
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
-        <span class="meta-tag">Java 25 Loom VM</span>
-        <span class="meta-tag">75 Include-Module</span>
-        <span class="meta-tag">1.068 Routinen</span>
+        <span class="meta-tag">76 Module · 1.045 Routinen</span>
+        <span class="meta-tag">42 MB Headless + AOT</span>
       </div>
     </div>
   </header>
@@ -37,7 +36,7 @@
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html" class="active">Euphorix Framework</a></li>
         <li><a href="rechner.html">Finanzrechner (47)</a></li>
-        <li><a href="tutorial.html">Tutorial &amp; Bibliotheken</a></li>
+        <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="referenz.html">Funktionsreferenz</a></li>
         <li><a href="impressum.html">Impressum</a></li>
         <li><a href="#downloads" class="nav-btn">Downloads</a></li>
@@ -45,35 +44,72 @@
     </div>
   </nav>
 
-  <!-- Hero -->
+  <!-- Kompakter Hero -->
   <section class="hero">
     <div class="hero-container">
       <div class="hero-badges">
-        <span class="pill pill-primary">Java 25 Register-VM (65.536 Register)</span>
-        <span class="pill pill-accent">NEU: ESP On-the-Fly Template-Engine</span>
+        <span class="pill pill-primary">Java 25 Loom VM + AOT-Cache</span>
+        <span class="pill pill-accent">Hybrid HTTP/HTTPS + ESP Server</span>
+        <span class="pill pill-accent">VS-UI CRUD-Generator &amp; ESP-AJAX</span>
         <span class="pill">OpenEuphoria 4.x Syntax</span>
-        <span class="pill">Zero-Build VS-UI &amp; VSTUI</span>
-        <span class="pill">MCP · RAG · LLM</span>
       </div>
-      <h1>Euphorix Framework – Elegante prozedurale Syntax, modernste Java-25-Power.</h1>
+      <h1>Euphorix Framework – Prozedurale Klarheit, vollständiger Enterprise-Stack.</h1>
       <p class="lead">
-        Euphorix interpretiert die klare, prozedurale Programmiersprache OpenEuphoria in einer eigenständigen Hochleistungs-VM und bringt alles mit, was moderne Web-, KI- und Enterprise-Anwendungen benötigen – von <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong> über <strong>VS-UI</strong>, <strong>JSON-DB</strong> und <strong>SQLite/PostgreSQL</strong> bis zu <strong>Loom Virtual Threads</strong>.
+        Eine einzige 42-MB-Binary ohne npm, Webpack oder Java-Vorinstallation: OpenEuphoria-Register-VM, produktionsreifer <strong>HTTP/HTTPS-Webserver</strong>, <strong>ESP-Templates</strong> mit In-Process-Bytecode-Cache, <strong>VS-UI</strong>, <strong>SQLite/PostgreSQL</strong> und <strong>KI-Agenten</strong>.
       </p>
       <div class="hero-cta">
         <a href="#downloads" class="btn btn-primary">Downloads &amp; Handbücher</a>
-        <a href="tutorial.html" class="btn btn-secondary">Tutorial &amp; Bibliotheken (12 Kapitel)</a>
-        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.068 Routinen)</a>
-        <a href="rechner.html" class="btn btn-emerald">Praxisbeispiel: 47 Finanzrechner →</a>
+        <a href="tutorial.html" class="btn btn-secondary">Tutorial (12 Kapitel)</a>
+        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.045)</a>
+        <a href="rechner.html" class="btn btn-emerald">Praxisbeispiel: 47 Rechner →</a>
       </div>
     </div>
   </section>
 
-  <!-- Code-Vorschau mit flachen, modernen Underline-Tabs -->
-  <section id="esp" class="section">
+  <!-- Orientierungs-Sprungleiste -->
+  <div class="subnav-strip">
+    <div class="subnav-strip-inner">
+      <span class="subnav-label">Auf dieser Seite:</span>
+      <a href="#quickstart" class="subnav-pill">1. Schnellstart</a>
+      <a href="#code-examples" class="subnav-pill">2. Code-Beispiele</a>
+      <a href="#features" class="subnav-pill">3. Bausteine</a>
+      <a href="#downloads" class="subnav-pill">4. Downloads &amp; Doku</a>
+    </div>
+  </div>
+
+  <!-- 1. Schnellstart in 3 Schritten -->
+  <section id="quickstart" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Code-Vorschau: ESP On-the-Fly Templates, VS-UI &amp; Concurrency</h2>
-        <p>Schluss mit HTML-String-Konkatenation: Mischen Sie Euphorix-Code direkt in HTML oder Nicht-HTML-Textformate (JSP-/PHP-Stil), gerendert on-the-fly beim Aufruf.</p>
+        <h2>In 30 Sekunden startklar</h2>
+        <p>Von einzelnen Skripten über den eigenen HTTPS-Webserver bis zur kompletten kaskadierenden CRUD-Anwendung.</p>
+      </div>
+      <div class="quickstart-grid">
+        <div class="quickstart-step">
+          <h3><span class="quickstart-num">1</span> Skript ausführen</h3>
+          <p>Single-Binary laden und OpenEuphoria-Code direkt starten – mit automatischem JDK-25-AOT-Cache (~120 ms Kaltstart).</p>
+          <div class="quickstart-cmd">./euphorix-standalone mein_skript.ex</div>
+        </div>
+        <div class="quickstart-step">
+          <h3><span class="quickstart-num">2</span> HTTP/HTTPS + ESP-Server</h3>
+          <p>Statische Dateien, ESP-Seiten, TLS-Hot-Reload, SNI-VHosts &amp; Reverse Proxy per <code>httpd.json</code> betreiben.</p>
+          <div class="quickstart-cmd">./euphorix-httpd demo/httpd/httpd.json</div>
+        </div>
+        <div class="quickstart-step">
+          <h3><span class="quickstart-num">3</span> VS-UI CRUD-App generieren</h3>
+          <p>Beliebig verschachteltes JSON-Schema (z. B. Kunden → Rechnungen → Posten) in Sekunden als Web-App erzeugen.</p>
+          <div class="quickstart-cmd">./euphorix --crud-gen schema.json -o app</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Code-Vorschau mit 5 fokussierten Tabs -->
+  <section id="code-examples" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Code-Vorschau aus der Praxis</h2>
+        <p>Kompakte Beispiele für die wichtigsten Einsatzbereiche – ohne Boilerplate und ohne externe Build-Tools.</p>
       </div>
 
       <div class="showcase-wrapper">
@@ -84,214 +120,221 @@
             <span class="dot dot-green"></span>
           </div>
           <div class="terminal-tabs">
-            <button class="terminal-tab active" data-target="tab-esp-html">NEU: ESP HTML (JSP/PHP)</button>
-            <button class="terminal-tab" data-target="tab-esp-text">NEU: ESP Nicht-HTML</button>
-            <button class="terminal-tab" data-target="tab-vsui">VS-UI Web-Cockpit</button>
-            <button class="terminal-tab" data-target="tab-vstui">VS-TUI Vollbild-TUI</button>
-            <button class="terminal-tab" data-target="tab-threads">Loom Threads &amp; SQLite</button>
+            <button class="terminal-tab active" data-target="tab-crud">VS-UI CRUD &amp; AJAX</button>
+            <button class="terminal-tab" data-target="tab-httpd">HTTP/HTTPS Server</button>
+            <button class="terminal-tab" data-target="tab-esp">ESP Templates</button>
+            <button class="terminal-tab" data-target="tab-vsui">VS-UI &amp; VS-TUI</button>
+            <button class="terminal-tab" data-target="tab-prod">Mail, DB &amp; Loom</button>
           </div>
         </div>
         <div class="terminal-body">
-          <div id="tab-esp-html" class="code-tab-content active">
-<pre><span class="token-cmt">&lt;%-- demo/views/index.esp – On-the-Fly gerendert ohne Vorab-Build! --%&gt;</span>
-&lt;%@ layout <span class="token-str">"layouts/base.esp"</span> %&gt;
-&lt;%
-  <span class="token-kw">atom</span> darlehen = parse_num(default(summe, <span class="token-str">"50000"</span>), <span class="token-num">50000</span>)
-  <span class="token-kw">sequence</span> kr   = calc_kredit(darlehen, <span class="token-num">60</span>, <span class="token-num">4.5</span>, <span class="token-num">1</span>)
-%&gt;
-&lt;div class=<span class="token-str">"card"</span>&gt;
-  &lt;h1&gt;Monatsrate: &lt;%= eur(kr[<span class="token-num">1</span>]) %&gt;&lt;/h1&gt;
-  &lt;% <span class="token-kw">if</span> kr[<span class="token-num">1</span>] &lt; <span class="token-num">1000</span> <span class="token-kw">then</span> %&gt;
-    &lt;span class=<span class="token-str">"badge-ok"</span>&gt;Komfortable Rate&lt;/span&gt;
-  &lt;% <span class="token-kw">end if</span> %&gt;
-&lt;/div&gt;
+          <div id="tab-crud" class="code-tab-content active">
+<pre><span class="token-cmt"># 1. Kaskadierendes 3-Ebenen-Schema (Kunden -&gt; Rechnungen -&gt; Rechnungsposten) generieren:</span>
+./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o demo/crud_app
 
-<span class="token-cmt">-- Live-Server in 3 Zeilen (Änderungen sofort bei F5 sichtbar):</span>
-<span class="token-cmt">-- integer srv = http:server_create("127.0.0.1", 8095)</span>
-<span class="token-cmt">-- esp:serve_dir(srv, "/", "demo/views")</span>
-<span class="token-cmt">-- http:serve_forever(srv)</span></pre>
+<span class="token-cmt"># 2. Mit eingebautem Hybrid-Webserver starten (In-Process ESP-Bytecode-Cache ~4–25 ms):</span>
+./euphorix-httpd demo/crud_app/httpd.json
+
+<span class="token-cmt"># Automatisch enthalten – komplett ohne HTMX, Node.js oder npm:</span>
+<span class="token-cmt">#   • Dashboard mit vsui:stat_card &amp; Light/Dark-Theme-Umschalter (vsui:theme_toggle)</span>
+<span class="token-cmt">#   • Direkteinstieg auf JEDER Ebene: /kunden, /rechnungen, /rechnungsposten</span>
+<span class="token-cmt">#   • vsui:grid (Live-Suche, Spaltensortierung, Sticky Header, Mobile-Cards)</span>
+<span class="token-cmt">#   • Geräumige vsui:modal-Popups zum Anlegen/Bearbeiten &amp; Löschen inkl. Kaskaden-Warnung</span>
+<span class="token-cmt">#   • Natives ESP-AJAX (POST / PUT / DELETE gegen /api_&lt;entity&gt;) + SQLite ON DELETE CASCADE</span></pre>
           </div>
-          <div id="tab-esp-text" class="code-tab-content">
-<pre><span class="token-cmt">&lt;%-- demo/views/nginx_vhost.esp – Universelles Nicht-HTML-Templating mit &lt;%- ... %&gt; --%&gt;</span>
-upstream &lt;%- app_name %&gt;_backend {
-&lt;% <span class="token-kw">foreach</span> node <span class="token-kw">in</span> upstreams <span class="token-kw">do</span> %&gt;
-    server &lt;%- node.host %&gt;:&lt;%- node.port %&gt; weight=&lt;%- default(node.weight, <span class="token-num">1</span>) %&gt;;
-&lt;% <span class="token-kw">end foreach</span> %&gt;
-}
-
-server {
-&lt;% <span class="token-kw">if</span> enable_tls <span class="token-kw">then</span> %&gt;
-    listen <span class="token-num">443</span> ssl http2;
-    server_name &lt;%- domain %&gt; www.&lt;%- domain %&gt;;
-&lt;% <span class="token-kw">else</span> %&gt;
-    listen <span class="token-num">80</span>;
-    server_name &lt;%- domain %&gt;;
-&lt;% <span class="token-kw">end if</span> %&gt;
-    location / { proxy_pass http://&lt;%- app_name %&gt;_backend; }
+          <div id="tab-httpd" class="code-tab-content">
+<pre><span class="token-cmt">// httpd.json – Eigenständiger Produktions-Webserver (Lighttpd-Ersatz auf Java 25 Loom)</span>
+{
+  <span class="token-str">"root"</span>: <span class="token-str">"./www"</span>,
+  <span class="token-str">"http_port"</span>: <span class="token-num">80</span>,
+  <span class="token-str">"https_port"</span>: <span class="token-num">443</span>,
+  <span class="token-str">"redirect_https"</span>: <span class="token-kw">true</span>,
+  <span class="token-str">"clean_esp_urls"</span>: <span class="token-kw">true</span>,
+  <span class="token-str">"gzip"</span>: <span class="token-kw">true</span>,
+  <span class="token-str">"tls"</span>: {
+    <span class="token-str">"cert"</span>: <span class="token-str">"/etc/letsencrypt/live/example.de/fullchain.pem"</span>,
+    <span class="token-str">"key"</span>:  <span class="token-str">"/etc/letsencrypt/live/example.de/privkey.pem"</span>,
+    <span class="token-str">"reload_interval_seconds"</span>: <span class="token-num">60</span>
+  },
+  <span class="token-str">"rate_limit"</span>: { <span class="token-str">"requests_per_second"</span>: <span class="token-num">30</span>, <span class="token-str">"burst"</span>: <span class="token-num">60</span> },
+  <span class="token-str">"proxies"</span>: [{ <span class="token-str">"prefix"</span>: <span class="token-str">"/api/"</span>, <span class="token-str">"target"</span>: <span class="token-str">"http://127.0.0.1:8090"</span> }]
 }</pre>
           </div>
+          <div id="tab-esp" class="code-tab-content">
+<pre><span class="token-cmt">&lt;%-- www/rechner.esp – On-the-Fly ESP mit In-Process Bytecode-Cache &amp; Hot-Reload --%&gt;</span>
+&lt;%@ page include=<span class="token-str">"finanz/kredit.e as kr, std/vsui.e as vsui"</span> %&gt;
+&lt;%
+  <span class="token-kw">atom</span> darlehen = esp:parse_num_de(esp:ctx_get(ctx, <span class="token-str">"summe"</span>, <span class="token-str">"50000"</span>), <span class="token-num">50000</span>)
+  <span class="token-kw">sequence</span> erg  = kr:calc_kredit(darlehen, <span class="token-num">60</span>, <span class="token-num">4.5</span>)
+  esp:set_header(<span class="token-str">"X-Powered-By"</span>, <span class="token-str">"Euphorix-ESP"</span>)
+%&gt;
+&lt;h1&gt;Monatsrate: &lt;%= vsui:format_num_de(erg[<span class="token-num">1</span>], <span class="token-num">2</span>) %&gt; €&lt;/h1&gt;
+&lt;% <span class="token-kw">if</span> erg[<span class="token-num">1</span>] &lt; <span class="token-num">1000</span> <span class="token-kw">then</span> %&gt;
+  &lt;span class=<span class="token-str">"vs-badge vs-badge-ok"</span>&gt;Komfortable Rate&lt;/span&gt;
+&lt;% <span class="token-kw">end if</span> %&gt;</pre>
+          </div>
           <div id="tab-vsui" class="code-tab-content">
-<pre><span class="token-cmt">-- Autarker High-Density Webserver mit echtem vsnuminput &amp; reaktiven Patches</span>
+<pre><span class="token-cmt">-- High-Density Web-UI (std/vsui.e) mit echtem DIN-5008 vsnuminput &amp; DataGrid</span>
 <span class="token-kw">include</span> std/vsui.e <span class="token-kw">as</span> vsui
 
-<span class="token-kw">integer</span> app = vsui:app(<span class="token-str">"ERP Cockpit"</span>, <span class="token-num">8089</span>)
-
-<span class="token-kw">function</span> on_speichern(<span class="token-kw">sequence</span> ctx)
-    <span class="token-kw">sequence</span> kdnr = vsui:val(ctx, <span class="token-str">"txt_kdnr"</span>)
-    <span class="token-kw">atom</span> umsatz   = vsui:parse_num_de(vsui:val(ctx, <span class="token-str">"num_umsatz"</span>), <span class="token-num">0.0</span>)
-    <span class="token-kw">return</span> vsui:updates({
-        vsui:grid_set_data(<span class="token-str">"grid_kunden"</span>, {{kdnr, vsui:format_num_de(umsatz, <span class="token-num">2</span>) &amp; <span class="token-str">" €"</span>}}),
-        vsui:toast_show(<span class="token-str">"Kunde erfolgreich gespeichert!"</span>, vsui:TOAST_SUCCESS)
+<span class="token-kw">sequence</span> body = {
+    vsui:stat_card(<span class="token-str">"kpi_umsatz"</span>, <span class="token-str">"Monatsumsatz"</span>, <span class="token-str">"42.850,00 €"</span>, <span class="token-str">"+12 %"</span>, vsui:TREND_UP),
+    vsui:panel(<span class="token-str">"pnl_eingabe"</span>, <span class="token-str">"Erfassung"</span>, {
+        vsui:ui_label(<span class="token-str">"Betrag (€)"</span>, <span class="token-str">"betrag"</span>),
+        vsui:numinput(<span class="token-str">"betrag"</span>, <span class="token-num">1250.50</span>, <span class="token-num">2</span>, {{<span class="token-str">"name"</span>, <span class="token-str">"betrag"</span>}}),
+        vsui:button(<span class="token-str">"btn_save"</span>, <span class="token-str">"Speichern"</span>, {{<span class="token-str">"type"</span>, <span class="token-str">"submit"</span>}})
     })
-<span class="token-kw">end function</span>
-
-vsui:on_click(app, <span class="token-str">"btn_save"</span>, <span class="token-fn">routine_id</span>(<span class="token-str">"on_speichern"</span>))
-vsui:run(app)</pre>
+}
+<span class="token-kw">sequence</span> html = vsui:page(<span class="token-str">"ERP Cockpit"</span>, body, {{<span class="token-str">"bridge"</span>, <span class="token-str">"0"</span>}})</pre>
           </div>
-          <div id="tab-vstui" class="code-tab-content">
-<pre><span class="token-cmt">-- Vollbild-TUI Cockpit (100vw × 100vh) im Browser ohne F-Tasten-Konflikte</span>
-<span class="token-kw">include</span> std/vstui.e <span class="token-kw">as</span> tui
+          <div id="tab-prod" class="code-tab-content">
+<pre><span class="token-cmt">-- Produktions-Suite: .env, Logging, Migrationen, PgSQL-Pool, SMTP-Mail &amp; Loom Threads</span>
+<span class="token-kw">include</span> std/env.e <span class="token-kw">as</span> env
+<span class="token-kw">include</span> std/log.e <span class="token-kw">as</span> log
+<span class="token-kw">include</span> std/mail.e <span class="token-kw">as</span> mail
+<span class="token-kw">include</span> std/migrate.e <span class="token-kw">as</span> mig
 
-<span class="token-kw">sequence</span> scr = tui:create(<span class="token-num">126</span>, <span class="token-num">36</span>, <span class="token-str">"Euphorix ERP – VS-TUI"</span>)
-scr = tui:draw_header(scr, <span class="token-str">"EUPHORIX ERP"</span>, <span class="token-str">"Vollbild-TUI"</span>, <span class="token-str">"admin@euphorix"</span>)
-scr = tui:draw_tabs(scr, {{<span class="token-str">"Kundenstamm"</span>, <span class="token-str">"tab_1"</span>}, {<span class="token-str">"Kennzahlen"</span>, <span class="token-str">"tab_2"</span>}}, <span class="token-num">1</span>, <span class="token-num">2</span>, <span class="token-num">3</span>, <span class="token-num">122</span>)
-scr = tui:draw_numinput(scr, <span class="token-str">"f_umsatz"</span>, <span class="token-str">"Umsatz:"</span>, <span class="token-num">14250.50</span>, <span class="token-num">2</span>, <span class="token-str">"€"</span>, <span class="token-num">4</span>, <span class="token-num">7</span>, <span class="token-num">16</span>)
-scr = tui:draw_barchart(scr, <span class="token-str">"ch_q"</span>, <span class="token-str">"Quartale"</span>, {<span class="token-str">"Q1"</span>, <span class="token-str">"Q2"</span>}, {<span class="token-num">1200</span>, <span class="token-num">2800</span>}, <span class="token-num">4</span>, <span class="token-num">10</span>, <span class="token-num">48</span>, <span class="token-num">8</span>)
-scr = tui:draw_button(scr, <span class="token-str">"btn_save"</span>, <span class="token-str">"Speichern"</span>, <span class="token-num">4</span>, <span class="token-num">20</span>, <span class="token-str">"primary"</span>, <span class="token-num">18</span>, <span class="token-num">3</span>, <span class="token-str">"[Enter]"</span>)
+env:load(<span class="token-str">".env"</span>)
+log:set_format(<span class="token-str">"json"</span>)
+log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token-str">"port"</span>, env:get_int(<span class="token-str">"PORT"</span>, <span class="token-num">8080</span>)}})
 
-<span class="token-kw">sequence</span> html  = tui:render_page(scr, <span class="token-str">"Euphorix VS-TUI"</span>)   <span class="token-cmt">-- 100vw × 100vh Erstseite</span>
-<span class="token-kw">sequence</span> patch = tui:render_patch(scr)                     <span class="token-cmt">-- Flackerfreies Live-Delta</span></pre>
-          </div>
-          <div id="tab-threads" class="code-tab-content">
-<pre><span class="token-cmt">-- Java 25 Loom Virtual Threads, CSP Channels &amp; eingebettetes SQLite 3</span>
-<span class="token-kw">include</span> std/thread.e <span class="token-kw">as</span> thread
-<span class="token-kw">include</span> std/channel.e <span class="token-kw">as</span> chan
-<span class="token-kw">include</span> std/sqlite.e <span class="token-kw">as</span> sqlite
-
-<span class="token-kw">integer</span> ch = chan:new(<span class="token-num">16</span>)
-<span class="token-kw">procedure</span> worker(<span class="token-kw">integer</span> id)
-    chan:send(ch, <span class="token-fn">sprintf</span>(<span class="token-str">"Erledigt von Virtual Thread #%d"</span>, {id}))
-<span class="token-kw">end procedure</span>
-
-<span class="token-kw">for</span> w = <span class="token-num">1</span> <span class="token-kw">to</span> <span class="token-num">20</span> <span class="token-kw">do</span>
-    thread:spawn(<span class="token-fn">routine_id</span>(<span class="token-str">"worker"</span>), {w})
-<span class="token-kw">end for</span></pre>
+<span class="token-kw">sequence</span> cfg = mail:config(env:require(<span class="token-str">"SMTP_HOST"</span>), <span class="token-num">587</span>, <span class="token-str">"info@example.de"</span>, <span class="token-str">"***"</span>, <span class="token-str">"starttls"</span>)
+<span class="token-kw">sequence</span> res = mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="token-str">"Rechnung"</span>, <span class="token-str">"Anbei Ihr PDF."</span>, {{<span class="token-str">"attachments"</span>, {<span class="token-str">"re.pdf"</span>}}})</pre>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
+  <!-- 3. Alle Bausteine übersichtlich in 6 klaren Kategorien -->
   <section id="features" class="section section-alt">
     <div class="container">
       <div class="section-header">
         <h2>Alle Bausteine in einem autarken Framework</h2>
-        <p>Von der Template-Engine über Web-UI, TUI und Datenbanken bis zu KI-Agenten – alles ohne npm, Webpack oder externe Frameworks.</p>
+        <p>Schlank, headless und produktionsreif – ohne Node.js, ohne Swing-Ballast und ohne externe Abhängigkeiten.</p>
       </div>
       <div class="feature-grid">
         <div class="feature-card feature-card-new">
-          <div class="feature-icon">ESP</div>
-          <h3>Euphorix Server Pages (<code>std/esp.e</code>)</h3>
-          <p>On-the-Fly Template-Engine im JSP- &amp; PHP-Stil mit In-Process-Ausführung, Voll-Euphorix-JSP-Modus, Master-Layouts, Partials, XSS-Schutz und Nicht-HTML-Rohausgabe.</p>
+          <div class="feature-icon">HTTP</div>
+          <h3>Hybrid HTTP/HTTPS + ESP Server</h3>
+          <p><code>euphorix-httpd</code> ersetzt Lighttpd für statische Seiten &amp; ESP: TLS-Hot-Reload, SNI-VHosts, Streaming-Proxy, Basic-Auth, Rate-Limit, CIDR-ACLs &amp; In-Process-ESP-Cache.</p>
+        </div>
+        <div class="feature-card feature-card-new">
+          <div class="feature-icon">CRUD</div>
+          <h3>VS-UI CRUD-Generator &amp; ESP-AJAX</h3>
+          <p><code>--crud-gen</code> erstellt aus verschachtelten JSON-Schemas kaskadierende Web-Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups, Lösch-Bestätigung &amp; <code>POST/PUT/DELETE</code>-AJAX.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">UI</div>
-          <h3>High-Density Web-UI (<code>std/vsui.e</code>)</h3>
-          <p>22 Enterprise-Komponenten inkl. echtem <code>vsnuminput</code> (DIN 5008), DataGrid mit Live-Suche, Modals, SVG-Charts, Upload-Dropzone und flackerfreien DOM-Patches.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">TUI</div>
-          <h3>Vollbild-TUI im Browser (<code>std/vstui.e</code>)</h3>
-          <p>Moderne <code>100vw × 100vh</code> Terminal-Cockpits im Browser mit Maus- und Tastatursteuerung (ohne F-Tasten-Konflikte), DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Charts, Bildern und Kalender-Modal.</p>
+          <h3>Zero-Build VS-UI &amp; VS-TUI</h3>
+          <p><code>std/vsui.e</code> (22 High-Density-Komponenten, DIN-5008-<code>vsnuminput</code>, Light/Dark-Mode, SVG-Charts) sowie Vollbild-Browser-TUI (<code>std/vstui.e</code>).</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">DB</div>
-          <h3>SQLite, PostgreSQL, EDS &amp; JSON-DB</h3>
-          <p>Eingebettetes SQLite 3, natives PostgreSQL, ultraschnelles EDS sowie <code>std/jsondb.e</code> mit Sekundärindizes (O(log N)) und JSON-Schema-Suche.</p>
+          <h3>SQLite, PostgreSQL-Pool &amp; JSON-DB</h3>
+          <p>Eingebettetes SQLite 3.47, PostgreSQL mit Connection-Pool, transaktionale SQL-Migrationen (<code>std/migrate.e</code>) &amp; indizierte JSON-DB (<code>std/jsondb.e</code>).</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">AI</div>
-          <h3>MCP, Hybrid-RAG &amp; LLM-Client</h3>
-          <p>Autonome KI-Agenten mit <code>std/mcp.e</code> (Server &amp; Client), lokalem/Cloud-LLM (<code>std/llm.e</code>) und SQLite-FTS5 + Vektor-RAG (<code>std/rag.e</code>).</p>
+          <div class="feature-icon">OPS</div>
+          <h3>Mail, Logging, Env &amp; KI-Agenten</h3>
+          <p>Reiner JDK-SMTP-Client (<code>std/mail.e</code>), JSON-Logging mit Rotation (<code>std/log.e</code>), <code>std/env.e</code> sowie MCP Server/Client, Hybrid-RAG &amp; LLM-Client.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">VM</div>
-          <h3>LSP 3.17, AOT-Bytecode &amp; Loom</h3>
-          <p>IDE-Support für NetBeans &amp; VS Code, geschützte Bytecode-Auslieferung (<code>.exb</code> + <code>runtime.jar</code>), Loom Virtual Threads und 53-MB-Single-Binary.</p>
+          <h3>AOT-Cache, Bytecode &amp; LSP 3.17</h3>
+          <p>JDK-25 Project Leyden AOT-Cache (~120 ms Kaltstart), 42-MB-Single-Binary, Quellcode-Schutz (<code>.exb</code> + <code>runtime.jar</code>), Loom Threads &amp; NetBeans/VS-Code-LSP.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Downloads & Dokumentation -->
+  <!-- 4. Downloads & Dokumentation (klar in 2 Bereiche gegliedert) -->
   <section id="downloads" class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Downloads, Handbücher &amp; Funktionsreferenz</h2>
-        <p>Direkt ausführbare Pakete sowie die vollständige Dokumentation aller 20 Kapitel und 1.068 Funktionen.</p>
-      </div>
-      <div class="download-grid">
-        <div class="download-card featured">
-          <div>
-            <span class="download-card-badge">Empfohlen</span>
-            <h3>Euphorix Standalone</h3>
-            <div class="download-meta">Linux 64-Bit · 53 MB · Zero Dependencies</div>
-            <p>Vollständig autarke Single-Binary inkl. Minimal-JRE und Standardbibliothek – läuft ohne vorinstalliertes Java.</p>
-          </div>
-          <div>
-            <a href="downloads/euphorix-standalone" class="btn btn-primary" download>Standalone herunterladen</a>
-            <div class="download-cmd">chmod +x euphorix-standalone &amp;&amp; ./euphorix-standalone</div>
-          </div>
-        </div>
-
-        <div class="download-card">
-          <div>
-            <span class="download-card-badge">Plattformunabhängig</span>
-            <h3>Euphorix Fat-JAR</h3>
-            <div class="download-meta">Linux / Windows / macOS · 19 MB</div>
-            <p>Portables JAR-Paket für alle Systeme mit installierter Java 25+ Laufzeitumgebung.</p>
-          </div>
-          <div>
-            <a href="downloads/euphorix.jar" class="btn btn-secondary" download>euphorix.jar herunterladen</a>
-            <div class="download-cmd">java -jar euphorix.jar mein_skript.ex</div>
-          </div>
-        </div>
-
-        <div class="download-card">
-          <div>
-            <span class="download-card-badge badge-accent">NEU · 1.068 Routinen</span>
-            <h3>Funktions- &amp; Prozedur-Referenz</h3>
-            <div class="download-meta">HTML (interaktiv) · PDF (3,3 MB) · Markdown</div>
-            <p>Erklärt jede eingebaute Built-in-Routine und alle 989 öffentlichen Funktionen &amp; Prozeduren aller 75 <code>eu_include/</code>-Module mit Beispiel.</p>
-          </div>
-          <div style="display:grid; gap:8px;">
-            <a href="referenz.html" class="btn btn-primary">Im Browser öffnen (HTML) →</a>
-            <a href="downloads/FUNKTIONSREFERENZ.pdf" class="btn btn-secondary" download>FUNKTIONSREFERENZ.pdf herunterladen</a>
-            <a href="downloads/FUNKTIONSREFERENZ.md" class="btn btn-ghost" download>FUNKTIONSREFERENZ.md</a>
-          </div>
-        </div>
-
-        <div class="download-card">
-          <div>
-            <span class="download-card-badge">20 Kapitel · inkl. ESP &amp; VS-TUI</span>
-            <h3>Handbuch (DE) &amp; Manual (EN)</h3>
-            <div class="download-meta">PDF (3,5 MB) &amp; Markdown · aktuell</div>
-            <p>Vollständiges Handbuch inkl. ESP Server Pages (Kap. 17), JSON-DB (Kap. 18), VS-TUI (Kap. 19), Finanzsuite, MCP, RAG &amp; LLM.</p>
-          </div>
-          <div style="display:grid; gap:8px;">
-            <a href="downloads/HANDBUCH.pdf" class="btn btn-primary" download>HANDBUCH.pdf (Deutsch, 3,4 MB)</a>
-            <a href="downloads/MANUAL.pdf" class="btn btn-secondary" download>MANUAL.pdf (English, 3,5 MB)</a>
-            <a href="downloads/HANDBUCH.md" class="btn btn-ghost" download>HANDBUCH.md (Deutsch)</a>
-            <a href="downloads/MANUAL.md" class="btn btn-ghost" download>MANUAL.md (English)</a>
-          </div>
-        </div>
+        <h2>Downloads, Handbücher &amp; Referenz</h2>
+        <p>Links die direkt ausführbaren Pakete, rechts die vollständige Dokumentation (21 Kapitel &amp; 1.045 Routinen).</p>
       </div>
 
-      <div class="github-banner" style="margin-top: 36px;">
+      <div class="dl-two-col">
+        <!-- Gruppe A: Laufzeit & Pakete -->
+        <div>
+          <div class="dl-group-label">Laufzeit &amp; ausführbare Pakete</div>
+          <div style="display:grid; gap:16px;">
+            <div class="download-card featured">
+              <div>
+                <span class="download-card-badge">Empfohlen</span>
+                <h3>Euphorix Standalone</h3>
+                <div class="download-meta">Linux 64-Bit · 42 MB · Zero Dependencies · AOT-Cache</div>
+                <p>Vollständig autarke Headless-Single-Binary inkl. Minimal-JRE, HTTP/HTTPS-Server, CRUD-Generator &amp; VS-UI-Assets – ohne vorinstalliertes Java.</p>
+              </div>
+              <div>
+                <a href="downloads/euphorix-standalone" class="btn btn-primary" download>Standalone herunterladen</a>
+                <div class="download-cmd">chmod +x euphorix-standalone &amp;&amp; ./euphorix-standalone</div>
+              </div>
+            </div>
+
+            <div class="download-card">
+              <div>
+                <span class="download-card-badge">Plattformunabhängig</span>
+                <h3>Euphorix Fat-JAR</h3>
+                <div class="download-meta">Linux / Windows / macOS · 18 MB · Java 25+</div>
+                <p>Portables JAR-Paket für alle Plattformen inkl. SQLite, PostgreSQL, HTTP/HTTPS-Server &amp; CRUD-Generator.</p>
+              </div>
+              <div>
+                <a href="downloads/euphorix.jar" class="btn btn-secondary" download>euphorix.jar herunterladen</a>
+                <div class="download-cmd">java -jar euphorix.jar mein_skript.ex</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gruppe B: Dokumentation & Referenz -->
+        <div>
+          <div class="dl-group-label">Dokumentation, Handbücher &amp; API-Referenz</div>
+          <div style="display:grid; gap:16px;">
+            <div class="download-card">
+              <div>
+                <span class="download-card-badge badge-accent">1.045 Routinen · 76 Module</span>
+                <h3>Funktions- &amp; Prozedur-Referenz</h3>
+                <div class="download-meta">HTML (interaktive Suche) · PDF · Markdown</div>
+                <p>Alle 79 Built-ins und 966 öffentlichen Funktionen sämtlicher <code>eu_include/</code>-Module mit Signatur, Erklärung und Praxisbeispiel.</p>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <a href="referenz.html" class="btn btn-primary">Im Browser öffnen (HTML) →</a>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="downloads/FUNKTIONSREFERENZ.pdf" class="btn btn-secondary" style="flex:1;" download>PDF laden</a>
+                  <a href="downloads/FUNKTIONSREFERENZ.md" class="btn btn-ghost" style="flex:1;" download>Markdown</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="download-card">
+              <div>
+                <span class="download-card-badge">21 Kapitel · Aktuell</span>
+                <h3>Handbuch (DE) &amp; Manual (EN)</h3>
+                <div class="download-meta">PDF &amp; Markdown · inkl. HTTP/HTTPS-Server, ESP &amp; CRUD-Gen</div>
+                <p>Sprachreferenz, Architektur, ESP Server Pages, Hybrid-Webserver, VS-UI CRUD-Generator, JSON-DB, VS-TUI, Mail/Log/Migrate &amp; KI-Agenten.</p>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="downloads/HANDBUCH.pdf" class="btn btn-primary" style="flex:1;" download>HANDBUCH.pdf (DE)</a>
+                  <a href="downloads/MANUAL.pdf" class="btn btn-secondary" style="flex:1;" download>MANUAL.pdf (EN)</a>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="downloads/HANDBUCH.md" class="btn btn-ghost" style="flex:1;" download>HANDBUCH.md</a>
+                  <a href="downloads/MANUAL.md" class="btn btn-ghost" style="flex:1;" download>MANUAL.md</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="github-banner" style="margin-top: 32px;">
         <div>
           <h3>Open Source auf GitHub (GPLv3)</h3>
-          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Clean-Room Finanzrechner, ESP-Demos und die automatische Testsuite stehen frei zur Verfügung.</p>
+          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Finanzrechner, CRUD-Schema-Demos und die automatische Testsuite.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
           <div class="github-clone-box">

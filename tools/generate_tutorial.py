@@ -4,7 +4,7 @@
 Generate website/tutorial.html for Euphorix.
 Contains comprehensive, runnable German examples, explanations, and detailed function
 reference tables for ALL Euphorix standard modules (including MCP, RAG, LLM, Concurrency,
-JSON-DB, VS-UI, OpenUI5, Office Reporting, EDS, Sockets, and Tooling).
+JSON-DB, VS-UI, OpenUI5, Office Reporting, Sockets, and Tooling).
 """
 
 import json
@@ -692,7 +692,7 @@ Buch-ID: B101"""
         "id": "kapitel-7",
         "title": "7. Relationale & NoSQL Datenbanken",
         "cat": "database",
-        "desc": "Transaktionale Datenbanken: SQLite 3.47 mit Prepared Statements, PostgreSQL Enterprise Cluster, NoSQL JSON-DB und das native Euphoria Database System (EDS).",
+        "desc": "Transaktionale Datenbanken: SQLite 3.47 mit Prepared Statements, PostgreSQL Enterprise Cluster sowie die ACID-fähige NoSQL JSON-Datenbank (std/jsondb.e) auf SQLite-WAL-Basis.",
         "file": "tutorial/07_datenbanken.ex",
         "modules": [
             {
@@ -746,69 +746,36 @@ end if""",
             {
                 "name": "std/jsondb.e",
                 "ns": "jsondb",
-                "desc": "Schemalose NoSQL-Dokumenten-Datenbank auf JSON-Basis: Collections, UUIDs und flexible Suchkriterien.",
+                "desc": "ACID-fähige, thread-sichere NoSQL-JSON-Dokumentendatenbank auf SQLite-3-WAL-Basis mit nativen `json_extract()`-B-Tree-Sekundärindizes, Transaktionen und JSON-Schema-Validierung.",
                 "functions": [
-                    {"sig": "open(sequence dir_path)", "ret": "atom", "desc": "Öffnet oder initialisiert eine schemalose NoSQL-Dokumenten-Datenbank auf JSON-Basis."},
-                    {"sig": "create_collection(atom db, sequence name)", "ret": "integer", "desc": "Erstellt eine neue Datensammlung (Collection) für JSON-Dokumente."},
-                    {"sig": "insert(atom db, sequence coll, object doc)", "ret": "sequence", "desc": "Speichert ein neues JSON-Dokument und vergibt eine UUID als Primärschlüssel."},
-                    {"sig": "find(atom db, sequence coll, object query_map)", "ret": "sequence", "desc": "Sucht alle Dokumente, die den Kriterien der Abfrage-Map entsprechen."},
-                    {"sig": "find_one(atom db, sequence coll, object query_map)", "ret": "object", "desc": "Sucht das erste passende Dokument."},
-                    {"sig": "update(atom db, sequence coll, object query_map, object patch_map)", "ret": "integer", "desc": "Aktualisiert selektierte Dokumente partiell mit neuen Datenfeldern."},
-                    {"sig": "delete(atom db, sequence coll, object query_map)", "ret": "integer", "desc": "Löscht passende Dokumente aus der Collection."},
-                    {"sig": "count(atom db, sequence coll)", "ret": "integer", "desc": "Liefert die Gesamtzahl der Dokumente in der Sammlung."},
-                    {"sig": "close(atom db)", "ret": "procedure", "desc": "Schließt die NoSQL-Datenbank und schreibt alle Puffer synchron auf die Festplatte."}
+                    {"sig": "create_db(sequence filepath)", "ret": "sequence", "desc": "Erstellt eine neue SQLite-basierte JSON-Datenbank (`:memory:` oder Datei) und liefert `{1, db_handle}`."},
+                    {"sig": "open_db(sequence filepath)", "ret": "sequence", "desc": "Öffnet eine bestehende JSON-Datenbank im WAL-Modus für parallele Zugriffe."},
+                    {"sig": "create_collection(db, name, schema)", "ret": "sequence", "desc": "Legt eine Dokumenten-Collection mit optionaler JSON-Schema-Validierung an."},
+                    {"sig": "create_index(db, col, field_path)", "ret": "sequence", "desc": "Erzeugt einen nativen SQLite-B-Tree-Ausdrucksindex auf beliebige Punkt-Pfade (z. B. `adresse.stadt`)."},
+                    {"sig": "insert(db, col, doc, id)", "ret": "sequence", "desc": "Validiert und speichert ein JSON-Dokument atomar inklusive Index-Pflege."},
+                    {"sig": "update(db, col, id, doc)", "ret": "sequence", "desc": "Validiert das neue Dokument VOR dem Schreiben und aktualisiert es atomar ohne Datenverlust-Risiko."},
+                    {"sig": "find_by(db, col, field_path, val)", "ret": "sequence", "desc": "Sucht Dokumente exakt in O(log N) über den SQLite-B-Tree-Index."},
+                    {"sig": "find_range(db, col, field_path, min, max)", "ret": "sequence", "desc": "Führt schnelle indizierte numerische Bereichsabfragen aus."},
+                    {"sig": "find_by_schema(db, col, schema)", "ret": "sequence", "desc": "Filtert Dokumente deklarativ mittels JSON-Schema Draft 2020-12."},
+                    {"sig": "begin(db) / commit(db) / rollback(db)", "ret": "integer", "desc": "ACID-Transaktionen über mehrere Collections und Dokumente hinweg."},
+                    {"sig": "close_db(db)", "ret": "procedure", "desc": "Schließt die SQLite-Verbindung der JSON-Datenbank sauber."}
                 ],
-                "code": """include std/jsondb.e
-include std/map.e
+                "code": """include std/jsondb.e as jdb
 
-atom db = jsondb:open("/tmp/meine_jsondb")
-jsondb:create_collection(db, "benutzer")
+sequence r = jdb:create_db(":memory:")
+sequence db = r[2]
+jdb:create_collection(db, "produkte")
+jdb:create_index(db, "produkte", "kategorie")
 
-map:map user = map:new()
-map:put(user, "username", "admin")
-map:put(user, "rolle", "SuperUser")
-sequence doc_id = jsondb:insert(db, "benutzer", user)
+jdb:begin(db)
+jdb:insert(db, "produkte", `{"name":"Euphorix Server","kategorie":"Hardware","preis":1890}`, "HW-1")
+jdb:insert(db, "produkte", `{"name":"Enterprise Lizenz","kategorie":"Software","preis":490}`, "SW-1")
+jdb:commit(db)
 
-printf(1, "Dokument mit UUID angelegt: %s\n", {doc_id})
-printf(1, "Anzahl Benutzer: %d\n", {jsondb:count(db, "benutzer")})
-jsondb:close(db)""",
-                "output": """Dokument mit UUID angelegt: 8f9b2c14-23a1-4e78-9e12-d8123fa98e01
-Anzahl Benutzer: 1"""
-            },
-            {
-                "name": "std/eds.e",
-                "ns": "eds",
-                "desc": "Euphoria Database System: Die eingebaute, extrem schnelle und autarke B-Tree Multi-Table Datenbankengine von OpenEuphoria.",
-                "functions": [
-                    {"sig": "db_create(sequence path)", "ret": "integer", "desc": "Erstellt eine neue native Euphoria-Database-System B-Tree Datei."},
-                    {"sig": "db_open(sequence path)", "ret": "integer", "desc": "Öffnet eine bestehende EDS-Datenbank für Lese- und Schreibzugriffe."},
-                    {"sig": "db_select(sequence path)", "ret": "integer", "desc": "Wählt eine geöffnete EDS-Datenbank als aktive Arbeitsdatenbank aus."},
-                    {"sig": "db_close()", "ret": "procedure", "desc": "Schließt die aktuelle EDS-Datenbank sicher ab."},
-                    {"sig": "db_create_table(sequence name)", "ret": "integer", "desc": "Erzeugt eine neue Tabelle innerhalb der EDS-B-Tree-Struktur."},
-                    {"sig": "db_select_table(sequence name)", "ret": "integer", "desc": "Wählt die Zieltabelle für Lese- und Schreiboperationen aus."},
-                    {"sig": "db_insert(object key, object data)", "ret": "integer", "desc": "Speichert Daten unter einem beliebigen eindeutigen Schlüssel in O(log n)."},
-                    {"sig": "db_find_key(object key)", "ret": "integer", "desc": "Sucht einen Schlüssel in der aktuellen Tabelle und liefert die Datensatznummer."},
-                    {"sig": "db_record_data(integer rec_num)", "ret": "object", "desc": "Liest die gespeicherten Daten eines Datensatzes aus."},
-                    {"sig": "db_replace_data(integer rec_num, object data)", "ret": "procedure", "desc": "Überschreibt die Daten eines vorhandenen Datensatzes."},
-                    {"sig": "db_delete_record(integer rec_num)", "ret": "procedure", "desc": "Löscht den Datensatz an der angegebenen Position dauerhaft."},
-                    {"sig": "db_table_list()", "ret": "sequence", "desc": "Gibt eine Liste aller Tabellennamen der geöffneten Datenbank zurück."}
-                ],
-                "code": """include std/eds.e
-
-sequence db_file = "/tmp/firma.edb"
-if eds:db_create(db_file) = eds:DB_OK then
-    eds:db_create_table("mitarbeiter")
-    eds:db_select_table("mitarbeiter")
-    eds:db_insert(101, {"Erika Mustermann", "Finanzen", 52000})
-    
-    integer rec = eds:db_find_key(101)
-    if rec > 0 then
-        sequence daten = eds:db_record_data(rec)
-        printf(1, "Mitarbeiter 101: %s, Abt: %s\n", {daten[1], daten[2]})
-    end if
-    eds:db_close()
-end if""",
-                "output": """Mitarbeiter 101: Erika Mustermann, Abt: Finanzen"""
+sequence hw = jdb:find_by(db, "produkte", "kategorie", "Hardware")
+printf(1, "Hardware-Treffer: %d | Gesamt: %d\\n", {length(hw), jdb:count(db, "produkte")})
+jdb:close_db(db)""",
+                "output": """Hardware-Treffer: 1 | Gesamt: 2"""
             }
         ]
     },
@@ -992,9 +959,9 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)"""
     },
     {
         "id": "kapitel-10",
-        "title": "10. ESP Templates, Web-, TUI- & Desktop-Frontends (ESP, VS-UI, VS-TUI, UI5, Swing)",
+        "title": "10. ESP Templates, Web- & TUI-Frontends (ESP, VS-UI, VS-TUI, UI5)",
         "cat": "gui",
-        "desc": "Frontends, TUI & Templating für jede Anforderung: On-the-Fly Euphorix Server Pages (std/esp.e), High-Density Web-UI (std/vsui.e), modernes Vollbild-Browser-TUI (std/vstui.e), SAP OpenUI5 / Fiori und Java Swing Desktop-GUIs.",
+        "desc": "Frontends, TUI & Templating für jede Anforderung: On-the-Fly Euphorix Server Pages (std/esp.e), High-Density Web-UI (std/vsui.e), modernes Vollbild-Browser-TUI (std/vstui.e) und SAP OpenUI5 / Fiori.",
         "file": "tutorial/10_web_und_gui.ex",
         "modules": [
             {
@@ -1153,30 +1120,6 @@ sequence header = ui5:shellbar("SAP ERP Gateway", "Cockpit")
 sequence kachel = ui5:card("Offene Rechnungen", "14 Belege zur Prüfung")
 printf(1, "OpenUI5 ShellBar & Card Komponenten erfolgreich generiert.\n", {})""",
                 "output": """OpenUI5 ShellBar & Card Komponenten erfolgreich generiert."""
-            },
-            {
-                "name": "std/gui.e",
-                "ns": "gui",
-                "desc": "Desktop-Anwendungen mit Java Swing/AWT: Fenster, Schaltflächen, Tabellen, Textfelder und dynamisches Theme-Switching.",
-                "functions": [
-                    {"sig": "init_gui()", "ret": "procedure", "desc": "Initialisiert das native Swing/AWT-Grafiksubsystem auf dem Desktop."},
-                    {"sig": "window(sequence title, integer w, integer h)", "ret": "integer", "desc": "Erstellt ein neues Desktop-Anwendungsfenster (JFrame)."},
-                    {"sig": "button(integer win, sequence text, integer x, integer y, integer w, integer h)", "ret": "integer", "desc": "Platziert eine native Desktop-Schaltfläche."},
-                    {"sig": "label(integer win, sequence text, integer x, integer y, integer w, integer h)", "ret": "integer", "desc": "Zeigt ein statisches Textetikett im Fenster an."},
-                    {"sig": "entry(integer win, sequence def_val, integer x, integer y, integer w, integer h)", "ret": "integer", "desc": "Einzeiliges Texteingabefeld im Desktop-Fenster."},
-                    {"sig": "table(integer win, sequence headers, integer x, integer y, integer w, integer h)", "ret": "integer", "desc": "Platziert eine native JTable-Datentabelle mit Scrollbalken."},
-                    {"sig": "show(integer win)", "ret": "procedure", "desc": "Macht das Fenster und seine Komponenten auf dem Bildschirm sichtbar."},
-                    {"sig": "set_theme(sequence theme_name)", "ret": "procedure", "desc": "Schaltet das Look & Feel des Fensters um (z. B. 'Dark', 'Light', 'System')."}
-                ],
-                "code": """include std/gui.e
-
-gui:init_gui()
-integer win = gui:window("Euphorix Desktop Steuerung", 600, 400)
-integer btn = gui:button(win, "Berechnen", 50, 100, 140, 36)
-gui:set_theme("Dark")
-
-printf(1, "Swing Desktop-Fenster Handle: %d initialisiert.\n", {win})""",
-                "output": """Swing Desktop-Fenster Handle: 1 initialisiert."""
             }
         ]
     },
@@ -1712,7 +1655,7 @@ def render_html():
         <span class="pill">⚡ Inkl. MCP, RAG, LLM &amp; Loom Threads</span>
       </div>
       <h1>Umfassende Bibliotheken-Referenz &amp; Tutorial</h1>
-      <p class="lead">Leicht verständliche Erklärungen zu den wichtigsten Modulen der Standardbibliothek inkl. <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong>, <strong>KI (MCP/RAG/LLM)</strong> und der <strong>deutschen Finanzsuite (<code>finanz/*</code>)</strong> mit Signaturen, Rückgabetypen und direkt ausführbaren Code-Beispielen. Alle 1.068 Routinen aller 75 Module findest du in der <a href="referenz.html" style="color:var(--primary); font-weight:600;">vollständigen Funktionsreferenz</a>.</p>
+      <p class="lead">Leicht verständliche Erklärungen zu den wichtigsten Modulen der Standardbibliothek inkl. <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong>, <strong>KI (MCP/RAG/LLM)</strong> und der <strong>deutschen Finanzsuite (<code>finanz/*</code>)</strong> mit Signaturen, Rückgabetypen und direkt ausführbaren Code-Beispielen. Alle 1.038 Routinen aller 73 Module findest du in der <a href="referenz.html" style="color:var(--primary); font-weight:600;">vollständigen Funktionsreferenz</a>.</p>
       
       <!-- Live Search & Filter Bar -->
       <div class="tutorial-search-wrapper">

@@ -6,6 +6,11 @@
 
 namespace stdsort
 
+constant
+	M_SORT         = 382,
+	M_SORT_COLUMNS = 383,
+	M_SORT_MERGE   = 384
+
 --****
 -- === Constants
 --
@@ -66,43 +71,7 @@ public constant
 --     [[:compare]], [[:custom_sort]]
 
 public function sort(sequence x, integer order = ASCENDING)
-	integer gap, j, first, last
-	object tempi, tempj
-
-	if order >= 0 then
-		order = -1
-	else
-		order = 1
-	end if
-
-
-	last = length(x)
-	gap = floor(last / 10) + 1
-	while 1 do
-		first = gap + 1
-		for i = first to last do
-			tempi = x[i]
-			j = i - gap
-			while 1 do
-				tempj = x[j]
-				if eu:compare(tempi, tempj) != order then
-					j += gap
-					exit
-				end if
-				x[j+gap] = tempj
-				if j <= gap then
-					exit
-				end if
-				j -= gap
-			end while
-			x[j] = tempi
-		end for
-		if gap = 1 then
-			return x
-		else
-			gap = floor(gap / 7) + 1
-		end if
-	end while
+	return machine_func(M_SORT, {x, order})
 end function
 
 --**
@@ -373,7 +342,7 @@ end function
 --	 [[:compare]], [[:sort]]
 
 public function sort_columns(sequence x, sequence column_list)
-	return custom_sort(routine_id("column_compare"), x, {column_list})
+	return machine_func(M_SORT_COLUMNS, {x, column_list})
 end function
 
 
@@ -410,6 +379,10 @@ end function
 --	 [[:compare]], [[:sort]]
 
 public function merge(sequence a, sequence b, integer compfunc = -1, object userdata = "")
+	if compfunc < 0 then
+		return machine_func(M_SORT_MERGE, {a, b})
+	end if
+
 	integer al,bl,n,r
 	sequence s
 	
@@ -417,32 +390,17 @@ public function merge(sequence a, sequence b, integer compfunc = -1, object user
 	bl = 1
 	n = 1
 	s = repeat(0, length(a) + length(b))
-	if compfunc >= 0 then
-		while al <= length(a) and bl <= length(b) do
-			r = call_func(compfunc,{a[al], b[bl], userdata})
-			if r <= 0 then
-				s[n] = a[al]
-				al += 1
-			else
-				s[n] = b[bl]
-				bl += 1
-			end if
-			n += 1
-		end while
-		
-	else
-		while al <= length(a) and bl <= length(b) do
-			r = compare(a[al], b[bl])
-			if r <= 0 then
-				s[n] = a[al]
-				al += 1
-			else
-				s[n] = b[bl]
-				bl += 1
-			end if
-			n += 1
-		end while
-	end if
+	while al <= length(a) and bl <= length(b) do
+		r = call_func(compfunc,{a[al], b[bl], userdata})
+		if r <= 0 then
+			s[n] = a[al]
+			al += 1
+		else
+			s[n] = b[bl]
+			bl += 1
+		end if
+		n += 1
+	end while
 	
 	if al > length(a) then
 		s[n .. $] = b[bl .. $]

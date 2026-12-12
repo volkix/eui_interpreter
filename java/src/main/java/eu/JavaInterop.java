@@ -117,13 +117,11 @@ public final class JavaInterop {
             try {
                 return Class.forName(s, true, DYNAMIC_LOADER);
             } catch (ClassNotFoundException e) {
-                // Try convenience packages (java.lang, javax.swing, java.awt, event packages)
+                // Try convenience package (java.lang)
                 if (!s.contains(".")) {
-                    for (String pkg : List.of("java.lang.", "javax.swing.", "java.awt.", "java.awt.event.", "javax.swing.event.")) {
-                        try {
-                            return Class.forName(pkg + s, true, DYNAMIC_LOADER);
-                        } catch (ClassNotFoundException ignored) {}
-                    }
+                    try {
+                        return Class.forName("java.lang." + s, true, DYNAMIC_LOADER);
+                    } catch (ClassNotFoundException ignored) {}
                 }
                 throw e;
             }
@@ -820,9 +818,16 @@ public final class JavaInterop {
     public static void pipeKill(long pid, int signal) {
         ProcessPipe pp = MANAGED_PROCESSES.remove(pid);
         if (pp != null) {
+            pp.process.descendants().forEach(ProcessHandle::destroyForcibly);
             pp.process.destroyForcibly();
+            try {
+                pp.process.waitFor(2, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {}
         } else {
-            ProcessHandle.of(pid).ifPresent(ProcessHandle::destroyForcibly);
+            ProcessHandle.of(pid).ifPresent(ph -> {
+                ph.descendants().forEach(ProcessHandle::destroyForcibly);
+                ph.destroyForcibly();
+            });
         }
     }
 }

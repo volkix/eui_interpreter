@@ -275,8 +275,8 @@ BUILTIN_SECTIONS = [
 # =============================================================================
 
 CATEGORIES = OrderedDict([
-    ("2.1 Template-Engine, Web-UI, TUI & Desktop-GUI", [
-        "std/esp.e", "std/vsui.e", "std/vstui.e", "std/ui5.e", "std/gui.e",
+    ("2.1 Template-Engine, Web-UI & TUI", [
+        "std/esp.e", "std/vsui.e", "std/vstui.e", "std/ui5.e",
     ]),
     ("2.2 Künstliche Intelligenz: MCP, RAG & LLM", [
         "std/mcp.e", "std/rag.e", "std/llm.e",
@@ -286,13 +286,13 @@ CATEGORIES = OrderedDict([
         "finanz/gehalt.e", "finanz/rente.e", "finanz/wohnen_energie.e",
     ]),
     ("2.4 Datenbanken & Dokumentenformate", [
-        "std/sqlite.e", "std/pgsql.e", "std/eds.e", "std/jsondb.e",
+        "std/sqlite.e", "std/pgsql.e", "std/migrate.e", "std/jsondb.e",
         "std/json.e", "std/json_schema.e", "std/xml.e",
         "std/csv.e", "std/excel.e", "std/pdf_report.e",
         "std/serialize.e", "std/base64.e",
     ]),
-    ("2.5 Web, Netzwerk, Sicherheit & Realtime", [
-        "std/http.e", "std/socket.e", "std/auth.e", "std/session.e", "std/sse.e",
+    ("2.5 Web, Netzwerk, Mail, Sicherheit & Realtime", [
+        "std/http.e", "std/mail.e", "std/socket.e", "std/auth.e", "std/session.e", "std/sse.e",
         "std/net/common.e", "std/net/dns.e", "std/net/url.e",
     ]),
     ("2.6 Nebenläufigkeit, Threads, Channels & Scheduling", [
@@ -306,16 +306,16 @@ CATEGORIES = OrderedDict([
         "std/text.e", "std/utf8.e", "std/regex.e", "std/wildcard.e",
         "std/convert.e", "std/get.e", "std/pretty.e",
     ]),
-    ("2.9 I/O, Dateisystem, Konsole & Datum/Zeit", [
+    ("2.9 I/O, Dateisystem, Logging, Umgebung & Datum/Zeit", [
         "std/io.e", "std/filesys.e", "std/console.e",
-        "std/os.e", "std/cmdline.e", "std/datetime.e",
+        "std/os.e", "std/cmdline.e", "std/env.e", "std/log.e", "std/datetime.e",
     ]),
     ("2.10 Mathematik, Statistik, Primzahlen & Zufall", [
         "std/math.e", "std/mathcons.e", "std/stats.e", "std/rand.e",
         "std/primes.e", "std/scinot.e",
     ]),
     ("2.11 Java-Interoperabilität & Speicher", [
-        "std/java.e", "std/machine.e", "std/eumem.e",
+        "std/java.e", "std/machine.e",
     ]),
     ("2.12 Fehlerbehandlung, Testing & System-Info", [
         "std/error.e", "std/unittest.e", "euphoria/info.e",
@@ -337,6 +337,14 @@ CURATED_EXAMPLES = {
     ("std/esp.e", "format_num_de"): 'include std/esp.e as esp\nsequence s = esp:format_num_de(12667.70, 2) -- "12.667,70"',
     ("std/esp.e", "parse_num_de"): 'include std/esp.e as esp\natom v = esp:parse_num_de("12.667,70", 0.0) -- 12667.7',
     ("std/esp.e", "escape_html"): 'include std/esp.e as esp\nsequence safe = esp:escape_html("<script>alert(1)</script>")',
+    ("std/esp.e", "redirect"): 'include std/esp.e as esp\nesp:set_cookie("sid", "abc123", 3600)\nesp:redirect("/dashboard", 302)',
+    ("std/esp.e", "set_cookie"): 'include std/esp.e as esp\nesp:set_cookie("theme", "dark", 86400, "/", 1, 1, "Lax")',
+    ("std/esp.e", "set_content_type"): 'include std/esp.e as esp\nesp:set_status(201)\nesp:set_content_type("application/json; charset=utf-8")',
+    # std/mail.e, std/log.e, std/env.e, std/migrate.e
+    ("std/mail.e", "send"): 'include std/mail.e as mail\nsequence cfg = mail:config("smtp.example.de", 587, "info@example.de", "geheim", "starttls")\nsequence res = mail:send(cfg, "kunde@example.de", "Ihre Rechnung", "Anbei PDF.", {{"attachments", {"rechnung.pdf"}}})',
+    ("std/env.e", "load"): 'include std/env.e as env\nenv:load(".env")\ninteger port = env:get_int("APP_PORT", 8080)',
+    ("std/log.e", "info"): 'include std/log.e as log\nlog:set_format("json")\nlog:set_file("logs/app.log", 10485760, 5)\nlog:info("Server gestartet", {{"port", 8080}})',
+    ("std/migrate.e", "up"): 'include std/sqlite.e as db\ninclude std/migrate.e as mig\ninteger conn = db:open("app.db")\nsequence res = mig:up("sqlite", conn, "migrations")',
     # finanz/*.e
     ("finanz/kredit.e", "calc_kredit"): 'include finanz/finanz.e\nsequence kr = calc_kredit(50000.0, 60, 4.5, 1)\nprintf(1, "Rate: %s | Zinsen: %s\\n", {format_waehrung(kr[1]), format_waehrung(kr[3])})',
     ("finanz/kredit.e", "calc_hypothek"): 'include finanz/finanz.e\nsequence hyp = calc_hypothek(300000.0, 3.8, 2.0, 10)\nprintf(1, "Monatsrate: %.2f € | Restschuld nach 10 J.: %.2f €\\n", {hyp[1], hyp[2]})',
@@ -346,9 +354,9 @@ CURATED_EXAMPLES = {
     ("finanz/rente.e", "calc_rente"): 'include finanz/finanz.e\nsequence r = calc_rente(45.0, 1.0, 1.0, 39.32)\nprintf(1, "Brutto: %.2f € | Netto: %.2f €\\n", {r[1], r[3]})',
     ("finanz/wohnen_energie.e", "calc_waermepumpe"): 'include finanz/finanz.e\nsequence wp = calc_waermepumpe(20000.0, 11.5, 30.0, 3.8, 28000.0, 50.0)\nprintf(1, "Ersparnis/Jahr: %.2f € | Amortisation: %.1f Jahre\\n", {wp[5], wp[6]})',
     # std/jsondb.e
-    ("std/jsondb.e", "create_db"): 'include std/jsondb.e as jdb\nobject db = jdb:create_db("app.jdb")\njdb:create_collection(db, "kunden")\njdb:close_db(db)',
-    ("std/jsondb.e", "find_by"): 'include std/jsondb.e as jdb\nobject db = jdb:open_db("app.jdb")\nsequence treffer = jdb:find_by(db, "kunden", "stadt", "Hamburg")',
-    ("std/jsondb.e", "find_range"): 'include std/jsondb.e as jdb\nobject db = jdb:open_db("app.jdb")\nsequence top = jdb:find_range(db, "kunden", "umsatz", 10000, 50000)',
+    ("std/jsondb.e", "create_db"): 'include std/jsondb.e as jdb\nsequence r = jdb:create_db("app.jdb")\nsequence db = r[2]\njdb:create_collection(db, "kunden")\njdb:close_db(db)',
+    ("std/jsondb.e", "find_by"): 'include std/jsondb.e as jdb\nsequence r = jdb:open_db("app.jdb")\nsequence treffer = jdb:find_by(r[2], "kunden", "stadt", "Hamburg")',
+    ("std/jsondb.e", "find_range"): 'include std/jsondb.e as jdb\nsequence r = jdb:open_db("app.jdb")\nsequence top = jdb:find_range(r[2], "kunden", "umsatz", 10000, 50000)',
     ("std/jsondb.e", "find_by_schema"): 'include std/jsondb.e as jdb\nsequence hits = jdb:find_by_schema(db, "kunden", `{"type":"object","properties":{"aktiv":{"const":true}}}`)',
 }
 

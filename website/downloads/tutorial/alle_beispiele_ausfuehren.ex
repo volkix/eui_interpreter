@@ -25,7 +25,7 @@ constant KAPITEL = {
 
 procedure main()
     puts(1, "#####################################################################\n")
-    puts(1, "  EUPHORIX TUTORIAL-SUITE: 15 KAPITEL & ALLE 75 STANDARDMODULE\n")
+    puts(1, "  EUPHORIX TUTORIAL-SUITE: 15 KAPITEL & ALLE 73 STANDARDMODULE\n")
     puts(1, "#####################################################################\n\n")
 
     for i = 1 to length(KAPITEL) do

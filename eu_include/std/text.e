@@ -6,6 +6,13 @@
 
 namespace text
 
+constant
+	M_TEXT_TRIM_HEAD = 394,
+	M_TEXT_TRIM_TAIL = 395,
+	M_TEXT_TRIM      = 396,
+	M_TEXT_LOWER     = 397,
+	M_TEXT_UPPER     = 398
+
 include std/types.e
 include std/convert.e
 include std/error.e
@@ -139,24 +146,7 @@ end function
 --   [[:trim_tail]], [[:trim]], [[:pad_head]]
 
 public function trim_head(sequence source, object what=" \t\r\n", integer ret_index = 0)
-	integer lpos
-	if atom(what) then
-		what = {what}
-	end if
-
-	lpos = 1
-	while lpos <= length(source) do
-		if not find(source[lpos], what) then
-			exit
-		end if
-		lpos += 1
-	end while
-
-	if ret_index then
-		return lpos
-	else
-		return source[lpos .. $]
-	end if
+	return machine_func(M_TEXT_TRIM_HEAD, {source, what, ret_index})
 end function
 
 --**
@@ -186,25 +176,7 @@ end function
 --   [[:trim_head]], [[:trim]], [[:pad_tail]]
 
 public function trim_tail(sequence source, object what=" \t\r\n", integer ret_index = 0)
-	integer rpos
-
-	if atom(what) then
-		what = {what}
-	end if
-
-	rpos = length(source)
-	while rpos > 0 do
-		if not find(source[rpos], what) then
-			exit
-		end if
-		rpos -= 1
-	end while
-
-	if ret_index then
-		return rpos
-	else
-		return source[1..rpos]
-	end if
+	return machine_func(M_TEXT_TRIM_TAIL, {source, what, ret_index})
 end function
 
 --**
@@ -237,42 +209,7 @@ end function
 --   [[:trim_head]], [[:trim_tail]]
 
 public function trim(sequence source, object what=" \t\r\n", integer ret_index = 0)
-	integer rpos
-	integer lpos
-
-	if atom(what) then
-		what = {what}
-	end if
-
-	lpos = 1
-	while lpos <= length(source) do
-		if not find(source[lpos], what) then
-			exit
-		end if
-		lpos += 1
-	end while
-
-	rpos = length(source)
-	while rpos > lpos do
-		if not find(source[rpos], what) then
-			exit
-		end if
-		rpos -= 1
-	end while
-
-	if ret_index then
-		return {lpos, rpos}
-	else
-		if lpos = 1 then
-			if rpos = length(source) then
-				return source
-			end if
-		end if
-		if lpos > length(source) then
-			return {}
-		end if
-		return source[lpos..rpos]
-	end if
+	return machine_func(M_TEXT_TRIM, {source, what, ret_index})
 end function
 
 constant TO_LOWER = 'a' - 'A'
@@ -450,7 +387,7 @@ public function lower(object x)
 	if length(lower_case_SET) != 0 then
 		return stdseq:mapping(x, upper_case_SET, lower_case_SET)
 	end if
-	return x + (x >= 'A' and x <= 'Z') * TO_LOWER
+	return machine_func(M_TEXT_LOWER, x)
 end function
 
 --**
@@ -491,7 +428,7 @@ public function upper(object x)
 	if length(upper_case_SET) != 0 then
 		return stdseq:mapping(x, lower_case_SET, upper_case_SET)
 	end if
-	return x - (x >= 'a' and x <= 'z') * TO_LOWER
+	return machine_func(M_TEXT_UPPER, x)
 end function
 
 --**

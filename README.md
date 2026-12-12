@@ -14,7 +14,7 @@
 >
 > **About Euphorix:** **Euphorix** is an independent, clean-room high-performance Virtual Machine written in Java 25. It natively interprets the OpenEuphoria 4.x language and standard libraries, while seamlessly incorporating modern enterprise superpowers: **Autonomous AI Agents (MCP Server & Client, Universal LLM, Vector RAG)**, **LSP 3.17 Language Server**, **Commercial IP-Protection (AOT Bytecode & Stripped Runtime)**, millions of **Java 25 Loom Virtual Threads**, lock-free **Go-style CSP Channels**, an integrated **High-Density Web-UI framework (VS-UI)**, and native **SQLite 3 & PostgreSQL** database drivers.
 
-Available as both a lightweight executable wrapper (`euphorix` / `euphorix.jar`) and a **completely self-contained 53 MB single-binary** (`euphorix-standalone`) requiring no pre-installed Java or external runtime.
+Available as both a lightweight executable wrapper (`euphorix` / `euphorix.jar` / `euphorix-httpd` with **JDK 25 Project Leyden AOT-Cache** for ~120 ms cold start) and a **completely self-contained 42 MB headless single-binary** (`euphorix-standalone`, zero Swing/X11 dependencies) requiring no pre-installed Java or external runtime.
 
 ---
 
@@ -24,15 +24,19 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 
 | Superpower | Module / Tool | Key Capabilities |
 |---|---|---|
-| **🔥 Euphorix Server Pages (ESP)** | `std/esp.e` | **NEU!** On-the-Fly Template-Engine im **JSP-/PHP-Stil** (`<% ... %>`, `<%= ... %>`, `<%- ... %>`, `<?eu ... ?>`): mischt Euphorix-Code direkt mit **HTML** oder **beliebigen Textformaten** (E-Mails, Rechnungen, Nginx-Configs, Markdown). Kein Vorab-Build, sofortiges Hot-Reload & direkter Live-Dateiserver (`esp:serve_dir`)! |
+| **🔥 Euphorix Server Pages (ESP)** | `std/esp.e` | On-the-Fly Template-Engine im **ESP-/PHP-Stil** (`<% ... %>`, `<%= ... %>`, `<%- ... %>`, `<?eu ... ?>`) mit **In-Process Bytecode-Cache (~4–25 ms)**: mischt Euphorix-Code direkt mit **HTML** oder **beliebigen Textformaten**. Inkl. `esp:redirect()`, `esp:set_cookie()`, `esp:set_status()`, `esp:set_content_type()` & **Multipart-Datei-Uploads**! |
+| **🌐 Hybrid HTTP/HTTPS + ESP Webserver** | `euphorix-httpd`<br>`euphorix --serve` | Eigenständiger Produktions-Webserver (Java 25 Loom, Lighttpd-Ersatz): Static Files (`ETag`/`304`, `HEAD`, `Range`/`206`, `gzip`), On-the-Fly ESP mit Bytecode-Cache, **HTTPS mit Zero-Downtime Zertifikat-Hot-Reload**, **Multi-Domain VHosts + SNI**, **Streaming-Reverse-Proxy**, **PBKDF2 Basic Auth**, **Rate-Limiting (429)**, **CIDR-IP-Filter**, rotierende Logs & `httpd.json`! |
+| **🧩 Kaskadierender VS-UI CRUD-Generator** | `euphorix --crud-gen` | Generiert aus einem beliebigen verschachtelten **JSON-Schema** (z. B. `Kunden → Rechnungen → Rechnungsposten`) eine sofort lauffähige **SQLite + ESP + VS-UI**-Webanwendung inkl. `vsui:grid`, `vsui:numinput` (DIN 5008), `vsui:modal`-Popups (Anlegen/Bearbeiten & Lösch-Bestätigung inkl. Kaskaden-Warnung), **nativem ESP-AJAX** (`POST`/`PUT`/`DELETE` ohne HTMX), Direkteinstieg auf **jeder Subschema-Ebene**, Breadcrumbs, `ON DELETE CASCADE` und JSON REST APIs! |
+| **⚡ Project Leyden AOT-Cache** | `make aot` | **NEU!** JDK 25 AOT-Cache (JEP 514/515) verkürzt den Kaltstart um 50–62 % (~120 ms) – auch automatisch im 42-MB-Single-Binary (`euphorix-standalone`). |
+| **📧 Mail, Logging, Env & Migrationen** | `std/mail.e`, `std/log.e`<br>`std/env.e`, `std/migrate.e` | **NEU!** Reiner JDK-SMTP-Client (STARTTLS/SMTPS/Anhänge), strukturiertes Text/JSON-Logging mit Rotation, `.env`-Loader, transaktionale SQLite/PostgreSQL-Schema-Migrationen & PostgreSQL Connection-Pooling (`pg:pool_*`). |
 | **Model Context Protocol (MCP)** | `std/mcp.e` | Voller **MCP Server & Client** über Stdio JSON-RPC. Schreibt deklarative Tools & Ressourcen für Claude Desktop, Cursor, Copilot und autonome Agenten. |
 | **Universal LLM Client** | `std/llm.e` | Direkte Inferenz & Embeddings für **Ollama** (lokal), OpenAI, Anthropic & DeepSeek mit automatischem Streaming und JSON-Output. |
 | **Hybrid RAG & Vector Search** | `std/rag.e` | Ultraschnelle semantische Vektorsuche kombiniert mit SQLite FTS5 Volltextsuche für Retrieval-Augmented Generation im Speicher. |
 | **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (Fehleranzeige), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition und Document Outline. |
 | **Quellcode-Schutz (IP-Protection)** | `euphorix --compile`<br>`euphorix-rt` | **AOT-Bytecode-Kompilierung** (`.exb`), Executable Binding (`--bind`) und dedizierte Micro-Runtime (`runtime.jar` / `euphorix-rt` ohne Compiler): Auslieferung kommerzieller Software **ohne Quellcode-Weitergabe**! |
-| **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, echtes `vsnuminput` mit DIN-5008-Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, reaktive DOM-Patches) – keine Node/npm-Buildsteps! |
+| **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, echtes `vsnuminput` mit DIN-5008-Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, Light/Dark-Mode, HTML-Formular- & AJAX-Support) – keine Node/npm-Buildsteps! |
 | **Vollbild-TUI im Browser (VS-TUI)** | `std/vstui.e` | Vollflächige (`100vw × 100vh`) Terminal-Benutzeroberfläche im Webbrowser mit Tastatur-/Mausbedienung (ohne F-Tasten-Konflikte), DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Charts, Bildern & Kalender-Modal. |
-| **Embedded JSON-Datenbank** | `std/jsondb.e` | Dateibasierte NoSQL-Dokumentendatenbank auf EDS-Basis mit Sekundärindizes ($O(\log N)$), Bereichsabfragen und deklarativer JSON-Schema-Suche. |
+| **Embedded JSON-Datenbank** | `std/jsondb.e` | Dateibasierte NoSQL-Dokumentendatenbank (reine JSON-Engine) mit Sekundärindizes ($O(\log N)$), Bereichsabfragen und deklarativer JSON-Schema-Suche. |
 | **Finanz- & Steuer-Suite** | `finanz/finanz.e`<br>`finanz/engine.e` | 8 Clean-Room Finanzmodule (EStG 2025–2027, Gehalt, Kredit, Zins, Rente, Energie) plus Web-Portal mit 47 typisierten Rechnern (`website/rechner.html` & `demo/website_server.ex`). |
 
 ---
@@ -42,7 +46,7 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 Schluss mit mühsamer HTML-String-Konkatenation (`s &= "..."`) im Backend! Mit **`std/esp.e`** mischst du Euphorix-Code direkt in HTML – oder in beliebige Nicht-HTML-Textformate (E-Mails, Rechnungen, Konfigurationsdateien, Markdown) – genau wie bei **JSP** oder **PHP**. Jede `.esp`-Datei wird **erst beim Aufruf on-the-fly gerendert** (Änderungen wirken sofort nach `F5`, ohne Vorab-Build und ohne Server-Neustart).
 
 * **JSP- & PHP-Syntax:** `<% code %>` / `<?eu code ?>`, `<%= esc %>` / `<?= esc ?>` (XSS-sicher), `<%- raw %>` / `<?- raw ?>` (Rohausgabe), `<%-- Kommentar --%>`, `<%@ include "..." %>`, `<%@ layout "..." %>`.
-* **Zwei nahtlose Modi:** Ultraschnelle **In-Process-Engine** (Sub-Millisekunden, `if/elsif/else`, `for`/`foreach`/`while`, DIN 5008 `eur()`/`num()`/`pct()`, eigene Backend-Funktionen per `esp:register_func()`) **und** automatischer **Voll-Euphorix-JSP-Modus** (`<%@ page include="finanz/kredit.e" %>`, `<%! function ... %>` für 100 % Euphorix direkt in der `.esp`-Datei).
+* **Zwei nahtlose Modi:** Ultraschnelle **In-Process-Engine** (Sub-Millisekunden, `if/elsif/else`, `for`/`foreach`/`while`, DIN 5008 `eur()`/`num()`/`pct()`, eigene Backend-Funktionen per `esp:register_func()`) **und** automatischer **Voll-Euphorix-ESP-Modus** (`<%@ page include="finanz/kredit.e" %>`, `<%! function ... %>` mit In-Process-Bytecode-Cache für 100 % Euphorix direkt in der `.esp`-Datei).
 * **Live-Dateiserver in 3 Zeilen:** `esp:serve_dir(srv, "/", "demo/views")` liefert ein ganzes Verzeichnis `.esp`-Dateien inkl. Query-Parameter-Parsing und Path-Traversal-Schutz direkt über `std/http.e` aus.
 
 ```html
@@ -63,7 +67,7 @@ upstream <%- app_name %>_backend {
 ```
 
 ```bash
-# Live Web-Server starten (HTML In-Process & Voll-Euphorix JSP-Modus):
+# Live Web-Server starten (HTML In-Process & Voll-Euphorix ESP-Modus):
 ./euphorix demo/esp_demo.ex
 
 # Nicht-HTML-Templating (Rechnungs-E-Mail, Nginx-Config, Markdown-Report):
@@ -74,9 +78,9 @@ upstream <%- app_name %>_backend {
 
 ## 📖 Documentation & Tutorials
 
-* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – **NEU!** Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (83 Built-ins)** sowie **alle 1.025 öffentlichen Prozeduren und Funktionen** aus allen 81 `eu_include/`-Modulen mit einem wirksamen Praxisbeispiel.
-* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (20 Kapitel: Sprache, **ESP Server Pages**, JSON-DB, VSTUI, Finanzsuite, KI-Agenten, MCP, RAG, Architektur & Tutorials).
-* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (20 chapters, including ESP Server Pages, JSON-DB, VSTUI, Finance Suite, AI agents, MCP & RAG).
+* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (79 Built-ins)** sowie **alle 966 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.045 Einträge**) mit einem wirksamen Praxisbeispiel.
+* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (**21 Kapitel**: Sprache, **ESP Server Pages**, **Hybrid HTTP/HTTPS-Server**, **VS-UI CRUD-Generator**, JSON-DB, VS-TUI, Finanzsuite, KI-Agenten, MCP, RAG & Architektur).
+* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (**21 chapters**, including ESP Server Pages, Hybrid HTTP/HTTPS Server, VS-UI CRUD Generator, JSON-DB, VS-TUI, Finance Suite, AI agents, MCP & RAG).
 * 📚 **[tutorial/](tutorial/)** & **[website/tutorial.html](website/tutorial.html)** – **12 praxisnahe Kapitel** mit ausführlich erklärten, 100% lauffähigen Codebeispielen für alle Standard-Include-Dateien (`std/*.e`).
 * 🌐 **[website/](website/)** – Statische, produktionsfertige Präsentations- und Dokumentations-Webseite für Webserver (z. B. **lighttpd**), inklusive konfigurierbarem Impressum & DSGVO-Datenschutz (`make website`).
 
@@ -104,16 +108,16 @@ upstream <%- app_name %>_backend {
 * **Enterprise Database Engines**:
   * **SQLite 3.47**: Statically linked via JDBC (`std/sqlite.e`) with in-memory (`:memory:`) support, parameterized queries, and transactions.
   * **PostgreSQL 42.7**: High-performance enterprise database driver (`std/pgsql.e`).
-  * **EDS (Euphoria Database System)**: Ultra-fast native NoSQL key-value & record database (`std/eds.e`).
+  * **JSON-DB (SQLite-backed Document Store)**: ACID-compliant NoSQL JSON document database (`std/jsondb.e`) with WAL mode, `json_extract()` B-tree secondary indexes, and JSON Schema Draft 2020-12 enforcement.
 * **Structured Data & Protocols**:
   * **UTF-8 Engine**: Native multibyte Unicode string casing, slicing, and codepoint analysis (`std/utf8.e`).
   * **JSON & JSONPath**: Fast JSON decoding, RFC 9535 JSONPath querying, and JSON Schema Draft 2020-12 validation (`std/json.e`, `std/json_schema.e`).
   * **XML**: DOM parser, W3C XPath 1.0 evaluations, and XSD schema validation (`std/xml.e`).
   * **HTTP Client & Microservice Server**: Built-in REST client and microservice HTTP server (`std/http.e`, `std/socket.e`, `std/net/url.e`).
-* **Java Interoperability & Desktop GUI**:
+* **Java Interoperability & Modular Architecture**:
   * Hardened JDK 25 interop (`std/java.e` with reflection caching, `java:free`, `java:last_error`, recursive `Sequence <-> List/Array/Map`).
   * Modular `eu.machine.*` VM architecture (`MachineModule` O(1) dispatch + `ServiceLoader` plugin extensibility).
-  * Desktop GUI with Swing/AWT and FlatLaf dark/light themes (`std/gui.e`).
+  * 100 % headless runtime (no `java.desktop`/Swing/X11 overhead) – ideal for Linux servers, containers, and single-binary web deployments.
 
 ---
 
@@ -139,20 +143,24 @@ upstream <%- app_name %>_backend {
 euphorix.cmd my_script.ex
 ```
 
-### 3. Ahead-of-Time Bytecode & Minimized Runtime (IP Protection & 10x Startup)
+### 3. Ahead-of-Time Bytecode, Project Leyden AOT-Cache & Standalone Webserver
 ```bash
 # A. Ahead-of-Time compile to bytecode (.exb)
 ./euphorix --compile my_script.ex -o my_script.exb
 
-# B. Execute with minimized runtime (NO compiler, NO source code)
-java -jar runtime.jar my_script.exb
-# or shorthand launcher:
+# B. Execute with minimized runtime (NO compiler, NO source code; uses runtime.aot automatically)
 ./euphorix-rt my_script.exb
 
-# C. Bind into self-executing executable binary
-./euphorix --bind my_script.ex -o my_script
+# C. Start standalone Hybrid HTTP/HTTPS + ESP Webserver (lighttpd-grade features via httpd.json)
+./euphorix-httpd demo/httpd/httpd.json
+# Generate PBKDF2 password hash for Basic Auth in httpd.json:
+./euphorix-httpd --hash-password "geheim"
 
-# D. Self-contained standalone single-binary (bundles mini-JRE, runtime.jar & web assets)
+# D. Generate a full cascading CRUD web app from a JSON Schema (e.g. Kunden -> Rechnungen -> Posten)
+./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o ./meine_crud_app
+./euphorix-httpd ./meine_crud_app/httpd.json
+
+# E. Self-contained 42 MB headless single-binary (bundles mini-JRE, AOT training & web assets)
 ./tools/build_standalone.sh --app my_script.ex -o my_script-standalone
 ```
 
@@ -259,10 +267,10 @@ sqlite:close(db)
 ## 🛠️ Build & Verification
 
 ```bash
-# 1. Build Fat-JAR (euphorix.jar) and Linux launcher wrapper
-make
+# 1. Build Fat-JAR (euphorix.jar), AOT caches (euphorix.aot / runtime.aot) and launchers
+make java
 
-# 2. Build completely self-contained single-binary with bundled minimal JRE (53 MB)
+# 2. Build completely self-contained headless single-binary with minimal JRE (42 MB)
 make standalone
 
 # 3. Run the complete automated test suite (100% passing)
@@ -282,16 +290,20 @@ make website
 ├── MANUAL.md                    # Comprehensive English Developer Manual (20 chapters)
 ├── README.md                    # Project overview & architectural guide
 ├── Makefile                     # Build, test, standalone & website automation
-├── pom.xml                      # Maven build descriptor (Java 25, SQLite, PostgreSQL, FlatLaf)
-├── euphorix (eui-java, eux)     # Linux executable launcher & aliases
+├── pom.xml                      # Maven build descriptor (Java 25, SQLite, PostgreSQL, Jackson)
+├── euphorix (eui-java, eux)     # Linux executable launcher & aliases (with JDK 25 AOT-Cache)
+├── euphorix-httpd               # Standalone Hybrid HTTP/HTTPS + ESP Webserver launcher
 ├── euphorix.cmd / .bat          # Windows batch launchers
-├── euphorix.jar (eui.jar)       # Executable Fat-JAR (19 MB)
-├── euphorix-standalone          # Self-extracting single-binary with minimal JRE (53 MB)
+├── euphorix.jar (eui.jar)       # Executable Fat-JAR (18 MB)
+├── euphorix-standalone          # Self-extracting headless single-binary with minimal JRE (42 MB)
 │
 ├── html/                        # Integrated static UI assets (CSS, JS, icons & 47 Clean-Room calculators)
-├── eu_include/                  # Standard library include files (75 modules, 989 routines)
+├── eu_include/                  # Standard library include files (76 modules)
 │   ├── std/
-│   │   ├── esp.e                # NEW: Euphorix Server Pages (On-the-Fly JSP/PHP Templates)
+│   │   ├── esp.e                # Euphorix Server Pages (On-the-Fly JSP/PHP, Cookies, Redirects, Uploads)
+│   │   ├── mail.e               # Pure-JDK SMTP/STARTTLS/SMTPS Mail Client with Attachments
+│   │   ├── log.e / env.e        # Structured Text/JSON Logger (Rotation) & .env Config Loader
+│   │   ├── migrate.e            # Transactional SQLite & PostgreSQL Schema Migrations
 │   │   ├── vsui.e               # High-Density Web-UI framework (VS-UI)
 │   │   ├── vstui.e              # Fullscreen Browser-TUI framework (100vw × 100vh)
 │   │   ├── ui5.e                # SAP UI5 Web Components 2.29
@@ -300,30 +312,29 @@ make website
 │   │   ├── thread.e             # Java 25 Loom Virtual Threads & Async/Await
 │   │   ├── channel.e            # Communicating Sequential Processes (CSP Channels)
 │   │   ├── sqlite.e             # Embedded SQLite 3 database engine
-│   │   ├── pgsql.e              # Native PostgreSQL driver
-│   │   ├── eds.e                # Euphoria Database System (native NoSQL engine)
+│   │   ├── pgsql.e              # Native PostgreSQL driver (incl. Connection Pooling)
 │   │   ├── json.e / json_schema.e # JSON & RFC 9535 JSONPath, Draft 2020-12 Validator
 │   │   ├── xml.e                # XML DOM, W3C XPath 1.0 & XSD Validator
-│   │   ├── http.e / socket.e    # HTTP/REST Client & Microservice Server
+│   │   ├── http.e / socket.e    # HTTP/HTTPS Client & Microservice Server (Fullchain TLS)
 │   │   ├── sequence.e / map.e   # Sequences, Collections, Hash-Maps & Stacks
 │   │   ├── text.e / regex.e     # String formatting & PCRE regular expressions
 │   │   ├── datetime.e           # Date, time & calendar calculations
-│   │   ├── java.e / gui.e       # JDK 25 interop & Swing/FlatLaf Desktop GUI
-│   │   └── ...                  # All 66 standard include files
+│   │   ├── java.e               # JDK 25 Reflection & Interop
+│   │   └── ...                  # All 67 std/* include files
 │   ├── finanz/                  # German Finance & Tax Suite (8 modules)
 │   └── euphoria/                # Runtime version & platform metadata (info.e)
 │
-├── tutorial/                    # 15 runnable tutorial chapters covering all 75 modules
-│   ├── 01_datenstrukturen.ex    # Sequenzen, Slicing, Maps, Stacks, Sort, Search, Serialize, Eumem
+├── tutorial/                    # 15 runnable tutorial chapters
+│   ├── 01_datenstrukturen.ex    # Sequenzen, Slicing, Maps, Stacks, Sort, Search, Serialize
 │   ├── 02_text_und_regex.ex     # Strings, Formatierung, Regex, UTF-8, Wildcards, Pretty
 │   ├── 03_dateisystem_und_io.ex # Datei-IO, Filesystem-Checks, Pipes
 │   ├── 04_mathematik_und_statistik.ex # Mathe, Potenzen, Statistik, Primzahlen, Scinot
 │   ├── 05_datum_und_uhrzeit.ex  # Timestamps, ISO-Formatierung, Fristen, Differenzen
 │   ├── 06_json_und_xml.ex       # JSON, JSONPath, Schema-Validierung, XML/XPath
-│   ├── 07_datenbanken.ex        # SQLite Transaktionen, PostgreSQL, EDS & JSON-DB
+│   ├── 07_datenbanken.ex        # SQLite Transaktionen, PostgreSQL & SQLite JSON-DB
 │   ├── 08_netzwerk_und_web.ex   # URLs, HTTP-REST, Sockets, DNS, Auth/JWT, Sessions & SSE
 │   ├── 09_nebenlaeufigkeit.ex   # Loom Virtual Threads, CSP Channels, Tasks & Cron-Scheduler
-│   ├── 10_web_und_gui.ex        # ESP Server Pages, VS-UI, VS-TUI, SAP UI5 & Swing GUI
+│   ├── 10_web_und_gui.ex        # ESP Server Pages, VS-UI, VS-TUI & SAP UI5
 │   ├── 11_system_und_cli.ex     # OS-Umgebung, ANSI-Konsole, CLI-Parser, Info & Error
 │   ├── 12_interop_und_testing.ex# Java JDK 25, Hex, Base64, Hashes, Machine & Testing
 │   ├── 13_office_und_reporting.ex # CSV, native Excel (.xlsx) & PDF 1.4 Geschäftsberichte
@@ -336,7 +347,7 @@ make website
 │   ├── framework.html           # Euphorix Framework showcase, ESP code tabs & downloads
 │   ├── rechner.html             # Interactive portal of 47 Clean-Room German finance & tax calculators
 │   ├── tutorial.html            # Interactive library cookbook (incl. ESP, MCP/RAG & Finanzsuite)
-│   ├── referenz.html            # Complete interactive API reference (75 modules, 1,068 routines)
+│   ├── referenz.html            # Complete interactive API reference (73 modules, 1,038 routines)
 │   ├── impressum.html           # Centralized legal notice & GDPR privacy policy
 │   ├── css/style.css            # Responsive, modern flat stylesheet
 │   ├── js/main.js               # Search filter, code copy & tab controller
@@ -347,7 +358,7 @@ make website
 ├── tools/                       # Build tools & generators
 │   ├── build_website.ex         # Native Euphoria website builder (`make website`)
 │   ├── generate_tutorial.py     # Tutorial HTML generator (14 chapters incl. ESP & Finanzsuite)
-│   ├── generate_referenz.py     # Auto-generator for FUNKTIONSREFERENZ.md (75 modules)
+│   ├── generate_referenz.py     # Auto-generator for FUNKTIONSREFERENZ.md (73 modules)
 │   ├── generate_referenz_web_pdf.py # Generator for website/referenz.html & FUNKTIONSREFERENZ.pdf
 │   ├── generate_pdf.py          # Headless Chrome PDF manual generator (HANDBUCH/MANUAL.pdf)
 │   └── build_standalone.sh      # Minimal JRE bundler via jlink

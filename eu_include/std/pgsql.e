@@ -14,12 +14,16 @@ namespace pgsql
 include std/json.e
 
 constant
-    M_PGSQL_OPEN   = 250,
-    M_PGSQL_CLOSE  = 251,
-    M_PGSQL_EXEC   = 252,
-    M_PGSQL_QUERY  = 253,
-    M_PGSQL_INFO   = 254,
-    M_PGSQL_ESCAPE = 255
+    M_PGSQL_OPEN         = 250,
+    M_PGSQL_CLOSE        = 251,
+    M_PGSQL_EXEC         = 252,
+    M_PGSQL_QUERY        = 253,
+    M_PGSQL_INFO         = 254,
+    M_PGSQL_ESCAPE       = 255,
+    M_PGSQL_POOL_OPEN    = 401,
+    M_PGSQL_POOL_ACQUIRE = 402,
+    M_PGSQL_POOL_RELEASE = 403,
+    M_PGSQL_POOL_CLOSE   = 404
 
 public constant
     SQL_NULL  = {json:JSON_NULL, 0},
@@ -173,4 +177,32 @@ end function
 
 public function rollback(integer db_id)
     return exec(db_id, "ROLLBACK;")
+end function
+
+-- =============================================================================
+-- Connection Pooling (Loom-optimiert für nebenläufige Web- & API-Server)
+-- =============================================================================
+
+--**
+-- Erzeugt einen PostgreSQL Connection-Pool für `conn_str` mit maximal `max_size` Verbindungen.
+public function pool_open(sequence conn_str, integer max_size = 10)
+    return machine_func(M_PGSQL_POOL_OPEN, {conn_str, max_size})
+end function
+
+--**
+-- Entnimmt eine geprüfte Verbindung aus dem Pool (oder öffnet eine neue bis `max_size`).
+public function pool_acquire(integer pool_id, integer timeout_ms = 5000)
+    return machine_func(M_PGSQL_POOL_ACQUIRE, {pool_id, timeout_ms})
+end function
+
+--**
+-- Gibt eine Verbindung nach Gebrauch sauber an den Pool zurück.
+public function pool_release(integer pool_id, integer db_id)
+    return machine_func(M_PGSQL_POOL_RELEASE, {pool_id, db_id})
+end function
+
+--**
+-- Schließt den Pool und alle darin geparkten Verbindungen.
+public function pool_close(integer pool_id)
+    return machine_func(M_PGSQL_POOL_CLOSE, pool_id)
 end function

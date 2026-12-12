@@ -1,6 +1,6 @@
 -- =============================================================================
--- Euphorix Tutorial - Kapitel 10: Web-, TUI- & Desktop-Frontends + ESP
--- Behandelte Module: std/esp.e, std/vsui.e, std/vstui.e, std/ui5.e, std/gui.e
+-- Euphorix Tutorial - Kapitel 10: Web-, TUI- & Template-Frontends (ESP, VS-UI, VS-TUI, UI5)
+-- Behandelte Module: std/esp.e, std/vsui.e, std/vstui.e, std/ui5.e
 -- Ausführen mit: ./euphorix tutorial/10_web_und_gui.ex
 -- =============================================================================
 
@@ -8,10 +8,9 @@ include std/esp.e as esp
 include std/vsui.e as vsui
 include std/vstui.e as tui
 include std/ui5.e as ui5
-include std/gui.e as gui
 
 puts(1, "=====================================================================\n")
-puts(1, "  KAPITEL 10: Web-, TUI-, Template- & Desktop-Frameworks\n")
+puts(1, "  KAPITEL 10: Web-, TUI- & Template-Frameworks\n")
 puts(1, "=====================================================================\n\n")
 
 -- -----------------------------------------------------------------------------
@@ -59,18 +58,10 @@ printf(1, "UI5 Web Component Input:  %s\n\n", {ui5_inp})
 
 
 -- -----------------------------------------------------------------------------
--- 3. std/gui.e - Native Desktop-Benutzeroberflächen mit Java Swing / AWT
--- Fenster, Dialoge, Buttons und Tabellen für Desktop-Betriebssysteme.
--- -----------------------------------------------------------------------------
-puts(1, "--- 3. std/gui.e ---\n")
-puts(1, "Plattformunabhängige Desktop-UIs mit gui:window(), gui:button() und Events.\n")
-puts(1, "Läuft nativ auf Linux (X11/Wayland), macOS und Windows ohne externe Treiber.\n\n")
-
--- -----------------------------------------------------------------------------
--- 4. std/esp.e - Euphorix Server Pages (On-the-Fly Template-Engine, JSP/PHP)
+-- 3. std/esp.e - Euphorix Server Pages (On-the-Fly Template-Engine, JSP/PHP)
 -- Mischt Euphorix-Code direkt mit HTML oder beliebigen Nicht-HTML-Textformaten.
 -- -----------------------------------------------------------------------------
-puts(1, "--- 4. std/esp.e (Euphorix Server Pages – On-the-Fly Templates) ---\n")
+puts(1, "--- 3. std/esp.e (Euphorix Server Pages – On-the-Fly Templates) ---\n")
 sequence html_tpl = "<h1>Hallo <%= name %>!</h1>\n" &
     "<% if betrag >= 1000 then %><p>Premium-Betrag: <%= eur(betrag) %></p><% end if %>"
 sequence rendered_html = esp:render(html_tpl, {
@@ -92,10 +83,10 @@ printf(1, "Nicht-HTML-Config (Rohausgabe mit <%%- ... %%>):\n%s\n\n", {rendered_
 
 
 -- -----------------------------------------------------------------------------
--- 5. std/vstui.e - Modernes Vollbild-TUI Cockpit (100vw x 100vh) im Browser
+-- 4. std/vstui.e - Modernes Vollbild-TUI Cockpit (100vw x 100vh) im Browser
 -- Zeichenzellen-Engine mit Maus/Tastatur, DIN-5008-NumInput, Charts & Modals.
 -- -----------------------------------------------------------------------------
-puts(1, "--- 5. std/vstui.e (Vollbild-TUI Cockpit im Browser) ---\n")
+puts(1, "--- 4. std/vstui.e (Vollbild-TUI Cockpit im Browser) ---\n")
 sequence scr = tui:create(100, 24, "Euphorix TUI Demo")
 scr = tui:draw_header(scr, "EUPHORIX ERP", "Vollbild-TUI", "admin@euphorix")
 scr = tui:draw_numinput(scr, "f_umsatz", "Umsatz:", 14250.50, 2, "€", 4, 5, 16)
@@ -108,9 +99,9 @@ printf(1, "Live-Patch Größe:  %d Bytes (inkl. native Inputs & Unicode-Chart)\n
 
 
 -- -----------------------------------------------------------------------------
--- 6. Deployment & Standalone: AOT-Bytecode (.exb) & Single-Binary (53 MB)
+-- 5. Deployment & Standalone: AOT-Bytecode (.exb) & Single-Binary (headless)
 -- -----------------------------------------------------------------------------
-puts(1, "--- 6. Deployment & Standalone-Bundling ---\n")
+puts(1, "--- 5. Deployment & Standalone-Bundling ---\n")
 puts(1, "Bytecode-Kompilierung: ./euphorix --compile app.ex -o app.exb (10x schnellerer Start)\n")
 puts(1, "Reine Runtime:         java -jar runtime.jar app.exb (ohne Compiler/Quellcode)\n")
 puts(1, "53 MB Single-Binary:   ./tools/build_standalone.sh --app app.ex (Zero-Dependency)\n")

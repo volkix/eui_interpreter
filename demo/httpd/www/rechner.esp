@@ -1,0 +1,43 @@
+<%@ page include="finanz/kredit.e as kr" %>
+<%!
+function berechne_monatsrate(atom darlehen, atom zins, integer jahre)
+    if darlehen <= 0 then darlehen = 100000 end if
+    if zins <= 0 then zins = 3.5 end if
+    if jahre <= 0 then jahre = 15 end if
+    sequence res = kr:calc_kredit(darlehen, jahre * 12, zins)
+    return res[1]
+end function
+%>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP Kreditrechner (Voll-Euphorix JSP-Modus)</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <% integer is_https = esp:ctx_get(ctx, "is_https", 0) %>
+  <%@ include "_nav.esp" %>
+  <main class="container">
+    <div class="card">
+      <h1>Kreditrechner (Voll-Euphorix JSP-Modus)</h1>
+      <%
+      atom betrag_val = esp:parse_num_de(esp:ctx_get(ctx, "betrag", "100000"), 100000)
+      atom zins_val   = esp:parse_num_de(esp:ctx_get(ctx, "zins", "3.5"), 3.5)
+      integer jahre_val = floor(esp:parse_num_de(esp:ctx_get(ctx, "jahre", "15"), 15))
+      atom rate = berechne_monatsrate(betrag_val, zins_val, jahre_val)
+      %>
+      <p>Darlehen: <strong><%= esp:format_num_de(betrag_val, 2) %> €</strong></p>
+      <p>Zinssatz: <strong><%= esp:format_num_de(zins_val, 2) %> % p. a.</strong></p>
+      <p>Laufzeit: <strong><%= jahre_val %> Jahre</strong></p>
+      <p>Monatliche Rate: <strong><%= esp:format_num_de(rate, 2) %> €</strong></p>
+      <form method="GET" action="/rechner">
+        <input type="text" name="betrag" value="<%= esp:format_num_de(betrag_val, 0) %>" placeholder="Betrag">
+        <input type="text" name="zins" value="<%= esp:format_num_de(zins_val, 2) %>" placeholder="Zins %">
+        <input type="text" name="jahre" value="<%= jahre_val %>" placeholder="Jahre">
+        <button type="submit">Berechnen</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
