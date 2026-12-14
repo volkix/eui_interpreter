@@ -73,6 +73,7 @@ eu/HttpdServer$CertSource.class
 eu/machine/CryptoModule.class
 eu/VarType.class
 eu/HttpdServer$TlsConfig.class
+eu/machine/PgSqlModule$EmbeddedPgServer.class
 eu/machine/MailModule.class
 eu/machine/XmlModule$3.class
 eu/Main.class

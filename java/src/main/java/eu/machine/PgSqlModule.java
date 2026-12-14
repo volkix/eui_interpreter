@@ -5,35 +5,44 @@ import eu.VM;
 import eu.Value;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLWarning;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * PostgreSQL JDBC + native Wire Protocol v3 machine module (IDs 250..255).
+ * PostgreSQL JDBC + native Wire Protocol v3 + Embedded PostgreSQL machine module
+ * (IDs 250..255, 401..408).
  */
 public final class PgSqlModule implements MachineModule {
 
-    private static final int[] IDS = {250, 251, 252, 253, 254, 255, 401, 402, 403, 404};
+    private static final int[] IDS = {250, 251, 252, 253, 254, 255, 401, 402, 403, 404, 405, 406, 407, 408};
 
     static {
         try {
@@ -48,6 +57,7 @@ public final class PgSqlModule implements MachineModule {
         OutputStream wireOut;
         int serverVer = 160000;
         long lastAffectedRows = 0;
+        final List<String> lastNotices = new ArrayList<>();
 
         boolean isValid() {
             return jdbcConn != null || wireSocket != null;
@@ -82,6 +92,33 @@ public final class PgSqlModule implements MachineModule {
         }
     }
 
+    private static final class EmbeddedPgServer {
+        final long id;
+        final Path binDir;
+        final Path dataDir;
+        final int port;
+        final String user;
+        final String dbName;
+        final String conninfo;
+        volatile boolean running;
+
+        EmbeddedPgServer(long id, Path binDir, Path dataDir, int port, String user, String dbName) {
+            this.id = id;
+            this.binDir = binDir;
+            this.dataDir = dataDir;
+            this.port = port;
+            this.user = user;
+            this.dbName = dbName;
+            this.conninfo = String.format("postgresql://%s@127.0.0.1:%d/%s", user, port, dbName);
+            this.running = true;
+        }
+    }
+
+    private static final Map<Long, EmbeddedPgServer> embeddedById = new ConcurrentHashMap<>();
+    private static final Map<String, EmbeddedPgServer> embeddedByDir = new ConcurrentHashMap<>();
+    private static final AtomicLong nextEmbeddedId = new AtomicLong(1);
+    private static final AtomicBoolean shutdownHookRegistered = new AtomicBoolean(false);
+
     private final Map<Long, PgConnInstance> pgDbs = new ConcurrentHashMap<>();
     private final Map<Long, PgPoolInstance> pgPools = new ConcurrentHashMap<>();
     private final AtomicLong nextPgId = new AtomicLong(1);
@@ -106,6 +143,10 @@ public final class PgSqlModule implements MachineModule {
             case 402 -> execPgPoolAcquire(arg);
             case 403 -> execPgPoolRelease(arg);
             case 404 -> execPgPoolClose(arg);
+            case 405 -> execPgEmbeddedStart(arg);
+            case 406 -> execPgEmbeddedStop(arg);
+            case 407 -> execPgEmbeddedInfo(arg);
+            case 408 -> execPgNotices(arg);
             default -> Value.fromInt(0);
         };
     }
@@ -466,6 +507,27 @@ public final class PgSqlModule implements MachineModule {
                             tryJdbcFallback = true;
                             break;
                         }
+                    } else if (type == 'S') {
+                        int z1 = 0;
+                        while (z1 < payload.length && payload[z1] != 0) z1++;
+                        if (z1 + 1 < payload.length) {
+                            String pkey = new String(payload, 0, z1, StandardCharsets.UTF_8);
+                            int z2 = z1 + 1;
+                            while (z2 < payload.length && payload[z2] != 0) z2++;
+                            String pval = new String(payload, z1 + 1, z2 - (z1 + 1), StandardCharsets.UTF_8).trim();
+                            if ("server_version_num".equals(pkey)) {
+                                try { inst.serverVer = Integer.parseInt(pval); } catch (NumberFormatException ignored) {}
+                            } else if ("server_version".equals(pkey)) {
+                                String[] vparts = pval.split("[^0-9]+");
+                                if (vparts.length >= 1 && !vparts[0].isEmpty()) {
+                                    try {
+                                        int maj = Integer.parseInt(vparts[0]);
+                                        int min = (vparts.length >= 2 && !vparts[1].isEmpty()) ? Integer.parseInt(vparts[1]) : 0;
+                                        inst.serverVer = maj * 10000 + min;
+                                    } catch (NumberFormatException ignored) {}
+                                }
+                            }
+                        }
                     } else if (type == 'E') {
                         sock.close();
                         lastPgError = extractPgErrorMessage(payload);
@@ -510,6 +572,29 @@ public final class PgSqlModule implements MachineModule {
     }
 
     private static String extractPgErrorMessage(byte[] payload) {
+        String code = null;
+        String msg = null;
+        String where = null;
+        int pos = 0;
+        while (pos < payload.length && payload[pos] != 0) {
+            char ftype = (char) (payload[pos++] & 0xFF);
+            int end = pos;
+            while (end < payload.length && payload[end] != 0) end++;
+            String val = new String(payload, pos, end - pos, StandardCharsets.UTF_8);
+            if (ftype == 'C') code = val;
+            else if (ftype == 'M') msg = val;
+            else if (ftype == 'W') where = val;
+            pos = end + 1;
+        }
+        if (msg == null) return "PostgreSQL SQL-Fehler";
+        StringBuilder sb = new StringBuilder();
+        if (code != null && !code.isEmpty()) sb.append(code).append(": ");
+        sb.append(msg);
+        if (where != null && !where.isEmpty()) sb.append(" [").append(where).append("]");
+        return sb.toString();
+    }
+
+    private static String extractPgNoticeMessage(byte[] payload) {
         int pos = 0;
         while (pos < payload.length && payload[pos] != 0) {
             char ftype = (char) (payload[pos++] & 0xFF);
@@ -520,7 +605,7 @@ public final class PgSqlModule implements MachineModule {
             }
             pos = end + 1;
         }
-        return "PostgreSQL SQL-Fehler";
+        return null;
     }
 
     private Value execPgClose(Value arg) {
@@ -567,8 +652,12 @@ public final class PgSqlModule implements MachineModule {
         }
 
         // PgJDBC execution path
+        inst.lastNotices.clear();
         try (Statement st = inst.jdbcConn.createStatement()) {
             boolean hasRs = st.execute(finalSql);
+            for (SQLWarning w = st.getWarnings(); w != null; w = w.getNextWarning()) {
+                if (w.getMessage() != null) inst.lastNotices.add(w.getMessage());
+            }
             int updateCnt = st.getUpdateCount();
             inst.lastAffectedRows = Math.max(0, updateCnt);
             lastPgError = "";
@@ -642,6 +731,7 @@ public final class PgSqlModule implements MachineModule {
             boolean hadError = false;
             String errMsg = "";
             byte[] hdr = new byte[5];
+            inst.lastNotices.clear();
 
             for (;;) {
                 if (!readExact(inst.wireIn, hdr, 5)) {
@@ -723,6 +813,9 @@ public final class PgSqlModule implements MachineModule {
                     if (lastSp >= 0 && lastSp + 1 < tag.length() && Character.isDigit(tag.charAt(lastSp + 1))) {
                         try { affected = Long.parseLong(tag.substring(lastSp + 1).trim()); } catch (NumberFormatException ignored) {}
                     }
+                } else if (type == 'N') {
+                    String nmsg = extractPgNoticeMessage(payload);
+                    if (nmsg != null) inst.lastNotices.add(nmsg);
                 } else if (type == 'E') {
                     hadError = true;
                     errMsg = extractPgErrorMessage(payload);
@@ -780,6 +873,322 @@ public final class PgSqlModule implements MachineModule {
         String txt = arg.asSeq().get(1).toUtf8String();
         boolean isIdent = (arg.asSeq().get(2).toIntCoerce() != 0);
         return Value.fromString(isIdent ? pgEscapeSqlIdent(txt) : pgEscapeSqlLiteral(txt));
+    }
+
+    // =========================================================================
+    // Embedded PostgreSQL Manager (permanent data directory, Linux + Windows + macOS)
+    // =========================================================================
+
+    private static boolean isWindows() {
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+    }
+
+    private static String platformSubdir() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String osTag = os.contains("win") ? "windows" : (os.contains("mac") || os.contains("darwin") ? "macos" : "linux");
+        String archTag = (arch.contains("aarch64") || arch.contains("arm64")) ? "arm64" : "x64";
+        return osTag + "-" + archTag;
+    }
+
+    private static String pgExeName(String base) {
+        return isWindows() ? base + ".exe" : base;
+    }
+
+    private static boolean hasPgBinaries(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) return false;
+        return Files.exists(dir.resolve(pgExeName("pg_ctl")))
+            && Files.exists(dir.resolve(pgExeName("initdb")))
+            && Files.exists(dir.resolve(pgExeName("postgres")));
+    }
+
+    private static Path resolveJarDir() {
+        try {
+            Path loc = Paths.get(PgSqlModule.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return Files.isDirectory(loc) ? loc : loc.getParent();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static Path resolvePgBinDir(String explicitBinDir) {
+        if (explicitBinDir != null && !explicitBinDir.isBlank()) {
+            Path p = Paths.get(explicitBinDir).toAbsolutePath().normalize();
+            if (hasPgBinaries(p)) return p;
+            if (hasPgBinaries(p.resolve("bin"))) return p.resolve("bin");
+            return null;
+        }
+        String envBin = System.getenv("EUPHORIX_PG_BIN");
+        if (envBin != null && !envBin.isBlank()) {
+            Path p = Paths.get(envBin).toAbsolutePath().normalize();
+            if (hasPgBinaries(p)) return p;
+            if (hasPgBinaries(p.resolve("bin"))) return p.resolve("bin");
+        }
+        String plat = platformSubdir();
+        List<Path> bases = new ArrayList<>();
+        bases.add(Paths.get("").toAbsolutePath().normalize());
+        Path jarDir = resolveJarDir();
+        if (jarDir != null) {
+            bases.add(jarDir);
+            if (jarDir.getParent() != null) bases.add(jarDir.getParent());
+        }
+        for (Path base : bases) {
+            Path[] candidates = {
+                base.resolve("vendor").resolve("pgsql").resolve(plat).resolve("bin"),
+                base.resolve("vendor").resolve("pgsql").resolve("bin"),
+                base.resolve("pgsql").resolve(plat).resolve("bin"),
+                base.resolve("pgsql").resolve("bin")
+            };
+            for (Path c : candidates) {
+                if (hasPgBinaries(c)) return c.toAbsolutePath().normalize();
+            }
+        }
+        return null;
+    }
+
+    private static int findFreePort() throws IOException {
+        try (ServerSocket ss = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            return ss.getLocalPort();
+        }
+    }
+
+    private static String runProcessCapture(List<String> cmd, Path binDir) throws IOException, InterruptedException {
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        pb.redirectErrorStream(true);
+        Path libDir = binDir.getParent() != null ? binDir.getParent().resolve("lib") : null;
+        if (libDir != null && Files.isDirectory(libDir)) {
+            if (!isWindows()) {
+                String ldKey = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac")
+                    ? "DYLD_LIBRARY_PATH" : "LD_LIBRARY_PATH";
+                String cur = pb.environment().getOrDefault(ldKey, "");
+                pb.environment().put(ldKey, cur.isEmpty() ? libDir.toString() : libDir + File.pathSeparator + cur);
+            } else {
+                String cur = pb.environment().getOrDefault("PATH", "");
+                pb.environment().put("PATH", libDir + File.pathSeparator + cur);
+            }
+        }
+        Process p = pb.start();
+        byte[] outBytes = p.getInputStream().readAllBytes();
+        int exit = p.waitFor();
+        String output = new String(outBytes, StandardCharsets.UTF_8).trim();
+        if (exit != 0) {
+            throw new IOException("Exit " + exit + ": " + output);
+        }
+        return output;
+    }
+
+    private static boolean stopEmbeddedServer(EmbeddedPgServer srv) {
+        if (srv == null) return false;
+        srv.running = false;
+        embeddedById.remove(srv.id);
+        embeddedByDir.remove(srv.dataDir.toString());
+        if (!Files.exists(srv.dataDir.resolve("postmaster.pid"))) {
+            return true;
+        }
+        try {
+            List<String> cmd = List.of(
+                srv.binDir.resolve(pgExeName("pg_ctl")).toString(),
+                "-D", srv.dataDir.toString(),
+                "-m", "fast",
+                "-w",
+                "stop"
+            );
+            runProcessCapture(cmd, srv.binDir);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void ensureShutdownHook() {
+        if (shutdownHookRegistered.compareAndSet(false, true)) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                for (EmbeddedPgServer srv : new ArrayList<>(embeddedById.values())) {
+                    stopEmbeddedServer(srv);
+                }
+            }, "euphorix-embedded-pg-shutdown"));
+        }
+    }
+
+    private Value makeEmbeddedError(String msg) {
+        lastPgError = msg != null ? msg : "Embedded PostgreSQL Fehler";
+        Sequence out = new Sequence(5);
+        out.setElement(0, Value.fromInt(0));
+        out.setElement(1, Value.fromInt(0));
+        out.setElement(2, Value.fromInt(0));
+        out.setElement(3, Value.fromString(lastPgError));
+        out.setElement(4, Value.emptySeq());
+        return Value.fromSeq(out);
+    }
+
+    private Value execPgEmbeddedStart(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 1) {
+            return makeEmbeddedError("embedded_start erwartet mindestens {data_dir}");
+        }
+        Sequence s = arg.asSeq();
+        String dataDirStr = s.get(0).toUtf8String().trim();
+        if (dataDirStr.isEmpty()) {
+            return makeEmbeddedError("data_dir darf nicht leer sein");
+        }
+        int reqPort = (s.size() >= 2) ? (int) s.get(1).toIntCoerce() : 54329;
+        String dbName = (s.size() >= 3 && !s.get(2).toUtf8String().isBlank()) ? s.get(2).toUtf8String().trim() : "postgres";
+        String user = (s.size() >= 4 && !s.get(3).toUtf8String().isBlank()) ? s.get(3).toUtf8String().trim() : "postgres";
+        String explicitBin = (s.size() >= 5) ? s.get(4).toUtf8String().trim() : "";
+
+        Path dataDir = Paths.get(dataDirStr).toAbsolutePath().normalize();
+        String dirKey = dataDir.toString();
+
+        // Reuse already running instance for the same permanent data directory!
+        EmbeddedPgServer existing = embeddedByDir.get(dirKey);
+        if (existing != null && existing.running) {
+            Sequence out = new Sequence(5);
+            out.setElement(0, Value.fromInt(1));
+            out.setElement(1, Value.fromInt(existing.id));
+            out.setElement(2, Value.fromInt(existing.port));
+            out.setElement(3, Value.fromString(existing.conninfo));
+            out.setElement(4, Value.fromString(existing.dataDir.toString()));
+            return Value.fromSeq(out);
+        }
+
+        Path binDir = resolvePgBinDir(explicitBin);
+        if (binDir == null) {
+            return makeEmbeddedError("PostgreSQL-Binaries (pg_ctl/initdb/postgres) nicht gefunden. Erwartet in vendor/pgsql/bin oder vendor/pgsql/" + platformSubdir() + "/bin");
+        }
+
+        try {
+            Files.createDirectories(dataDir);
+            int port = (reqPort <= 0) ? findFreePort() : reqPort;
+
+            // 1. Initialize permanent data directory ONLY if PG_VERSION does not exist yet
+            if (!Files.exists(dataDir.resolve("PG_VERSION"))) {
+                List<String> initCmd = List.of(
+                    binDir.resolve(pgExeName("initdb")).toString(),
+                    "-D", dataDir.toString(),
+                    "-U", user,
+                    "--auth=trust",
+                    "-E", "UTF8",
+                    "--no-locale"
+                );
+                runProcessCapture(initCmd, binDir);
+            }
+
+            // 2. Start PostgreSQL cleanly via pg_ctl -w start (works identically on Linux, Windows, macOS)
+            String pgOpts = isWindows()
+                ? String.format("-h 127.0.0.1 -p %d", port)
+                : String.format("-h 127.0.0.1 -p %d -k \"%s\"", port, dataDir.toString());
+
+            List<String> startCmd = List.of(
+                binDir.resolve(pgExeName("pg_ctl")).toString(),
+                "-D", dataDir.toString(),
+                "-l", dataDir.resolve("postgres.log").toString(),
+                "-o", pgOpts,
+                "-w",
+                "start"
+            );
+            runProcessCapture(startCmd, binDir);
+
+            // 3. Auto-create custom database if dbName != "postgres" and not yet created
+            if (!"postgres".equals(dbName)) {
+                Value adminConn = execPgOpen(Value.fromString(
+                    String.format("postgresql://%s@127.0.0.1:%d/postgres", user, port)));
+                long adminId = adminConn.toIntCoerce();
+                if (adminId > 0) {
+                    try {
+                        Sequence checkArg = new Sequence(3);
+                        checkArg.setElement(0, Value.fromInt(adminId));
+                        checkArg.setElement(1, Value.fromString("SELECT 1 FROM pg_database WHERE datname = $1;"));
+                        Sequence pList = new Sequence(1);
+                        pList.setElement(0, Value.fromString(dbName));
+                        checkArg.setElement(2, Value.fromSeq(pList));
+                        Value qRes = execPgCall(Value.fromSeq(checkArg), true);
+                        boolean exists = qRes.isSeq() && qRes.asSeq().size() >= 3
+                            && qRes.asSeq().get(0).toIntCoerce() == 1
+                            && qRes.asSeq().get(2).isSeq()
+                            && qRes.asSeq().get(2).asSeq().size() > 0;
+                        if (!exists) {
+                            Sequence createArg = new Sequence(2);
+                            createArg.setElement(0, Value.fromInt(adminId));
+                            createArg.setElement(1, Value.fromString("CREATE DATABASE " + pgEscapeSqlIdent(dbName) + ";"));
+                            execPgCall(Value.fromSeq(createArg), false);
+                        }
+                    } finally {
+                        execPgClose(Value.fromInt(adminId));
+                    }
+                }
+            }
+
+            ensureShutdownHook();
+            long srvId = nextEmbeddedId.getAndIncrement();
+            EmbeddedPgServer srv = new EmbeddedPgServer(srvId, binDir, dataDir, port, user, dbName);
+            embeddedById.put(srvId, srv);
+            embeddedByDir.put(dirKey, srv);
+            lastPgError = "";
+
+            Sequence out = new Sequence(5);
+            out.setElement(0, Value.fromInt(1));
+            out.setElement(1, Value.fromInt(srv.id));
+            out.setElement(2, Value.fromInt(srv.port));
+            out.setElement(3, Value.fromString(srv.conninfo));
+            out.setElement(4, Value.fromString(srv.dataDir.toString()));
+            return Value.fromSeq(out);
+        } catch (Exception e) {
+            return makeEmbeddedError("Embedded PostgreSQL Start fehlgeschlagen: " + e.getMessage());
+        }
+    }
+
+    private Value execPgEmbeddedStop(Value arg) {
+        EmbeddedPgServer srv = null;
+        if (arg.isSeq()) {
+            String dirKey = Paths.get(arg.toUtf8String().trim()).toAbsolutePath().normalize().toString();
+            srv = embeddedByDir.get(dirKey);
+        } else {
+            srv = embeddedById.get(arg.toIntCoerce());
+        }
+        if (srv == null) {
+            return Value.fromInt(0);
+        }
+        return Value.fromInt(stopEmbeddedServer(srv) ? 1 : 0);
+    }
+
+    private Value execPgEmbeddedInfo(Value arg) {
+        if (arg.isSeq()) {
+            String binOverride = arg.toUtf8String().trim();
+            return Value.fromInt(resolvePgBinDir(binOverride) != null ? 1 : 0);
+        }
+        long srvId = arg.toIntCoerce();
+        if (srvId == 0) {
+            return Value.fromInt(resolvePgBinDir("") != null ? 1 : 0);
+        }
+        EmbeddedPgServer srv = embeddedById.get(srvId);
+        if (srv == null) {
+            Sequence out = new Sequence(5);
+            out.setElement(0, Value.fromInt(0));
+            out.setElement(1, Value.fromInt(0));
+            out.setElement(2, Value.emptySeq());
+            out.setElement(3, Value.emptySeq());
+            out.setElement(4, Value.emptySeq());
+            return Value.fromSeq(out);
+        }
+        Sequence out = new Sequence(5);
+        out.setElement(0, Value.fromInt(srv.running ? 1 : 0));
+        out.setElement(1, Value.fromInt(srv.port));
+        out.setElement(2, Value.fromString(srv.conninfo));
+        out.setElement(3, Value.fromString(srv.dataDir.toString()));
+        out.setElement(4, Value.fromString(srv.binDir.toString()));
+        return Value.fromSeq(out);
+    }
+
+    private Value execPgNotices(Value arg) {
+        long dbId = (arg.isSeq() && arg.asSeq().size() > 0)
+            ? arg.asSeq().get(0).toIntCoerce()
+            : arg.toIntCoerce();
+        PgConnInstance inst = pgDbs.get(dbId);
+        if (inst == null) return Value.emptySeq();
+        Sequence out = new Sequence(inst.lastNotices.size());
+        for (int i = 0; i < inst.lastNotices.size(); i++) {
+            out.setElement(i, Value.fromString(inst.lastNotices.get(i)));
+        }
+        return Value.fromSeq(out);
     }
 
 
