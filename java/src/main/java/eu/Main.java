@@ -265,7 +265,7 @@ public final class Main {
     }
 
     private static void runRepl(boolean dumpBytecode, List<String> includeDirs, List<String> defines) {
-        System.out.println("Euphorix 1.0.0 (Java 25 VM für OpenEuphoria-Syntax)");
+        System.out.println("Euphorix 1.2.0 (Java 25 VM für OpenEuphoria-Syntax)");
         System.out.println("Tippe Euphoria-Anweisungen ein (oder 'exit' zum Beenden):");
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
@@ -372,7 +372,7 @@ public final class Main {
                 outFile = arg.substring(3);
                 continue;
             } else if (arg.equals("-v") || arg.equals("--version")) {
-                System.out.println("Euphorix 1.0.0 (Java 25 VM / OpenEuphoria 4.x Syntax)");
+                System.out.println("Euphorix 1.2.0 (Java 25 VM / OpenEuphoria 4.x Syntax)");
                 System.exit(0);
             } else if (arg.equals("--lsp") || arg.equals("-lsp")) {
                 LspServer.runStdio();

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Euphorix 1.0 (Java 25 High-Performance VM for OpenEuphoria Syntax)
+# Euphorix 1.2 (Java 25 High-Performance VM for OpenEuphoria Syntax)
 # ==============================================================================
 
 JDK25_HOME     ?= $(if $(wildcard /home/volkix/prg/jdk25/bin/java),/home/volkix/prg/jdk25,$(if $(JAVA_HOME),$(JAVA_HOME),/usr/lib/jvm/java-25-openjdk))

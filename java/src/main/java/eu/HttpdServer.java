@@ -1758,7 +1758,7 @@ public final class HttpdServer {
     }
 
     private void applyDefaultHeaders(Headers h, boolean isHttps) {
-        h.set("Server", "Euphorix-HTTPD/1.1 (Java 25 Loom)");
+        h.set("Server", "Euphorix-HTTPD/1.2 (Java 25 Loom)");
         for (Map.Entry<String, String> e : cfg.headers.entrySet()) {
             h.set(e.getKey(), e.getValue());
         }

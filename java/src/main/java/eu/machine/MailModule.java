@@ -243,7 +243,7 @@ public final class MailModule implements MachineModule {
         if (!replyTo.isEmpty()) sb.append("Reply-To: ").append(replyTo).append("\r\n");
         sb.append("Subject: ").append(encodeHeaderUtf8(subject)).append("\r\n");
         sb.append("MIME-Version: 1.0\r\n");
-        sb.append("X-Mailer: Euphorix Mail 1.0\r\n");
+        sb.append("X-Mailer: Euphorix Mail 1.2\r\n");
 
         boolean hasHtml = htmlBody != null && !htmlBody.isEmpty();
         boolean hasText = textBody != null && !textBody.isEmpty();

@@ -6,7 +6,7 @@
 
     <groupId>org.euphorix</groupId>
     <artifactId>euphorix</artifactId>
-    <version>1.0.0</version>
+    <version>1.2.0</version>
     <packaging>jar</packaging>
     <name>Euphorix Virtual Machine (Java 25 - OpenEuphoria Syntax)</name>
     <description>Euphorix: High-Performance Java 25 Register-VM executing OpenEuphoria syntax</description>

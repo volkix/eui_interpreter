@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Euphorix 1.0 - Build Standalone Single-Binary (Bundled Minimal Java 25 JRE)
+# Euphorix 1.2 - Build Standalone Single-Binary (Bundled Minimal Java 25 JRE)
 # ==============================================================================
 # Erzeugt eine einzige, autarke Linux-64-Bit-Binärdatei ('euphorix-standalone'),
 # die eine auf 60 MB abgespeckte OpenJDK-25-Runtime (via jlink) und euphorix.jar

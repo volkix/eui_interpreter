@@ -265,7 +265,7 @@ public final class LspServer {
      * Start the LSP JSON-RPC loop reading from standard input and writing to standard output.
      */
     public static void runStdio() {
-        System.err.println("[EUPHORIX-LSP] Language Server 1.0 gestartet (bereit für NetBeans / VS Code).");
+        System.err.println("[EUPHORIX-LSP] Language Server 1.2.0 gestartet (bereit für NetBeans / VS Code).");
         try {
             InputStream in = System.in;
             OutputStream out = System.out;

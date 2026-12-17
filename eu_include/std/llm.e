@@ -273,7 +273,7 @@ function mock_synthesize(sequence prompt)
             end if
         end for
 
-        response &= "Zusammenfassung: Die relevanten Informationen wurden den oben genannten Handbuch-Abschnitten entnommen und entsprechen den Spezifikationen in Euphorix 1.0."
+        response &= "Zusammenfassung: Die relevanten Informationen wurden den oben genannten Handbuch-Abschnitten entnommen und entsprechen den Spezifikationen in Euphorix 1.2."
         return response
     end if
 

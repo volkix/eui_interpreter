@@ -1,5 +1,5 @@
 -- ==============================================================================
--- Euphorix 1.0 - Systemd Service Unit Generator (tools/make_service.ex)
+-- Euphorix 1.2 - Systemd Service Unit Generator (tools/make_service.ex)
 -- ==============================================================================
 -- Generates a production-ready Linux systemd service configuration for running
 -- Euphorix applications as continuous background daemons with automatic restarts,
@@ -24,7 +24,7 @@ if length(args) >= 3 then
 end if
 
 puts(1, "=====================================================================\n")
-puts(1, "  Euphorix 1.0 - Systemd Service Unit Generator\n")
+puts(1, "  Euphorix 1.2 - Systemd Service Unit Generator\n")
 puts(1, "=====================================================================\n\n")
 
 if length(script_args) < 1 then

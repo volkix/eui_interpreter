@@ -6,7 +6,7 @@ set -e
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXT_SRC="$DIR/editors/vscode"
-TARGET_DIR="$HOME/.vscode/extensions/euphorix.euphorix-lsp-1.0.0"
+TARGET_DIR="$HOME/.vscode/extensions/euphorix.euphorix-lsp-1.2.0"
 
 echo "=== Installiere Euphorix VS Code Extension ==="
 

@@ -184,7 +184,7 @@ function startLspServer(context) {
 
         if (statusBarItem) {
             statusBarItem.text = '$(check) Euphorix LSP: Aktiv';
-            statusBarItem.tooltip = 'Euphorix Language Server 1.0 (Live-Diagnostik & IntelliSense)';
+            statusBarItem.tooltip = 'Euphorix Language Server 1.2 (Live-Diagnostik & IntelliSense)';
             statusBarItem.show();
         }
 

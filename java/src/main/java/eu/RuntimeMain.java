@@ -161,7 +161,7 @@ public final class RuntimeMain {
                 runBoundFile = args[++i];
                 continue;
             } else if (arg.equals("-v") || arg.equals("--version")) {
-                System.out.println("Euphorix Runtime 1.0.0 (Java 25 VM / Bytecode Runner)");
+                System.out.println("Euphorix Runtime 1.2.0 (Java 25 VM / Bytecode Runner)");
                 System.exit(0);
             } else if (arg.equals("--disasm") || arg.equals("-disasm")) {
                 dumpBytecode = true;

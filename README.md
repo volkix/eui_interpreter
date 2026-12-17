@@ -1,4 +1,4 @@
-# Euphorix 1.0 – Next-Gen VM for OpenEuphoria
+# Euphorix 1.2 – Next-Gen VM for OpenEuphoria
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25%20(Loom%20%7C%20FFM)-orange.svg)](https://openjdk.org/)
