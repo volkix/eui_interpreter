@@ -17,7 +17,7 @@ import java.util.List;
 public final class Main {
 
     private static boolean runSource(String src, String filePath, boolean dumpBytecode, boolean benchmarkTime,
-                                     List<String> cliArgs, List<String> includeDirs, List<String> defines) {
+                                     boolean profileMode, List<String> cliArgs, List<String> includeDirs, List<String> defines) {
         long t0 = System.nanoTime();
         Compiler compiler = new Compiler(src, filePath);
         for (String dir : includeDirs) {
@@ -40,6 +40,9 @@ public final class Main {
         }
 
         VM vm = new VM();
+        if (profileMode) {
+            vm.setProfilingEnabled(true);
+        }
         boolean ok = vm.execute(prog);
         long t2 = System.nanoTime();
 
@@ -57,7 +60,8 @@ public final class Main {
         return ok;
     }
 
-    private static boolean runBytecode(Path path, boolean dumpBytecode, boolean benchmarkTime, List<String> cliArgs) {
+    private static boolean runBytecode(Path path, boolean dumpBytecode, boolean benchmarkTime,
+                                       boolean profileMode, List<String> cliArgs) {
         long t0 = System.nanoTime();
         Program prog;
         try {
@@ -74,6 +78,9 @@ public final class Main {
         }
 
         VM vm = new VM();
+        if (profileMode) {
+            vm.setProfilingEnabled(true);
+        }
         boolean ok = vm.execute(prog);
         long t2 = System.nanoTime();
 
@@ -275,7 +282,7 @@ public final class Main {
                 }
                 if (line.isBlank()) continue;
 
-                runSource(line, "<repl>", dumpBytecode, false, List.of("euphorix", "<repl>"), includeDirs, defines);
+                runSource(line, "<repl>", dumpBytecode, false, false, List.of("euphorix", "<repl>"), includeDirs, defines);
             }
         } catch (IOException ignored) {}
     }
@@ -290,6 +297,7 @@ public final class Main {
         String outFile = null;
         String filename = null;
         String evalCode = null;
+        boolean profileMode = false;
         List<String> includeDirs = new ArrayList<>();
         List<String> defines = new ArrayList<>();
         List<String> scriptArgs = new ArrayList<>();
@@ -341,6 +349,13 @@ public final class Main {
             } else if (arg.equals("-t") || arg.equals("--time")) {
                 benchmarkTime = true;
                 continue;
+            } else if (arg.equals("--profile") || arg.equals("-profile")) {
+                profileMode = true;
+                continue;
+            } else if (arg.equals("--test") || arg.equals("-test")) {
+                String[] subArgs = java.util.Arrays.copyOfRange(args, i + 1, args.length);
+                int code = runTestRunner(subArgs, selfExe, includeDirs, defines);
+                System.exit(code);
             } else if (arg.equals("-b") || arg.equals("--compile")) {
                 compileMode = true;
                 continue;
@@ -395,6 +410,8 @@ public final class Main {
                 System.out.println("  --bind              Bündet Quellcode & Bytecode in ein selbst-ausführendes Executable");
                 System.out.println("  -o <datei>          Ausgabedateiname für --compile oder --bind");
                 System.out.println("  -t, --time          Misst Parse/Compile- vs. VM-Ausführungszeit (Benchmark)");
+                System.out.println("  --profile           Aktiviert den VM-Profiler (Aufrufzahlen & Laufzeiten pro Routine)");
+                System.out.println("  --test [pfade...]   Führt Tests parallel per Virtual Threads aus (--jobs N, --junit out.xml)");
                 System.out.println("  --disasm            Gibt Bytecode-Instruktionen disassembliert im Klartext aus");
                 System.out.println("  --lsp               Startet den Language Server Protocol (LSP) Dienst (für NetBeans/VSCode)");
                 System.out.println("  --serve [dir|json]  Startet den Hybrid HTTP/HTTPS- & ESP-Webserver (--serve --help für Details)");
@@ -419,7 +436,7 @@ public final class Main {
 
         if (evalCode != null) {
             scriptArgs.add("-e");
-            boolean ok = runSource(evalCode, "<eval>", dumpBytecode, benchmarkTime, scriptArgs, includeDirs, defines);
+            boolean ok = runSource(evalCode, "<eval>", dumpBytecode, benchmarkTime, profileMode, scriptArgs, includeDirs, defines);
             System.exit(ok ? 0 : 1);
         }
 
@@ -436,7 +453,7 @@ public final class Main {
 
         // 1. Direct bytecode execution (.exb or MAGIC file)
         if (!compileMode && !bindMode && (filename.toLowerCase().endsWith(".exb") || Program.isBytecodeFile(path))) {
-            boolean ok = runBytecode(path, dumpBytecode, benchmarkTime, scriptArgs);
+            boolean ok = runBytecode(path, dumpBytecode, benchmarkTime, profileMode, scriptArgs);
             System.exit(ok ? 0 : 1);
         }
 
@@ -481,7 +498,7 @@ public final class Main {
             System.exit(0);
         }
 
-        boolean ok = runSource(source, filename, dumpBytecode, benchmarkTime, scriptArgs, includeDirs, defines);
+        boolean ok = runSource(source, filename, dumpBytecode, benchmarkTime, profileMode, scriptArgs, includeDirs, defines);
         System.exit(ok ? 0 : 1);
     }
 
@@ -521,7 +538,7 @@ public final class Main {
                     } catch (java.nio.charset.MalformedInputException mie) {
                         source = Files.readString(scriptPath, StandardCharsets.ISO_8859_1);
                     }
-                    runSource(source, filename, dumpBytecode, false, scriptArgs, includeDirs, defines);
+                    runSource(source, filename, dumpBytecode, false, false, scriptArgs, includeDirs, defines);
                 } catch (Exception e) {
                     System.err.println("[WATCH] Ausführungsfehler: " + e.getMessage());
                 }
@@ -612,5 +629,220 @@ public final class Main {
                 }
             }
         } catch (IOException ignored) {}
+    }
+
+    // =========================================================================
+    // Built-in Parallel Test Runner (--test)
+    // =========================================================================
+
+    private record TestResult(String name, boolean passed, int exitCode, long durationMs, String output) {}
+
+    private static int runTestRunner(String[] subArgs, String selfExe, List<String> includeDirs, List<String> defines) {
+        int maxJobs = Math.max(2, Runtime.getRuntime().availableProcessors());
+        int timeoutSec = 90;
+        String junitPath = null;
+        boolean verbose = false;
+        List<String> targets = new ArrayList<>();
+
+        for (int i = 0; i < subArgs.length; i++) {
+            String a = subArgs[i];
+            if ((a.equals("-j") || a.equals("--jobs")) && i + 1 < subArgs.length) {
+                try { maxJobs = Math.max(1, Integer.parseInt(subArgs[++i])); } catch (NumberFormatException ignored) {}
+            } else if (a.equals("--timeout") && i + 1 < subArgs.length) {
+                try { timeoutSec = Math.max(5, Integer.parseInt(subArgs[++i])); } catch (NumberFormatException ignored) {}
+            } else if (a.equals("--junit") && i + 1 < subArgs.length) {
+                junitPath = subArgs[++i];
+            } else if (a.equals("-v") || a.equals("--verbose")) {
+                verbose = true;
+            } else if (a.equals("-h") || a.equals("--help")) {
+                System.out.println("Verwendung: euphorix --test [optionen] [dateien_oder_verzeichnisse...]");
+                System.out.println("Optionen:");
+                System.out.println("  -j, --jobs <N>      Anzahl paralleler Test-Worker (Standard: CPU-Kerne)");
+                System.out.println("  --timeout <sek>     Timeout pro Testdatei in Sekunden (Standard: 90)");
+                System.out.println("  --junit <datei>     Schreibt Ergebnisse zusätzlich im JUnit-XML-Format");
+                System.out.println("  -v, --verbose       Zeigt Ausgabe auch für bestandene Tests");
+                return 0;
+            } else {
+                targets.add(a);
+            }
+        }
+
+        if (targets.isEmpty()) {
+            targets.add("tests");
+        }
+
+        List<Path> testFiles = new ArrayList<>();
+        for (String t : targets) {
+            Path p = Path.of(t);
+            if (Files.isRegularFile(p)) {
+                testFiles.add(p);
+            } else if (Files.isDirectory(p)) {
+                try (var stream = Files.list(p)) {
+                    stream.filter(Files::isRegularFile)
+                          .filter(f -> {
+                              String n = f.getFileName().toString();
+                              return n.startsWith("t_") && (n.endsWith(".e") || n.endsWith(".ex"));
+                          })
+                          .sorted()
+                          .forEach(testFiles::add);
+                } catch (IOException e) {
+                    System.err.println("[TEST] Konnte Verzeichnis nicht lesen: " + t + " (" + e.getMessage() + ")");
+                }
+            } else {
+                System.err.println("[TEST] Pfad nicht gefunden: " + t);
+                return 1;
+            }
+        }
+
+        if (testFiles.isEmpty()) {
+            System.err.println("[TEST] Keine Testdateien gefunden.");
+            return 1;
+        }
+
+        // Build subprocess launcher command
+        String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        String jarPath = null;
+        try {
+            var cs = Main.class.getProtectionDomain().getCodeSource();
+            if (cs != null && cs.getLocation() != null) {
+                Path loc = Path.of(cs.getLocation().toURI());
+                if (Files.isRegularFile(loc) && loc.toString().endsWith(".jar")) {
+                    jarPath = loc.toAbsolutePath().toString();
+                }
+            }
+        } catch (Exception ignored) {}
+
+        final String finalJarPath = jarPath;
+        final int finalTimeout = timeoutSec;
+        final boolean finalVerbose = verbose;
+        final java.util.concurrent.Semaphore sem = new java.util.concurrent.Semaphore(maxJobs);
+        final TestResult[] results = new TestResult[testFiles.size()];
+        long suiteStart = System.nanoTime();
+
+        System.out.printf("=== Euphorix Parallel Test Runner (%d Tests, max %d parallel) ===%n",
+                testFiles.size(), Math.min(maxJobs, testFiles.size()));
+
+        try (var exec = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            List<java.util.concurrent.Future<?>> futures = new ArrayList<>();
+            for (int idx = 0; idx < testFiles.size(); idx++) {
+                final int i = idx;
+                final Path tf = testFiles.get(idx);
+                futures.add(exec.submit(() -> {
+                    try {
+                        sem.acquire();
+                        long t0 = System.nanoTime();
+                        List<String> cmd = new ArrayList<>();
+                        if (finalJarPath != null) {
+                            cmd.add(javaBin);
+                            cmd.add("--enable-native-access=ALL-UNNAMED");
+                            cmd.add("-Dfile.encoding=UTF-8");
+                            cmd.add("-jar");
+                            cmd.add(finalJarPath);
+                        } else {
+                            cmd.add(selfExe);
+                        }
+                        for (String inc : includeDirs) {
+                            cmd.add("-i");
+                            cmd.add(inc);
+                        }
+                        for (String def : defines) {
+                            cmd.add("-D");
+                            cmd.add(def);
+                        }
+                        cmd.add(tf.toString());
+
+                        ProcessBuilder pb = new ProcessBuilder(cmd);
+                        pb.redirectErrorStream(true);
+                        Process proc = pb.start();
+                        String out = new String(proc.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                        boolean finished = proc.waitFor(finalTimeout, java.util.concurrent.TimeUnit.SECONDS);
+                        int rc;
+                        if (!finished) {
+                            proc.destroyForcibly();
+                            rc = 124;
+                            out = out + "\n[TIMEOUT nach " + finalTimeout + "s]";
+                        } else {
+                            rc = proc.exitValue();
+                        }
+                        long durMs = (System.nanoTime() - t0) / 1_000_000L;
+                        boolean pass = (rc == 0);
+                        results[i] = new TestResult(tf.toString(), pass, rc, durMs, out);
+                        synchronized (System.out) {
+                            System.out.printf("  [%s] %-42s (%5d ms)%n", pass ? "PASS" : "FAIL", tf.toString(), durMs);
+                            if (!pass || finalVerbose) {
+                                for (String line : out.split("\r?\n")) {
+                                    if (!line.isEmpty()) System.out.println("         " + line);
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        results[i] = new TestResult(tf.toString(), false, -1, 0, e.toString());
+                    } finally {
+                        sem.release();
+                    }
+                }));
+            }
+            for (var f : futures) {
+                try { f.get(); } catch (Exception ignored) {}
+            }
+        }
+
+        long suiteMs = (System.nanoTime() - suiteStart) / 1_000_000L;
+        int passed = 0;
+        int failed = 0;
+        for (TestResult r : results) {
+            if (r != null && r.passed()) passed++;
+            else failed++;
+        }
+
+        System.out.println("------------------------------------------------------------------");
+        System.out.printf("Ergebnis: %d bestanden, %d fehlgeschlagen, %d gesamt (%.2f s)%n",
+                passed, failed, results.length, suiteMs / 1000.0);
+
+        if (junitPath != null && !junitPath.isBlank()) {
+            writeJUnitXml(Path.of(junitPath), results, suiteMs);
+            System.out.println("[TEST] JUnit-XML geschrieben: " + junitPath);
+        }
+
+        return failed == 0 ? 0 : 1;
+    }
+
+    private static void writeJUnitXml(Path outPath, TestResult[] results, long suiteMs) {
+        int failures = 0;
+        for (TestResult r : results) if (r == null || !r.passed()) failures++;
+        StringBuilder sb = new StringBuilder();
+        sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        sb.append(String.format(java.util.Locale.ROOT,
+                "<testsuite name=\"Euphorix\" tests=\"%d\" failures=\"%d\" time=\"%.3f\">\n",
+                results.length, failures, suiteMs / 1000.0));
+        for (TestResult r : results) {
+            if (r == null) continue;
+            String name = escapeXmlAttr(r.name());
+            sb.append(String.format(java.util.Locale.ROOT,
+                    "  <testcase name=\"%s\" time=\"%.3f\"", name, r.durationMs() / 1000.0));
+            if (r.passed()) {
+                sb.append("/>\n");
+            } else {
+                sb.append(">\n    <failure message=\"Exit code ").append(r.exitCode()).append("\">")
+                  .append(escapeXmlAttr(r.output()))
+                  .append("</failure>\n  </testcase>\n");
+            }
+        }
+        sb.append("</testsuite>\n");
+        try {
+            if (outPath.getParent() != null) Files.createDirectories(outPath.getParent());
+            Files.writeString(outPath, sb.toString(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.err.println("[TEST] Fehler beim Schreiben von JUnit-XML: " + e.getMessage());
+        }
+    }
+
+    private static String escapeXmlAttr(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
     }
 }

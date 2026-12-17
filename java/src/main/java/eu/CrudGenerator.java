@@ -47,9 +47,13 @@ public final class CrudGenerator {
         public String defaultVal = "";
 
         public String sqlType() {
+            return sqlType(false);
+        }
+
+        public String sqlType(boolean isPg) {
             return switch (jsonType) {
                 case "integer", "boolean" -> "INTEGER";
-                case "number" -> "REAL";
+                case "number" -> isPg ? "DOUBLE PRECISION" : "REAL";
                 default -> "TEXT";
             };
         }
@@ -84,13 +88,46 @@ public final class CrudGenerator {
         public List<EntitySpec> children = new ArrayList<>();
     }
 
+    public static final class Options {
+        public String dbBackend = "sqlite"; // "sqlite", "pgsql", "embedded-pgsql"
+        public String pgConnStr = "host=localhost port=5432 dbname=euphorix_crud user=postgres password=postgres";
+        public int pgPort = 54339;
+        public String pgDbName = "euphorix_crud";
+        public boolean authEnabled = false;
+        public String adminUser = "admin";
+        public String adminPass = "admin123";
+        public int pageSize = 25;
+
+        public boolean isPg() {
+            return "pgsql".equalsIgnoreCase(dbBackend) || "embedded-pgsql".equalsIgnoreCase(dbBackend);
+        }
+
+        public boolean isEmbeddedPg() {
+            return "embedded-pgsql".equalsIgnoreCase(dbBackend);
+        }
+
+        public String dbInclude() {
+            return isPg() ? "std/pgsql.e as db" : "std/sqlite.e as db";
+        }
+
+        public String migDriver() {
+            return isPg() ? "pgsql" : "sqlite";
+        }
+    }
+
     private final JsonNode rootSchema;
+    private final Options opts;
     private final List<EntitySpec> entities = new ArrayList<>();
     private final Map<String, EntitySpec> entityByName = new LinkedHashMap<>();
     private final Set<String> usedNames = new LinkedHashSet<>();
 
     public CrudGenerator(JsonNode rootSchema) {
+        this(rootSchema, new Options());
+    }
+
+    public CrudGenerator(JsonNode rootSchema, Options opts) {
         this.rootSchema = rootSchema;
+        this.opts = (opts != null) ? opts : new Options();
     }
 
     // =========================================================================
@@ -296,11 +333,18 @@ public final class CrudGenerator {
         // 6. Dashboard (www/index.esp) built with std/vsui.e
         Files.writeString(outDir.resolve("www/index.esp"), buildDashboardEsp(appTitle), StandardCharsets.UTF_8);
 
-        // 7. For EVERY entity & subschema: List View, Master-Detail Form (std/vsui.e), and JSON REST API
+        // 6b. Optional Login & Logout pages (--auth)
+        if (opts.authEnabled) {
+            Files.writeString(outDir.resolve("www/login.esp"), buildLoginEsp(appTitle), StandardCharsets.UTF_8);
+            Files.writeString(outDir.resolve("www/logout.esp"), buildLogoutEsp(), StandardCharsets.UTF_8);
+        }
+
+        // 7. For EVERY entity & subschema: List View, Master-Detail Form (std/vsui.e), JSON REST API & CSV/XLSX/PDF Export
         for (EntitySpec ent : entities) {
             Files.writeString(outDir.resolve("www/" + ent.name + ".esp"), buildListEsp(ent, appTitle), StandardCharsets.UTF_8);
             Files.writeString(outDir.resolve("www/" + ent.name + "_form.esp"), buildFormEsp(ent, appTitle), StandardCharsets.UTF_8);
             Files.writeString(outDir.resolve("www/api_" + ent.name + ".esp"), buildApiEsp(ent), StandardCharsets.UTF_8);
+            Files.writeString(outDir.resolve("www/export_" + ent.name + ".esp"), buildExportEsp(ent, appTitle), StandardCharsets.UTF_8);
         }
 
         // 8. README.md
@@ -376,18 +420,32 @@ public final class CrudGenerator {
     }
 
     private String buildMigrationSql() {
+        boolean isPg = opts.isPg();
         StringBuilder sb = new StringBuilder();
-        sb.append("-- Automatisch generiert vom Euphorix JSON-Schema CRUD-Generator\n");
-        sb.append("PRAGMA foreign_keys = ON;\n\n");
+        sb.append("-- Automatisch generiert vom Euphorix JSON-Schema CRUD-Generator (")
+          .append(isPg ? "PostgreSQL" : "SQLite").append(")\n");
+        if (!isPg) {
+            sb.append("PRAGMA foreign_keys = ON;\n\n");
+        } else {
+            sb.append("\n");
+        }
+        if (opts.authEnabled) {
+            sb.append("CREATE TABLE IF NOT EXISTS crud_users (\n");
+            sb.append(isPg ? "    id SERIAL PRIMARY KEY,\n" : "    id INTEGER PRIMARY KEY AUTOINCREMENT,\n");
+            sb.append("    username TEXT NOT NULL UNIQUE,\n");
+            sb.append("    password_hash TEXT NOT NULL,\n");
+            sb.append("    role TEXT NOT NULL DEFAULT 'admin'\n");
+            sb.append(");\n\n");
+        }
         for (EntitySpec ent : entities) {
             sb.append("CREATE TABLE IF NOT EXISTS ").append(ent.name).append(" (\n");
-            sb.append("    id INTEGER PRIMARY KEY AUTOINCREMENT");
+            sb.append(isPg ? "    id SERIAL PRIMARY KEY" : "    id INTEGER PRIMARY KEY AUTOINCREMENT");
             if (ent.fkColumn != null) {
                 sb.append(",\n    ").append(ent.fkColumn)
                   .append(" INTEGER NOT NULL REFERENCES ").append(ent.parentName).append("(id) ON DELETE CASCADE");
             }
             for (FieldSpec f : ent.fields) {
-                sb.append(",\n    ").append(f.name).append(" ").append(f.sqlType())
+                sb.append(",\n    ").append(f.name).append(" ").append(f.sqlType(isPg))
                   .append(" NOT NULL DEFAULT ").append(f.sqlDefault());
             }
             sb.append("\n);\n");
@@ -402,35 +460,180 @@ public final class CrudGenerator {
 
     private String buildCrudDbLib(Path outDir) {
         String absOut = outDir.toAbsolutePath().normalize().toString().replace("\\", "\\\\").replace("\"", "\\\"");
+        boolean isPg = opts.isPg();
         StringBuilder sb = new StringBuilder();
         sb.append("-- Automatisch generierte DB-, Migrations- & VS-UI Layout-Bibliothek (lib/crud_db.e)\n");
         sb.append("namespace crud_db\n\n");
-        sb.append("include std/sqlite.e as db\n");
+        sb.append("include ").append(opts.dbInclude()).append("\n");
         sb.append("include std/migrate.e as mig\n");
         sb.append("include std/esp.e as esp\n");
         sb.append("include std/text.e as text\n");
-        sb.append("include std/vsui.e as vsui\n\n");
+        sb.append("include std/vsui.e as vsui\n");
+        if (opts.authEnabled) {
+            sb.append("include std/auth.e as auth\n");
+            sb.append("include std/json.e as json\n");
+        }
+        sb.append("\n");
         sb.append("public constant APP_DIR = \"").append(absOut).append("\"\n");
+        sb.append("public constant DB_BACKEND = \"").append(escEu(opts.dbBackend)).append("\"\n");
         sb.append("public constant DB_PATH = APP_DIR & \"/data/app.db\"\n");
-        sb.append("public constant MIG_DIR = APP_DIR & \"/migrations\"\n\n");
+        sb.append("public constant PG_DATA_DIR = APP_DIR & \"/data/pgdata\"\n");
+        sb.append("public constant PG_PORT = ").append(opts.pgPort).append("\n");
+        sb.append("public constant PG_DB_NAME = \"").append(escEu(opts.pgDbName)).append("\"\n");
+        sb.append("public constant PG_CONN_STR = \"").append(escEu(opts.pgConnStr)).append("\"\n");
+        sb.append("public constant MIG_DIR = APP_DIR & \"/migrations\"\n");
+        sb.append("public constant DEFAULT_PAGE_SIZE = ").append(Math.max(1, opts.pageSize)).append("\n");
+        if (opts.authEnabled) {
+            String authSecret = java.util.UUID.randomUUID().toString().replace("-", "")
+                    + java.util.UUID.randomUUID().toString().replace("-", "");
+            sb.append("public constant AUTH_ENABLED = 1\n");
+            sb.append("public constant AUTH_SECRET = \"").append(authSecret).append("\"\n");
+            sb.append("public constant DEFAULT_ADMIN_USER = \"").append(escEu(opts.adminUser)).append("\"\n");
+            sb.append("public constant DEFAULT_ADMIN_PASS = \"").append(escEu(opts.adminPass)).append("\"\n");
+        } else {
+            sb.append("public constant AUTH_ENABLED = 0\n");
+        }
+        sb.append("\n");
 
-        sb.append("integer db_migrated = 0\n\n");
-        sb.append("public function open_app_db()\n");
-        sb.append("    integer conn = db:open(DB_PATH)\n");
-        sb.append("    if conn <= 0 then return 0 end if\n");
-        sb.append("    integer fk = db:exec(conn, \"PRAGMA foreign_keys = ON\")\n");
-        sb.append("    if not db_migrated then\n");
-        sb.append("        sequence mr = mig:up(\"sqlite\", conn, MIG_DIR)\n");
-        sb.append("        if mr[mig:RES_OK] then db_migrated = 1 end if\n");
-        sb.append("    end if\n");
-        sb.append("    return conn\n");
-        sb.append("end function\n\n");
+        sb.append("integer db_migrated = 0\n");
+        if (isPg) {
+            sb.append("integer pg_pool_id = 0\n");
+            sb.append("integer pg_embedded_srv = 0\n");
+        }
+        sb.append("\n");
 
-        sb.append("public procedure close_app_db(integer conn)\n");
-        sb.append("    if conn > 0 then\n");
-        sb.append("        integer r = db:close(conn)\n");
-        sb.append("    end if\n");
-        sb.append("end procedure\n\n");
+        if (opts.isEmbeddedPg()) {
+            sb.append("public function open_app_db()\n");
+            sb.append("    if pg_pool_id <= 0 then\n");
+            sb.append("        sequence srv = db:embedded_start(PG_DATA_DIR, PG_PORT, PG_DB_NAME)\n");
+            sb.append("        if length(srv) < 4 or srv[db:EMB_OK] = 0 then return 0 end if\n");
+            sb.append("        pg_embedded_srv = srv[db:EMB_SRV_ID]\n");
+            sb.append("        pg_pool_id = db:pool_open(srv[db:EMB_CONNINFO], 16)\n");
+            sb.append("        if pg_pool_id <= 0 then return 0 end if\n");
+            sb.append("    end if\n");
+            sb.append("    integer conn = db:pool_acquire(pg_pool_id, 5000)\n");
+            sb.append("    if conn <= 0 then return 0 end if\n");
+            sb.append("    if not db_migrated then\n");
+            sb.append("        sequence mr = mig:up(\"pgsql\", conn, MIG_DIR)\n");
+            sb.append("        if mr[mig:RES_OK] then\n");
+            sb.append("            db_migrated = 1\n");
+            if (opts.authEnabled) {
+                sb.append("            seed_admin_user(conn)\n");
+            }
+            sb.append("        end if\n");
+            sb.append("    end if\n");
+            sb.append("    return conn\n");
+            sb.append("end function\n\n");
+            sb.append("public procedure close_app_db(integer conn)\n");
+            sb.append("    if conn > 0 and pg_pool_id > 0 then\n");
+            sb.append("        integer r = db:pool_release(pg_pool_id, conn)\n");
+            sb.append("    elsif conn > 0 then\n");
+            sb.append("        integer r = db:close(conn)\n");
+            sb.append("    end if\n");
+            sb.append("end procedure\n\n");
+            sb.append("public procedure shutdown_embedded_db()\n");
+            sb.append("    if pg_pool_id > 0 then\n");
+            sb.append("        integer r1 = db:pool_close(pg_pool_id)\n");
+            sb.append("        pg_pool_id = 0\n");
+            sb.append("    end if\n");
+            sb.append("    if pg_embedded_srv > 0 then\n");
+            sb.append("        integer r2 = db:embedded_stop(pg_embedded_srv)\n");
+            sb.append("        pg_embedded_srv = 0\n");
+            sb.append("    end if\n");
+            sb.append("end procedure\n\n");
+        } else if (isPg) {
+            sb.append("public function open_app_db()\n");
+            sb.append("    if pg_pool_id <= 0 then\n");
+            sb.append("        pg_pool_id = db:pool_open(PG_CONN_STR, 16)\n");
+            sb.append("        if pg_pool_id <= 0 then return 0 end if\n");
+            sb.append("    end if\n");
+            sb.append("    integer conn = db:pool_acquire(pg_pool_id, 5000)\n");
+            sb.append("    if conn <= 0 then return 0 end if\n");
+            sb.append("    if not db_migrated then\n");
+            sb.append("        sequence mr = mig:up(\"pgsql\", conn, MIG_DIR)\n");
+            sb.append("        if mr[mig:RES_OK] then\n");
+            sb.append("            db_migrated = 1\n");
+            if (opts.authEnabled) {
+                sb.append("            seed_admin_user(conn)\n");
+            }
+            sb.append("        end if\n");
+            sb.append("    end if\n");
+            sb.append("    return conn\n");
+            sb.append("end function\n\n");
+            sb.append("public procedure close_app_db(integer conn)\n");
+            sb.append("    if conn > 0 and pg_pool_id > 0 then\n");
+            sb.append("        integer r = db:pool_release(pg_pool_id, conn)\n");
+            sb.append("    elsif conn > 0 then\n");
+            sb.append("        integer r = db:close(conn)\n");
+            sb.append("    end if\n");
+            sb.append("end procedure\n\n");
+        } else {
+            sb.append("public function open_app_db()\n");
+            sb.append("    integer conn = db:open(DB_PATH)\n");
+            sb.append("    if conn <= 0 then return 0 end if\n");
+            sb.append("    integer fk = db:exec(conn, \"PRAGMA foreign_keys = ON\")\n");
+            sb.append("    if not db_migrated then\n");
+            sb.append("        sequence mr = mig:up(\"sqlite\", conn, MIG_DIR)\n");
+            sb.append("        if mr[mig:RES_OK] then\n");
+            sb.append("            db_migrated = 1\n");
+            if (opts.authEnabled) {
+                sb.append("            seed_admin_user(conn)\n");
+            }
+            sb.append("        end if\n");
+            sb.append("    end if\n");
+            sb.append("    return conn\n");
+            sb.append("end function\n\n");
+            sb.append("public procedure close_app_db(integer conn)\n");
+            sb.append("    if conn > 0 then\n");
+            sb.append("        integer r = db:close(conn)\n");
+            sb.append("    end if\n");
+            sb.append("end procedure\n\n");
+        }
+
+        if (opts.authEnabled) {
+            sb.append("procedure seed_admin_user(integer conn)\n");
+            sb.append("    integer cnt = to_int(db:query_value(conn, \"SELECT COUNT(*) FROM crud_users\", {}, 0), 0)\n");
+            sb.append("    if cnt = 0 then\n");
+            sb.append("        sequence ph = auth:hash_password(DEFAULT_ADMIN_PASS)\n");
+            sb.append("        integer r = db:exec(conn, \"INSERT INTO crud_users (username, password_hash, role) VALUES (?, ?, ?)\", {DEFAULT_ADMIN_USER, ph, \"admin\"})\n");
+            sb.append("    end if\n");
+            sb.append("end procedure\n\n");
+
+            sb.append("public function current_user(sequence ctx)\n");
+            sb.append("    object cookies = esp:ctx_get(ctx, \"cookies\", {})\n");
+            sb.append("    if not sequence(cookies) then return \"\" end if\n");
+            sb.append("    sequence tok = esp:ctx_get(cookies, \"crud_session\", \"\")\n");
+            sb.append("    if length(tok) = 0 then return \"\" end if\n");
+            sb.append("    sequence vr = auth:verify_jwt(tok, AUTH_SECRET)\n");
+            sb.append("    if not vr[1] then return \"\" end if\n");
+            sb.append("    sequence pr = json:parse(vr[2])\n");
+            sb.append("    if length(pr) < 2 or not pr[1] or not json:is_object(pr[2]) then return \"\" end if\n");
+            sb.append("    object u = json:get(pr[2], \"user\", \"\")\n");
+            sb.append("    if not sequence(u) then return \"\" end if\n");
+            sb.append("    return u\n");
+            sb.append("end function\n\n");
+
+            sb.append("public function require_auth(sequence ctx, integer is_api = 0)\n");
+            sb.append("    sequence u = current_user(ctx)\n");
+            sb.append("    if length(u) > 0 then return 1 end if\n");
+            sb.append("    if is_api then\n");
+            sb.append("        esp:set_status(401)\n");
+            sb.append("        esp:set_content_type(\"application/json; charset=utf-8\")\n");
+            sb.append("    else\n");
+            sb.append("        esp:redirect(\"/login\", 302)\n");
+            sb.append("    end if\n");
+            sb.append("    return 0\n");
+            sb.append("end function\n\n");
+
+            sb.append("public function make_csrf(sequence ctx)\n");
+            sb.append("    return esp:csrf_token(AUTH_SECRET, current_user(ctx), 7200)\n");
+            sb.append("end function\n\n");
+
+            sb.append("public function check_csrf(sequence ctx)\n");
+            sb.append("    sequence tok = esp:ctx_get(ctx, \"_csrf\", \"\")\n");
+            sb.append("    return esp:verify_csrf(tok, AUTH_SECRET, current_user(ctx))\n");
+            sb.append("end function\n\n");
+        }
 
         sb.append("public function to_int(object v, integer def_val = 0)\n");
         sb.append("    if atom(v) then return floor(v) end if\n");
@@ -488,7 +691,11 @@ public final class CrudGenerator {
             sb.append("        h &= \"<a class=\\\"vs-crud-nav-item\\\" href=\\\"/").append(ent.name).append("\\\">").append(escEu(ent.title)).append("</a>\"\n");
             sb.append("    end if\n");
         }
-        sb.append("    h &= \"</nav></div><div class=\\\"vs-crud-topbar-right\\\">\" & vsui:theme_toggle() & \"</div></header>\"\n");
+        if (opts.authEnabled) {
+            sb.append("    h &= \"</nav></div><div class=\\\"vs-crud-topbar-right\\\"><a class=\\\"vs-button vs-btn-sm vs-btn-secondary\\\" href=\\\"/logout\\\">Abmelden</a>\" & vsui:theme_toggle() & \"</div></header>\"\n");
+        } else {
+            sb.append("    h &= \"</nav></div><div class=\\\"vs-crud-topbar-right\\\">\" & vsui:theme_toggle() & \"</div></header>\"\n");
+        }
         sb.append("    return h\n");
         sb.append("end function\n\n");
 
@@ -743,20 +950,21 @@ public final class CrudGenerator {
     }
 
     private String buildInitDbScript() {
-        return """
-                -- Initialisiert die SQLite-Datenbank und führt alle Schema-Migrationen aus
-                include lib/crud_db.e as crud_db
-                include std/migrate.e as mig
-
-                integer conn = crud_db:open_app_db()
-                if conn <= 0 then
-                    puts(2, "Fehler beim Öffnen der Datenbank!\\n")
-                    abort(1)
-                end if
-                sequence applied = mig:status("sqlite", conn)
-                printf(1, "[CRUD-DB] Datenbank bereit: %s (%d Migration(en) aktiv)\\n", {crud_db:DB_PATH, length(applied)})
-                crud_db:close_app_db(conn)
-                """;
+        String driver = opts.migDriver();
+        String targetExpr = opts.isEmbeddedPg() ? "crud_db:PG_DATA_DIR" : (opts.isPg() ? "crud_db:PG_CONN_STR" : "crud_db:DB_PATH");
+        String shutdownLine = opts.isEmbeddedPg() ? "crud_db:shutdown_embedded_db()\n" : "";
+        return "-- Initialisiert die " + (opts.isPg() ? "PostgreSQL" : "SQLite") + "-Datenbank und führt alle Schema-Migrationen aus\n"
+                + "include lib/crud_db.e as crud_db\n"
+                + "include std/migrate.e as mig\n\n"
+                + "integer conn = crud_db:open_app_db()\n"
+                + "if conn <= 0 then\n"
+                + "    puts(2, \"Fehler beim Öffnen der Datenbank!\\n\")\n"
+                + "    abort(1)\n"
+                + "end if\n"
+                + "sequence applied = mig:status(\"" + driver + "\", conn)\n"
+                + "printf(1, \"[CRUD-DB] Datenbank bereit (%s): %s (%d Migration(en) aktiv)\\n\", {crud_db:DB_BACKEND, " + targetExpr + ", length(applied)})\n"
+                + "crud_db:close_app_db(conn)\n"
+                + shutdownLine;
     }
 
     private String buildHttpdJson() {
@@ -817,8 +1025,12 @@ public final class CrudGenerator {
 
     private String buildDashboardEsp(String appTitle) {
         StringBuilder sb = new StringBuilder();
-        sb.append("<%@ page include=\"std/sqlite.e as db, std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
+        sb.append("<%@ page include=\"").append(opts.dbInclude()).append(", std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
         sb.append("<%\n");
+        sb.append("sequence page_html = \"\"\n");
+        if (opts.authEnabled) {
+            sb.append("if crud_db:require_auth(ctx, 0) then\n");
+        }
         sb.append("integer conn = crud_db:open_app_db()\n");
         for (EntitySpec ent : entities) {
             sb.append("integer cnt_").append(ent.name)
@@ -861,8 +1073,11 @@ public final class CrudGenerator {
         }
         sb.append("tree_html &= \"</ul>\"\n");
         sb.append("body_html &= vsui:panel(\"pnl_schema_tree\", \"Schema-Hierarchie (Kaskadierung mit ON DELETE CASCADE)\", tree_html)\n");
-        sb.append("sequence page_html = crud_db:render_page(\"").append(escEu(appTitle)).append("\", \"dashboard\", \"")
+        sb.append("page_html = crud_db:render_page(\"").append(escEu(appTitle)).append("\", \"dashboard\", \"")
           .append(escEu(appTitle)).append("\", body_html)\n");
+        if (opts.authEnabled) {
+            sb.append("end if\n");
+        }
         sb.append("%><%- page_html %>");
         return sb.toString();
     }
@@ -870,18 +1085,35 @@ public final class CrudGenerator {
     private String buildListEsp(EntitySpec ent, String appTitle) {
         EntitySpec parent = ent.parentName != null ? entityByName.get(ent.parentName) : null;
         StringBuilder sb = new StringBuilder();
-        sb.append("<%@ page include=\"std/sqlite.e as db, std/text.e as text, std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
+        sb.append("<%@ page include=\"").append(opts.dbInclude()).append(", std/text.e as text, std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
         sb.append("<%\n");
-        sb.append("integer conn = crud_db:open_app_db()\n");
         sb.append("integer redirected = 0\n");
+        sb.append("sequence page_html = \"\"\n");
+        if (opts.authEnabled) {
+            sb.append("if not crud_db:require_auth(ctx, 0) then redirected = 1 end if\n");
+        }
+        sb.append("integer conn = 0\n");
+        sb.append("if not redirected then conn = crud_db:open_app_db() end if\n");
         sb.append("sequence method = esp:ctx_get(ctx, \"method\", \"GET\")\n");
         sb.append("sequence q = text:trim(esp:ctx_get(ctx, \"q\", \"\"))\n");
+        sb.append("integer cur_page = crud_db:to_int(esp:ctx_get(ctx, \"page\", \"1\"), 1)\n");
+        sb.append("if cur_page < 1 then cur_page = 1 end if\n");
+        sb.append("integer page_limit = crud_db:to_int(esp:ctx_get(ctx, \"limit\", sprintf(\"%d\", {crud_db:DEFAULT_PAGE_SIZE})), crud_db:DEFAULT_PAGE_SIZE)\n");
+        sb.append("if page_limit < 1 then page_limit = crud_db:DEFAULT_PAGE_SIZE end if\n");
+        sb.append("if page_limit > 500 then page_limit = 500 end if\n");
+        sb.append("sequence sort_col = text:lower(text:trim(esp:ctx_get(ctx, \"sort\", \"id\")))\n");
+        sb.append("sequence sort_dir = text:upper(text:trim(esp:ctx_get(ctx, \"dir\", \"DESC\")))\n");
+        sb.append("if not equal(sort_dir, \"ASC\") then sort_dir = \"DESC\" end if\n");
+        sb.append("sequence safe_sort = \"t.id\"\n");
+        for (FieldSpec f : ent.fields) {
+            sb.append("if equal(sort_col, \"").append(f.name).append("\") then safe_sort = \"t.").append(f.name).append("\" end if\n");
+        }
         sb.append("integer deleted_flag = crud_db:to_int(esp:ctx_get(ctx, \"deleted\", \"0\"), 0)\n");
         if (parent != null) {
             sb.append("integer filter_parent = crud_db:to_int(esp:ctx_get(ctx, \"").append(ent.fkColumn).append("\", \"0\"), 0)\n");
         }
         // Handle POST delete directly from list
-        sb.append("if equal(method, \"POST\") and equal(esp:ctx_get(ctx, \"action\", \"\"), \"delete\") then\n");
+        sb.append("if not redirected and equal(method, \"POST\") and equal(esp:ctx_get(ctx, \"action\", \"\"), \"delete\") then\n");
         sb.append("    integer del_id = crud_db:to_int(esp:ctx_get(ctx, \"id\", \"0\"), 0)\n");
         sb.append("    if del_id > 0 then\n");
         sb.append("        integer dr = db:exec(conn, \"DELETE FROM ").append(ent.name).append(" WHERE id = ?\", {del_id})\n");
@@ -911,7 +1143,7 @@ public final class CrudGenerator {
                       .append(" c WHERE c.").append(ch.fkColumn).append(" = t.id)");
         }
 
-        sb.append("sequence sql = \"SELECT ").append(selectCols).append(" FROM ").append(ent.name).append(" t");
+        sb.append("sequence where_sql = \" FROM ").append(ent.name).append(" t");
         if (parent != null) {
             sb.append(" LEFT JOIN ").append(parent.name).append(" p ON p.id = t.").append(ent.fkColumn);
         }
@@ -919,7 +1151,7 @@ public final class CrudGenerator {
         sb.append("sequence params = {}\n");
         if (parent != null) {
             sb.append("if filter_parent > 0 then\n");
-            sb.append("    sql &= \" AND t.").append(ent.fkColumn).append(" = ?\"\n");
+            sb.append("    where_sql &= \" AND t.").append(ent.fkColumn).append(" = ?\"\n");
             sb.append("    params = append(params, filter_parent)\n");
             sb.append("end if\n");
         }
@@ -933,10 +1165,10 @@ public final class CrudGenerator {
         if (!searchCols.isEmpty()) {
             sb.append("if length(q) > 0 then\n");
             sb.append("    sequence like_q = \"%\" & q & \"%\"\n");
-            sb.append("    sql &= \" AND (");
+            sb.append("    where_sql &= \" AND (");
             for (int i = 0; i < searchCols.size(); i++) {
                 if (i > 0) sb.append(" OR ");
-                sb.append(searchCols.get(i)).append(" LIKE ?");
+                sb.append(opts.isPg() ? ("LOWER(" + searchCols.get(i) + ") LIKE LOWER(?)") : (searchCols.get(i) + " LIKE ?"));
             }
             sb.append(")\"\n");
             for (int i = 0; i < searchCols.size(); i++) {
@@ -944,13 +1176,16 @@ public final class CrudGenerator {
             }
             sb.append("end if\n");
         }
-        sb.append("sql &= \" ORDER BY t.id DESC\"\n");
+        sb.append("sequence count_sql = \"SELECT COUNT(*)\" & where_sql\n");
+        sb.append("integer offset_val = (cur_page - 1) * page_limit\n");
+        sb.append("sequence sql = \"SELECT ").append(selectCols).append("\" & where_sql & \" ORDER BY \" & safe_sort & \" \" & sort_dir & sprintf(\" LIMIT %d OFFSET %d\", {page_limit, offset_val})\n");
+        sb.append("integer total_rows = 0\n");
         sb.append("sequence rows = {}\n");
         if (parent != null) {
             sb.append("sequence parent_opts = {}\n");
         }
-        sb.append("sequence page_html = \"\"\n");
         sb.append("if not redirected then\n");
+        sb.append("    total_rows = crud_db:to_int(db:query_value(conn, count_sql, params, 0), 0)\n");
         sb.append("    rows = db:query(conn, sql, params)\n");
         if (parent != null) {
             sb.append("    parent_opts = db:query(conn, \"SELECT id, ").append(parent.displayField)
@@ -958,20 +1193,29 @@ public final class CrudGenerator {
         }
         sb.append("end if\n");
         sb.append("crud_db:close_app_db(conn)\n\n");
+        sb.append("integer total_pages = floor((total_rows + page_limit - 1) / page_limit)\n");
+        sb.append("if total_pages < 1 then total_pages = 1 end if\n\n");
 
         sb.append("if not redirected then\n");
         sb.append("    sequence body_html = \"\"\n");
         sb.append("    sequence new_href = \"/").append(ent.name).append("_form\"\n");
+        sb.append("    sequence exp_qs = \"\"\n");
         if (parent != null) {
-            sb.append("    if filter_parent > 0 then new_href &= \"?").append(ent.fkColumn).append("=\" & sprintf(\"%d\", {filter_parent}) end if\n");
+            sb.append("    if filter_parent > 0 then\n");
+            sb.append("        new_href &= \"?").append(ent.fkColumn).append("=\" & sprintf(\"%d\", {filter_parent})\n");
+            sb.append("        exp_qs &= \"&").append(ent.fkColumn).append("=\" & sprintf(\"%d\", {filter_parent})\n");
+            sb.append("    end if\n");
         }
         sb.append("    body_html &= \"<div class=\\\"vs-crud-header\\\"><div><h1>").append(escEu(escHtml(ent.title))).append("</h1>\"\n");
-        sb.append("    body_html &= \"<p class=\\\"vs-crud-muted\\\">\" & sprintf(\"%d\", {length(rows)}) & \" Einträge gefunden");
+        sb.append("    body_html &= \"<p class=\\\"vs-crud-muted\\\">\" & sprintf(\"%d\", {total_rows}) & \" Einträge gefunden");
         if (parent != null) {
             sb.append(" · Direkteinstieg inkl. Zuordnung zu <strong>").append(escEu(escHtml(parent.title))).append("</strong>");
         }
         sb.append("</p></div><div class=\\\"vs-crud-actions\\\">\"\n");
         sb.append("    body_html &= \"<a class=\\\"vs-button vs-btn-primary\\\" href=\\\"\" & new_href & \"\\\">+ Neu anlegen</a>\"\n");
+        sb.append("    body_html &= \"<a class=\\\"vs-button vs-btn-ghost\\\" href=\\\"/export_").append(ent.name).append("?format=csv\" & exp_qs & \"\\\">CSV</a>\"\n");
+        sb.append("    body_html &= \"<a class=\\\"vs-button vs-btn-ghost\\\" href=\\\"/export_").append(ent.name).append("?format=xlsx\" & exp_qs & \"\\\">Excel</a>\"\n");
+        sb.append("    body_html &= \"<a class=\\\"vs-button vs-btn-ghost\\\" href=\\\"/export_").append(ent.name).append("?format=pdf\" & exp_qs & \"\\\">PDF</a>\"\n");
         sb.append("    body_html &= \"<a class=\\\"vs-button vs-btn-ghost\\\" href=\\\"/api_").append(ent.name).append("\\\">JSON API</a>\"\n");
         sb.append("    body_html &= \"</div></div>\"\n\n");
 
@@ -1069,8 +1313,19 @@ public final class CrudGenerator {
         sb.append("    if length(rows) = 0 then\n");
         sb.append("        list_cnt &= \"<p class=\\\"vs-crud-muted\\\" style=\\\"margin:8px 0 0;\\\">Noch keine Einträge vorhanden.</p>\"\n");
         sb.append("    end if\n");
+        sb.append("    if total_pages > 1 then\n");
+        sb.append("        list_cnt &= \"<div style=\\\"display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px;\\\">\"\n");
+        sb.append("        list_cnt &= sprintf(\"<span class=\\\"vs-crud-muted\\\">Seite %d von %d (%d Einträge)</span><div>\", {cur_page, total_pages, total_rows})\n");
+        sb.append("        if cur_page > 1 then\n");
+        sb.append("            list_cnt &= sprintf(\"<a class=\\\"vs-button vs-btn-sm vs-btn-secondary\\\" href=\\\"/").append(ent.name).append("?page=%d&limit=%d&sort=%s&dir=%s\\\">← Zurück</a> \", {cur_page - 1, page_limit, sort_col, sort_dir})\n");
+        sb.append("        end if\n");
+        sb.append("        if cur_page < total_pages then\n");
+        sb.append("            list_cnt &= sprintf(\"<a class=\\\"vs-button vs-btn-sm vs-btn-secondary\\\" href=\\\"/").append(ent.name).append("?page=%d&limit=%d&sort=%s&dir=%s\\\">Weiter →</a>\", {cur_page + 1, page_limit, sort_col, sort_dir})\n");
+        sb.append("        end if\n");
+        sb.append("        list_cnt &= \"</div></div>\"\n");
+        sb.append("    end if\n");
         sb.append("    body_html &= vsui:panel(\"pnl_list_").append(ent.name).append("\", \"").append(escEu(ent.title))
-          .append(" (\" & sprintf(\"%d\", {length(rows)}) & \" Einträge)\", list_cnt)\n");
+          .append(" (\" & sprintf(\"%d\", {total_rows}) & \" Einträge)\", list_cnt)\n");
         sb.append("    sequence toast_m = \"\"\n");
         sb.append("    if deleted_flag > 0 then toast_m = \"Datensatz wurde gelöscht.\" end if\n");
         sb.append("    page_html = crud_db:render_page(\"").append(escEu(ent.title)).append(" – ").append(escEu(appTitle))
@@ -1083,10 +1338,14 @@ public final class CrudGenerator {
     private String buildFormEsp(EntitySpec ent, String appTitle) {
         EntitySpec parent = ent.parentName != null ? entityByName.get(ent.parentName) : null;
         StringBuilder sb = new StringBuilder();
-        sb.append("<%@ page include=\"std/sqlite.e as db, std/text.e as text, std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
+        sb.append("<%@ page include=\"").append(opts.dbInclude()).append(", std/text.e as text, std/vsui.e as vsui, crud_db.e as crud_db\" %>\n");
         sb.append("<%\n");
-        sb.append("integer conn = crud_db:open_app_db()\n");
         sb.append("integer redirected = 0\n");
+        if (opts.authEnabled) {
+            sb.append("if not crud_db:require_auth(ctx, 0) then redirected = 1 end if\n");
+        }
+        sb.append("integer conn = 0\n");
+        sb.append("if not redirected then conn = crud_db:open_app_db() end if\n");
         sb.append("sequence method = esp:ctx_get(ctx, \"method\", \"GET\")\n");
         sb.append("integer rec_id = crud_db:to_int(esp:ctx_get(ctx, \"id\", \"0\"), 0)\n");
         sb.append("sequence return_to = text:trim(esp:ctx_get(ctx, \"return_to\", \"\"))\n");
@@ -1111,7 +1370,7 @@ public final class CrudGenerator {
         sb.append("\n");
 
         // POST handling (save or delete with PRG redirect!)
-        sb.append("if equal(method, \"POST\") then\n");
+        sb.append("if not redirected and equal(method, \"POST\") then\n");
         sb.append("    sequence act = esp:ctx_get(ctx, \"action\", \"save\")\n");
         sb.append("    if equal(act, \"delete\") and rec_id > 0 then\n");
         sb.append("        integer dr = db:exec(conn, \"DELETE FROM ").append(ent.name).append(" WHERE id = ?\", {rec_id})\n");
@@ -1160,15 +1419,24 @@ public final class CrudGenerator {
         sb.append("                integer ur = db:exec(conn, \"UPDATE ").append(ent.name).append(" SET ")
           .append(setClauses).append(" WHERE id = ?\", {").append(valVars).append(", rec_id})\n");
         sb.append("                if ur <= 0 then err_msg = \"Speicherfehler: \" & db:errmsg(conn) end if\n");
-        sb.append("            else\n");
-        sb.append("                integer ir = db:exec(conn, \"INSERT INTO ").append(ent.name).append(" (")
-          .append(colList).append(") VALUES (").append(placeholders).append(")\", {").append(valVars).append("})\n");
-        sb.append("                if ir <= 0 then\n");
-        sb.append("                    err_msg = \"Anlagefehler: \" & db:errmsg(conn)\n");
-        sb.append("                else\n");
-        sb.append("                    rec_id = db:last_insert_id(conn)\n");
-        sb.append("                end if\n");
-        sb.append("            end if\n");
+            sb.append("            else\n");
+            if (opts.isPg()) {
+                sb.append("                object nid_val = db:query_value(conn, \"INSERT INTO ").append(ent.name).append(" (")
+                  .append(colList).append(") VALUES (").append(placeholders).append(") RETURNING id\", {").append(valVars).append("}, 0)\n");
+                sb.append("                rec_id = crud_db:to_int(nid_val, 0)\n");
+                sb.append("                if rec_id <= 0 then\n");
+                sb.append("                    err_msg = \"Anlagefehler: \" & db:errmsg(conn)\n");
+                sb.append("                end if\n");
+            } else {
+                sb.append("                integer ir = db:exec(conn, \"INSERT INTO ").append(ent.name).append(" (")
+                  .append(colList).append(") VALUES (").append(placeholders).append(")\", {").append(valVars).append("})\n");
+                sb.append("                if ir <= 0 then\n");
+                sb.append("                    err_msg = \"Anlagefehler: \" & db:errmsg(conn)\n");
+                sb.append("                else\n");
+                sb.append("                    rec_id = db:last_insert_id(conn)\n");
+                sb.append("                end if\n");
+            }
+            sb.append("            end if\n");
         sb.append("            if length(err_msg) = 0 then\n");
         sb.append("                redirected = 1\n");
         sb.append("                if length(return_to) > 0 then\n");
@@ -1179,7 +1447,7 @@ public final class CrudGenerator {
         sb.append("            end if\n");
         sb.append("        end if\n");
         sb.append("    end if\n");
-        sb.append("elsif rec_id > 0 then\n");
+        sb.append("elsif not redirected and rec_id > 0 then\n");
         sb.append("    sequence row = db:query_one(conn, \"SELECT ").append(colList)
           .append(" FROM ").append(ent.name).append(" WHERE id = ?\", {rec_id})\n");
         sb.append("    if length(row) >= ").append(allCols.size()).append(" then\n");
@@ -1510,13 +1778,18 @@ public final class CrudGenerator {
         String setClauses = String.join(", ", allCols.stream().map(c -> c + " = ?").toList());
 
         StringBuilder sb = new StringBuilder();
-        sb.append("<%@ page include=\"std/sqlite.e as db, std/json.e as json, std/text.e as text, crud_db.e as crud_db\" %>\n");
+        sb.append("<%@ page include=\"").append(opts.dbInclude()).append(", std/json.e as json, std/text.e as text, crud_db.e as crud_db\" %>\n");
         sb.append("<%\n");
         sb.append("esp:set_content_type(\"application/json; charset=utf-8\")\n");
+        sb.append("sequence out_json = \"{}\"\n");
+        if (opts.authEnabled) {
+            sb.append("if not crud_db:require_auth(ctx, 1) then\n");
+            sb.append("    out_json = \"{\\\"ok\\\":false,\\\"error\\\":\\\"Unauthorized\\\"}\"\n");
+            sb.append("else\n");
+        }
         sb.append("integer conn = crud_db:open_app_db()\n");
         sb.append("sequence method = esp:ctx_get(ctx, \"method\", \"GET\")\n");
-        sb.append("integer rec_id = crud_db:to_int(esp:ctx_get(ctx, \"id\", \"0\"), 0)\n");
-        sb.append("sequence out_json = \"{}\"\n\n");
+        sb.append("integer rec_id = crud_db:to_int(esp:ctx_get(ctx, \"id\", \"0\"), 0)\n\n");
 
         sb.append("if equal(method, \"POST\") or equal(method, \"PUT\") then\n");
         sb.append("    sequence vals = {}\n");
@@ -1550,16 +1823,28 @@ public final class CrudGenerator {
         sb.append("            out_json = \"{\\\"ok\\\":false,\\\"error\\\":\" & json:stringify(json:str(db:errmsg(conn))) & \"}\"\n");
         sb.append("        end if\n");
         sb.append("    else\n");
-        sb.append("        integer ir = db:exec(conn, \"INSERT INTO ").append(ent.name).append(" (").append(colList)
-          .append(") VALUES (").append(placeholders).append(")\", vals)\n");
-        sb.append("        if ir > 0 then\n");
-        sb.append("            integer nid = db:last_insert_id(conn)\n");
-        sb.append("            esp:set_status(201)\n");
-        sb.append("            out_json = sprintf(\"{\\\"ok\\\":true,\\\"id\\\":%d}\", {nid})\n");
-        sb.append("        else\n");
-        sb.append("            esp:set_status(400)\n");
-        sb.append("            out_json = \"{\\\"ok\\\":false,\\\"error\\\":\" & json:stringify(json:str(db:errmsg(conn))) & \"}\"\n");
-        sb.append("        end if\n");
+        if (opts.isPg()) {
+            sb.append("        integer nid = crud_db:to_int(db:query_value(conn, \"INSERT INTO ").append(ent.name).append(" (").append(colList)
+              .append(") VALUES (").append(placeholders).append(") RETURNING id\", vals, 0), 0)\n");
+            sb.append("        if nid > 0 then\n");
+            sb.append("            esp:set_status(201)\n");
+            sb.append("            out_json = sprintf(\"{\\\"ok\\\":true,\\\"id\\\":%d}\", {nid})\n");
+            sb.append("        else\n");
+            sb.append("            esp:set_status(400)\n");
+            sb.append("            out_json = \"{\\\"ok\\\":false,\\\"error\\\":\" & json:stringify(json:str(db:errmsg(conn))) & \"}\"\n");
+            sb.append("        end if\n");
+        } else {
+            sb.append("        integer ir = db:exec(conn, \"INSERT INTO ").append(ent.name).append(" (").append(colList)
+              .append(") VALUES (").append(placeholders).append(")\", vals)\n");
+            sb.append("        if ir > 0 then\n");
+            sb.append("            integer nid = db:last_insert_id(conn)\n");
+            sb.append("            esp:set_status(201)\n");
+            sb.append("            out_json = sprintf(\"{\\\"ok\\\":true,\\\"id\\\":%d}\", {nid})\n");
+            sb.append("        else\n");
+            sb.append("            esp:set_status(400)\n");
+            sb.append("            out_json = \"{\\\"ok\\\":false,\\\"error\\\":\" & json:stringify(json:str(db:errmsg(conn))) & \"}\"\n");
+            sb.append("        end if\n");
+        }
         sb.append("    end if\n");
         sb.append("elsif equal(method, \"DELETE\") and rec_id > 0 then\n");
         sb.append("    integer dr = db:exec(conn, \"DELETE FROM ").append(ent.name).append(" WHERE id = ?\", {rec_id})\n");
@@ -1574,23 +1859,180 @@ public final class CrudGenerator {
         sb.append("            out_json = \"{\\\"error\\\":\\\"Not Found\\\"}\"\n");
         sb.append("        end if\n");
         sb.append("    else\n");
+        sb.append("        integer req_page = crud_db:to_int(esp:ctx_get(ctx, \"page\", \"0\"), 0)\n");
+        sb.append("        integer req_limit = crud_db:to_int(esp:ctx_get(ctx, \"limit\", \"0\"), 0)\n");
+        sb.append("        sequence sort_col = text:lower(text:trim(esp:ctx_get(ctx, \"sort\", \"id\")))\n");
+        sb.append("        sequence sort_dir = text:upper(text:trim(esp:ctx_get(ctx, \"dir\", \"DESC\")))\n");
+        sb.append("        if not equal(sort_dir, \"ASC\") then sort_dir = \"DESC\" end if\n");
+        sb.append("        sequence safe_sort = \"id\"\n");
+        for (FieldSpec f : ent.fields) {
+            sb.append("        if equal(sort_col, \"").append(f.name).append("\") then safe_sort = \"").append(f.name).append("\" end if\n");
+        }
+        sb.append("        sequence where_clause = \" WHERE 1=1\"\n");
+        sb.append("        sequence qparams = {}\n");
         if (parent != null) {
             sb.append("        integer pid = crud_db:to_int(esp:ctx_get(ctx, \"").append(ent.fkColumn).append("\", \"0\"), 0)\n");
-            sb.append("        sequence rows\n");
             sb.append("        if pid > 0 then\n");
-            sb.append("            rows = db:query_assoc(conn, \"SELECT id, ").append(colList).append(" FROM ").append(ent.name).append(" WHERE ").append(ent.fkColumn).append(" = ? ORDER BY id DESC\", {pid})\n");
-            sb.append("        else\n");
-            sb.append("            rows = db:query_assoc(conn, \"SELECT id, ").append(colList).append(" FROM ").append(ent.name).append(" ORDER BY id DESC\")\n");
+            sb.append("            where_clause &= \" AND ").append(ent.fkColumn).append(" = ?\"\n");
+            sb.append("            qparams = append(qparams, pid)\n");
             sb.append("        end if\n");
-        } else {
-            sb.append("        sequence rows = db:query_assoc(conn, \"SELECT id, ").append(colList).append(" FROM ").append(ent.name).append(" ORDER BY id DESC\")\n");
         }
-        sb.append("        out_json = json:stringify(json:array(rows))\n");
+        sb.append("        sequence list_sql = \"SELECT id, ").append(colList).append(" FROM ").append(ent.name).append("\" & where_clause & \" ORDER BY \" & safe_sort & \" \" & sort_dir\n");
+        sb.append("        if req_page > 0 or req_limit > 0 then\n");
+        sb.append("            if req_page < 1 then req_page = 1 end if\n");
+        sb.append("            if req_limit < 1 then req_limit = crud_db:DEFAULT_PAGE_SIZE end if\n");
+        sb.append("            if req_limit > 500 then req_limit = 500 end if\n");
+        sb.append("            integer total_cnt = crud_db:to_int(db:query_value(conn, \"SELECT COUNT(*) FROM ").append(ent.name).append("\" & where_clause, qparams, 0), 0)\n");
+        sb.append("            integer off_val = (req_page - 1) * req_limit\n");
+        sb.append("            sequence rows = db:query_assoc(conn, list_sql & sprintf(\" LIMIT %d OFFSET %d\", {req_limit, off_val}), qparams)\n");
+        sb.append("            integer pages = floor((total_cnt + req_limit - 1) / req_limit)\n");
+        sb.append("            if pages < 1 then pages = 1 end if\n");
+        sb.append("            out_json = sprintf(\"{\\\"items\\\":%s,\\\"total\\\":%d,\\\"page\\\":%d,\\\"limit\\\":%d,\\\"pages\\\":%d}\", {json:stringify(json:array(rows)), total_cnt, req_page, req_limit, pages})\n");
+        sb.append("        else\n");
+        sb.append("            sequence rows = db:query_assoc(conn, list_sql, qparams)\n");
+        sb.append("            out_json = json:stringify(json:array(rows))\n");
+        sb.append("        end if\n");
         sb.append("    end if\n");
         sb.append("end if\n");
         sb.append("crud_db:close_app_db(conn)\n");
+        if (opts.authEnabled) {
+            sb.append("end if\n");
+        }
         sb.append("%><%- out_json %>");
         return sb.toString();
+    }
+
+    private String buildExportEsp(EntitySpec ent, String appTitle) {
+        EntitySpec parent = ent.parentName != null ? entityByName.get(ent.parentName) : null;
+        List<String> colNames = new ArrayList<>();
+        List<String> headerTitles = new ArrayList<>();
+        colNames.add("id");
+        headerTitles.add("ID");
+        if (parent != null) {
+            colNames.add(ent.fkColumn);
+            headerTitles.add(parent.title + " ID");
+        }
+        for (FieldSpec f : ent.fields) {
+            colNames.add(f.name);
+            headerTitles.add(f.title);
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("<%@ page include=\"").append(opts.dbInclude())
+          .append(", std/csv.e as csv, std/excel.e as excel, std/pdf_report.e as pdf, std/io.e as io, std/filesys.e as fs, std/text.e as text, crud_db.e as crud_db\" %>\n");
+        sb.append("<%\n");
+        sb.append("sequence out_data = \"\"\n");
+        if (opts.authEnabled) {
+            sb.append("if crud_db:require_auth(ctx, 1) then\n");
+        }
+        sb.append("sequence fmt = text:lower(text:trim(esp:ctx_get(ctx, \"format\", \"csv\")))\n");
+        sb.append("integer conn = crud_db:open_app_db()\n");
+        sb.append("sequence sql = \"SELECT ").append(String.join(", ", colNames)).append(" FROM ").append(ent.name).append(" WHERE 1=1\"\n");
+        sb.append("sequence qparams = {}\n");
+        if (parent != null) {
+            sb.append("integer pid = crud_db:to_int(esp:ctx_get(ctx, \"").append(ent.fkColumn).append("\", \"0\"), 0)\n");
+            sb.append("if pid > 0 then\n");
+            sb.append("    sql &= \" AND ").append(ent.fkColumn).append(" = ?\"\n");
+            sb.append("    qparams = append(qparams, pid)\n");
+            sb.append("end if\n");
+        }
+        sb.append("sql &= \" ORDER BY id DESC\"\n");
+        sb.append("sequence rows = db:query(conn, sql, qparams)\n");
+        sb.append("crud_db:close_app_db(conn)\n\n");
+
+        sb.append("sequence hdrs = {");
+        for (int i = 0; i < headerTitles.size(); i++) {
+            if (i > 0) sb.append(", ");
+            sb.append("\"").append(escEu(headerTitles.get(i))).append("\"");
+        }
+        sb.append("}\n");
+
+        sb.append("if equal(fmt, \"xlsx\") or equal(fmt, \"excel\") then\n");
+        sb.append("    sequence tmp_f = crud_db:APP_DIR & \"/data/export_").append(ent.name).append(".xlsx\"\n");
+        sb.append("    integer ok = excel:export_table(tmp_f, hdrs, rows, \"").append(escEu(ent.title)).append("\")\n");
+        sb.append("    if ok then\n");
+        sb.append("        object raw = io:read_file(tmp_f)\n");
+        sb.append("        integer del_ok = fs:delete_file(tmp_f)\n");
+        sb.append("        if sequence(raw) then out_data = raw end if\n");
+        sb.append("        esp:set_content_type(\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\")\n");
+        sb.append("        esp:set_header(\"Content-Disposition\", \"attachment; filename=\\\"").append(ent.name).append(".xlsx\\\"\")\n");
+        sb.append("    else\n");
+        sb.append("        esp:set_status(500)\n");
+        sb.append("        out_data = \"Excel-Export fehlgeschlagen\"\n");
+        sb.append("    end if\n");
+        sb.append("elsif equal(fmt, \"pdf\") then\n");
+        sb.append("    sequence tmp_f = crud_db:APP_DIR & \"/data/export_").append(ent.name).append(".pdf\"\n");
+        sb.append("    integer ok = pdf:export_table(tmp_f, \"").append(escEu(ent.title)).append(" – ").append(escEu(appTitle)).append("\", hdrs, rows)\n");
+        sb.append("    if ok then\n");
+        sb.append("        object raw = io:read_file(tmp_f)\n");
+        sb.append("        integer del_ok = fs:delete_file(tmp_f)\n");
+        sb.append("        if sequence(raw) then out_data = raw end if\n");
+        sb.append("        esp:set_content_type(\"application/pdf\")\n");
+        sb.append("        esp:set_header(\"Content-Disposition\", \"attachment; filename=\\\"").append(ent.name).append(".pdf\\\"\")\n");
+        sb.append("    else\n");
+        sb.append("        esp:set_status(500)\n");
+        sb.append("        out_data = \"PDF-Export fehlgeschlagen\"\n");
+        sb.append("    end if\n");
+        sb.append("else\n");
+        sb.append("    out_data = csv:to_csv(hdrs, rows, ';')\n");
+        sb.append("    esp:set_content_type(\"text/csv; charset=utf-8\")\n");
+        sb.append("    esp:set_header(\"Content-Disposition\", \"attachment; filename=\\\"").append(ent.name).append(".csv\\\"\")\n");
+        sb.append("end if\n");
+        if (opts.authEnabled) {
+            sb.append("end if\n");
+        }
+        sb.append("%><%- out_data %>");
+        return sb.toString();
+    }
+
+    private String buildLoginEsp(String appTitle) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<%@ page include=\"").append(opts.dbInclude()).append(", std/auth.e as auth, std/json.e as json, std/text.e as text, crud_db.e as crud_db\" %>\n");
+        sb.append("<%\n");
+        sb.append("sequence method = esp:ctx_get(ctx, \"method\", \"GET\")\n");
+        sb.append("sequence err_msg = \"\"\n");
+        sb.append("integer logged_in = 0\n");
+        sb.append("if equal(method, \"POST\") then\n");
+        sb.append("    sequence uname = text:trim(esp:ctx_get(ctx, \"username\", \"\"))\n");
+        sb.append("    sequence pw = esp:ctx_get(ctx, \"password\", \"\")\n");
+        sb.append("    integer conn = crud_db:open_app_db()\n");
+        sb.append("    sequence row = db:query_one(conn, \"SELECT username, password_hash, role FROM crud_users WHERE username = ?\", {uname})\n");
+        sb.append("    crud_db:close_app_db(conn)\n");
+        sb.append("    if length(row) >= 3 and auth:verify_password(pw, row[2]) then\n");
+        sb.append("        sequence payload = \"{\\\"user\\\":\" & json:stringify(json:str(row[1])) & \",\\\"role\\\":\" & json:stringify(json:str(row[3])) & \"}\"\n");
+        sb.append("        sequence tok = auth:create_jwt(payload, crud_db:AUTH_SECRET, 28800)\n");
+        sb.append("        esp:set_cookie(\"crud_session\", tok, 28800, \"/\", 1, 0, \"Lax\")\n");
+        sb.append("        esp:redirect(\"/\", 302)\n");
+        sb.append("        logged_in = 1\n");
+        sb.append("    else\n");
+        sb.append("        err_msg = \"Ungültiger Benutzername oder Passwort.\"\n");
+        sb.append("    end if\n");
+        sb.append("end if\n");
+        sb.append("sequence html = \"\"\n");
+        sb.append("if not logged_in then\n");
+        sb.append("    html = \"<!DOCTYPE html><html lang=\\\"de\\\"><head><meta charset=\\\"UTF-8\\\"><title>Anmelden – ").append(escEu(escHtml(appTitle))).append("</title>\"\n");
+        sb.append("    html &= \"<link rel=\\\"stylesheet\\\" href=\\\"/css/crud-vsui.css\\\"></head><body style=\\\"display:flex;align-items:center;justify-content:center;min-height:100vh;\\\">\"\n");
+        sb.append("    html &= \"<div style=\\\"background:#fff;padding:28px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.1);width:360px;\\\">\"\n");
+        sb.append("    html &= \"<h2 style=\\\"margin-top:0;\\\">").append(escEu(escHtml(appTitle))).append("</h2>\"\n");
+        sb.append("    if length(err_msg) > 0 then html &= \"<div class=\\\"vs-alert vs-alert-err\\\">\" & esp:escape_html(err_msg) & \"</div>\" end if\n");
+        sb.append("    html &= \"<form method=\\\"POST\\\" action=\\\"/login\\\">\"\n");
+        sb.append("    html &= \"<label style=\\\"display:block;margin-bottom:6px;font-weight:600;\\\">Benutzername</label>\"\n");
+        sb.append("    html &= \"<input type=\\\"text\\\" name=\\\"username\\\" required style=\\\"width:100%;padding:8px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:4px;\\\">\"\n");
+        sb.append("    html &= \"<label style=\\\"display:block;margin-bottom:6px;font-weight:600;\\\">Passwort</label>\"\n");
+        sb.append("    html &= \"<input type=\\\"password\\\" name=\\\"password\\\" required style=\\\"width:100%;padding:8px;margin-bottom:16px;border:1px solid #cbd5e1;border-radius:4px;\\\">\"\n");
+        sb.append("    html &= \"<button type=\\\"submit\\\" class=\\\"vs-button vs-btn-primary\\\" style=\\\"width:100%;\\\">Anmelden</button></form></div></body></html>\"\n");
+        sb.append("end if\n");
+        sb.append("%><%- html %>");
+        return sb.toString();
+    }
+
+    private String buildLogoutEsp() {
+        return """
+                <%@ page include="std/esp.e as esp" %>
+                <%
+                esp:delete_cookie("crud_session", "/")
+                esp:redirect("/login", 302)
+                %>""";
     }
 
     private String buildCrudVsuiStylesheet() {
@@ -1903,13 +2345,25 @@ public final class CrudGenerator {
     public static int runCli(String[] args) {
         String schemaPath = null;
         String outDir = null;
+        Options opts = new Options();
         for (int i = 0; i < args.length; i++) {
             String a = args[i];
             if ("-h".equals(a) || "--help".equals(a)) {
-                System.out.println("Verwendung: euphorix --crud-gen <schema.json> [-o <ausgabe_verzeichnis>]");
+                System.out.println("Verwendung: euphorix --crud-gen <schema.json> [-o <ausgabe_verzeichnis>] [optionen]");
                 System.out.println();
-                System.out.println("Generiert eine komplette, kaskadierende CRUD-Webanwendung (ESP + SQLite + Migrate + JSON-API)");
-                System.out.println("aus einem JSON-Schema inkl. Detail-Formularen und Direkteinstieg für jedes Subschema.");
+                System.out.println("Generiert eine komplette, kaskadierende CRUD-Webanwendung (ESP + SQLite/PostgreSQL + Migrate + JSON-API + CSV/XLSX/PDF-Export)");
+                System.out.println("aus einem JSON-Schema inkl. Detail-Formularen, Pagination/Sortierung und Direkteinstieg für jedes Subschema.");
+                System.out.println();
+                System.out.println("Optionen:");
+                System.out.println("  -o, --out <dir>          Ausgabeverzeichnis");
+                System.out.println("  --db <backend>           Datenbank-Backend: sqlite (Standard), pgsql, embedded-pgsql");
+                System.out.println("  --pg-url <conninfo>      PostgreSQL-Verbindungsstring (für --db pgsql)");
+                System.out.println("  --pg-port <port>         Port für Embedded PostgreSQL (Standard: 54339)");
+                System.out.println("  --pg-db <name>           Datenbankname für Embedded PostgreSQL (Standard: euphorix_crud)");
+                System.out.println("  --auth                   Aktiviert PBKDF2-Login, Session-Cookies & geschützte Routen/APIs");
+                System.out.println("  --admin-user <name>      Standard-Admin-Benutzername bei --auth (Standard: admin)");
+                System.out.println("  --admin-pass <pass>      Standard-Admin-Passwort bei --auth (Standard: admin123)");
+                System.out.println("  --page-size <n>          Einträge pro Seite in Listenansichten (Standard: 25)");
                 return 0;
             } else if (("-o".equals(a) || "--out".equals(a)) && i + 1 < args.length) {
                 outDir = args[++i];
@@ -1917,6 +2371,24 @@ public final class CrudGenerator {
                 outDir = a.substring(3);
             } else if (a.startsWith("--out=")) {
                 outDir = a.substring(6);
+            } else if ("--db".equals(a) && i + 1 < args.length) {
+                opts.dbBackend = args[++i].toLowerCase(Locale.ROOT);
+            } else if (a.startsWith("--db=")) {
+                opts.dbBackend = a.substring(5).toLowerCase(Locale.ROOT);
+            } else if ("--pg-url".equals(a) && i + 1 < args.length) {
+                opts.pgConnStr = args[++i];
+            } else if ("--pg-port".equals(a) && i + 1 < args.length) {
+                opts.pgPort = Integer.parseInt(args[++i]);
+            } else if ("--pg-db".equals(a) && i + 1 < args.length) {
+                opts.pgDbName = args[++i];
+            } else if ("--auth".equals(a)) {
+                opts.authEnabled = true;
+            } else if ("--admin-user".equals(a) && i + 1 < args.length) {
+                opts.adminUser = args[++i];
+            } else if ("--admin-pass".equals(a) && i + 1 < args.length) {
+                opts.adminPass = args[++i];
+            } else if ("--page-size".equals(a) && i + 1 < args.length) {
+                opts.pageSize = Math.max(1, Integer.parseInt(args[++i]));
             } else if (!a.startsWith("-")) {
                 if (schemaPath == null) schemaPath = a;
                 else if (outDir == null) outDir = a;
@@ -1938,7 +2410,7 @@ public final class CrudGenerator {
 
         try {
             JsonNode root = JSON.readTree(Files.readString(schemaFile, StandardCharsets.UTF_8));
-            CrudGenerator gen = new CrudGenerator(root);
+            CrudGenerator gen = new CrudGenerator(root, opts);
             gen.parse();
             Path target = Path.of(outDir).toAbsolutePath().normalize();
             gen.generate(target);
@@ -1948,6 +2420,7 @@ public final class CrudGenerator {
             System.out.println("=====================================================================");
             System.out.println("  Schema   : " + schemaFile.toAbsolutePath().normalize());
             System.out.println("  Ziel     : " + target);
+            System.out.println("  Datenbank: " + opts.dbBackend + (opts.authEnabled ? " (mit PBKDF2-Auth)" : ""));
             System.out.println("  Entitäten: " + String.join(" -> ", gen.entities.stream().map(e -> e.title + " (" + e.name + ")").toList()));
             System.out.println("  Starten  : ./euphorix-httpd \"" + target.resolve("httpd.json") + "\"");
             System.out.println("=====================================================================");

@@ -63,6 +63,21 @@ public final class Compiler {
         }
     }
 
+    private static final class TryContext {
+        final int finRetReg;
+        final int finModeReg;
+        final int loopDepthAtEntry;
+        int activeHandlers;
+        final List<Integer> pendingReturnJumps = new ArrayList<>();
+
+        TryContext(int finRetReg, int finModeReg, int loopDepthAtEntry, int activeHandlers) {
+            this.finRetReg = finRetReg;
+            this.finModeReg = finModeReg;
+            this.loopDepthAtEntry = loopDepthAtEntry;
+            this.activeHandlers = activeHandlers;
+        }
+    }
+
     private static final class IncludeFrame {
         String filePath;
         String currentNs;
@@ -250,6 +265,7 @@ public final class Compiler {
     private int nextReg = 0;
     private int maxReg = 0;
     private List<LoopContext> loops = new ArrayList<>();
+    private List<TryContext> tryContexts = new ArrayList<>();
     private final List<Integer> dollarSeqStack = new ArrayList<>();
 
     private Map<String, Integer> labelTargets = new HashMap<>();
@@ -1688,6 +1704,8 @@ public final class Compiler {
         if (match(TokenType.KwFor))      { parseForStatement(); return; }
         if (match(TokenType.KwLoop))     { parseLoopUntilStatement(); return; }
         if (match(TokenType.KwSwitch))   { parseSwitchStatement(); return; }
+        if (match(TokenType.KwTry))      { parseTryStatement(); return; }
+        if (match(TokenType.KwThrow))    { parseThrowStatement(); return; }
         if (match(TokenType.KwBlock))    { parseBlockStatement(); return; }
         if (match(TokenType.LBrace))     { parseMultiAssignment(); return; }
         if (match(TokenType.KwExit) || match(TokenType.KwContinue) ||
@@ -2019,6 +2037,7 @@ public final class Compiler {
         int savedNext = nextReg;
         int savedMax = maxReg;
         List<LoopContext> savedLoops = loops;
+        List<TryContext> savedTries = tryContexts;
         Map<String, Integer> savedLabels = labelTargets;
         List<PendingGoto> savedGotos = pendingGotos;
 
@@ -2028,6 +2047,7 @@ public final class Compiler {
         nextReg = 0;
         maxReg = 0;
         loops = new ArrayList<>();
+        tryContexts = new ArrayList<>();
         labelTargets = new HashMap<>();
         pendingGotos = new ArrayList<>();
 
@@ -2169,6 +2189,7 @@ public final class Compiler {
         nextReg = savedNext;
         maxReg = savedMax;
         loops = savedLoops;
+        tryContexts = savedTries;
         labelTargets = savedLabels;
         pendingGotos = savedGotos;
     }
@@ -2724,6 +2745,16 @@ public final class Compiler {
             }
         }
 
+        // Unwind any active try handlers enclosed inside the loop we are jumping out of
+        for (int i = tryContexts.size() - 1; i >= 0; i--) {
+            TryContext tc = tryContexts.get(i);
+            if (tc.loopDepthAtEntry > targetIdx) {
+                for (int h = 0; h < tc.activeHandlers; h++) {
+                    emitAbc(Op.PopTry, 0, 0, 0);
+                }
+            }
+        }
+
         int jmp = emitJump(Op.Jmp, 0);
         if (kind == TokenType.KwExit || kind == TokenType.KwBreak) {
             loops.get(targetIdx).exitJumps.add(jmp);
@@ -2741,18 +2772,172 @@ public final class Compiler {
         pendingGotos.add(new PendingGoto(targetLbl, jmp));
     }
 
-    private void parseReturnStatement() {
+    private void parseThrowStatement() {
+        int base = nextReg;
+        int r = parseExpr();
+        emitAbc(Op.Throw, r, 0, 0);
+        freeRegsTo(base);
+    }
+
+    private void parseTryStatement() {
+        beginScope();
+        int finErrReg = allocReg();
+        int finRetReg = allocReg();
+        int finModeReg = allocReg();
+        int catchErrReg = allocReg();
+        locals.add(new LocalVar("$try_" + scopeDepth + "_" + finErrReg, finErrReg, 4, VarType.Object, 0, false, scopeDepth));
+
+        emitAbc(Op.LoadNone, finErrReg, 0, 0);
+        emitAbc(Op.LoadNone, finRetReg, 0, 0);
+        emitAbx(Op.LoadImm, finModeReg, 0);
+
+        int outerPushIdx = emitJump(Op.PushTry, finErrReg);
+        int innerPushIdx = emitJump(Op.PushTry, catchErrReg);
+
+        TryContext tc = new TryContext(finRetReg, finModeReg, loops.size(), 2);
+        tryContexts.add(tc);
+
+        // Try body
+        beginScope();
+        while (!check(TokenType.KwCatch) && !check(TokenType.KwFinally) && !check(TokenType.KwEnd)
+                && !check(TokenType.Eof) && !hadError) {
+            parseStatement();
+        }
+        endScope();
+
+        emitAbc(Op.PopTry, 0, 0, 0);
+        int jmpTryDoneToAfterCatch = emitJump(Op.Jmp, 0);
+
+        boolean hasCatch = false;
+        boolean hasFinally = false;
+
+        if (match(TokenType.KwCatch)) {
+            hasCatch = true;
+            int catchLine = prev.line;
+            patchJump(innerPushIdx);
+            tc.activeHandlers = 1;
+
+            beginScope();
+            String catchVarName = null;
+            if (match(TokenType.LParen)) {
+                if (match(TokenType.KwObject) || match(TokenType.KwSequence) || match(TokenType.KwAtom) || match(TokenType.KwInteger)) {
+                    // optional type hint ignored; caught value is object
+                }
+                consume(TokenType.Identifier, "Erwartet Variablenname in 'catch(...)'");
+                catchVarName = prev.lexeme;
+                consume(TokenType.RParen, "Erwartet ')' nach catch-Variable");
+            } else if (curr.line == catchLine) {
+                if (match(TokenType.KwObject) || match(TokenType.KwSequence) || match(TokenType.KwAtom) || match(TokenType.KwInteger)) {
+                    consume(TokenType.Identifier, "Erwartet Variablenname nach Typ in 'catch'");
+                    catchVarName = prev.lexeme;
+                } else if (check(TokenType.Identifier)) {
+                    catchVarName = curr.lexeme;
+                    advance();
+                }
+            }
+
+            if (catchVarName != null) {
+                int varReg = allocReg();
+                emitAbc(Op.Move, varReg, catchErrReg, 0);
+                locals.add(new LocalVar(catchVarName, varReg, 1, VarType.Object, 0, false, scopeDepth));
+            }
+
+            while (!check(TokenType.KwFinally) && !check(TokenType.KwEnd) && !check(TokenType.Eof) && !hadError) {
+                parseStatement();
+            }
+            endScope();
+
+            patchJump(jmpTryDoneToAfterCatch);
+            emitAbc(Op.PopTry, 0, 0, 0);
+            patchJump(outerPushIdx);
+        } else {
+            // No catch block: forward inner caught error into finErrReg so finally runs then rethrows
+            patchJump(innerPushIdx);
+            emitAbc(Op.PopTry, 0, 0, 0);
+            emitAbc(Op.Move, finErrReg, catchErrReg, 0);
+            int jmpToFinally = emitJump(Op.Jmp, 0);
+
+            patchJump(jmpTryDoneToAfterCatch);
+            emitAbc(Op.PopTry, 0, 0, 0);
+            patchJump(outerPushIdx);
+            patchJump(jmpToFinally);
+        }
+
+        // Remove this TryContext before parsing finally (so finally runs outside its own handlers)
+        tc.activeHandlers = 0;
+        tryContexts.remove(tryContexts.size() - 1);
+
+        for (int rj : tc.pendingReturnJumps) {
+            patchJump(rj);
+        }
+
+        if (match(TokenType.KwFinally)) {
+            hasFinally = true;
+            beginScope();
+            while (!check(TokenType.KwEnd) && !check(TokenType.Eof) && !hadError) {
+                parseStatement();
+            }
+            endScope();
+        }
+
+        if (!hasCatch && !hasFinally) {
+            error("Erwartet 'catch' oder 'finally' nach 'try'");
+        }
+
+        consume(TokenType.KwEnd, "Erwartet 'end' nach 'try'-Block");
+        consume(TokenType.KwTry, "Erwartet 'try' nach 'end'");
+
+        // Rethrow pending exception if any
+        int jmpRethrow = emitJump(Op.JmpIfNotNone, finErrReg);
+        int jmpAfterRethrow = emitJump(Op.Jmp, 0);
+        patchJump(jmpRethrow);
+        emitAbc(Op.Throw, finErrReg, 0, 0);
+        patchJump(jmpAfterRethrow);
+
+        // Complete deferred return if any
+        if (!tc.pendingReturnJumps.isEmpty()) {
+            int jmpNoRet = emitJump(Op.JmpFalse, finModeReg);
+            emitReturnFromReg(finRetReg, currentRoutine().isFunction);
+            patchJump(jmpNoRet);
+        }
+
+        endScope();
+    }
+
+    private void emitReturnFromReg(int valReg, boolean hasVal) {
+        if (!tryContexts.isEmpty()) {
+            TryContext tc = tryContexts.get(tryContexts.size() - 1);
+            if (hasVal) {
+                emitAbc(Op.Move, tc.finRetReg, valReg, 0);
+            }
+            emitAbx(Op.LoadImm, tc.finModeReg, 1);
+            for (int h = 0; h < tc.activeHandlers; h++) {
+                emitAbc(Op.PopTry, 0, 0, 0);
+            }
+            tc.pendingReturnJumps.add(emitJump(Op.Jmp, 0));
+            return;
+        }
         if (currentRoutineIdx == 0) {
             emitAbc(Op.Halt, 0, 0, 0);
+        } else if (hasVal) {
+            emitAbc(Op.Return, valReg, 1, 0);
+        } else {
+            emitAbc(Op.Return, 0, 0, 0);
+        }
+    }
+
+    private void parseReturnStatement() {
+        if (currentRoutineIdx == 0) {
+            emitReturnFromReg(0, false);
             return;
         }
         if (currentRoutine().isFunction) {
             int base = nextReg;
             int r = parseExpr();
-            emitAbc(Op.Return, r, 1, 0);
+            emitReturnFromReg(r, true);
             freeRegsTo(base);
         } else {
-            emitAbc(Op.Return, 0, 0, 0);
+            emitReturnFromReg(0, false);
         }
     }
 

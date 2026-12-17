@@ -81,6 +81,10 @@ public final class LspServer {
         KEYWORD_DOCS.put("break", "**break** `[label]` – Verlässt einen switch- oder Schleifenblock.");
         KEYWORD_DOCS.put("continue", "**continue** `[label]` – Springt zum nächsten Schleifendurchlauf.");
         KEYWORD_DOCS.put("retry", "**retry** – Wiederholt den aktuellen Schleifendurchlauf ohne Inkrement.");
+        KEYWORD_DOCS.put("try", "**try** `... [catch [err] ...] [finally ...] end try` – Strukturierte Fehlerbehandlung (fängt `throw` und Laufzeitfehler ab).");
+        KEYWORD_DOCS.put("catch", "**catch** `[err]` – Fängt Ausnahmen aus dem zugehörigen `try`-Block ab.");
+        KEYWORD_DOCS.put("finally", "**finally** – Wird immer am Ende eines `try`-Blocks ausgeführt (auch bei `return` oder Ausnahme).");
+        KEYWORD_DOCS.put("throw", "**throw** `wert` – Wirft eine benutzerdefinierte Ausnahme (String, Zahl oder Sequenz).");
 
         KEYWORD_SNIPPETS.put("function", "function ${1:name}(${2:params})\n\t${0}\n\treturn 0\nend function");
         KEYWORD_SNIPPETS.put("procedure", "procedure ${1:name}(${2:params})\n\t${0}\nend procedure");
@@ -91,6 +95,8 @@ public final class LspServer {
         KEYWORD_SNIPPETS.put("while", "while ${1:condition} do\n\t${0}\nend while");
         KEYWORD_SNIPPETS.put("switch", "switch ${1:val} do\n\tcase ${2:1} then\n\t\t${0}\n\tcase else\nend switch");
         KEYWORD_SNIPPETS.put("loop", "loop\n\t${0}\nuntil ${1:condition}");
+        KEYWORD_SNIPPETS.put("try", "try\n\t${1}\ncatch ${2:err}\n\t${0}\nend try");
+        KEYWORD_SNIPPETS.put("tryfinally", "try\n\t${1}\ncatch ${2:err}\n\t${3}\nfinally\n\t${0}\nend try");
 
         // Euphorix Superpowers Templates
         TEMPLATE_SNIPPETS.put("mcp_server", "include std/mcp.e\n\ninteger srv = mcp:server(\"${1:my-mcp-server}\", \"1.0.0\", \"${2:Euphorix MCP Server}\")\n\nfunction on_${3:tool}(sequence args)\n\treturn mcp:tool_result(\"${4:Tool result OK}\")\nend function\nmcp:register_tool(srv, \"${3:tool}\", \"${5:Beschreibung}\", routine_id(\"on_${3:tool}\"))\n\nmcp:run_stdio(srv)\n");
@@ -368,7 +374,11 @@ public final class LspServer {
             case "textDocument/signatureHelp" -> handleSignatureHelp(id, params, out);
             case "textDocument/hover" -> handleHover(id, params, out);
             case "textDocument/definition" -> handleDefinition(id, params, out);
+            case "textDocument/references" -> handleReferences(id, params, out);
+            case "textDocument/prepareRename" -> handlePrepareRename(id, params, out);
+            case "textDocument/rename" -> handleRename(id, params, out);
             case "textDocument/documentSymbol" -> handleDocumentSymbol(id, params, out);
+            case "workspace/symbol" -> handleWorkspaceSymbol(id, params, out);
             case "textDocument/formatting" -> handleFormatting(id, params, out);
 
             default -> {
@@ -403,12 +413,17 @@ public final class LspServer {
 
         capabilities.put("hoverProvider", true);
         capabilities.put("definitionProvider", true);
+        capabilities.put("referencesProvider", true);
+        ObjectNode renameCap = MAPPER.createObjectNode();
+        renameCap.put("prepareProvider", true);
+        capabilities.set("renameProvider", renameCap);
         capabilities.put("documentSymbolProvider", true);
+        capabilities.put("workspaceSymbolProvider", true);
         capabilities.put("documentFormattingProvider", true);
 
         ObjectNode serverInfo = MAPPER.createObjectNode();
         serverInfo.put("name", "euphorix-lsp");
-        serverInfo.put("version", "1.0.0");
+        serverInfo.put("version", "1.2.0");
 
         ObjectNode result = MAPPER.createObjectNode();
         result.set("capabilities", capabilities);
@@ -468,9 +483,107 @@ public final class LspServer {
         return null;
     }
 
+    private static boolean isEspUri(String uri) {
+        return uri != null && uri.toLowerCase(Locale.ROOT).endsWith(".esp");
+    }
+
+    /**
+     * Extracts Euphorix code from an ESP template into a virtual Euphorix source while preserving
+     * exact 1:1 line numbering after a 1-line preamble header.
+     */
+    private static String extractEspToEuphorix(String espText) {
+        StringBuilder sb = new StringBuilder(espText.length() + 128);
+        sb.append("object ctx=0, req=0, params=0, query=0, form=0, cookies=0, headers=0, method=\"\", path=\"\", body=\"\"\n");
+        int n = espText.length();
+        int i = 0;
+        while (i < n) {
+            int openIdx = -1;
+            int openLen = 0;
+            String closeTag = "%>";
+
+            int p1 = espText.indexOf("<%", i);
+            int p2 = espText.indexOf("<?", i);
+            if (p1 >= 0 && (p2 < 0 || p1 < p2)) {
+                openIdx = p1;
+                openLen = 2;
+                closeTag = "%>";
+            } else if (p2 >= 0) {
+                openIdx = p2;
+                openLen = 2;
+                closeTag = "?>";
+            }
+
+            if (openIdx < 0) {
+                appendPreservingNewlines(sb, espText, i, n);
+                break;
+            }
+
+            appendPreservingNewlines(sb, espText, i, openIdx);
+
+            int closeIdx = espText.indexOf(closeTag, openIdx + openLen);
+            if (closeIdx < 0) {
+                sb.append(espText.substring(openIdx + openLen));
+                break;
+            }
+
+            String inner = espText.substring(openIdx + openLen, closeIdx);
+            if (inner.startsWith("--")) {
+                appendPreservingNewlines(sb, inner, 0, inner.length());
+            } else if (inner.startsWith("@")) {
+                Matcher m = Pattern.compile("(?i)include\\s*=\\s*\"([^\"]+)\"").matcher(inner);
+                if (m.find()) {
+                    String[] parts = m.group(1).split(",");
+                    for (String part : parts) {
+                        String trimmed = part.trim();
+                        if (!trimmed.isEmpty()) {
+                            sb.append("include ").append(trimmed).append(" ");
+                        }
+                    }
+                }
+                appendOnlyNewlines(sb, inner);
+            } else if (inner.startsWith("=") || inner.startsWith("-")) {
+                String expr = inner.substring(1).trim();
+                if (!expr.isEmpty()) {
+                    sb.append("if object(").append(expr).append(") then end if ");
+                }
+                appendOnlyNewlines(sb, inner);
+            } else if (inner.startsWith("!")) {
+                sb.append("   ").append(inner.substring(1)).append(' ');
+            } else if (inner.startsWith("eu") && (inner.length() == 2 || Character.isWhitespace(inner.charAt(2)))) {
+                sb.append("    ").append(inner.substring(2)).append(' ');
+            } else {
+                sb.append("  ").append(inner).append(' ');
+            }
+
+            i = closeIdx + closeTag.length();
+        }
+        return sb.toString();
+    }
+
+    private static void appendPreservingNewlines(StringBuilder sb, String s, int from, int to) {
+        for (int k = from; k < to; k++) {
+            char c = s.charAt(k);
+            if (c == '\n') sb.append('\n');
+            else if (c != '\r') sb.append(' ');
+        }
+    }
+
+    private static void appendOnlyNewlines(StringBuilder sb, String s) {
+        for (int k = 0; k < s.length(); k++) {
+            if (s.charAt(k) == '\n') sb.append('\n');
+        }
+    }
+
     private static void diagnoseDocument(String uri, String text, OutputStream out) throws Exception {
         String fsPath = uriToPath(uri);
-        Compiler compiler = new Compiler(text, fsPath);
+        boolean isEsp = isEspUri(uri);
+        int lineOffset = 0;
+        String sourceToCompile = text;
+        if (isEsp) {
+            sourceToCompile = extractEspToEuphorix(text);
+            lineOffset = 1;
+        }
+        Compiler compiler = new Compiler(sourceToCompile, fsPath);
         Bytecode.Program prog = new Bytecode.Program();
         boolean ok = compiler.compile(prog);
 
@@ -481,7 +594,8 @@ public final class LspServer {
         if (!ok) {
             ObjectNode d = diags.addObject();
             String[] docLines = text.split("\r?\n", -1);
-            int safeLine = Math.min(Math.max(0, compiler.errorLine - 1), Math.max(0, docLines.length - 1));
+            int rawLine = compiler.errorLine - 1 - lineOffset;
+            int safeLine = Math.min(Math.max(0, rawLine), Math.max(0, docLines.length - 1));
             String lineContent = (safeLine < docLines.length) ? docLines[safeLine] : "";
             int safeCol = Math.min(Math.max(0, compiler.errorCol - 1), lineContent.length());
             int endCol = Math.min(safeCol + 5, Math.max(safeCol + 1, lineContent.length()));
@@ -495,7 +609,7 @@ public final class LspServer {
             end.put("character", endCol);
 
             d.put("severity", 1); // 1 = Error
-            d.put("source", "euphorix");
+            d.put("source", isEsp ? "euphorix-esp" : "euphorix");
             d.put("message", compiler.errorRaw != null && !compiler.errorRaw.isBlank()
                     ? compiler.errorRaw : compiler.errorMessage());
         }
@@ -951,6 +1065,246 @@ public final class LspServer {
         sendResponse(out, id, null);
     }
 
+    private static List<int[]> findWordOccurrencesInText(String text, String word) {
+        List<int[]> matches = new ArrayList<>();
+        if (text == null || word == null || word.isEmpty()) return matches;
+        String[] lines = text.split("\r?\n", -1);
+        int wLen = word.length();
+        for (int l = 0; l < lines.length; l++) {
+            String line = lines[l];
+            int len = line.length();
+            boolean inDouble = false;
+            boolean inSingle = false;
+            for (int c = 0; c < len; c++) {
+                char ch = line.charAt(c);
+                if (!inSingle && ch == '"' && (c == 0 || line.charAt(c - 1) != '\\')) {
+                    inDouble = !inDouble;
+                    continue;
+                }
+                if (!inDouble && ch == '\'' && (c == 0 || line.charAt(c - 1) != '\\')) {
+                    inSingle = !inSingle;
+                    continue;
+                }
+                if (inDouble || inSingle) continue;
+                if (ch == '-' && c + 1 < len && line.charAt(c + 1) == '-') {
+                    break;
+                }
+                if (Character.isLetter(ch) || ch == '_') {
+                    int start = c;
+                    while (c < len && (Character.isLetterOrDigit(line.charAt(c)) || line.charAt(c) == '_')) {
+                        c++;
+                    }
+                    if (c - start == wLen && line.regionMatches(start, word, 0, wLen)) {
+                        matches.add(new int[]{l, start, c});
+                    }
+                    c--;
+                }
+            }
+        }
+        return matches;
+    }
+
+    private static Map<String, String> collectSearchDocuments(String activeUri) {
+        Map<String, String> docs = new LinkedHashMap<>(OPEN_DOCS);
+        String activePathStr = uriToPath(activeUri);
+        if (activePathStr != null && !activePathStr.isBlank()) {
+            try {
+                Path parent = Path.of(activePathStr).getParent();
+                if (parent != null && Files.isDirectory(parent)) {
+                    try (var stream = Files.list(parent)) {
+                        stream.filter(Files::isRegularFile)
+                              .filter(f -> {
+                                  String n = f.getFileName().toString().toLowerCase(Locale.ROOT);
+                                  return n.endsWith(".e") || n.endsWith(".ex") || n.endsWith(".ew") || n.endsWith(".esp");
+                              })
+                              .limit(100)
+                              .forEach(f -> {
+                                  String fUri = f.toUri().toString();
+                                  if (!docs.containsKey(fUri)) {
+                                      try {
+                                          docs.put(fUri, Files.readString(f, StandardCharsets.UTF_8));
+                                      } catch (Exception ignored) {}
+                                  }
+                              });
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        return docs;
+    }
+
+    private static void handleReferences(JsonNode id, JsonNode params, OutputStream out) throws Exception {
+        String uri = params.path("textDocument").path("uri").asText();
+        int line = params.path("position").path("line").asInt();
+        int character = params.path("position").path("character").asInt();
+
+        String doc = OPEN_DOCS.getOrDefault(uri, "");
+        String[] lines = doc.split("\r?\n", -1);
+        ArrayNode locations = MAPPER.createArrayNode();
+        if (line < 0 || line >= lines.length) {
+            sendResponse(out, id, locations);
+            return;
+        }
+        String word = extractWordAt(lines[line], character);
+        if (word.isEmpty()) {
+            sendResponse(out, id, locations);
+            return;
+        }
+
+        Map<String, String> searchDocs = collectSearchDocuments(uri);
+        for (Map.Entry<String, String> entry : searchDocs.entrySet()) {
+            for (int[] span : findWordOccurrencesInText(entry.getValue(), word)) {
+                ObjectNode loc = locations.addObject();
+                loc.put("uri", entry.getKey());
+                ObjectNode range = loc.putObject("range");
+                ObjectNode start = range.putObject("start");
+                start.put("line", span[0]);
+                start.put("character", span[1]);
+                ObjectNode end = range.putObject("end");
+                end.put("line", span[0]);
+                end.put("character", span[2]);
+            }
+        }
+        sendResponse(out, id, locations);
+    }
+
+    private static void handlePrepareRename(JsonNode id, JsonNode params, OutputStream out) throws Exception {
+        String uri = params.path("textDocument").path("uri").asText();
+        int line = params.path("position").path("line").asInt();
+        int character = params.path("position").path("character").asInt();
+
+        String doc = OPEN_DOCS.getOrDefault(uri, "");
+        String[] lines = doc.split("\r?\n", -1);
+        if (line < 0 || line >= lines.length) {
+            sendResponse(out, id, null);
+            return;
+        }
+        String curLine = lines[line];
+        String word = extractWordAt(curLine, character);
+        if (word.isEmpty() || KEYWORD_DOCS.containsKey(word.toLowerCase(Locale.ROOT)) || BUILTIN_DOCS.containsKey(word)) {
+            sendResponse(out, id, null);
+            return;
+        }
+
+        int startCol = Math.min(character, curLine.length());
+        while (startCol > 0 && (Character.isLetterOrDigit(curLine.charAt(startCol - 1)) || curLine.charAt(startCol - 1) == '_')) {
+            startCol--;
+        }
+        int endCol = startCol + word.length();
+
+        ObjectNode res = MAPPER.createObjectNode();
+        ObjectNode range = res.putObject("range");
+        ObjectNode start = range.putObject("start");
+        start.put("line", line);
+        start.put("character", startCol);
+        ObjectNode end = range.putObject("end");
+        end.put("line", line);
+        end.put("character", endCol);
+        res.put("placeholder", word);
+        sendResponse(out, id, res);
+    }
+
+    private static void handleRename(JsonNode id, JsonNode params, OutputStream out) throws Exception {
+        String uri = params.path("textDocument").path("uri").asText();
+        int line = params.path("position").path("line").asInt();
+        int character = params.path("position").path("character").asInt();
+        String newName = params.path("newName").asText("");
+
+        if (!newName.matches("[a-zA-Z_][a-zA-Z0-9_]*")) {
+            sendResponse(out, id, null);
+            return;
+        }
+        String doc = OPEN_DOCS.getOrDefault(uri, "");
+        String[] lines = doc.split("\r?\n", -1);
+        if (line < 0 || line >= lines.length) {
+            sendResponse(out, id, null);
+            return;
+        }
+        String word = extractWordAt(lines[line], character);
+        if (word.isEmpty() || KEYWORD_DOCS.containsKey(word.toLowerCase(Locale.ROOT))) {
+            sendResponse(out, id, null);
+            return;
+        }
+
+        ObjectNode workspaceEdit = MAPPER.createObjectNode();
+        ObjectNode changes = workspaceEdit.putObject("changes");
+        Map<String, String> searchDocs = collectSearchDocuments(uri);
+
+        for (Map.Entry<String, String> entry : searchDocs.entrySet()) {
+            List<int[]> spans = findWordOccurrencesInText(entry.getValue(), word);
+            if (spans.isEmpty()) continue;
+            ArrayNode edits = changes.putArray(entry.getKey());
+            for (int[] span : spans) {
+                ObjectNode edit = edits.addObject();
+                ObjectNode range = edit.putObject("range");
+                ObjectNode start = range.putObject("start");
+                start.put("line", span[0]);
+                start.put("character", span[1]);
+                ObjectNode end = range.putObject("end");
+                end.put("line", span[0]);
+                end.put("character", span[2]);
+                edit.put("newText", newName);
+            }
+        }
+        sendResponse(out, id, workspaceEdit);
+    }
+
+    private static void handleWorkspaceSymbol(JsonNode id, JsonNode params, OutputStream out) throws Exception {
+        String query = params.path("query").asText("").toLowerCase(Locale.ROOT);
+        ArrayNode symbols = MAPPER.createArrayNode();
+        Pattern p = Pattern.compile("(?i)^\\s*(public|export|global)?\\s*(function|procedure|type|constant|enum)\\s+([a-zA-Z0-9_]+)");
+
+        for (Map.Entry<String, String> entry : OPEN_DOCS.entrySet()) {
+            String[] lines = entry.getValue().split("\r?\n", -1);
+            for (int l = 0; l < lines.length; l++) {
+                Matcher m = p.matcher(lines[l]);
+                if (m.find()) {
+                    String type = m.group(2).toLowerCase(Locale.ROOT);
+                    String name = m.group(3);
+                    if (!query.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(query)) continue;
+                    int kind = switch (type) {
+                        case "function" -> 12;
+                        case "procedure" -> 6;
+                        case "type" -> 5;
+                        case "constant" -> 14;
+                        case "enum" -> 10;
+                        default -> 13;
+                    };
+                    ObjectNode s = symbols.addObject();
+                    s.put("name", name);
+                    s.put("kind", kind);
+                    ObjectNode loc = s.putObject("location");
+                    loc.put("uri", entry.getKey());
+                    ObjectNode range = loc.putObject("range");
+                    range.putObject("start").put("line", l).put("character", 0);
+                    range.putObject("end").put("line", l).put("character", lines[l].length());
+                }
+            }
+        }
+
+        for (Map.Entry<String, List<RoutineDoc>> entry : NAMESPACE_DOCS.entrySet()) {
+            for (RoutineDoc rd : entry.getValue()) {
+                String full = (rd.ns() != null && !rd.ns().isEmpty()) ? rd.ns() + ":" + rd.name() : rd.name();
+                if (!query.isEmpty() && !full.toLowerCase(Locale.ROOT).contains(query)) continue;
+                if (rd.filePath() == null || rd.filePath().isBlank()) continue;
+                ObjectNode s = symbols.addObject();
+                s.put("name", full);
+                s.put("kind", rd.kind());
+                s.put("containerName", rd.ns() != null ? rd.ns() : "");
+                ObjectNode loc = s.putObject("location");
+                loc.put("uri", Path.of(rd.filePath()).toUri().toString());
+                ObjectNode range = loc.putObject("range");
+                int ln = Math.max(0, rd.line());
+                range.putObject("start").put("line", ln).put("character", 0);
+                range.putObject("end").put("line", ln).put("character", 20);
+                if (symbols.size() >= 100) break;
+            }
+            if (symbols.size() >= 100) break;
+        }
+
+        sendResponse(out, id, symbols);
+    }
+
     private static void handleDocumentSymbol(JsonNode id, JsonNode params, OutputStream out) throws Exception {
         String uri = params.path("textDocument").path("uri").asText();
         String doc = OPEN_DOCS.getOrDefault(uri, "");
@@ -1019,6 +1373,8 @@ public final class LspServer {
             boolean dedentThis = false;
             if (lower.startsWith("end ") || lower.equals("end") ||
                 lower.startsWith("else") || lower.startsWith("elsif ") ||
+                lower.startsWith("catch ") || lower.equals("catch") ||
+                lower.startsWith("catch(") || lower.equals("finally") ||
                 lower.startsWith("case ") || lower.startsWith("case\t") ||
                 lower.equals("case") || lower.startsWith("until ") ||
                 lower.startsWith("entry")) {
@@ -1039,6 +1395,9 @@ public final class LspServer {
                 lower.startsWith("public function ") || lower.startsWith("public procedure ") || lower.startsWith("public type ") ||
                 lower.startsWith("export function ") || lower.startsWith("export procedure ") || lower.startsWith("export type ") ||
                 lower.startsWith("global function ") || lower.startsWith("global procedure ") || lower.startsWith("global type ") ||
+                lower.equals("try") || lower.startsWith("try ") ||
+                lower.equals("catch") || lower.startsWith("catch ") || lower.startsWith("catch(") ||
+                lower.equals("finally") ||
                 (lower.startsWith("if ") && lower.endsWith("then")) ||
                 (lower.startsWith("elsif ") && lower.endsWith("then")) ||
                 lower.equals("else") ||

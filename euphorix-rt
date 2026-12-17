@@ -4,4 +4,8 @@ AOT_OPTS=()
 if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ -f "$DIR/runtime.aot" ] && [ ! "$DIR/runtime.jar" -nt "$DIR/runtime.aot" ]; then
     AOT_OPTS=(-XX:AOTCache="$DIR/runtime.aot")
 fi
-exec /home/volkix/prg/jdk25/bin/java --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "${AOT_OPTS[@]}" -jar "$DIR/runtime.jar" "$@"
+TLS_OPTS=()
+if [ "${EUPHORIX_INSECURE_TLS:-0}" = "1" ]; then
+    TLS_OPTS=(-Djdk.internal.httpclient.disableHostnameVerification=true)
+fi
+exec /home/volkix/prg/jdk25/bin/java --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 "${TLS_OPTS[@]}" "${AOT_OPTS[@]}" -jar "$DIR/runtime.jar" "$@"

@@ -76,7 +76,12 @@ public final class Bytecode {
         Builtin,
         PrintQ,
         Return,
-        Halt;
+        Halt,
+
+        // Structured Exception Handling
+        PushTry,
+        PopTry,
+        Throw;
 
         public static final Op[] VALUES = values();
     }
@@ -377,6 +382,9 @@ public final class Bytecode {
                 case PrintQ       -> "PRINTQ";
                 case Return       -> "RETURN";
                 case Halt         -> "HALT";
+                case PushTry      -> "PUSHTRY";
+                case PopTry       -> "POPTRY";
+                case Throw        -> "THROW";
             };
         }
 
@@ -398,7 +406,7 @@ public final class Bytecode {
                         case GetGlobal, SetGlobal, TakeGlobal ->
                             out.printf("R%d, G[%d] (%s)\n", Instr.a(ins), Instr.bx(ins),
                                     globals.get(Instr.bx(ins)).name);
-                        case Jmp, JmpFalse, JmpTrue, ForPrep, ForLoop ->
+                        case Jmp, JmpFalse, JmpTrue, ForPrep, ForLoop, PushTry ->
                             out.printf("R%d -> %04d\n", Instr.a(ins), (pc + 1) + Instr.sbx(ins));
                         default ->
                             out.printf("R%d, %d, %d\n", Instr.a(ins), Instr.b(ins), Instr.c(ins));

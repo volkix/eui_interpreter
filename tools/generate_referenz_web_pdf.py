@@ -233,7 +233,7 @@ def build_web_html(all_files, cats, parsed):
   <!-- Hero -->
   <section class="hero" style="padding: 36px 24px 32px;">
     <div class="hero-container">
-      <span class="hero-kicker">Euphorix 1.0 · Vollständiges Nachschlagewerk</span>
+      <span class="hero-kicker">Euphorix 1.2 · Vollständiges Nachschlagewerk</span>
       <h1 style="font-size: 2.1rem;">Funktions- &amp; Prozedur-Referenz ({total_all} Routinen)</h1>
       <p class="lead" style="margin-bottom: 20px;">
         Alle <strong>{total_builtins} fest eingebauten Standard-Routinen (Built-ins)</strong> sowie sämtliche <strong>{total_mod_routines} öffentlichen Prozeduren und Funktionen</strong> aus allen <strong>{len(all_files)} <code>eu_include/</code>-Modulen</strong> – jeweils mit Signatur, Erklärung und Praxisbeispiel.
@@ -366,7 +366,7 @@ def build_pdf(all_files, cats, parsed):
     parts = [
         f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8">
-<title>Euphorix 1.0 – Funktions- &amp; Prozedur-Referenz</title>
+<title>Euphorix 1.2 – Funktions- &amp; Prozedur-Referenz</title>
 <style>
   @page {{ size: A4; margin: 16mm 14mm 16mm 14mm; }}
   body {{ font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f172a; font-size: 9pt; line-height: 1.45; margin: 0; }}
@@ -383,7 +383,7 @@ def build_pdf(all_files, cats, parsed):
   pre {{ background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px; padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: 7.6pt; line-height: 1.4; white-space: pre-wrap; word-break: break-word; margin: 0; color: #0f172a; }}
 </style></head><body>
 <div class="cover">
-  <h1>Euphorix 1.0 – Funktions- &amp; Prozedur-Referenz</h1>
+  <h1>Euphorix 1.2 – Funktions- &amp; Prozedur-Referenz</h1>
   <p>Vollständiges technisches Nachschlagewerk aller fest eingebauten Standardfunktionen (Built-ins) sowie sämtlicher öffentlicher Prozeduren und Funktionen aller {len(all_files)} <code>eu_include/</code>-Module – jeweils mit Signatur, Erklärung und Praxisbeispiel.</p>
   <div class="cover-meta">
     <strong>Umfang:</strong> {total_builtins} Built-ins + {total_mod_routines} Include-Routinen = <strong>{total_all} dokumentierte Einträge</strong><br>

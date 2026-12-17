@@ -1,8 +1,8 @@
-# Euphorix 1.0 – Vollständige Funktions- & Prozedur-Referenz
+# Euphorix 1.2 – Vollständige Funktions- & Prozedur-Referenz
 
 > 📘 **Handbuch (DE):** [HANDBUCH.md](HANDBUCH.md) | 🇬🇧 **Manual (EN):** [MANUAL.md](MANUAL.md) | 📄 **Übersicht:** [README.md](README.md)
 
-Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **79 fest eingebaute Standard-Routinen (Built-ins)** sowie **966 öffentliche Routinen aus allen 76 Include-Modulen** unter `eu_include/` (**1045 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
+Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **81 fest eingebaute Standard-Routinen (Built-ins)** sowie **987 öffentliche Routinen aus allen 76 Include-Modulen** unter `eu_include/` (**1068 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
 
 > [!TIP]
 > **Automatisch synchronisierbar:** Diese Referenz lässt sich nach Erweiterungen der Standardbibliothek jederzeit mit `python3 tools/generate_referenz.py` vollständig neu erzeugen.
@@ -17,21 +17,21 @@ Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Fun
 - [1.2 Sequenz- & Stringoperationen (14 Routinen)](#12-sequenz---stringoperationen)
 - [1.3 Konsole, Formatierung & Datei-I/O (14 Routinen)](#13-konsole-formatierung--datei-io)
 - [1.4 Mathematik, Bit-Operationen, Zufall & Hashing (15 Routinen)](#14-mathematik-bit-operationen-zufall--hashing)
-- [1.5 Zeit, System, Kommandozeile & Prozesssteuerung (11 Routinen)](#15-zeit-system-kommandozeile--prozesssteuerung)
+- [1.5 Zeit, System, Kommandozeile & Prozesssteuerung (13 Routinen)](#15-zeit-system-kommandozeile--prozesssteuerung)
 - [1.6 Dynamische Aufrufe, C-FFI, Speicher & Kooperatives Multitasking (19 Routinen)](#16-dynamische-aufrufe-c-ffi-speicher--kooperatives-multitasking)
 
 ### Teil 2: Alle Include-Module (`eu_include/`)
 
-- [2.1 Template-Engine, Web-UI & TUI (4 Module, 191 Routinen)](#21-template-engine-web-ui--tui)
-  - [`std/esp.e`](#stdespe) (32) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65)
+- [2.1 Template-Engine, Web-UI & TUI (4 Module, 194 Routinen)](#21-template-engine-web-ui--tui)
+  - [`std/esp.e`](#stdespe) (35) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65)
 - [2.2 Künstliche Intelligenz: MCP, RAG & LLM (3 Module, 39 Routinen)](#22-künstliche-intelligenz-mcp-rag--llm)
   - [`std/mcp.e`](#stdmcpe) (24) · [`std/rag.e`](#stdrage) (11) · [`std/llm.e`](#stdllme) (4)
 - [2.3 Finanz- & Steuer-Suite (finanz/*.e) (8 Module, 76 Routinen)](#23-finanz---steuer-suite-finanze)
   - [`finanz/finanz.e`](#finanzfinanze) (0) · [`finanz/engine.e`](#finanzenginee) (2) · [`finanz/kredit.e`](#finanzkredite) (10) · [`finanz/zins_anlage.e`](#finanzzins_anlagee) (11) · [`finanz/steuern.e`](#finanzsteuerne) (18) · [`finanz/gehalt.e`](#finanzgehalte) (17) · [`finanz/rente.e`](#finanzrentee) (10) · [`finanz/wohnen_energie.e`](#finanzwohnen_energiee) (8)
-- [2.4 Datenbanken & Dokumentenformate (12 Module, 127 Routinen)](#24-datenbanken--dokumentenformate)
-  - [`std/sqlite.e`](#stdsqlitee) (15) · [`std/pgsql.e`](#stdpgsqle) (23) · [`std/migrate.e`](#stdmigratee) (6) · [`std/jsondb.e`](#stdjsondbe) (22) · [`std/json.e`](#stdjsone) (22) · [`std/json_schema.e`](#stdjson_schemae) (3) · [`std/xml.e`](#stdxmle) (20) · [`std/csv.e`](#stdcsve) (5) · [`std/excel.e`](#stdexcele) (3) · [`std/pdf_report.e`](#stdpdf_reporte) (2) · [`std/serialize.e`](#stdserializee) (4) · [`std/base64.e`](#stdbase64e) (2)
-- [2.5 Web, Netzwerk, Mail, Sicherheit & Realtime (9 Module, 64 Routinen)](#25-web-netzwerk-mail-sicherheit--realtime)
-  - [`std/http.e`](#stdhttpe) (20) · [`std/mail.e`](#stdmaile) (3) · [`std/socket.e`](#stdsockete) (18) · [`std/auth.e`](#stdauthe) (5) · [`std/session.e`](#stdsessione) (7) · [`std/sse.e`](#stdssee) (2) · [`std/net/common.e`](#stdnetcommone) (3) · [`std/net/dns.e`](#stdnetdnse) (2) · [`std/net/url.e`](#stdneturle) (4)
+- [2.4 Datenbanken & Dokumentenformate (12 Module, 137 Routinen)](#24-datenbanken--dokumentenformate)
+  - [`std/sqlite.e`](#stdsqlitee) (15) · [`std/pgsql.e`](#stdpgsqle) (33) · [`std/migrate.e`](#stdmigratee) (6) · [`std/jsondb.e`](#stdjsondbe) (22) · [`std/json.e`](#stdjsone) (22) · [`std/json_schema.e`](#stdjson_schemae) (3) · [`std/xml.e`](#stdxmle) (20) · [`std/csv.e`](#stdcsve) (5) · [`std/excel.e`](#stdexcele) (3) · [`std/pdf_report.e`](#stdpdf_reporte) (2) · [`std/serialize.e`](#stdserializee) (4) · [`std/base64.e`](#stdbase64e) (2)
+- [2.5 Web, Netzwerk, Mail, Sicherheit & Realtime (9 Module, 72 Routinen)](#25-web-netzwerk-mail-sicherheit--realtime)
+  - [`std/http.e`](#stdhttpe) (28) · [`std/mail.e`](#stdmaile) (3) · [`std/socket.e`](#stdsockete) (18) · [`std/auth.e`](#stdauthe) (5) · [`std/session.e`](#stdsessione) (7) · [`std/sse.e`](#stdssee) (2) · [`std/net/common.e`](#stdnetcommone) (3) · [`std/net/dns.e`](#stdnetdnse) (2) · [`std/net/url.e`](#stdneturle) (4)
 - [2.6 Nebenläufigkeit, Threads, Channels & Scheduling (5 Module, 33 Routinen)](#26-nebenläufigkeit-threads-channels--scheduling)
   - [`std/thread.e`](#stdthreade) (9) · [`std/channel.e`](#stdchannele) (9) · [`std/task.e`](#stdtaske) (2) · [`std/cron.e`](#stdcrone) (6) · [`std/pipeio.e`](#stdpipeioe) (7)
 - [2.7 Datenstrukturen, Suche, Sortierung & Typen (9 Module, 111 Routinen)](#27-datenstrukturen-suche-sortierung--typen)
@@ -614,6 +614,26 @@ Gibt eine Laufzeit-Warnmeldung auf STDERR aus, ohne das Programm abzubrechen.
 warning("Veralteter Parameter verwendet – bitte auf v2 umstellen.")
 ```
 
+#### `procedure profile(integer enabled)`
+
+Aktiviert (`1`) oder deaktiviert (`0`) den eingebauten VM-Profiler zur Laufzeit. Am Programmende wird eine nach Eigenzeit sortierte Hotspot-Tabelle aller aufgerufenen Routinen ausgegeben (alternativ per CLI `--profile`).
+
+```euphoria
+profile(1)
+-- rechenintensiver Code ...
+profile(0)
+```
+
+#### `procedure trace(integer level)`
+
+Aktiviert (`1`/`2`) oder deaktiviert (`0`) leichtgewichtiges Routine-Tracing auf STDERR zur Fehlersuche.
+
+```euphoria
+trace(1)
+-- Routinenaufrufe werden protokolliert
+trace(0)
+```
+
 ### 1.6 Dynamische Aufrufe, C-FFI, Speicher & Kooperatives Multitasking
 
 #### `function routine_id(sequence routine_name)`
@@ -811,7 +831,7 @@ task_clock_start()
 
 #### `std/esp.e`
 
-**Euphorix Server Pages (std/esp.e) – On-the-Fly JSP/PHP-Style Template Engine** · Namespace: `esp` · **Routinen:** 32 · Quelle: [std/esp.e](eu_include/std/esp.e)
+**Euphorix Server Pages (std/esp.e) – On-the-Fly JSP/PHP-Style Template Engine** · Namespace: `esp` · **Routinen:** 35 · Quelle: [std/esp.e](eu_include/std/esp.e)
 
 Ermöglicht das direkte Mischen von HTML und Euphorix-Code wie in JSP oder PHP – komplett ohne Vorab-Build, on-the-fly beim Aufruf gerendert! `<%-- Kommentar --%>`              – Kommentar (wird nicht ausgegeben)
 
@@ -887,6 +907,30 @@ Serialisiert die aktuellen Response-Metadaten als Euphoria-Literal (für JSP-Sub
 ```euphoria
 include std/esp.e as esp
 object res = esp:encode_response_meta()
+```
+
+##### `function csrf_token(sequence secret, sequence session_id = "", integer ttl_secs = 3600)`
+Erzeugt ein kryptographisch signiertes CSRF-Token (HS256 mit Zufalls-Nonce, optionaler Session-Bindung und Ablaufzeit in Sekunden).
+
+```euphoria
+include std/esp.e as esp
+object res = esp:csrf_token("")
+```
+
+##### `function csrf_field(sequence token, sequence field_name = "_csrf")`
+Erzeugt ein verstecktes HTML-Formularfeld `<input type="hidden" name="_csrf" value="...">`.
+
+```euphoria
+include std/esp.e as esp
+object res = esp:csrf_field({1, 2, 3})
+```
+
+##### `function verify_csrf(sequence token, sequence secret, sequence session_id = "")`
+Prüft ein eingereichtes CSRF-Token kryptographisch (Signatur, Ablaufzeit und optionale Session-Bindung). Gibt `1` bei gültigem Token, sonst `0` zurück.
+
+```euphoria
+include std/esp.e as esp
+object res = esp:verify_csrf({1, 2, 3}, "")
 ```
 
 ##### `function get_last_error()`
@@ -3508,7 +3552,7 @@ object res = sqlite:rollback(handle)
 
 #### `std/pgsql.e`
 
-**PostgreSQL Client Engine (std/pgsql.e)** · Namespace: `pgsql` · **Routinen:** 23 · Quelle: [std/pgsql.e](eu_include/std/pgsql.e)
+**PostgreSQL Client Engine (std/pgsql.e)** · Namespace: `pgsql` · **Routinen:** 33 · Quelle: [std/pgsql.e](eu_include/std/pgsql.e)
 
 Powered by the Java PostgreSQL engine & JDBC driver, providing a uniform API with `std/sqlite.e`: Supports both PostgreSQL `$1, $2` and SQLite-style `?` placeholders in `params`.
 
@@ -3694,6 +3738,86 @@ Schließt den Pool und alle darin geparkten Verbindungen.
 ```euphoria
 include std/pgsql.e as pgsql
 object res = pgsql:pool_close(handle)
+```
+
+##### `function embedded_available(sequence bin_dir = "")`
+Prüft, ob ein portables PostgreSQL-Bundle (`pg_ctl`, `initdb`, `postgres`) unter `vendor/pgsql/bin`, `vendor/pgsql/<os-arch>/bin` oder `bin_dir` verfügbar ist.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:embedded_available("")
+```
+
+##### `function embedded_start(sequence data_dir, integer port = 54329, sequence db_name = "postgres", sequence user = "postgres", sequence bin_dir = "")`
+Startet einen Embedded-PostgreSQL-Server mit permanentem `data_dir`. Beim allerersten Start wird `initdb` ausgeführt; bei jedem Folgestart bleiben alle Tabellen, Daten und PL/pgSQL-Funktionen dauerhaft erhalten. Bei `port = 0` wird automatisch ein freier lokaler Port gewählt. **Rückgabe:** `{ok, srv_id, port, conninfo, data_dir}` (bei Fehler: `ok = 0`, `conninfo = Fehlermeldung`).
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:embedded_start("beispiel.txt")
+```
+
+##### `function embedded_stop(object srv_id_or_dir)`
+Stoppt einen laufenden Embedded-PostgreSQL-Server sauber via `pg_ctl -m fast -w stop`. Akzeptiert entweder `srv_id` (integer) oder den Pfad `data_dir` (sequence).
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:embedded_stop("beispiel.txt")
+```
+
+##### `function embedded_info(integer srv_id)`
+Liefert Statusinformationen `{running, port, conninfo, data_dir, bin_dir}` für `srv_id`.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:embedded_info(handle)
+```
+
+##### `function open_embedded(sequence data_dir, integer port = 54329, sequence db_name = "postgres", sequence user = "postgres", sequence bin_dir = "")`
+Komfort-Funktion: Startet Embedded PostgreSQL im permanenten `data_dir` (falls noch nicht gestartet), öffnet direkt eine Verbindung und gibt `{db_id, srv_id, conninfo}` zurück. Bei Fehler ist `db_id = 0` (Fehlermeldung über `pgsql:errmsg()`).
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:open_embedded("beispiel.txt")
+```
+
+##### `function close_embedded(integer db_id, integer srv_id = 0)`
+Schließt die DB-Verbindung und stoppt optional (`srv_id > 0`) den Embedded-PostgreSQL-Server sauber.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:close_embedded(handle)
+```
+
+##### `function notices(integer db_id)`
+Liefert alle `RAISE NOTICE`-Meldungen des letzten SQL-/PL/pgSQL-Aufrufs als Liste von Strings.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:notices(handle)
+```
+
+##### `function call_proc(integer db_id, sequence proc_name, sequence params = {})`
+Ruft eine PostgreSQL-`PROCEDURE` (`CALL proc_name($1, ...)`) auf. Besitzt die Prozedur `OUT`/`INOUT`-Parameter, wird das Ergebnis als JSON-Objekt (`query_assoc`-Zeile) zurückgegeben; ansonsten `1` bei Erfolg bzw. `0` bei Fehler.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:call_proc(handle, "Euphorix")
+```
+
+##### `function call_func(integer db_id, sequence func_name, sequence params = {}, object default_val = 0)`
+Ruft eine Skalar-PL/pgSQL-`FUNCTION` (`SELECT func_name($1, ...)`) auf und gibt den Einzelwert zurück.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:call_func(handle, "Euphorix")
+```
+
+##### `function call_table(integer db_id, sequence func_name, sequence params = {})`
+Ruft eine Tabellen-PL/pgSQL-`FUNCTION` (`SELECT * FROM func_name($1, ...)`) auf und gibt das Ergebnis als Liste von JSON-Objekten (`query_assoc`) zurück.
+
+```euphoria
+include std/pgsql.e as pgsql
+object res = pgsql:call_table(handle, "Euphorix")
 ```
 
 #### `std/migrate.e`
@@ -4516,11 +4640,11 @@ object res = base64:decode({1, 2, 3})
 
 #### `std/http.e`
 
-**Modern HTTP & HTTPS Client + Server API (std/http.e)** · Namespace: `http` · **Routinen:** 20 · Quelle: [std/http.e](eu_include/std/http.e)
+**Modern HTTP & HTTPS Client + Server API (std/http.e)** · Namespace: `http` · **Routinen:** 28 · Quelle: [std/http.e](eu_include/std/http.e)
 
 HTTP/HTTPS Client**: Powered by Java 25 HttpClient (TLS 1.2/1.3, HTTP/2, automatic redirects, gzip/deflate/br decompression, custom headers, JSON helpers). HTTP/HTTPS Server**: Powered by Java HttpServer with Virtual Threads and declarative
 
-##### `function request(sequence method, sequence url, sequence body = "", sequence headers = {}, integer timeout_ms = 10000, integer verify_ssl = 1)`
+##### `function request(sequence method, sequence url, sequence body = "", sequence headers = {}, integer timeout_ms = 10000, integer verify_ssl = 1, integer follow_redirects = 1)`
 Execute a general HTTP/HTTPS request via Java HttpClient. Returns `{status_code, body_string, headers_list}`.
 
 ```euphoria
@@ -4678,6 +4802,70 @@ Close an HTTP/HTTPS server socket and free its TLS context (if any). If `bg_pid 
 ```euphoria
 include std/http.e as http
 object res = http:server_close(handle)
+```
+
+##### `function ws_is_upgrade(sequence req)`
+Checks whether an accepted HTTP request tuple `req` is a WebSocket upgrade request. Returns `1` if `Upgrade: websocket` and `Sec-WebSocket-Key` headers are present, `0` otherwise.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_is_upgrade({1, 2, 3})
+```
+
+##### `function ws_accept(sequence req)`
+Upgrades an accepted HTTP request tuple `req` (from `accept_request()`) to a WebSocket connection. Sends HTTP 101 Switching Protocols and returns `ws_id > 0` on success, or `-1` on failure.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_accept({1, 2, 3})
+```
+
+##### `function ws_connect(sequence url, sequence headers = {}, integer timeout_ms = 10000, integer verify_ssl = 1)`
+Connects to a WebSocket server (`ws://` or `wss://`) and performs the RFC 6455 handshake. Returns `ws_id > 0` on success, or `-1` on failure.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_connect("https://api.example.de/v1/status")
+```
+
+##### `function ws_send(integer ws_id, sequence text_msg)`
+Sends a UTF-8 text message over WebSocket `ws_id`. Returns `1` on success, `-1` on error.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_send(handle, "Euphorix")
+```
+
+##### `function ws_send_binary(integer ws_id, sequence raw_bytes)`
+Sends a binary payload over WebSocket `ws_id`. Returns `1` on success, `-1` on error.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_send_binary(handle, "")
+```
+
+##### `function ws_ping(integer ws_id, sequence payload = "")`
+Sends a WebSocket Ping frame over `ws_id`. Returns `1` on success, `-1` on error.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_ping(handle)
+```
+
+##### `function ws_recv(integer ws_id, integer timeout_ms = 30000)`
+Receives the next WebSocket frame on `ws_id` (blocking up to `timeout_ms`). Automatically replies to Ping frames with Pong. Returns `{opcode, payload}` on message, `0` on clean Close/EOF, `-2` on timeout, `-1` on error.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_recv(handle)
+```
+
+##### `function ws_close(integer ws_id, integer code = 1000, sequence reason = "")`
+Sends a WebSocket Close frame and closes `ws_id`. Returns `1` if closed, `0` otherwise.
+
+```euphoria
+include std/http.e as http
+object res = http:ws_close(handle)
 ```
 
 #### `std/mail.e`

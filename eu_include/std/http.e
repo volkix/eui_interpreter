@@ -17,7 +17,20 @@ constant
     M_HTTP_SERVER_REPLY  = 203,
     M_HTTP_SERVER_CLOSE  = 204,
     M_HTTP_FORK          = 205,
-    M_HTTP_KILL_WAIT     = 206
+    M_HTTP_KILL_WAIT     = 206,
+    M_WS_ACCEPT          = 410,
+    M_WS_CONNECT         = 411,
+    M_WS_SEND            = 412,
+    M_WS_RECV            = 413,
+    M_WS_CLOSE           = 414
+
+-- WebSocket Frame Opcodes (RFC 6455)
+public constant
+    WS_OP_TEXT   = 1,
+    WS_OP_BINARY = 2,
+    WS_OP_CLOSE  = 8,
+    WS_OP_PING   = 9,
+    WS_OP_PONG   = 10
 
 -- Response tuple indices returned by `get()`, `post()`, `request()`, etc.
 public constant
@@ -58,8 +71,8 @@ end function
 -- Returns `{status_code, body_string, headers_list}`.
 public function request(sequence method, sequence url, sequence body = "",
                         sequence headers = {}, integer timeout_ms = 10000,
-                        integer verify_ssl = 1)
-    return machine_func(M_HTTP_REQUEST, {method, url, body, headers, timeout_ms, verify_ssl})
+                        integer verify_ssl = 1, integer follow_redirects = 1)
+    return machine_func(M_HTTP_REQUEST, {method, url, body, headers, timeout_ms, verify_ssl, follow_redirects})
 end function
 
 --**
@@ -278,5 +291,93 @@ public function server_close(integer srv_id, integer bg_pid = 0)
         machine_func(M_HTTP_KILL_WAIT, {bg_pid, 15})
     end if
     return machine_func(M_HTTP_SERVER_CLOSE, srv_id)
+end function
+
+-- =============================================================================
+-- 3. Native RFC 6455 WebSocket Server & Client API
+-- =============================================================================
+
+--**
+-- Checks whether an accepted HTTP request tuple `req` is a WebSocket upgrade request.
+-- Returns `1` if `Upgrade: websocket` and `Sec-WebSocket-Key` headers are present, `0` otherwise.
+public function ws_is_upgrade(sequence req)
+    if length(req) < REQ_HEADERS then
+        return 0
+    end if
+    sequence hdrs = req[REQ_HEADERS]
+    integer has_upg = 0
+    integer has_key = 0
+    for i = 1 to length(hdrs) do
+        sequence k = to_lower_ascii(hdrs[i][1])
+        sequence v = to_lower_ascii(hdrs[i][2])
+        if equal(k, "upgrade") and match("websocket", v) > 0 then
+            has_upg = 1
+        elsif equal(k, "sec-websocket-key") and length(hdrs[i][2]) > 0 then
+            has_key = 1
+        end if
+    end for
+    return has_upg and has_key
+end function
+
+--**
+-- Upgrades an accepted HTTP request tuple `req` (from `accept_request()`) to a WebSocket connection.
+-- Sends HTTP 101 Switching Protocols and returns `ws_id > 0` on success, or `-1` on failure.
+public function ws_accept(sequence req)
+    if length(req) < REQ_HEADERS then
+        return -1
+    end if
+    integer conn_id = req[REQ_CONN_ID]
+    sequence hdrs = req[REQ_HEADERS]
+    sequence sec_key = ""
+    for i = 1 to length(hdrs) do
+        if equal(to_lower_ascii(hdrs[i][1]), "sec-websocket-key") then
+            sec_key = hdrs[i][2]
+            exit
+        end if
+    end for
+    if length(sec_key) = 0 then
+        return -1
+    end if
+    return machine_func(M_WS_ACCEPT, {conn_id, sec_key})
+end function
+
+--**
+-- Connects to a WebSocket server (`ws://` or `wss://`) and performs the RFC 6455 handshake.
+-- Returns `ws_id > 0` on success, or `-1` on failure.
+public function ws_connect(sequence url, sequence headers = {},
+                           integer timeout_ms = 10000, integer verify_ssl = 1)
+    return machine_func(M_WS_CONNECT, {url, headers, timeout_ms, verify_ssl})
+end function
+
+--**
+-- Sends a UTF-8 text message over WebSocket `ws_id`. Returns `1` on success, `-1` on error.
+public function ws_send(integer ws_id, sequence text_msg)
+    return machine_func(M_WS_SEND, {ws_id, text_msg, WS_OP_TEXT})
+end function
+
+--**
+-- Sends a binary payload over WebSocket `ws_id`. Returns `1` on success, `-1` on error.
+public function ws_send_binary(integer ws_id, sequence raw_bytes)
+    return machine_func(M_WS_SEND, {ws_id, raw_bytes, WS_OP_BINARY})
+end function
+
+--**
+-- Sends a WebSocket Ping frame over `ws_id`. Returns `1` on success, `-1` on error.
+public function ws_ping(integer ws_id, sequence payload = "")
+    return machine_func(M_WS_SEND, {ws_id, payload, WS_OP_PING})
+end function
+
+--**
+-- Receives the next WebSocket frame on `ws_id` (blocking up to `timeout_ms`).
+-- Automatically replies to Ping frames with Pong.
+-- Returns `{opcode, payload}` on message, `0` on clean Close/EOF, `-2` on timeout, `-1` on error.
+public function ws_recv(integer ws_id, integer timeout_ms = 30000)
+    return machine_func(M_WS_RECV, {ws_id, timeout_ms})
+end function
+
+--**
+-- Sends a WebSocket Close frame and closes `ws_id`. Returns `1` if closed, `0` otherwise.
+public function ws_close(integer ws_id, integer code = 1000, sequence reason = "")
+    return machine_func(M_WS_CLOSE, {ws_id, code, reason})
 end function
 

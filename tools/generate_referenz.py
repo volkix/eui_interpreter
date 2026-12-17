@@ -208,6 +208,12 @@ BUILTIN_SECTIONS = [
         ("procedure warning(sequence message)",
          "Gibt eine Laufzeit-Warnmeldung auf STDERR aus, ohne das Programm abzubrechen.",
          'warning("Veralteter Parameter verwendet – bitte auf v2 umstellen.")'),
+        ("procedure profile(integer enabled)",
+         "Aktiviert (`1`) oder deaktiviert (`0`) den eingebauten VM-Profiler zur Laufzeit. Am Programmende wird eine nach Eigenzeit sortierte Hotspot-Tabelle aller aufgerufenen Routinen ausgegeben (alternativ per CLI `--profile`).",
+         'profile(1)\n-- rechenintensiver Code ...\nprofile(0)'),
+        ("procedure trace(integer level)",
+         "Aktiviert (`1`/`2`) oder deaktiviert (`0`) leichtgewichtiges Routine-Tracing auf STDERR zur Fehlersuche.",
+         'trace(1)\n-- Routinenaufrufe werden protokolliert\ntrace(0)'),
     ]),
     ("1.6 Dynamische Aufrufe, C-FFI, Speicher & Kooperatives Multitasking", [
         ("function routine_id(sequence routine_name)",
@@ -748,7 +754,7 @@ def main():
     total_all = total_builtins + total_mod_routines
 
     out = []
-    out.append("# Euphorix 1.0 – Vollständige Funktions- & Prozedur-Referenz\n")
+    out.append("# Euphorix 1.2 – Vollständige Funktions- & Prozedur-Referenz\n")
     out.append("> 📘 **Handbuch (DE):** [HANDBUCH.md](HANDBUCH.md) | 🇬🇧 **Manual (EN):** [MANUAL.md](MANUAL.md) | 📄 **Übersicht:** [README.md](README.md)\n")
     out.append(f"Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **{total_builtins} fest eingebaute Standard-Routinen (Built-ins)** sowie **{total_mod_routines} öffentliche Routinen aus allen {len(all_files)} Include-Modulen** unter `eu_include/` (**{total_all} Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.\n")
     out.append("> [!TIP]\n> **Automatisch synchronisierbar:** Diese Referenz lässt sich nach Erweiterungen der Standardbibliothek jederzeit mit `python3 tools/generate_referenz.py` vollständig neu erzeugen.\n")

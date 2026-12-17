@@ -80,7 +80,7 @@
       "patterns": [
         {
           "name": "keyword.control.euphoria",
-          "match": "\\b(if|then|elsif|else|end|for|to|by|do|while|loop|until|switch|case|break|exit|continue|retry|fallthru|entry|label)\\b"
+          "match": "\\b(if|then|elsif|else|end|for|to|by|do|while|loop|until|switch|case|break|exit|continue|retry|fallthru|entry|label|try|catch|finally|throw)\\b"
         },
         {
           "name": "keyword.other.declaration.euphoria",

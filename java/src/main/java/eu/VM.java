@@ -51,12 +51,48 @@ public final class VM {
         }
     }
 
+    private static final class VmThrowException extends RuntimeException {
+        final Value thrown;
+        VmThrowException(Value thrown) {
+            super(null, null, true, false);
+            this.thrown = thrown != null ? thrown : Value.NONE;
+        }
+    }
+
+    private static final class TryHandler {
+        int frameDepth;
+        int catchIp;
+        int catchAbsReg;
+
+        void set(int frameDepth, int catchIp, int catchAbsReg) {
+            this.frameDepth = frameDepth;
+            this.catchIp = catchIp;
+            this.catchAbsReg = catchAbsReg;
+        }
+    }
+
+    public static final class ProfileStats {
+        public final String routineName;
+        public final String file;
+        public long calls;
+        public long selfNanos;
+        public long totalNanos;
+        int activeDepth;
+
+        ProfileStats(String routineName, String file) {
+            this.routineName = routineName;
+            this.file = file;
+        }
+    }
+
     public static final class CallFrame {
         public RoutineProto routine;
         public int[] code;
         public int ip;
         public int baseReg;
         public int callerRetReg;
+        public long enterNanos;
+        public long childNanos;
 
         public CallFrame(RoutineProto routine, int ip, int baseReg, int callerRetReg) {
             this.routine = routine;
@@ -126,6 +162,9 @@ public final class VM {
     private static final int OP_PRINT_Q         = 39;
     private static final int OP_RETURN          = 40;
     private static final int OP_HALT            = 41;
+    private static final int OP_PUSH_TRY        = 42;
+    private static final int OP_POP_TRY         = 43;
+    private static final int OP_THROW           = 44;
 
     private Program prog;
     private Value[] fastConstants;
@@ -142,6 +181,13 @@ public final class VM {
     private Value[] globals;
     private final CallFrame[] frameStack = new CallFrame[MAX_CALL_FRAMES];
     private int frameDepth = 0;
+    private final TryHandler[] tryStack = new TryHandler[MAX_CALL_FRAMES];
+    private int tryDepth = 0;
+    private boolean profilingEnabled = false;
+    private boolean tracingEnabled = false;
+    private boolean profileReportPrinted = false;
+    private final Map<RoutineProto, ProfileStats> profileStats = new LinkedHashMap<>();
+    private final Map<String, List<String>> sourceLineCache = new HashMap<>();
     private String errorMsg = "";
     private String crashMsg = "";
     private final long startTimeNanos;
@@ -358,6 +404,7 @@ public final class VM {
 
 
     public synchronized Value invokeRoutine(int rid, List<Value> args) {
+        this.errorMsg = "";
         if (rid < 1 || rid >= prog.routines.size()) return Value.fromInt(0);
         RoutineProto target = prog.routines.get(rid);
         VM cbVm = new VM(this, target);
@@ -372,7 +419,11 @@ public final class VM {
         cbVm.frameDepth = 0;
         cbVm.pushFrame(target, 0, base, 0);
         try {
-            cbVm.runLoop();
+            boolean ok = cbVm.runLoop();
+            if (!ok || !cbVm.errorMsg.isEmpty()) {
+                this.errorMsg = !cbVm.errorMsg.isEmpty() ? cbVm.errorMsg : "Laufzeitfehler in Routine " + target.name;
+                return Value.NONE;
+            }
             Value ret = cbVm.lastReturnValue;
             if (ret == null || ret.isNone()) ret = cbVm.getReg(0);
             return ret != null && !ret.isNone() ? ret : Value.fromInt(0);
@@ -380,7 +431,8 @@ public final class VM {
             System.exit(ab.exitCode);
             return Value.fromInt(ab.exitCode);
         } catch (Throwable t) {
-            return Value.fromInt(0);
+            this.errorMsg = (t.getMessage() != null && !t.getMessage().isEmpty()) ? t.getMessage() : t.toString();
+            return Value.NONE;
         }
     }
 
@@ -431,6 +483,82 @@ public final class VM {
         return errorMsg;
     }
 
+    public void setProfilingEnabled(boolean enabled) {
+        this.profilingEnabled = enabled;
+    }
+
+    public boolean isProfilingEnabled() {
+        return profilingEnabled;
+    }
+
+    public void setTracingEnabled(boolean enabled) {
+        this.tracingEnabled = enabled;
+    }
+
+    public void printProfileReport(PrintStream out) {
+        if (profileStats.isEmpty() || profileReportPrinted) return;
+        profileReportPrinted = true;
+        List<ProfileStats> rows = new ArrayList<>(profileStats.values());
+        rows.sort((a, b) -> Long.compare(b.selfNanos, a.selfNanos));
+        long totalSelf = 0L;
+        for (ProfileStats ps : rows) totalSelf += ps.selfNanos;
+        if (totalSelf <= 0) totalSelf = 1L;
+
+        out.println("\n=== Euphorix VM Profiler Report ===");
+        out.printf("%-34s %10s %12s %12s %8s  %s%n",
+                "Routine", "Calls", "Self (ms)", "Total (ms)", "Self %", "Datei");
+        out.println("----------------------------------------------------------------------------------------------");
+        int limit = Math.min(rows.size(), 40);
+        for (int i = 0; i < limit; i++) {
+            ProfileStats ps = rows.get(i);
+            double selfMs = ps.selfNanos / 1_000_000.0;
+            double totMs = ps.totalNanos / 1_000_000.0;
+            double pct = (ps.selfNanos * 100.0) / totalSelf;
+            String fname = ps.file != null && !ps.file.isEmpty() ? Path.of(ps.file).getFileName().toString() : "";
+            out.printf("%-34s %10d %12.3f %12.3f %7.1f%%  %s%n",
+                    truncateName(ps.routineName, 34), ps.calls, selfMs, totMs, pct, fname);
+        }
+        out.printf("----------------------------------------------------------------------------------------------%n");
+        out.printf("Gesamt: %d Routinen profiliert, %.3f ms gemessene Laufzeit.%n",
+                rows.size(), totalSelf / 1_000_000.0);
+    }
+
+    private static String truncateName(String s, int max) {
+        if (s == null) return "";
+        return s.length() <= max ? s : s.substring(0, max - 3) + "...";
+    }
+
+    private void profileEnter(CallFrame cf) {
+        long now = System.nanoTime();
+        cf.enterNanos = now;
+        cf.childNanos = 0L;
+        if (cf.routine != null) {
+            ProfileStats ps = profileStats.computeIfAbsent(cf.routine,
+                    r -> new ProfileStats(r.ns != null && !r.ns.isEmpty() ? r.ns + ":" + r.name : r.name, r.file));
+            ps.calls++;
+            ps.activeDepth++;
+        }
+    }
+
+    private void profileExit(CallFrame cf, CallFrame parent) {
+        if (cf == null || cf.enterNanos == 0L) return;
+        long elapsed = Math.max(0L, System.nanoTime() - cf.enterNanos);
+        long self = Math.max(0L, elapsed - cf.childNanos);
+        if (cf.routine != null) {
+            ProfileStats ps = profileStats.get(cf.routine);
+            if (ps != null) {
+                ps.selfNanos += self;
+                ps.activeDepth = Math.max(0, ps.activeDepth - 1);
+                if (ps.activeDepth == 0) {
+                    ps.totalNanos += elapsed;
+                }
+            }
+        }
+        if (parent != null) {
+            parent.childNanos += elapsed;
+        }
+    }
+
     private CallFrame pushFrame(RoutineProto routine, int ip, int baseReg, int callerRetReg) {
         CallFrame cf = frameStack[frameDepth];
         if (cf == null) {
@@ -442,8 +570,18 @@ public final class VM {
             cf.ip = ip;
             cf.baseReg = baseReg;
             cf.callerRetReg = callerRetReg;
+            cf.enterNanos = 0L;
+            cf.childNanos = 0L;
         }
         frameDepth++;
+        if (profilingEnabled) {
+            profileEnter(cf);
+        }
+        if (tracingEnabled && routine != null) {
+            int ln = (!routine.lines.isEmpty()) ? routine.lines.get(0) : 0;
+            System.err.printf("[TRACE] -> %s (%s:%d)%n", routine.name,
+                    routine.file != null ? routine.file : "", ln);
+        }
         return cf;
     }
 
@@ -540,7 +678,29 @@ public final class VM {
         return cloned;
     }
 
-    private void runtimeError(CallFrame frame, String msg) {
+    private String readSourceLine(String filePath, int lineNo) {
+        if (filePath == null || filePath.isEmpty() || lineNo <= 0 || filePath.startsWith("<")) return null;
+        List<String> lines = sourceLineCache.get(filePath);
+        if (lines == null) {
+            try {
+                Path p = Path.of(filePath);
+                if (Files.isRegularFile(p)) {
+                    lines = Files.readAllLines(p, StandardCharsets.UTF_8);
+                } else {
+                    lines = Collections.emptyList();
+                }
+            } catch (Exception ignored) {
+                lines = Collections.emptyList();
+            }
+            sourceLineCache.put(filePath, lines);
+        }
+        if (lineNo <= lines.size()) {
+            return lines.get(lineNo - 1);
+        }
+        return null;
+    }
+
+    private String formatRuntimeErrorWithStack(CallFrame frame, String msg) {
         int line = 0;
         if (frame != null && frame.routine != null) {
             int idx = frame.ip - 1;
@@ -549,11 +709,58 @@ public final class VM {
             }
         }
         String rname = (frame != null && frame.routine != null) ? frame.routine.name : "<vm>";
+        StringBuilder sb = new StringBuilder();
         if (crashMsg != null && !crashMsg.isEmpty()) {
-            errorMsg = String.format("[Laufzeitfehler in %s, Zeile %d] %s (%s)", rname, line, crashMsg, msg);
+            sb.append(String.format("[Laufzeitfehler in %s, Zeile %d] %s (%s)", rname, line, crashMsg, msg));
         } else {
-            errorMsg = String.format("[Laufzeitfehler in %s, Zeile %d] %s", rname, line, msg);
+            sb.append(String.format("[Laufzeitfehler in %s, Zeile %d] %s", rname, line, msg));
         }
+
+        // Append full call stack trace with filenames, line numbers, and source snippet
+        if (frameDepth > 0) {
+            sb.append("\nStacktrace:");
+            for (int d = frameDepth - 1; d >= 0; d--) {
+                CallFrame cf = frameStack[d];
+                if (cf == null || cf.routine == null) continue;
+                int cfLine = 0;
+                int idx = cf.ip - 1;
+                if (idx >= 0 && idx < cf.routine.lines.size()) {
+                    cfLine = cf.routine.lines.get(idx);
+                }
+                String fn = (cf.routine.ns != null && !cf.routine.ns.isEmpty())
+                        ? cf.routine.ns + ":" + cf.routine.name
+                        : cf.routine.name;
+                String file = (cf.routine.file != null && !cf.routine.file.isEmpty()) ? cf.routine.file : "<unknown>";
+                sb.append(String.format("\n  at %s (%s:%d)", fn, file, cfLine));
+                if (d == frameDepth - 1) {
+                    String srcLine = readSourceLine(file, cfLine);
+                    if (srcLine != null && !srcLine.isBlank()) {
+                        sb.append("\n     > ").append(srcLine.trim());
+                    }
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private void runtimeError(CallFrame frame, String msg) {
+        String fullMsg = formatRuntimeErrorWithStack(frame, msg);
+        if (tryDepth > 0) {
+            throw new VmThrowException(Value.fromString(fullMsg));
+        }
+        errorMsg = fullMsg;
+    }
+
+    private static String formatThrownValue(Value v) {
+        if (v == null || v.isNone()) return "<none>";
+        if (v.isSeq()) {
+            String s = v.formatDebug();
+            if (s.length() >= 2 && s.startsWith("\"") && s.endsWith("\"")) {
+                return v.toUtf8String();
+            }
+            return s;
+        }
+        return v.formatDebug();
     }
 
     public boolean switchToNextTask() {
@@ -672,12 +879,30 @@ public final class VM {
 
         JavaInterop.setActiveVm(this);
         frameDepth = 0;
+        tryDepth = 0;
         RoutineProto mainProto = prog.routines.get(0);
         pushFrame(mainProto, 0, 0, 0);
 
         try {
-            return runLoop();
+            boolean ok = runLoop();
+            if (profilingEnabled) {
+                while (frameDepth > 0) {
+                    CallFrame top = frameStack[--frameDepth];
+                    CallFrame parent = frameDepth > 0 ? frameStack[frameDepth - 1] : null;
+                    profileExit(top, parent);
+                }
+                printProfileReport(System.err);
+            }
+            return ok;
         } catch (VmAbortException ab) {
+            if (profilingEnabled) {
+                while (frameDepth > 0) {
+                    CallFrame top = frameStack[--frameDepth];
+                    CallFrame parent = frameDepth > 0 ? frameStack[frameDepth - 1] : null;
+                    profileExit(top, parent);
+                }
+                printProfileReport(System.err);
+            }
             System.exit(ab.exitCode);
             return true;
         }
@@ -930,9 +1155,12 @@ public final class VM {
         int[] code = frame.code;
         int ip = frame.ip;
 
+        outer:
         for (;;) {
-            final int ins = code[ip++];
-            switch (ins & 0xFF) {
+            try {
+                for (;;) {
+                    final int ins = code[ip++];
+                    switch (ins & 0xFF) {
                 case OP_LOAD_K -> {
                     setReg(base + ((ins >>> 8) & 0xFF), fastK[(ins >>> 16) & 0xFFFF]);
                 }
@@ -1362,6 +1590,18 @@ public final class VM {
                         else if (rk == Value.KIND_SEQ) { rs = rSeq[src]; rs.seqVal.refCount++; }
                     }
 
+                    if (profilingEnabled) {
+                        profileExit(frame, frameDepth > 1 ? fStack[frameDepth - 2] : null);
+                    }
+                    if (tracingEnabled && frame.routine != null) {
+                        System.err.printf("[TRACE] <- %s%n", frame.routine.name);
+                    }
+
+                    final int oldDepth = frameDepth;
+                    while (tryDepth > 0 && tryStack[tryDepth - 1].frameDepth >= oldDepth) {
+                        tryDepth--;
+                    }
+
                     frameDepth--;
                     for (int i = oldBase; i < endClear; i++) {
                         if (rKind[i] == Value.KIND_SEQ) { rSeq[i].release(); rSeq[i] = null; }
@@ -1399,6 +1639,62 @@ public final class VM {
                 }
                 case OP_HALT -> {
                     return true;
+                }
+                case OP_PUSH_TRY -> {
+                    if (tryDepth >= MAX_CALL_FRAMES) {
+                        frame.ip = ip;
+                        runtimeError(frame, "Zu viele verschachtelte 'try'-Blöcke");
+                        return false;
+                    }
+                    TryHandler th = tryStack[tryDepth];
+                    if (th == null) {
+                        th = new TryHandler();
+                        tryStack[tryDepth] = th;
+                    }
+                    int catchAbsReg = base + ((ins >>> 8) & 0xFF);
+                    int catchIp = ip + (short) (ins >>> 16);
+                    th.set(frameDepth, catchIp, catchAbsReg);
+                    tryDepth++;
+                }
+                case OP_POP_TRY -> {
+                    if (tryDepth > 0) {
+                        tryDepth--;
+                    }
+                }
+                case OP_THROW -> {
+                    frame.ip = ip;
+                    Value thrownVal = getReg(base + ((ins >>> 8) & 0xFF));
+                    throw new VmThrowException(deepCopyValue(thrownVal));
+                }
+                    }
+                }
+            } catch (VmThrowException ex) {
+                if (tryDepth > 0) {
+                    TryHandler th = tryStack[--tryDepth];
+                    while (frameDepth > th.frameDepth) {
+                        CallFrame unwound = fStack[frameDepth - 1];
+                        if (profilingEnabled) {
+                            profileExit(unwound, frameDepth > 1 ? fStack[frameDepth - 2] : null);
+                        }
+                        int oldBase = unwound.baseReg;
+                        int endClear = oldBase + unwound.routine.maxRegs;
+                        frameDepth--;
+                        for (int i = oldBase; i < endClear; i++) {
+                            if (rKind[i] == Value.KIND_SEQ) { rSeq[i].release(); rSeq[i] = null; }
+                            rKind[i] = Value.KIND_NONE;
+                        }
+                    }
+                    setReg(th.catchAbsReg, ex.thrown);
+                    frame = fStack[frameDepth - 1];
+                    base = frame.baseReg;
+                    code = frame.code;
+                    ip = th.catchIp;
+                    frame.ip = ip;
+                    errorMsg = "";
+                    continue outer;
+                } else {
+                    errorMsg = formatRuntimeErrorWithStack(frame, "Unbehandelte Ausnahme: " + formatThrownValue(ex.thrown));
+                    return false;
                 }
             }
         }
@@ -2207,8 +2503,23 @@ public final class VM {
                 setReg(base + dest, Value.emptySeq());
                 return true;
             }
-            case Warning, Trace, Profile -> {
+            case Warning -> {
+                if (argc >= 1) {
+                    System.err.println("[WARNUNG] " + getReg(argsIdx).toUtf8String());
+                }
                 setReg(base + dest, Value.fromInt(0));
+                return true;
+            }
+            case Trace -> {
+                long mode = (argc >= 1) ? getReg(argsIdx).toIntCoerce() : 0L;
+                this.tracingEnabled = (mode != 0L);
+                setReg(base + dest, Value.fromInt(this.tracingEnabled ? 1 : 0));
+                return true;
+            }
+            case Profile -> {
+                long mode = (argc >= 1) ? getReg(argsIdx).toIntCoerce() : 0L;
+                this.profilingEnabled = (mode != 0L);
+                setReg(base + dest, Value.fromInt(this.profilingEnabled ? 1 : 0));
                 return true;
             }
             case RoutineId -> {

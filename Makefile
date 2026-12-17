@@ -2,9 +2,9 @@
 # Euphorix 1.0 (Java 25 High-Performance VM for OpenEuphoria Syntax)
 # ==============================================================================
 
-JDK25_HOME     := /home/volkix/prg/jdk25
-JAVA           := $(JDK25_HOME)/bin/java
-MVN            := JAVA_HOME=$(JDK25_HOME) mvn
+JDK25_HOME     ?= $(if $(wildcard /home/volkix/prg/jdk25/bin/java),/home/volkix/prg/jdk25,$(if $(JAVA_HOME),$(JAVA_HOME),/usr/lib/jvm/java-25-openjdk))
+JAVA           := $(if $(wildcard $(JDK25_HOME)/bin/java),$(JDK25_HOME)/bin/java,java)
+MVN            := $(if $(wildcard $(JDK25_HOME)/bin/java),JAVA_HOME=$(JDK25_HOME) mvn,mvn)
 JAVA_SRCS      := $(wildcard java/src/main/java/eu/*.java java/src/main/java/eu/machine/*.java)
 JAVA_JAR       := euphorix.jar
 JAVA_AOT       := euphorix.aot
@@ -47,7 +47,11 @@ $(JAVA_BIN): $(JAVA_JAR)
 		'if [ -z "$${EUPHORIX_NO_AOT:-}" ] && [ -f "$$DIR/$(JAVA_AOT)" ] && [ ! "$$DIR/$(JAVA_JAR)" -nt "$$DIR/$(JAVA_AOT)" ]; then' \
 		'    AOT_OPTS=(-XX:AOTCache="$$DIR/$(JAVA_AOT)")' \
 		'fi' \
-		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_JAR)" "$$@"' \
+		'TLS_OPTS=()' \
+		'if [ "$${EUPHORIX_INSECURE_TLS:-0}" = "1" ]; then' \
+		'    TLS_OPTS=(-Djdk.internal.httpclient.disableHostnameVerification=true)' \
+		'fi' \
+		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 "$${TLS_OPTS[@]}" "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_JAR)" "$$@"' \
 		> $(JAVA_BIN)
 	@chmod +x $(JAVA_BIN)
 	@ln -sf $(JAVA_BIN) eui-java
@@ -61,7 +65,11 @@ $(JAVA_RT_BIN): $(JAVA_RT_JAR)
 		'if [ -z "$${EUPHORIX_NO_AOT:-}" ] && [ -f "$$DIR/$(JAVA_RT_AOT)" ] && [ ! "$$DIR/$(JAVA_RT_JAR)" -nt "$$DIR/$(JAVA_RT_AOT)" ]; then' \
 		'    AOT_OPTS=(-XX:AOTCache="$$DIR/$(JAVA_RT_AOT)")' \
 		'fi' \
-		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_RT_JAR)" "$$@"' \
+		'TLS_OPTS=()' \
+		'if [ "$${EUPHORIX_INSECURE_TLS:-0}" = "1" ]; then' \
+		'    TLS_OPTS=(-Djdk.internal.httpclient.disableHostnameVerification=true)' \
+		'fi' \
+		'exec $(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 "$${TLS_OPTS[@]}" "$${AOT_OPTS[@]}" -jar "$$DIR/$(JAVA_RT_JAR)" "$$@"' \
 		> $(JAVA_RT_BIN)
 	@chmod +x $(JAVA_RT_BIN)
 	@ln -sf $(JAVA_RT_BIN) runtime
@@ -78,7 +86,7 @@ $(HTTPD_BIN): $(JAVA_BIN)
 $(JAVA_AOT): $(JAVA_JAR) $(AOT_TRAIN)
 	@rm -f $(JAVA_AOT) $(JAVA_AOT).config
 	@DIR="$$(pwd)"; \
-	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true \
+	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 \
 		-XX:AOTCacheOutput="$$DIR/$(JAVA_AOT)" -jar "$$DIR/$(JAVA_JAR)" "$$DIR/$(AOT_TRAIN)" >/dev/null
 	@echo "[AOT] Erstellt: $(JAVA_AOT) ($$(du -h $(JAVA_AOT) | awk '{print $$1}'))"
 
@@ -87,7 +95,7 @@ $(JAVA_RT_AOT): $(JAVA_RT_JAR) $(JAVA_JAR) $(AOT_TRAIN)
 	@DIR="$$(pwd)"; TMP_EXB="$$(mktemp /tmp/euphorix-aot-train-XXXXXX.exb)"; \
 	trap 'rm -f "$$TMP_EXB"' EXIT; \
 	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -jar "$$DIR/$(JAVA_JAR)" --compile "$$DIR/$(AOT_TRAIN)" -o "$$TMP_EXB" >/dev/null; \
-	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -Djdk.internal.httpclient.disableHostnameVerification=true \
+	$(JAVA) --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 \
 		-XX:AOTCacheOutput="$$DIR/$(JAVA_RT_AOT)" -jar "$$DIR/$(JAVA_RT_JAR)" "$$TMP_EXB" >/dev/null
 	@echo "[AOT] Erstellt: $(JAVA_RT_AOT) ($$(du -h $(JAVA_RT_AOT) | awk '{print $$1}'))"
 
@@ -137,6 +145,11 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) tests/t_concurrency.ex
 	./$(JAVA_BIN) tests/t_bytecode.e
 	./$(JAVA_BIN) tests/t_lsp.e
+	./$(JAVA_BIN) tests/t_try_catch.e
+	./$(JAVA_BIN) tests/t_websocket.e
+	./$(JAVA_BIN) tests/t_stacktrace_profile.e
+	./$(JAVA_BIN) tests/t_pgsql_embedded.e
+	./$(JAVA_BIN) tests/t_crud_v2.e
 
 test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/hello.ex
@@ -173,6 +186,9 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) tests/t_cron_sse.e
 	./$(STANDALONE_BIN) tests/t_java_interop.e
 	./$(STANDALONE_BIN) tests/t_concurrency.ex
+	./$(STANDALONE_BIN) tests/t_try_catch.e
+	./$(STANDALONE_BIN) tests/t_websocket.e
+	./$(STANDALONE_BIN) tests/t_pgsql_embedded.e
 
 website: $(JAVA_BIN)
 	./$(JAVA_BIN) tools/build_website.ex

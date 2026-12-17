@@ -77,6 +77,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.GZIPOutputStream;
 
 /**
@@ -101,11 +104,13 @@ public final class HttpdServer {
     private static final DateTimeFormatter LOG_DATE =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.systemDefault());
 
-    private static final int MAX_REQUEST_BODY_BYTES = 16 * 1024 * 1024; // 16 MB
+    private static final int DEFAULT_MAX_REQUEST_BODY_BYTES = 16 * 1024 * 1024; // 16 MB
     private static final int MAX_ESP_WORKERS = 32;
 
     private static final Set<String> BLOCKED_EXTENSIONS = Set.of(
-            ".e", ".ex", ".exb", ".pem", ".key", ".p12", ".pfx", ".jks", ".aot"
+            ".e", ".ex", ".exb", ".pem", ".key", ".p12", ".pfx", ".jks", ".aot",
+            ".db", ".sqlite", ".sqlite3", ".sqlite-wal", ".sqlite-shm",
+            ".sql", ".log", ".bak", ".env", ".swp"
     );
 
     private static final Set<String> BLOCKED_BASENAMES = Set.of(
@@ -274,6 +279,14 @@ public final class HttpdServer {
         public String accessLogFile = "";
         public int accessLogMaxMb = 20;
         public int accessLogBackups = 5;
+
+        // Hardening, Observability & ACME HTTP-01
+        public int maxRequestBodyMb = 16;
+        public int gracefulShutdownSec = 5;
+        public boolean metricsEnabled = true;
+        public String healthEndpoint = "/healthz";
+        public String metricsEndpoint = "/metrics";
+        public String acmeChallengeDir = "";
 
         public Path configBaseDir = Path.of(".").toAbsolutePath().normalize();
 
@@ -741,6 +754,20 @@ public final class HttpdServer {
     private final HttpClient proxyClientStrict;
     private final HttpClient proxyClientInsecure;
     private final RotatingLogWriter logWriter;
+    private final Path acmeChallengePath;
+    private final long maxRequestBodyBytes;
+    private final long serverStartMs = System.currentTimeMillis();
+
+    // Atomic Observability Metrics
+    private final AtomicLong metricTotalRequests = new AtomicLong();
+    private final AtomicInteger metricActiveRequests = new AtomicInteger();
+    private final AtomicLong metricStatus2xx = new AtomicLong();
+    private final AtomicLong metricStatus3xx = new AtomicLong();
+    private final AtomicLong metricStatus4xx = new AtomicLong();
+    private final AtomicLong metricStatus5xx = new AtomicLong();
+    private final AtomicLong metricBytesSent = new AtomicLong();
+    private final AtomicLong metricRateLimited = new AtomicLong();
+    private final AtomicLong metricEspExecutions = new AtomicLong();
 
     private HttpServer httpServer;
     private HttpsServer httpsServer;
@@ -807,6 +834,10 @@ public final class HttpdServer {
         } else {
             this.logWriter = null;
         }
+        this.maxRequestBodyBytes = Math.max(1L, cfg.maxRequestBodyMb) * 1024L * 1024L;
+        this.acmeChallengePath = (cfg.acmeChallengeDir != null && !cfg.acmeChallengeDir.isBlank())
+                ? resolveConfigPath(cfg.acmeChallengeDir).toAbsolutePath().normalize()
+                : null;
 
         // Compile in-process ESP bridge once
         if (cfg.espEnabled) {
@@ -997,16 +1028,25 @@ public final class HttpdServer {
     }
 
     public void stop() {
+        int delay = Math.max(0, cfg.gracefulShutdownSec);
         if (httpServer != null) {
-            httpServer.stop(0);
+            httpServer.stop(delay);
             httpServer = null;
         }
         if (httpsServer != null) {
-            httpsServer.stop(0);
+            httpsServer.stop(delay);
             httpsServer = null;
         }
         if (executor != null) {
-            executor.shutdownNow();
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(Math.max(1, delay), TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
             executor = null;
         }
         if (logWriter != null) {
@@ -1306,8 +1346,35 @@ public final class HttpdServer {
         String hostHeader = ex.getRequestHeaders().getFirst("Host");
         String requestHost = stripPort(hostHeader != null ? hostHeader : cfg.host).toLowerCase(Locale.ROOT);
 
+        metricTotalRequests.incrementAndGet();
+        metricActiveRequests.incrementAndGet();
         try {
             applyDefaultHeaders(ex.getResponseHeaders(), isHttps);
+
+            // 0. ACME HTTP-01 Challenge Endpoint (/.well-known/acme-challenge/<token>)
+            if (acmeChallengePath != null && rawPath != null
+                    && rawPath.startsWith("/.well-known/acme-challenge/")) {
+                ResultMeta meta = serveAcmeChallenge(ex, rawPath.substring("/.well-known/acme-challenge/".length()), method);
+                status = meta.status;
+                bytesSent = meta.bytes;
+                return;
+            }
+
+            // 0b. Built-in Health & Prometheus Metrics Endpoints
+            if (cfg.metricsEnabled && rawPath != null) {
+                if (!cfg.healthEndpoint.isBlank() && rawPath.equals(cfg.healthEndpoint)) {
+                    ResultMeta meta = serveHealthz(ex, method);
+                    status = meta.status;
+                    bytesSent = meta.bytes;
+                    return;
+                }
+                if (!cfg.metricsEndpoint.isBlank() && rawPath.equals(cfg.metricsEndpoint)) {
+                    ResultMeta meta = servePrometheusMetrics(ex, method);
+                    status = meta.status;
+                    bytesSent = meta.bytes;
+                    return;
+                }
+            }
 
             // 1. Global IP Access Control (CIDR Allow/Deny)
             byte[] clientIpBytes = parseIpBytes(clientIp);
@@ -1322,6 +1389,7 @@ public final class HttpdServer {
                 int remaining = checkRateLimit(clientIp);
                 ex.getResponseHeaders().set("X-RateLimit-Limit", Integer.toString(cfg.rateLimit.burst));
                 if (remaining < 0) {
+                    metricRateLimited.incrementAndGet();
                     ex.getResponseHeaders().set("X-RateLimit-Remaining", "0");
                     ex.getResponseHeaders().set("Retry-After", "1");
                     status = 429;
@@ -1467,6 +1535,7 @@ public final class HttpdServer {
                     bytesSent = sendSimpleHtml(ex, 403, "403 Forbidden", "ESP-Ausführung ist deaktiviert.", method);
                     return;
                 }
+                metricEspExecutions.incrementAndGet();
                 ResultMeta meta = serveEspPage(ex, target, decodedPath, rawQuery, clientIp, isHttps, authUser, 200);
                 status = meta.status;
                 bytesSent = meta.bytes;
@@ -1482,6 +1551,12 @@ public final class HttpdServer {
                 bytesSent = sendErrorPage(ex, defaultWebroot, 500, rawPath != null ? rawPath : "/", details, method, isHttps, "");
             } catch (IOException ignored) {}
         } finally {
+            metricActiveRequests.decrementAndGet();
+            metricBytesSent.addAndGet(Math.max(0L, bytesSent));
+            if (status >= 200 && status < 300) metricStatus2xx.incrementAndGet();
+            else if (status >= 300 && status < 400) metricStatus3xx.incrementAndGet();
+            else if (status >= 400 && status < 500) metricStatus4xx.incrementAndGet();
+            else if (status >= 500) metricStatus5xx.incrementAndGet();
             ex.close();
             if (cfg.accessLog || logWriter != null) {
                 double ms = (System.nanoTime() - startNs) / 1_000_000.0;
@@ -1894,6 +1969,7 @@ public final class HttpdServer {
 
         Value ctxVal = Value.fromSeq(ctxSeq);
         String renderedHtml = "";
+        byte[] renderedRawBytes = null;
         String espErr = "";
         int finalStatus = defaultStatus;
         String finalContentType = "text/html; charset=utf-8";
@@ -1913,8 +1989,9 @@ public final class HttpdServer {
                         }
                     }
                     Value res = pageVm.invokeRoutine(cachedPage.renderRid, List.of(ctxVal, Value.fromInt(defaultStatus)));
-                    if (res.isSeq() && res.asSeq().size() >= 2) {
-                        renderedHtml = res.asSeq().get(0).toUtf8String();
+                    if (pageVm.error().isEmpty() && res != null && res.isSeq() && res.asSeq().size() >= 2) {
+                        Value bodyVal = res.asSeq().get(0);
+                        renderedHtml = bodyVal.toUtf8String();
                         Value metaVal = res.asSeq().get(1);
                         if (metaVal.isSeq()) {
                             Sequence meta = metaVal.asSeq();
@@ -1936,6 +2013,9 @@ public final class HttpdServer {
                                     }
                                 }
                             }
+                        }
+                        if (isBinaryContentType(finalContentType)) {
+                            renderedRawBytes = bodyVal.toRawBytes();
                         }
                         pageVmHealthy = true;
                     } else {
@@ -2048,7 +2128,7 @@ public final class HttpdServer {
             return new ResultMeta(500, out.length);
         }
 
-        byte[] out = renderedHtml.getBytes(StandardCharsets.UTF_8);
+        byte[] out = (renderedRawBytes != null) ? renderedRawBytes : renderedHtml.getBytes(StandardCharsets.UTF_8);
         Headers rh = ex.getResponseHeaders();
         rh.set("Content-Type", finalContentType);
         rh.set("Cache-Control", "no-store");
@@ -2399,16 +2479,99 @@ public final class HttpdServer {
         return map;
     }
 
-    private static byte[] readLimitedBody(InputStream is) throws IOException {
+    private ResultMeta serveHealthz(HttpExchange ex, String method) throws IOException {
+        long uptimeSec = Math.max(0L, (System.currentTimeMillis() - serverStartMs) / 1000L);
+        String body = String.format(Locale.ROOT,
+                "{\"status\":\"ok\",\"uptime_sec\":%d,\"active_requests\":%d,\"total_requests\":%d}\n",
+                uptimeSec, metricActiveRequests.get(), metricTotalRequests.get());
+        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        if ("HEAD".equalsIgnoreCase(method)) {
+            ex.sendResponseHeaders(200, -1);
+            return new ResultMeta(200, 0);
+        }
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = ex.getResponseBody()) {
+            os.write(bytes);
+        }
+        return new ResultMeta(200, bytes.length);
+    }
+
+    private ResultMeta servePrometheusMetrics(HttpExchange ex, String method) throws IOException {
+        long uptimeSec = Math.max(0L, (System.currentTimeMillis() - serverStartMs) / 1000L);
+        StringBuilder sb = new StringBuilder(512);
+        sb.append("# HELP euphorix_httpd_uptime_seconds Server uptime in seconds.\n");
+        sb.append("# TYPE euphorix_httpd_uptime_seconds gauge\n");
+        sb.append("euphorix_httpd_uptime_seconds ").append(uptimeSec).append('\n');
+        sb.append("# HELP euphorix_httpd_active_requests Currently active HTTP/HTTPS requests.\n");
+        sb.append("# TYPE euphorix_httpd_active_requests gauge\n");
+        sb.append("euphorix_httpd_active_requests ").append(metricActiveRequests.get()).append('\n');
+        sb.append("# HELP euphorix_httpd_requests_total Total HTTP/HTTPS requests handled.\n");
+        sb.append("# TYPE euphorix_httpd_requests_total counter\n");
+        sb.append("euphorix_httpd_requests_total{status_class=\"2xx\"} ").append(metricStatus2xx.get()).append('\n');
+        sb.append("euphorix_httpd_requests_total{status_class=\"3xx\"} ").append(metricStatus3xx.get()).append('\n');
+        sb.append("euphorix_httpd_requests_total{status_class=\"4xx\"} ").append(metricStatus4xx.get()).append('\n');
+        sb.append("euphorix_httpd_requests_total{status_class=\"5xx\"} ").append(metricStatus5xx.get()).append('\n');
+        sb.append("# HELP euphorix_httpd_bytes_sent_total Total response bytes sent.\n");
+        sb.append("# TYPE euphorix_httpd_bytes_sent_total counter\n");
+        sb.append("euphorix_httpd_bytes_sent_total ").append(metricBytesSent.get()).append('\n');
+        sb.append("# HELP euphorix_httpd_rate_limited_total Total requests rejected with HTTP 429.\n");
+        sb.append("# TYPE euphorix_httpd_rate_limited_total counter\n");
+        sb.append("euphorix_httpd_rate_limited_total ").append(metricRateLimited.get()).append('\n');
+        sb.append("# HELP euphorix_httpd_esp_executions_total Total dynamic ESP page executions.\n");
+        sb.append("# TYPE euphorix_httpd_esp_executions_total counter\n");
+        sb.append("euphorix_httpd_esp_executions_total ").append(metricEspExecutions.get()).append('\n');
+
+        byte[] bytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        if ("HEAD".equalsIgnoreCase(method)) {
+            ex.sendResponseHeaders(200, -1);
+            return new ResultMeta(200, 0);
+        }
+        ex.sendResponseHeaders(200, bytes.length);
+        try (OutputStream os = ex.getResponseBody()) {
+            os.write(bytes);
+        }
+        return new ResultMeta(200, bytes.length);
+    }
+
+    private ResultMeta serveAcmeChallenge(HttpExchange ex, String token, String method) throws IOException {
+        if (token == null || !token.matches("[A-Za-z0-9_-]{8,128}")) {
+            long n = sendSimpleHtml(ex, 400, "400 Bad Request", "Ungültiges ACME-Challenge-Token.", method);
+            return new ResultMeta(400, n);
+        }
+        Path challengeFile = acmeChallengePath.resolve(token).normalize();
+        if (!challengeFile.startsWith(acmeChallengePath) || !Files.isRegularFile(challengeFile)) {
+            long n = sendSimpleHtml(ex, 404, "404 Not Found", "ACME-Challenge nicht gefunden.", method);
+            return new ResultMeta(404, n);
+        }
+        byte[] data = Files.readAllBytes(challengeFile);
+        ex.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        if ("HEAD".equalsIgnoreCase(method)) {
+            ex.sendResponseHeaders(200, -1);
+            return new ResultMeta(200, 0);
+        }
+        ex.sendResponseHeaders(200, data.length);
+        try (OutputStream os = ex.getResponseBody()) {
+            os.write(data);
+        }
+        return new ResultMeta(200, data.length);
+    }
+
+    private byte[] readLimitedBody(InputStream is) throws IOException {
         if (is == null) return new byte[0];
+        long limit = this.maxRequestBodyBytes > 0 ? this.maxRequestBodyBytes : DEFAULT_MAX_REQUEST_BODY_BYTES;
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
-        int total = 0;
+        long total = 0;
         int n;
         while ((n = is.read(buf)) >= 0) {
             total += n;
-            if (total > MAX_REQUEST_BODY_BYTES) {
-                throw new IOException("Request-Body überschreitet Limit von 16 MB");
+            if (total > limit) {
+                throw new IOException("Request-Body überschreitet Limit von " + (limit / (1024L * 1024L)) + " MB");
             }
             bos.write(buf, 0, n);
         }
@@ -2459,6 +2622,16 @@ public final class HttpdServer {
             return true;
         }
         return false;
+    }
+
+    private static boolean isBinaryContentType(String ctype) {
+        if (ctype == null || ctype.isBlank()) return false;
+        String lc = ctype.toLowerCase(Locale.ROOT);
+        if (lc.startsWith("text/")) return false;
+        if (lc.contains("json") || lc.contains("xml") || lc.contains("javascript") || lc.contains("ecmascript") || lc.contains("csv")) {
+            return false;
+        }
+        return true;
     }
 
     private static String detectMimeType(Path file) {
@@ -2601,6 +2774,12 @@ public final class HttpdServer {
         if (root.has("access_log_file")) cfg.accessLogFile = root.get("access_log_file").asText("");
         if (root.has("access_log_max_mb")) cfg.accessLogMaxMb = root.get("access_log_max_mb").asInt(cfg.accessLogMaxMb);
         if (root.has("access_log_backups")) cfg.accessLogBackups = root.get("access_log_backups").asInt(cfg.accessLogBackups);
+        if (root.has("max_request_body_mb")) cfg.maxRequestBodyMb = root.get("max_request_body_mb").asInt(cfg.maxRequestBodyMb);
+        if (root.has("graceful_shutdown_sec")) cfg.gracefulShutdownSec = root.get("graceful_shutdown_sec").asInt(cfg.gracefulShutdownSec);
+        if (root.has("metrics_enabled")) cfg.metricsEnabled = root.get("metrics_enabled").asBoolean(cfg.metricsEnabled);
+        if (root.has("health_endpoint")) cfg.healthEndpoint = root.get("health_endpoint").asText(cfg.healthEndpoint);
+        if (root.has("metrics_endpoint")) cfg.metricsEndpoint = root.get("metrics_endpoint").asText(cfg.metricsEndpoint);
+        if (root.has("acme_challenge_dir")) cfg.acmeChallengeDir = root.get("acme_challenge_dir").asText("");
 
         if (root.has("esp") && root.get("esp").isObject()) {
             JsonNode esp = root.get("esp");
@@ -2824,7 +3003,7 @@ public final class HttpdServer {
                     && Set.of("--root", "--host", "--port", "--http-port", "--https-port",
                               "--cert", "--key", "--keystore", "--keystore-password",
                               "--self-signed-dir", "--self-signed-hosts", "--tls-reload-sec",
-                              "--log-file", "-i", "-I").contains(a)) {
+                              "--log-file", "--max-body-mb", "--acme-dir", "-i", "-I").contains(a)) {
                 i++;
             } else if (!a.startsWith("-") && positional == null) {
                 positional = a;
@@ -2877,6 +3056,9 @@ public final class HttpdServer {
                 case "--no-dev-errors" -> cfg.espDevErrors = false;
                 case "--dir-listing" -> cfg.directoryListing = true;
                 case "--log-file" -> { if (i + 1 < args.length) cfg.accessLogFile = Path.of(args[++i]).toAbsolutePath().normalize().toString(); }
+                case "--max-body-mb" -> { if (i + 1 < args.length) cfg.maxRequestBodyMb = Integer.parseInt(args[++i]); }
+                case "--acme-dir" -> { if (i + 1 < args.length) cfg.acmeChallengeDir = Path.of(args[++i]).toAbsolutePath().normalize().toString(); }
+                case "--no-metrics" -> cfg.metricsEnabled = false;
                 case "--quiet" -> cfg.accessLog = false;
                 case "-i", "-I" -> { if (i + 1 < args.length) cfg.includeDirs.add(Path.of(args[++i]).toAbsolutePath().normalize().toString()); }
                 default -> {

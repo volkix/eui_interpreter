@@ -1,4 +1,5 @@
 /nbproject/
+/java/target/
 /.esp_cache/
 **/.esp_cache/
 /.httpd_tls/
@@ -8,3 +9,9 @@
 *.aot
 *.aot.config
 /vendor/pgsql/
+/kunden_bericht.pdf
+/kunden_tabelle.xlsx
+/kunden_export.csv
+/serialize.dat
+hs_err_pid*.log
+tests/hs_err_pid*.log

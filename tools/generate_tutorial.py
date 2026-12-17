@@ -1655,7 +1655,7 @@ def render_html():
         <span class="pill">⚡ Inkl. MCP, RAG, LLM &amp; Loom Threads</span>
       </div>
       <h1>Umfassende Bibliotheken-Referenz &amp; Tutorial</h1>
-      <p class="lead">Leicht verständliche Erklärungen zu den wichtigsten Modulen der Standardbibliothek inkl. <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong>, <strong>KI (MCP/RAG/LLM)</strong> und der <strong>deutschen Finanzsuite (<code>finanz/*</code>)</strong> mit Signaturen, Rückgabetypen und direkt ausführbaren Code-Beispielen. Alle 1.038 Routinen aller 73 Module findest du in der <a href="referenz.html" style="color:var(--primary); font-weight:600;">vollständigen Funktionsreferenz</a>.</p>
+      <p class="lead">Leicht verständliche Erklärungen zu den wichtigsten Modulen der Standardbibliothek inkl. <strong>Euphorix Server Pages (<code>std/esp.e</code>)</strong>, <strong>Embedded PostgreSQL 19</strong>, <strong>WebSockets</strong>, <strong>try/catch &amp; Profiler</strong>, <strong>KI (MCP/RAG/LLM)</strong> und der <strong>deutschen Finanzsuite (<code>finanz/*</code>)</strong> mit Signaturen, Rückgabetypen und direkt ausführbaren Code-Beispielen. Alle 1.068 Routinen aller 76 Module findest du in der <a href="referenz.html" style="color:var(--primary); font-weight:600;">vollständigen Funktionsreferenz</a>.</p>
       
       <!-- Live Search & Filter Bar -->
       <div class="tutorial-search-wrapper">

@@ -25,14 +25,16 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 | Superpower | Module / Tool | Key Capabilities |
 |---|---|---|
 | **🔥 Euphorix Server Pages (ESP)** | `std/esp.e` | On-the-Fly Template-Engine im **ESP-/PHP-Stil** (`<% ... %>`, `<%= ... %>`, `<%- ... %>`, `<?eu ... ?>`) mit **In-Process Bytecode-Cache (~4–25 ms)**: mischt Euphorix-Code direkt mit **HTML** oder **beliebigen Textformaten**. Inkl. `esp:redirect()`, `esp:set_cookie()`, `esp:set_status()`, `esp:set_content_type()` & **Multipart-Datei-Uploads**! |
-| **🌐 Hybrid HTTP/HTTPS + ESP Webserver** | `euphorix-httpd`<br>`euphorix --serve` | Eigenständiger Produktions-Webserver (Java 25 Loom, Lighttpd-Ersatz): Static Files (`ETag`/`304`, `HEAD`, `Range`/`206`, `gzip`), On-the-Fly ESP mit Bytecode-Cache, **HTTPS mit Zero-Downtime Zertifikat-Hot-Reload**, **Multi-Domain VHosts + SNI**, **Streaming-Reverse-Proxy**, **PBKDF2 Basic Auth**, **Rate-Limiting (429)**, **CIDR-IP-Filter**, rotierende Logs & `httpd.json`! |
-| **🧩 Kaskadierender VS-UI CRUD-Generator** | `euphorix --crud-gen` | Generiert aus einem beliebigen verschachtelten **JSON-Schema** (z. B. `Kunden → Rechnungen → Rechnungsposten`) eine sofort lauffähige **SQLite + ESP + VS-UI**-Webanwendung inkl. `vsui:grid`, `vsui:numinput` (DIN 5008), `vsui:modal`-Popups (Anlegen/Bearbeiten & Lösch-Bestätigung inkl. Kaskaden-Warnung), **nativem ESP-AJAX** (`POST`/`PUT`/`DELETE` ohne HTMX), Direkteinstieg auf **jeder Subschema-Ebene**, Breadcrumbs, `ON DELETE CASCADE` und JSON REST APIs! |
+| **🌐 Hybrid HTTP/HTTPS + ESP Webserver** | `euphorix-httpd`<br>`euphorix --serve` | Eigenständiger Produktions-Webserver (Java 25 Loom, Lighttpd-Ersatz): Static Files (`ETag`/`304`, `HEAD`, `Range`/`206`, `gzip`), On-the-Fly ESP mit Bytecode-Cache & binärsicheren Downloads, **HTTPS mit Zero-Downtime Zertifikat-Hot-Reload**, **ACME HTTP-01 (`/.well-known/acme-challenge/`)**, **Multi-Domain VHosts + SNI**, **Streaming-Reverse-Proxy**, **PBKDF2 Basic Auth**, **Rate-Limiting (429)**, **CIDR-IP-Filter**, **Prometheus `/metrics` & `/healthz`**, Graceful Shutdown, verschärfter Dateischutz (`.db`/`.sqlite`/`.sql`/`.log`/`.env`) & `httpd.json`! |
+| **🧩 Kaskadierender VS-UI CRUD-Generator v2** | `euphorix --crud-gen` | Generiert aus einem beliebigen verschachtelten **JSON-Schema** (z. B. `Kunden → Rechnungen → Rechnungsposten`) eine sofort lauffähige **SQLite oder PostgreSQL / Embedded PostgreSQL 19 (`--db embedded-pgsql`) + ESP + VS-UI**-Webanwendung inkl. `vsui:grid`, `vsui:numinput` (DIN 5008), `vsui:modal`-Popups, **serverseitiger Pagination/Sortierung/Suche**, **1-Klick CSV/Excel/PDF-Export**, optionaler **PBKDF2-Session-Authentifizierung (`--auth`)**, Breadcrumbs, `ON DELETE CASCADE` und JSON REST APIs! |
+| **🐘 Embedded PostgreSQL 19 & PL/pgSQL** | `std/pgsql.e` | Vollwertiges eingebettetes **PostgreSQL 19** mit permanentem Data-Directory (`pg:open_embedded`, `pg:embedded_start`, `pg:pool_open`), kompletter **PL/pgSQL**-Unterstützung (Trigger, `call_proc`, `call_func`, `call_table`, `notices`) & transaktionalen Migrationen! |
+| **🛡️ Exceptions, Stacktraces, Profiler & `--test`** | `try / catch / finally`<br>`--profile` · `--test` | **NEU!** Strukturierte Fehlerbehandlung (`try/catch/finally/throw`, fängt auch VM-Laufzeitfehler), **vollständige Stacktraces mit Dateiname & Quellzeile**, **VM-Profiler (`--profile`)**, **paralleler Virtual-Thread Test-Runner (`--test --junit`)**, **ESP-CSRF-Schutz (`esp:csrf_token`)** und **native RFC 6455 WebSockets (`http:ws_*`)**! |
 | **⚡ Project Leyden AOT-Cache** | `make aot` | **NEU!** JDK 25 AOT-Cache (JEP 514/515) verkürzt den Kaltstart um 50–62 % (~120 ms) – auch automatisch im 42-MB-Single-Binary (`euphorix-standalone`). |
 | **📧 Mail, Logging, Env & Migrationen** | `std/mail.e`, `std/log.e`<br>`std/env.e`, `std/migrate.e` | **NEU!** Reiner JDK-SMTP-Client (STARTTLS/SMTPS/Anhänge), strukturiertes Text/JSON-Logging mit Rotation, `.env`-Loader, transaktionale SQLite/PostgreSQL-Schema-Migrationen & PostgreSQL Connection-Pooling (`pg:pool_*`). |
 | **Model Context Protocol (MCP)** | `std/mcp.e` | Voller **MCP Server & Client** über Stdio JSON-RPC. Schreibt deklarative Tools & Ressourcen für Claude Desktop, Cursor, Copilot und autonome Agenten. |
 | **Universal LLM Client** | `std/llm.e` | Direkte Inferenz & Embeddings für **Ollama** (lokal), OpenAI, Anthropic & DeepSeek mit automatischem Streaming und JSON-Output. |
 | **Hybrid RAG & Vector Search** | `std/rag.e` | Ultraschnelle semantische Vektorsuche kombiniert mit SQLite FTS5 Volltextsuche für Retrieval-Augmented Generation im Speicher. |
-| **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (Fehleranzeige), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition und Document Outline. |
+| **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (**inkl. `.esp`-Templates**), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition, **Find References**, **Symbol Rename**, **Workspace Symbols** und Document Outline. |
 | **Quellcode-Schutz (IP-Protection)** | `euphorix --compile`<br>`euphorix-rt` | **AOT-Bytecode-Kompilierung** (`.exb`), Executable Binding (`--bind`) und dedizierte Micro-Runtime (`runtime.jar` / `euphorix-rt` ohne Compiler): Auslieferung kommerzieller Software **ohne Quellcode-Weitergabe**! |
 | **High-Density Web-UI (VS-UI)** | `std/vsui.e` | Zero-Build Hypermedia Suite (22 Komponenten, echtes `vsnuminput` mit DIN-5008-Zahlenformatierung, DataGrid, Modals, Tabs, Splitters, Light/Dark-Mode, HTML-Formular- & AJAX-Support) – keine Node/npm-Buildsteps! |
 | **Vollbild-TUI im Browser (VS-TUI)** | `std/vstui.e` | Vollflächige (`100vw × 100vh`) Terminal-Benutzeroberfläche im Webbrowser mit Tastatur-/Mausbedienung (ohne F-Tasten-Konflikte), DIN-5008-NumInput, scrollbarem DataGrid, Unicode-Charts, Bildern & Kalender-Modal. |
@@ -78,7 +80,7 @@ upstream <%- app_name %>_backend {
 
 ## 📖 Documentation & Tutorials
 
-* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (79 Built-ins)** sowie **alle 966 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.045 Einträge**) mit einem wirksamen Praxisbeispiel.
+* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (81 Built-ins)** sowie **alle 987 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.068 Einträge**) mit einem wirksamen Praxisbeispiel.
 * 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (**21 Kapitel**: Sprache, **ESP Server Pages**, **Hybrid HTTP/HTTPS-Server**, **VS-UI CRUD-Generator**, JSON-DB, VS-TUI, Finanzsuite, KI-Agenten, MCP, RAG & Architektur).
 * 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (**21 chapters**, including ESP Server Pages, Hybrid HTTP/HTTPS Server, VS-UI CRUD Generator, JSON-DB, VS-TUI, Finance Suite, AI agents, MCP & RAG).
 * 📚 **[tutorial/](tutorial/)** & **[website/tutorial.html](website/tutorial.html)** – **12 praxisnahe Kapitel** mit ausführlich erklärten, 100% lauffähigen Codebeispielen für alle Standard-Include-Dateien (`std/*.e`).
@@ -156,8 +158,13 @@ euphorix.cmd my_script.ex
 # Generate PBKDF2 password hash for Basic Auth in httpd.json:
 ./euphorix-httpd --hash-password "geheim"
 
-# D. Generate a full cascading CRUD web app from a JSON Schema (e.g. Kunden -> Rechnungen -> Posten)
+# D. Generate a full cascading CRUD web app from a JSON Schema (SQLite or Embedded PostgreSQL 19, optional --auth)
 ./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o ./meine_crud_app
+./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o ./meine_pg_app --db embedded-pgsql --auth
+
+# E. Profile performance hotspots or run tests in parallel with JUnit XML output
+./euphorix --profile examples/sieve.ex
+./euphorix --test tests/t_try_catch.e tests/t_websocket.e tests/t_pgsql_embedded.e --junit report.xml
 ./euphorix-httpd ./meine_crud_app/httpd.json
 
 # E. Self-contained 42 MB headless single-binary (bundles mini-JRE, AOT training & web assets)

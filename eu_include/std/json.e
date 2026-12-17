@@ -61,7 +61,10 @@ public function type_of(object v)
 end function
 
 public function is_null(object v)
-    return sequence(v) and length(v) = 2 and equal(v[1], JSON_NULL)
+    if sequence(v) and length(v) = 2 then
+        return equal(v[1], JSON_NULL)
+    end if
+    return 0
 end function
 
 public function is_bool(object v)

@@ -157,7 +157,6 @@ if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ ! -f "$AOT_CACHE" ] && [ -f "$AOT_TRAIN" ]
         --enable-native-access=ALL-UNNAMED \
         -Dfile.encoding=UTF-8 \
         -Dvsui.static.dir="$TARGET_DIR/html" \
-        -Djdk.internal.httpclient.disableHostnameVerification=true \
         -XX:AOTCacheOutput="$AOT_TMP" \
         -jar "$RUNNER_JAR" "$AOT_TRAIN" >/dev/null 2>&1; then
         mv -f "$AOT_TMP" "$AOT_CACHE" 2>/dev/null || rm -f "$AOT_TMP"
@@ -167,12 +166,16 @@ if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ ! -f "$AOT_CACHE" ] && [ -f "$AOT_TRAIN" ]
 fi
 
 run_vm() {
+    TLS_OPT=""
+    if [ "${EUPHORIX_INSECURE_TLS:-0}" = "1" ]; then
+        TLS_OPT="-Djdk.internal.httpclient.disableHostnameVerification=true"
+    fi
     if [ -z "${EUPHORIX_NO_AOT:-}" ] && [ -f "$AOT_CACHE" ]; then
         exec "$TARGET_DIR/jre/bin/java" \
             --enable-native-access=ALL-UNNAMED \
             -Dfile.encoding=UTF-8 \
             -Dvsui.static.dir="$TARGET_DIR/html" \
-            -Djdk.internal.httpclient.disableHostnameVerification=true \
+            ${TLS_OPT:+"$TLS_OPT"} \
             -XX:AOTCache="$AOT_CACHE" \
             -jar "$RUNNER_JAR" "$@"
     else
@@ -180,7 +183,7 @@ run_vm() {
             --enable-native-access=ALL-UNNAMED \
             -Dfile.encoding=UTF-8 \
             -Dvsui.static.dir="$TARGET_DIR/html" \
-            -Djdk.internal.httpclient.disableHostnameVerification=true \
+            ${TLS_OPT:+"$TLS_OPT"} \
             -jar "$RUNNER_JAR" "$@"
     fi
 }

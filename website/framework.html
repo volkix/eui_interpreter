@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Euphorix Framework &amp; Java 25 VM – VS IT-Solutions</title>
-  <meta name="description" content="Euphorix 1.0: Prozedurale OpenEuphoria-Sprache auf Java 25 mit Hybrid HTTP/HTTPS-Server, ESP-Engine, kaskadierendem VS-UI CRUD-Generator, Project Leyden AOT-Cache, VS-TUI, JSON-DB und MCP/RAG/LLM.">
+  <title>Euphorix Framework v1.2 &amp; Java 25 VM – VS IT-Solutions</title>
+  <meta name="description" content="Euphorix 1.2: Prozedurale OpenEuphoria-Sprache auf Java 25 mit try/catch/finally, Stacktraces, VM-Profiler, --test Runner, Embedded PostgreSQL 19, RFC 6455 WebSockets, Hybrid HTTP/HTTPS-Server, ESP-Engine, CRUD-Generator v2 und LSP 3.17.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
@@ -17,8 +17,8 @@
         <img src="img/vsitsolutions.jpg" alt="Volker Schulte IT-Solutions" class="header-logo-img">
       </a>
       <div class="header-brand-meta">
-        <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
-        <span class="meta-tag">76 Module · 1.045 Routinen</span>
+        <span class="meta-tag meta-tag-primary">Euphorix v1.2.0</span>
+        <span class="meta-tag">76 Module · 1.068 Routinen</span>
         <span class="meta-tag">42 MB Headless + AOT</span>
       </div>
     </div>
@@ -38,6 +38,7 @@
         <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="referenz.html">Funktionsreferenz</a></li>
+        <li><a href="#releases">Releasehistorie</a></li>
         <li><a href="impressum.html">Impressum</a></li>
         <li><a href="#downloads" class="nav-btn">Downloads</a></li>
       </ul>
@@ -48,20 +49,20 @@
   <section class="hero">
     <div class="hero-container">
       <div class="hero-badges">
+        <span class="pill pill-accent">Neu in v1.2: try/catch, Profiler &amp; --test</span>
+        <span class="pill pill-accent">Embedded PostgreSQL 19 &amp; WebSockets</span>
         <span class="pill pill-primary">Java 25 Loom VM + AOT-Cache</span>
-        <span class="pill pill-accent">Hybrid HTTP/HTTPS + ESP Server</span>
-        <span class="pill pill-accent">VS-UI CRUD-Generator &amp; ESP-AJAX</span>
-        <span class="pill">OpenEuphoria 4.x Syntax</span>
+        <span class="pill">CRUD-Generator v2 &amp; HTTP/HTTPS Server</span>
       </div>
-      <h1>Euphorix Framework – Prozedurale Klarheit, vollständiger Enterprise-Stack.</h1>
+      <h1>Euphorix 1.2 – Prozedurale Klarheit, vollständiger Enterprise-Stack.</h1>
       <p class="lead">
-        Eine einzige 42-MB-Binary ohne npm, Webpack oder Java-Vorinstallation: OpenEuphoria-Register-VM, produktionsreifer <strong>HTTP/HTTPS-Webserver</strong>, <strong>ESP-Templates</strong> mit In-Process-Bytecode-Cache, <strong>VS-UI</strong>, <strong>SQLite/PostgreSQL</strong> und <strong>KI-Agenten</strong>.
+        Eine einzige 42-MB-Binary ohne npm, Webpack oder Java-Vorinstallation: OpenEuphoria-Register-VM mit <strong><code>try/catch/finally</code> &amp; Stacktraces</strong>, <strong>VM-Profiler</strong>, <strong>Embedded PostgreSQL 19</strong>, nativen <strong>RFC 6455 WebSockets</strong>, gehärtetem <strong>HTTP/HTTPS-Webserver</strong>, <strong>ESP-Templates</strong>, <strong>CRUD-Generator v2</strong> und <strong>KI-Agenten</strong>.
       </p>
       <div class="hero-cta">
+        <a href="#whats-new" class="btn btn-emerald">✨ Neu in v1.2 entdecken</a>
         <a href="#downloads" class="btn btn-primary">Downloads &amp; Handbücher</a>
-        <a href="tutorial.html" class="btn btn-secondary">Tutorial (12 Kapitel)</a>
-        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.045)</a>
-        <a href="rechner.html" class="btn btn-emerald">Praxisbeispiel: 47 Rechner →</a>
+        <a href="#releases" class="btn btn-secondary">Releasehistorie</a>
+        <a href="referenz.html" class="btn btn-ghost">Funktionsreferenz (1.068)</a>
       </div>
     </div>
   </section>
@@ -70,46 +71,119 @@
   <div class="subnav-strip">
     <div class="subnav-strip-inner">
       <span class="subnav-label">Auf dieser Seite:</span>
-      <a href="#quickstart" class="subnav-pill">1. Schnellstart</a>
-      <a href="#code-examples" class="subnav-pill">2. Code-Beispiele</a>
-      <a href="#features" class="subnav-pill">3. Bausteine</a>
-      <a href="#downloads" class="subnav-pill">4. Downloads &amp; Doku</a>
+      <a href="#whats-new" class="subnav-pill">1. Neu in v1.2</a>
+      <a href="#quickstart" class="subnav-pill">2. Schnellstart</a>
+      <a href="#code-examples" class="subnav-pill">3. Code-Beispiele</a>
+      <a href="#features" class="subnav-pill">4. Bausteine</a>
+      <a href="#releases" class="subnav-pill">5. Releasehistorie</a>
+      <a href="#downloads" class="subnav-pill">6. Downloads &amp; Doku</a>
     </div>
   </div>
 
-  <!-- 1. Schnellstart in 3 Schritten -->
+  <!-- 1. Neuheiten-Spotlight: Euphorix 1.2 -->
+  <section id="whats-new" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>✨ Neu in Euphorix 1.2 – Die wichtigsten Neuerungen</h2>
+        <p>Von strukturierter Fehlerbehandlung über Embedded PostgreSQL 19 und RFC 6455 WebSockets bis zum produktionsgehärteten Webserver und CRUD-Generator v2.</p>
+      </div>
+      <div class="v12-spotlight-grid">
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.2</span>
+            <span class="v12-cat">Sprache &amp; VM</span>
+          </div>
+          <h3><code>try / catch / finally</code> &amp; Stacktraces</h3>
+          <p>Strukturierte Ausnahmebehandlung mit <code>throw()</code> – fängt auch VM-Laufzeitfehler (z. B. Division durch 0, Indexgrenzen) sauber ab. Unbehandelte Fehler drucken den kompletten Call-Stack inkl. Dateiname &amp; Quellzeile.</p>
+          <div class="v12-code-chip">try ... catch err ... finally ... end try</div>
+        </article>
+
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.2</span>
+            <span class="v12-cat">Performance &amp; CI</span>
+          </div>
+          <h3>VM-Profiler &amp; Paralleler Test-Runner</h3>
+          <p><code>--profile</code> bzw. <code>profile(1)</code> liefert Hotspot-Tabellen mit Eigen- und Gesamtzeit je Routine. <code>--test</code> führt Testsuiten parallel per Virtual Threads aus und schreibt JUnit-XML für CI.</p>
+          <div class="v12-code-chip">./euphorix --test tests/ --junit report.xml</div>
+        </article>
+
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.1/1.2</span>
+            <span class="v12-cat">Datenbanken</span>
+          </div>
+          <h3>Embedded PostgreSQL 19 &amp; PL/pgSQL</h3>
+          <p>Vollwertiges eingebettetes PostgreSQL 19 mit permanentem Data-Directory direkt aus Euphorix starten – inkl. Connection-Pool und PL/pgSQL-Helfern (<code>call_proc</code>, <code>call_func</code>, <code>call_table</code>, <code>notices</code>).</p>
+          <div class="v12-code-chip">pg:open_embedded("./pgdata", 54329, "app")</div>
+        </article>
+
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.2</span>
+            <span class="v12-cat">Realtime &amp; Security</span>
+          </div>
+          <h3>RFC 6455 WebSockets &amp; ESP CSRF</h3>
+          <p>Native Vollduplex-WebSockets für Server und Client (<code>http:ws_accept</code>, <code>ws_connect</code>, <code>ws_send</code>, <code>ws_recv</code>, Ping/Pong) sowie HMAC-signierter CSRF-Schutz in <code>std/esp.e</code>.</p>
+          <div class="v12-code-chip">http:ws_accept(req) · esp:csrf_token(sec)</div>
+        </article>
+
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.2</span>
+            <span class="v12-cat">Webserver &amp; Ops</span>
+          </div>
+          <h3><code>euphorix-httpd</code> Hardening &amp; ACME</h3>
+          <p>ACME HTTP-01 Challenge-Support für Let's Encrypt, eingebaute <code>/healthz</code>- &amp; Prometheus-<code>/metrics</code>-Endpunkte, Graceful Shutdown sowie Schutz vor Downloads von <code>.db</code>/<code>.sql</code>/<code>.log</code>/<code>.env</code>.</p>
+          <div class="v12-code-chip">/.well-known/acme-challenge/ · /metrics</div>
+        </article>
+
+        <article class="v12-card">
+          <div class="v12-card-head">
+            <span class="v12-badge">Neu in v1.2</span>
+            <span class="v12-cat">CRUD v2 &amp; LSP</span>
+          </div>
+          <h3>CRUD-Generator v2 &amp; LSP 3.17 v1.2</h3>
+          <p><code>--crud-gen</code> unterstützt jetzt <code>--db embedded-pgsql</code>, <code>--auth</code> (PBKDF2/JWT), serverseitige Pagination &amp; 1-Klick CSV/XLSX/PDF-Export. Der LSP beherrscht References, Rename &amp; <code>.esp</code>-Diagnostik.</p>
+          <div class="v12-code-chip">--crud-gen s.json --db embedded-pgsql --auth</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Schnellstart in 3 Schritten -->
   <section id="quickstart" class="section section-alt">
     <div class="container">
       <div class="section-header">
         <h2>In 30 Sekunden startklar</h2>
-        <p>Von einzelnen Skripten über den eigenen HTTPS-Webserver bis zur kompletten kaskadierenden CRUD-Anwendung.</p>
+        <p>Von einzelnen Skripten mit Profiler über den eigenen HTTPS-Webserver bis zur authentifizierten PostgreSQL-CRUD-App.</p>
       </div>
       <div class="quickstart-grid">
         <div class="quickstart-step">
-          <h3><span class="quickstart-num">1</span> Skript ausführen</h3>
-          <p>Single-Binary laden und OpenEuphoria-Code direkt starten – mit automatischem JDK-25-AOT-Cache (~120 ms Kaltstart).</p>
-          <div class="quickstart-cmd">./euphorix-standalone mein_skript.ex</div>
+          <h3><span class="quickstart-num">1</span> Ausführen, Profilen &amp; Testen</h3>
+          <p>Single-Binary laden und OpenEuphoria-Code direkt starten – mit automatischem JDK-25-AOT-Cache (~120 ms Kaltstart), Profiler &amp; Test-Runner.</p>
+          <div class="quickstart-cmd">./euphorix-standalone --profile skript.ex</div>
         </div>
         <div class="quickstart-step">
           <h3><span class="quickstart-num">2</span> HTTP/HTTPS + ESP-Server</h3>
-          <p>Statische Dateien, ESP-Seiten, TLS-Hot-Reload, SNI-VHosts &amp; Reverse Proxy per <code>httpd.json</code> betreiben.</p>
+          <p>Statische Dateien, ESP-Seiten, ACME HTTP-01, TLS-Hot-Reload, SNI-VHosts, <code>/metrics</code> &amp; Reverse Proxy per <code>httpd.json</code> betreiben.</p>
           <div class="quickstart-cmd">./euphorix-httpd demo/httpd/httpd.json</div>
         </div>
         <div class="quickstart-step">
-          <h3><span class="quickstart-num">3</span> VS-UI CRUD-App generieren</h3>
-          <p>Beliebig verschachteltes JSON-Schema (z. B. Kunden → Rechnungen → Posten) in Sekunden als Web-App erzeugen.</p>
-          <div class="quickstart-cmd">./euphorix --crud-gen schema.json -o app</div>
+          <h3><span class="quickstart-num">3</span> CRUD-App v2 generieren</h3>
+          <p>JSON-Schema mit Auth, Pagination, CSV/Excel/PDF-Export &amp; SQLite oder Embedded PostgreSQL 19 in Sekunden als Web-App erzeugen.</p>
+          <div class="quickstart-cmd">./euphorix --crud-gen schema.json -o app --auth</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. Code-Vorschau mit 5 fokussierten Tabs -->
+  <!-- 3. Code-Vorschau mit 6 fokussierten Tabs -->
   <section id="code-examples" class="section">
     <div class="container">
       <div class="section-header">
         <h2>Code-Vorschau aus der Praxis</h2>
-        <p>Kompakte Beispiele für die wichtigsten Einsatzbereiche – ohne Boilerplate und ohne externe Build-Tools.</p>
+        <p>Kompakte Beispiele für die neuen v1.2-Funktionen und die wichtigsten Einsatzbereiche – ohne Boilerplate und ohne externe Build-Tools.</p>
       </div>
 
       <div class="showcase-wrapper">
@@ -120,37 +194,75 @@
             <span class="dot dot-green"></span>
           </div>
           <div class="terminal-tabs">
-            <button class="terminal-tab active" data-target="tab-crud">VS-UI CRUD &amp; AJAX</button>
+            <button class="terminal-tab active" data-target="tab-try">✨ try/catch &amp; Profiler</button>
+            <button class="terminal-tab" data-target="tab-pgws">✨ Embedded PG &amp; WS</button>
+            <button class="terminal-tab" data-target="tab-crud">✨ CRUD v2 (--auth)</button>
             <button class="terminal-tab" data-target="tab-httpd">HTTP/HTTPS Server</button>
-            <button class="terminal-tab" data-target="tab-esp">ESP Templates</button>
-            <button class="terminal-tab" data-target="tab-vsui">VS-UI &amp; VS-TUI</button>
-            <button class="terminal-tab" data-target="tab-prod">Mail, DB &amp; Loom</button>
+            <button class="terminal-tab" data-target="tab-esp">ESP &amp; CSRF</button>
+            <button class="terminal-tab" data-target="tab-prod">VS-UI &amp; Produktion</button>
           </div>
         </div>
         <div class="terminal-body">
-          <div id="tab-crud" class="code-tab-content active">
-<pre><span class="token-cmt"># 1. Kaskadierendes 3-Ebenen-Schema (Kunden -&gt; Rechnungen -&gt; Rechnungsposten) generieren:</span>
-./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json -o demo/crud_app
+          <div id="tab-try" class="code-tab-content active">
+<pre><span class="token-cmt">-- Neu in Euphorix 1.2: Strukturierte Fehlerbehandlung, Stacktraces &amp; VM-Profiler</span>
+<span class="token-kw">function</span> sichere_division(<span class="token-kw">atom</span> a, <span class="token-kw">atom</span> b)
+    <span class="token-kw">if</span> b = <span class="token-num">0</span> <span class="token-kw">then</span> <span class="token-kw">throw</span>(<span class="token-str">"Division durch Null nicht zulässig"</span>) <span class="token-kw">end if</span>
+    <span class="token-kw">return</span> a / b
+<span class="token-kw">end function</span>
 
-<span class="token-cmt"># 2. Mit eingebautem Hybrid-Webserver starten (In-Process ESP-Bytecode-Cache ~4–25 ms):</span>
-./euphorix-httpd demo/crud_app/httpd.json
+profile(<span class="token-num">1</span>)
+<span class="token-kw">try</span>
+    <span class="token-kw">atom</span> erg = sichere_division(<span class="token-num">100</span>, <span class="token-num">0</span>)
+<span class="token-kw">catch</span> err
+    puts(<span class="token-num">2</span>, <span class="token-str">"Abgefangen: "</span> &amp; err &amp; <span class="token-str">"\n"</span>)
+<span class="token-kw">finally</span>
+    puts(<span class="token-num">1</span>, <span class="token-str">"Aufräumblock läuft garantiert (auch bei return/throw)\n"</span>)
+<span class="token-kw">end try</span>
+profile(<span class="token-num">0</span>)
 
-<span class="token-cmt"># Automatisch enthalten – komplett ohne HTMX, Node.js oder npm:</span>
-<span class="token-cmt">#   • Dashboard mit vsui:stat_card &amp; Light/Dark-Theme-Umschalter (vsui:theme_toggle)</span>
-<span class="token-cmt">#   • Direkteinstieg auf JEDER Ebene: /kunden, /rechnungen, /rechnungsposten</span>
-<span class="token-cmt">#   • vsui:grid (Live-Suche, Spaltensortierung, Sticky Header, Mobile-Cards)</span>
-<span class="token-cmt">#   • Geräumige vsui:modal-Popups zum Anlegen/Bearbeiten &amp; Löschen inkl. Kaskaden-Warnung</span>
-<span class="token-cmt">#   • Natives ESP-AJAX (POST / PUT / DELETE gegen /api_&lt;entity&gt;) + SQLite ON DELETE CASCADE</span></pre>
+<span class="token-cmt"># CLI-Profiling &amp; Paralleler Test-Runner mit JUnit-XML für CI:</span>
+<span class="token-cmt"># ./euphorix --profile app.ex</span>
+<span class="token-cmt"># ./euphorix --test tests/ --jobs 8 --junit reports/junit.xml</span></pre>
+          </div>
+          <div id="tab-pgws" class="code-tab-content">
+<pre><span class="token-cmt">-- Embedded PostgreSQL 19 (permanentes Data-Directory) + PL/pgSQL + RFC 6455 WebSockets</span>
+<span class="token-kw">include</span> std/pgsql.e <span class="token-kw">as</span> pg
+<span class="token-kw">include</span> std/http.e  <span class="token-kw">as</span> http
+
+<span class="token-kw">sequence</span> emb = pg:open_embedded(<span class="token-str">"./pg_data"</span>, <span class="token-num">54329</span>, <span class="token-str">"erp_db"</span>)
+<span class="token-kw">integer</span> db_id = emb[<span class="token-num">1</span>], srv_id = emb[<span class="token-num">2</span>]
+<span class="token-kw">object</span> summe = pg:call_func(db_id, <span class="token-str">"calc_rabatt"</span>, {<span class="token-num">1250.00</span>, <span class="token-num">10</span>})
+pg:close_embedded(db_id, srv_id)
+
+<span class="token-cmt">-- Native RFC 6455 WebSocket-Verbindung (Client oder Server-Upgrade):</span>
+<span class="token-kw">integer</span> ws = http:ws_connect(<span class="token-str">"ws://127.0.0.1:8080/live"</span>)
+http:ws_send(ws, <span class="token-str">"{\"event\":\"subscribe\",\"channel\":\"kurse\"}"</span>)
+<span class="token-kw">sequence</span> msg = http:ws_recv(ws, <span class="token-num">5000</span>)
+http:ws_close(ws)</pre>
+          </div>
+          <div id="tab-crud" class="code-tab-content">
+<pre><span class="token-cmt"># CRUD-Generator v2: Kaskadierendes 3-Ebenen-Schema (Kunden -&gt; Rechnungen -&gt; Posten)</span>
+<span class="token-cmt"># mit Embedded PostgreSQL 19, PBKDF2/JWT-Login, Pagination &amp; CSV/Excel/PDF-Export:</span>
+./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json \
+    -o ./meine_erp_app --db embedded-pgsql --auth --page-size 25
+
+./euphorix-httpd ./meine_erp_app/httpd.json
+
+<span class="token-cmt"># Automatisch generiert – 100 % ohne HTMX, Node.js oder npm:</span>
+<span class="token-cmt">#   • PBKDF2-Passwort-Hashing, signierte JWT-Sessions (/login, /logout) &amp; CSRF-Schutz</span>
+<span class="token-cmt">#   • Serverseitige Pagination (?page=1&amp;limit=25&amp;sort=name&amp;dir=asc) &amp; Volltextsuche</span>
+<span class="token-cmt">#   • 1-Klick-Export als CSV, natives Excel (.xlsx) &amp; PDF-Bericht (/export_&lt;entity&gt;)</span>
+<span class="token-cmt">#   • SQLite oder PostgreSQL / Embedded PostgreSQL 19 inkl. ON DELETE CASCADE &amp; REST API</span></pre>
           </div>
           <div id="tab-httpd" class="code-tab-content">
-<pre><span class="token-cmt">// httpd.json – Eigenständiger Produktions-Webserver (Lighttpd-Ersatz auf Java 25 Loom)</span>
+<pre><span class="token-cmt">// httpd.json – Gehärteter Produktions-Webserver (Lighttpd-Ersatz auf Java 25 Loom)</span>
 {
   <span class="token-str">"root"</span>: <span class="token-str">"./www"</span>,
   <span class="token-str">"http_port"</span>: <span class="token-num">80</span>,
   <span class="token-str">"https_port"</span>: <span class="token-num">443</span>,
   <span class="token-str">"redirect_https"</span>: <span class="token-kw">true</span>,
-  <span class="token-str">"clean_esp_urls"</span>: <span class="token-kw">true</span>,
-  <span class="token-str">"gzip"</span>: <span class="token-kw">true</span>,
+  <span class="token-str">"acme_challenge_dir"</span>: <span class="token-str">"/var/www/acme"</span>,
+  <span class="token-str">"metrics_enabled"</span>: <span class="token-kw">true</span>,          <span class="token-cmt">// /healthz &amp; Prometheus /metrics</span>
   <span class="token-str">"tls"</span>: {
     <span class="token-str">"cert"</span>: <span class="token-str">"/etc/letsencrypt/live/example.de/fullchain.pem"</span>,
     <span class="token-str">"key"</span>:  <span class="token-str">"/etc/letsencrypt/live/example.de/privkey.pem"</span>,
@@ -161,52 +273,42 @@
 }</pre>
           </div>
           <div id="tab-esp" class="code-tab-content">
-<pre><span class="token-cmt">&lt;%-- www/rechner.esp – On-the-Fly ESP mit In-Process Bytecode-Cache &amp; Hot-Reload --%&gt;</span>
+<pre><span class="token-cmt">&lt;%-- www/auftrag.esp – On-the-Fly ESP mit Bytecode-Cache &amp; integriertem CSRF-Schutz --%&gt;</span>
 &lt;%@ page include=<span class="token-str">"finanz/kredit.e as kr, std/vsui.e as vsui"</span> %&gt;
 &lt;%
-  <span class="token-kw">atom</span> darlehen = esp:parse_num_de(esp:ctx_get(ctx, <span class="token-str">"summe"</span>, <span class="token-str">"50000"</span>), <span class="token-num">50000</span>)
-  <span class="token-kw">sequence</span> erg  = kr:calc_kredit(darlehen, <span class="token-num">60</span>, <span class="token-num">4.5</span>)
-  esp:set_header(<span class="token-str">"X-Powered-By"</span>, <span class="token-str">"Euphorix-ESP"</span>)
+  <span class="token-kw">sequence</span> csrf = esp:csrf_token(<span class="token-str">"app_secret"</span>, <span class="token-str">"sid_42"</span>, <span class="token-num">3600</span>)
+  <span class="token-kw">if</span> equal(esp:ctx_get(ctx, <span class="token-str">"method"</span>, <span class="token-str">"GET"</span>), <span class="token-str">"POST"</span>) <span class="token-kw">then</span>
+      <span class="token-kw">if</span> <span class="token-kw">not</span> esp:verify_csrf(esp:ctx_get(ctx, <span class="token-str">"_csrf"</span>, <span class="token-str">""</span>), <span class="token-str">"app_secret"</span>, <span class="token-str">"sid_42"</span>) <span class="token-kw">then</span>
+          esp:set_status(<span class="token-num">403</span>)
+      <span class="token-kw">end if</span>
+  <span class="token-kw">end if</span>
+  <span class="token-kw">atom</span> summe = esp:parse_num_de(esp:ctx_get(ctx, <span class="token-str">"summe"</span>, <span class="token-str">"50000"</span>), <span class="token-num">50000</span>)
+  <span class="token-kw">sequence</span> erg = kr:calc_kredit(summe, <span class="token-num">60</span>, <span class="token-num">4.5</span>)
 %&gt;
 &lt;h1&gt;Monatsrate: &lt;%= vsui:format_num_de(erg[<span class="token-num">1</span>], <span class="token-num">2</span>) %&gt; €&lt;/h1&gt;
-&lt;% <span class="token-kw">if</span> erg[<span class="token-num">1</span>] &lt; <span class="token-num">1000</span> <span class="token-kw">then</span> %&gt;
-  &lt;span class=<span class="token-str">"vs-badge vs-badge-ok"</span>&gt;Komfortable Rate&lt;/span&gt;
-&lt;% <span class="token-kw">end if</span> %&gt;</pre>
-          </div>
-          <div id="tab-vsui" class="code-tab-content">
-<pre><span class="token-cmt">-- High-Density Web-UI (std/vsui.e) mit echtem DIN-5008 vsnuminput &amp; DataGrid</span>
-<span class="token-kw">include</span> std/vsui.e <span class="token-kw">as</span> vsui
-
-<span class="token-kw">sequence</span> body = {
-    vsui:stat_card(<span class="token-str">"kpi_umsatz"</span>, <span class="token-str">"Monatsumsatz"</span>, <span class="token-str">"42.850,00 €"</span>, <span class="token-str">"+12 %"</span>, vsui:TREND_UP),
-    vsui:panel(<span class="token-str">"pnl_eingabe"</span>, <span class="token-str">"Erfassung"</span>, {
-        vsui:ui_label(<span class="token-str">"Betrag (€)"</span>, <span class="token-str">"betrag"</span>),
-        vsui:numinput(<span class="token-str">"betrag"</span>, <span class="token-num">1250.50</span>, <span class="token-num">2</span>, {{<span class="token-str">"name"</span>, <span class="token-str">"betrag"</span>}}),
-        vsui:button(<span class="token-str">"btn_save"</span>, <span class="token-str">"Speichern"</span>, {{<span class="token-str">"type"</span>, <span class="token-str">"submit"</span>}})
-    })
-}
-<span class="token-kw">sequence</span> html = vsui:page(<span class="token-str">"ERP Cockpit"</span>, body, {{<span class="token-str">"bridge"</span>, <span class="token-str">"0"</span>}})</pre>
+&lt;form method=<span class="token-str">"POST"</span>&gt;&lt;%- esp:csrf_field(csrf) %&gt;...&lt;/form&gt;</pre>
           </div>
           <div id="tab-prod" class="code-tab-content">
-<pre><span class="token-cmt">-- Produktions-Suite: .env, Logging, Migrationen, PgSQL-Pool, SMTP-Mail &amp; Loom Threads</span>
-<span class="token-kw">include</span> std/env.e <span class="token-kw">as</span> env
-<span class="token-kw">include</span> std/log.e <span class="token-kw">as</span> log
+<pre><span class="token-cmt">-- Produktions-Suite: VS-UI, .env, JSON-Logging, Migrationen, SMTP-Mail &amp; KI-Agenten</span>
+<span class="token-kw">include</span> std/env.e  <span class="token-kw">as</span> env
+<span class="token-kw">include</span> std/log.e  <span class="token-kw">as</span> log
 <span class="token-kw">include</span> std/mail.e <span class="token-kw">as</span> mail
-<span class="token-kw">include</span> std/migrate.e <span class="token-kw">as</span> mig
+<span class="token-kw">include</span> std/vsui.e <span class="token-kw">as</span> vsui
 
 env:load(<span class="token-str">".env"</span>)
 log:set_format(<span class="token-str">"json"</span>)
-log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token-str">"port"</span>, env:get_int(<span class="token-str">"PORT"</span>, <span class="token-num">8080</span>)}})
+log:info(<span class="token-str">"ERP Cockpit gestartet"</span>, {{<span class="token-str">"port"</span>, env:get_int(<span class="token-str">"PORT"</span>, <span class="token-num">8080</span>)}})
 
+<span class="token-kw">sequence</span> kpi = vsui:stat_card(<span class="token-str">"kpi_umsatz"</span>, <span class="token-str">"Monatsumsatz"</span>, <span class="token-str">"42.850,00 €"</span>, <span class="token-str">"+12 %"</span>, vsui:TREND_UP)
 <span class="token-kw">sequence</span> cfg = mail:config(env:require(<span class="token-str">"SMTP_HOST"</span>), <span class="token-num">587</span>, <span class="token-str">"info@example.de"</span>, <span class="token-str">"***"</span>, <span class="token-str">"starttls"</span>)
-<span class="token-kw">sequence</span> res = mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="token-str">"Rechnung"</span>, <span class="token-str">"Anbei Ihr PDF."</span>, {{<span class="token-str">"attachments"</span>, {<span class="token-str">"re.pdf"</span>}}})</pre>
+mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="token-str">"Rechnung"</span>, <span class="token-str">"Anbei Ihr PDF."</span>, {{<span class="token-str">"attachments"</span>, {<span class="token-str">"re.pdf"</span>}}})</pre>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. Alle Bausteine übersichtlich in 6 klaren Kategorien -->
+  <!-- 4. Alle Bausteine übersichtlich in 6 klaren Kategorien -->
   <section id="features" class="section section-alt">
     <div class="container">
       <div class="section-header">
@@ -215,45 +317,171 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
       </div>
       <div class="feature-grid">
         <div class="feature-card feature-card-new">
+          <div class="feature-icon">VM</div>
+          <h3>Java 25 VM, <code>try/catch</code> &amp; Profiler</h3>
+          <p>65.536-Register-VM mit <code>try/catch/finally/throw</code>, vollständigen Stacktraces, VM-Profiler (<code>--profile</code>), parallelem Test-Runner (<code>--test --junit</code>), AOT-Cache (~120 ms) &amp; <code>.exb</code>-Bytecode.</p>
+        </div>
+        <div class="feature-card feature-card-new">
           <div class="feature-icon">HTTP</div>
-          <h3>Hybrid HTTP/HTTPS + ESP Server</h3>
-          <p><code>euphorix-httpd</code> ersetzt Lighttpd für statische Seiten &amp; ESP: TLS-Hot-Reload, SNI-VHosts, Streaming-Proxy, Basic-Auth, Rate-Limit, CIDR-ACLs &amp; In-Process-ESP-Cache.</p>
+          <h3>Hybrid HTTP/HTTPS, WebSockets &amp; ACME</h3>
+          <p><code>euphorix-httpd</code> ersetzt Lighttpd: TLS-Hot-Reload, ACME HTTP-01, SNI-VHosts, <code>/healthz</code> &amp; Prometheus <code>/metrics</code>, Graceful Shutdown, ESP CSRF-Schutz &amp; RFC 6455 WebSockets.</p>
         </div>
         <div class="feature-card feature-card-new">
           <div class="feature-icon">CRUD</div>
-          <h3>VS-UI CRUD-Generator &amp; ESP-AJAX</h3>
-          <p><code>--crud-gen</code> erstellt aus verschachtelten JSON-Schemas kaskadierende Web-Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups, Lösch-Bestätigung &amp; <code>POST/PUT/DELETE</code>-AJAX.</p>
+          <h3>VS-UI CRUD-Generator v2</h3>
+          <p><code>--crud-gen</code> erstellt kaskadierende Web-Apps für SQLite &amp; PostgreSQL / Embedded PG 19 mit <code>--auth</code> (PBKDF2/JWT), Pagination/Sortierung, <code>vsui:grid</code>, <code>vsui:modal</code> &amp; CSV/XLSX/PDF-Export.</p>
+        </div>
+        <div class="feature-card feature-card-new">
+          <div class="feature-icon">DB</div>
+          <h3>Embedded PostgreSQL 19, SQLite &amp; JSON-DB</h3>
+          <p>Eingebettetes PostgreSQL 19 mit permanentem Data-Dir &amp; PL/pgSQL-Helfern, SQLite 3.47, Connection-Pool, transaktionale Migrationen (<code>std/migrate.e</code>) &amp; JSON-DB (<code>std/jsondb.e</code>).</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">UI</div>
-          <h3>Zero-Build VS-UI &amp; VS-TUI</h3>
-          <p><code>std/vsui.e</code> (22 High-Density-Komponenten, DIN-5008-<code>vsnuminput</code>, Light/Dark-Mode, SVG-Charts) sowie Vollbild-Browser-TUI (<code>std/vstui.e</code>).</p>
+          <h3>Zero-Build VS-UI, ESP &amp; VS-TUI</h3>
+          <p>Euphorix Server Pages (<code>std/esp.e</code>), 22 High-Density-Web-Komponenten (<code>std/vsui.e</code>, DIN-5008-<code>vsnuminput</code>, SVG-Charts, Light/Dark-Mode) &amp; Vollbild-Browser-TUI (<code>std/vstui.e</code>).</p>
         </div>
-        <div class="feature-card">
-          <div class="feature-icon">DB</div>
-          <h3>SQLite, PostgreSQL-Pool &amp; JSON-DB</h3>
-          <p>Eingebettetes SQLite 3.47, PostgreSQL mit Connection-Pool, transaktionale SQL-Migrationen (<code>std/migrate.e</code>) &amp; indizierte JSON-DB (<code>std/jsondb.e</code>).</p>
-        </div>
-        <div class="feature-card">
+        <div class="feature-card feature-card-new">
           <div class="feature-icon">OPS</div>
-          <h3>Mail, Logging, Env &amp; KI-Agenten</h3>
-          <p>Reiner JDK-SMTP-Client (<code>std/mail.e</code>), JSON-Logging mit Rotation (<code>std/log.e</code>), <code>std/env.e</code> sowie MCP Server/Client, Hybrid-RAG &amp; LLM-Client.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">VM</div>
-          <h3>AOT-Cache, Bytecode &amp; LSP 3.17</h3>
-          <p>JDK-25 Project Leyden AOT-Cache (~120 ms Kaltstart), 42-MB-Single-Binary, Quellcode-Schutz (<code>.exb</code> + <code>runtime.jar</code>), Loom Threads &amp; NetBeans/VS-Code-LSP.</p>
+          <h3>LSP 3.17 v1.2, Mail, Logging &amp; KI-Agenten</h3>
+          <p>LSP mit Find-References, Rename, Workspace-Symbols &amp; <code>.esp</code>-Diagnostik; JDK-SMTP-Client (<code>std/mail.e</code>), JSON-Logging (<code>std/log.e</code>), <code>std/env.e</code> sowie MCP, Hybrid-RAG &amp; LLM.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Downloads & Dokumentation (klar in 2 Bereiche gegliedert) -->
-  <section id="downloads" class="section">
+  <!-- 5. Releasehistorie -->
+  <section id="releases" class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Downloads, Handbücher &amp; Referenz</h2>
-        <p>Links die direkt ausführbaren Pakete, rechts die vollständige Dokumentation (21 Kapitel &amp; 1.045 Routinen).</p>
+        <h2>Releasehistorie</h2>
+        <p>Alle Meilensteine und Weiterentwicklungen des Euphorix Frameworks auf einen Blick – nach Bereich filterbar.</p>
+      </div>
+
+      <div class="release-filter-bar" id="release-filter-bar" role="toolbar" aria-label="Releasehistorie filtern">
+        <button type="button" class="release-filter-btn active" data-filter="all">Alle Änderungen</button>
+        <button type="button" class="release-filter-btn" data-filter="vm">VM &amp; Sprache</button>
+        <button type="button" class="release-filter-btn" data-filter="web">Webserver &amp; WebSockets</button>
+        <button type="button" class="release-filter-btn" data-filter="db">Datenbanken</button>
+        <button type="button" class="release-filter-btn" data-filter="ui">CRUD &amp; UI</button>
+        <button type="button" class="release-filter-btn" data-filter="tool">Tooling &amp; LSP</button>
+      </div>
+
+      <div class="release-timeline" id="release-timeline">
+
+        <!-- Release v1.2.0 -->
+        <article class="release-item release-item-latest">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v1.2.0</span>
+              <span class="release-status-pill">Aktuell</span>
+              <span class="release-title">Exceptions, Profiler, WebSockets, Hardening, LSP v1.2 &amp; CRUD v2</span>
+            </div>
+            <span class="release-date">17.12.2026</span>
+          </div>
+          <p class="release-summary">
+            Großes Qualitäts-, Sicherheits- und Produktivitäts-Release für VM, Webserver, Entwickler-Tooling und den CRUD-Generator (1.068 dokumentierte Routinen, 22 Handbuch-Kapitel).
+          </p>
+          <ul class="release-list">
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">VM</span><span><strong><code>try / catch / finally / throw</code>:</strong> Strukturierte Fehlerbehandlung für explizite Ausnahmen und VM-Laufzeitfehler inkl. garantiertem <code>finally</code>-Block.</span></li>
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">VM</span><span><strong>Vollständige Stacktraces:</strong> Laufzeitfehler (auch in ESP-Seiten) zeigen den kompletten Call-Stack mit Routine, Dateiname, Zeilennummer und Quellzeile.</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">Tool</span><span><strong>VM-Profiler &amp; Tracer:</strong> <code>--profile</code> / <code>profile(1)</code> für nach Eigenzeit sortierte Hotspot-Tabellen sowie <code>trace(1)</code> &amp; <code>warning()</code>.</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">Tool</span><span><strong>Paralleler Test-Runner &amp; CI:</strong> <code>./euphorix --test [--jobs N] [--junit report.xml]</code> auf Java-25-Virtual-Threads plus GitHub-Actions-CI-Workflow.</span></li>
+            <li data-cat="web"><span class="release-cat-tag cat-web">Web</span><span><strong>Native RFC 6455 WebSockets:</strong> Vollduplex-Server &amp; -Client in <code>std/http.e</code> (<code>ws_accept</code>, <code>ws_connect</code>, <code>ws_send</code>, <code>ws_recv</code>, Ping/Pong) &amp; optionales <code>follow_redirects</code>.</span></li>
+            <li data-cat="web"><span class="release-cat-tag cat-web">Web</span><span><strong><code>euphorix-httpd</code> Hardening &amp; Observability:</strong> ACME HTTP-01 (<code>/.well-known/acme-challenge/</code>), <code>/healthz</code>, Prometheus <code>/metrics</code>, Graceful Shutdown, Upload-Limits &amp; Dateischutz (<code>.db</code>/<code>.sql</code>/<code>.log</code>/<code>.env</code>).</span></li>
+            <li data-cat="web"><span class="release-cat-tag cat-web">Web</span><span><strong>ESP CSRF-Schutz &amp; Sicherheit:</strong> HMAC-SHA256-Tokens (<code>esp:csrf_token</code>, <code>verify_csrf</code>, <code>csrf_field</code>) sowie standardmäßig aktivierte TLS-Hostname-Prüfung.</span></li>
+            <li data-cat="ui"><span class="release-cat-tag cat-ui">CRUD</span><span><strong>CRUD-Generator v2:</strong> Unterstützung für <code>--db pgsql|embedded-pgsql</code>, <code>--auth</code> (PBKDF2 + JWT-Sessions), serverseitige Pagination/Sortierung/Suche und 1-Klick CSV/XLSX/PDF-Export.</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">LSP</span><span><strong>LSP 3.17 v1.2 &amp; VS Code:</strong> Find References, PrepareRename/Rename, Workspace Symbols, <code>.esp</code>-Inline-Diagnostik &amp; Syntax-Highlighting für <code>try/catch/finally/throw</code>.</span></li>
+            <li data-cat="db"><span class="release-cat-tag cat-db">Stdlib</span><span><strong>Stdlib-Härtung:</strong> Sichere Kurzschluss-Prüfung in <code>is_null()</code> (<code>sqlite</code>, <code>pgsql</code>, <code>json</code>) &amp; <code>xml:is_element()</code> sowie POSIX-<code>/bin/sh</code>-Fix im Standalone-Stub.</span></li>
+          </ul>
+        </article>
+
+        <!-- Release v1.1.0 -->
+        <article class="release-item">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v1.1.0</span>
+              <span class="release-title">Embedded PostgreSQL 19 &amp; PL/pgSQL-Helfer</span>
+            </div>
+            <span class="release-date">15.12.2026</span>
+          </div>
+          <p class="release-summary">
+            Vollwertiges eingebettetes PostgreSQL 19 ohne externe Server-Installation – mit dauerhaftem Data-Directory und direkter PL/pgSQL-Anbindung.
+          </p>
+          <ul class="release-list">
+            <li data-cat="db"><span class="release-cat-tag cat-db">DB</span><span><strong>Embedded PostgreSQL 19:</strong> <code>pg:open_embedded()</code>, <code>pg:embedded_start()</code>, <code>pg:embedded_stop()</code> &amp; <code>pg:embedded_info()</code> mit permanentem Data-Directory.</span></li>
+            <li data-cat="db"><span class="release-cat-tag cat-db">DB</span><span><strong>PL/pgSQL-Helfer:</strong> Komfortabler Aufruf von Stored Procedures &amp; Funktionen per <code>pg:call_proc</code>, <code>pg:call_func</code>, <code>pg:call_table</code> sowie Auslesen von Server-<code>pg:notices()</code>.</span></li>
+          </ul>
+        </article>
+
+        <!-- Release v1.0.0 -->
+        <article class="release-item">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v1.0.0</span>
+              <span class="release-title">Headless VM, AOT-Cache, Hybrid HTTP/HTTPS+ESP Server &amp; CRUD-Generator</span>
+            </div>
+            <span class="release-date">12.12.2026</span>
+          </div>
+          <p class="release-summary">
+            Erstes vollständiges Produktions-Release als schlanke 42-MB-Headless-Runtime mit eingebautem Webserver, Produktions-Suite und JSON-Schema-CRUD-Generator.
+          </p>
+          <ul class="release-list">
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">VM</span><span><strong>100 % Headless &amp; Project Leyden AOT-Cache:</strong> Entfernung von Swing/X11-Ballast, ~120 ms Kaltstart via JDK-25-AOT-Cache &amp; 42-MB-Single-Binary.</span></li>
+            <li data-cat="web"><span class="release-cat-tag cat-web">Web</span><span><strong><code>euphorix-httpd</code> Webserver:</strong> Statische Dateien (<code>ETag</code>/<code>304</code>, <code>Range</code>/<code>206</code>, <code>gzip</code>), HTTPS mit Zero-Downtime-Cert-Reload, SNI-VHosts, Streaming-Proxy, PBKDF2-Auth, Rate-Limit &amp; CIDR-ACLs.</span></li>
+            <li data-cat="ui"><span class="release-cat-tag cat-ui">CRUD</span><span><strong>Kaskadierender VS-UI CRUD-Generator:</strong> Erzeugt aus verschachtelten JSON-Schemas komplette Web-Apps inkl. <code>vsui:grid</code>, <code>vsui:modal</code> &amp; nativem ESP-AJAX.</span></li>
+            <li data-cat="db"><span class="release-cat-tag cat-db">Ops</span><span><strong>Produktions-Suite:</strong> Pure-JDK SMTP-Mail (<code>std/mail.e</code>), JSON-Logging mit Rotation (<code>std/log.e</code>), <code>std/env.e</code>, SQL-Migrationen (<code>std/migrate.e</code>) &amp; PostgreSQL Connection-Pool.</span></li>
+          </ul>
+        </article>
+
+        <!-- Release v0.9.0 -->
+        <article class="release-item">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v0.9.0</span>
+              <span class="release-title">Euphorix Server Pages (ESP) &amp; 47 Finanzrechner</span>
+            </div>
+            <span class="release-date">03.12.2026</span>
+          </div>
+          <p class="release-summary">
+            Einführung der On-the-Fly Template-Engine im JSP/PHP-Stil sowie der kompletten deutschen Finanz- und Steuerrechner-Suite.
+          </p>
+          <ul class="release-list">
+            <li data-cat="web"><span class="release-cat-tag cat-web">ESP</span><span><strong>Euphorix Server Pages (<code>std/esp.e</code>):</strong> <code>&lt;% ... %&gt;</code> &amp; <code>&lt;?eu ... ?&gt;</code> Templates mit Master-Layouts, Partials, In-Process-Bytecode-Cache &amp; Nicht-HTML-Templating.</span></li>
+            <li data-cat="ui"><span class="release-cat-tag cat-ui">Finanz</span><span><strong>Finanzportal &amp; 47 Clean-Room Rechner:</strong> 8 Finanzmodule (<code>eu_include/finanz/*</code>) für Steuern 2025–2027, Kredit, Baufinanzierung, Rente &amp; Energie mit DIN-5008-<code>vsnuminput</code>.</span></li>
+          </ul>
+        </article>
+
+        <!-- Release v0.8.0 -->
+        <article class="release-item">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v0.8.0</span>
+              <span class="release-title">VS-UI, VS-TUI, JSON-DB, KI-Agenten (MCP/RAG/LLM), AOT-Bytecode &amp; LSP</span>
+            </div>
+            <span class="release-date">27.11.2026</span>
+          </div>
+          <p class="release-summary">
+            Ausbau zur vollständigen Entwicklungsplattform mit autarkem Web-UI- und TUI-Framework, Dokumentendatenbank, KI-Stack und IDE-Integration.
+          </p>
+          <ul class="release-list">
+            <li data-cat="ui"><span class="release-cat-tag cat-ui">UI</span><span><strong>VS-UI (22 Komponenten) &amp; VS-TUI:</strong> High-Density-Web-Suite (<code>std/vsui.e</code>) inkl. SVG-Charts &amp; Upload-Dropzone sowie Vollbild-Browser-TUI (<code>std/vstui.e</code>).</span></li>
+            <li data-cat="db"><span class="release-cat-tag cat-db">DB/KI</span><span><strong>JSON-DB &amp; KI-Agenten:</strong> Indizierte Dokumentendatenbank (<code>std/jsondb.e</code>), Model Context Protocol (<code>std/mcp.e</code>), Hybrid-RAG (<code>std/rag.e</code>) &amp; LLM-Client (<code>std/llm.e</code>).</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">LSP</span><span><strong>Bytecode, Reporting &amp; LSP:</strong> AOT-Bytecode (<code>.exb</code> + <code>runtime.jar</code>), Excel/CSV/PDF-Reporting, Hot-Reload (<code>--watch</code>) &amp; LSP-Server für VS Code &amp; NetBeans.</span></li>
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">VM</span><span><strong>Java 25 Kern &amp; Concurrency:</strong> Clean-Room OpenEuphoria-4.x-VM mit Virtual Threads, Channels, Async/Await, Java-Interop, UTF-8, JSON-Schema 2020-12 &amp; XML/XPath/XSD.</span></li>
+          </ul>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Downloads & Dokumentation (klar in 2 Bereiche gegliedert) -->
+  <section id="downloads" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Downloads, Handbücher &amp; Referenz (v1.2)</h2>
+        <p>Links die direkt ausführbaren Pakete, rechts die vollständige Dokumentation (22 Kapitel &amp; 1.068 Routinen).</p>
       </div>
 
       <div class="dl-two-col">
@@ -263,10 +491,10 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
           <div style="display:grid; gap:16px;">
             <div class="download-card featured">
               <div>
-                <span class="download-card-badge">Empfohlen</span>
+                <span class="download-card-badge">Empfohlen · v1.2</span>
                 <h3>Euphorix Standalone</h3>
                 <div class="download-meta">Linux 64-Bit · 42 MB · Zero Dependencies · AOT-Cache</div>
-                <p>Vollständig autarke Headless-Single-Binary inkl. Minimal-JRE, HTTP/HTTPS-Server, CRUD-Generator &amp; VS-UI-Assets – ohne vorinstalliertes Java.</p>
+                <p>Vollständig autarke Headless-Single-Binary inkl. Minimal-JRE, <code>try/catch</code>, Profiler, WebSockets, HTTP/HTTPS-Server, CRUD-Generator v2 &amp; VS-UI-Assets – ohne vorinstalliertes Java.</p>
               </div>
               <div>
                 <a href="downloads/euphorix-standalone" class="btn btn-primary" download>Standalone herunterladen</a>
@@ -276,13 +504,16 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
 
             <div class="download-card">
               <div>
-                <span class="download-card-badge">Plattformunabhängig</span>
-                <h3>Euphorix Fat-JAR</h3>
+                <span class="download-card-badge">Plattformunabhängig · v1.2</span>
+                <h3>Euphorix Fat-JAR &amp; Bytecode-Runtime</h3>
                 <div class="download-meta">Linux / Windows / macOS · 18 MB · Java 25+</div>
-                <p>Portables JAR-Paket für alle Plattformen inkl. SQLite, PostgreSQL, HTTP/HTTPS-Server &amp; CRUD-Generator.</p>
+                <p>Portables Fat-JAR (<code>euphorix.jar</code>) inkl. Compiler, LSP, HTTP/HTTPS-Server &amp; CRUD-Generator v2 sowie schlanke <code>runtime.jar</code> für geschützte <code>.exb</code>-Deployments.</p>
               </div>
-              <div>
-                <a href="downloads/euphorix.jar" class="btn btn-secondary" download>euphorix.jar herunterladen</a>
+              <div style="display:grid; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <a href="downloads/euphorix.jar" class="btn btn-secondary" style="flex:1;" download>euphorix.jar laden</a>
+                  <a href="downloads/runtime.jar" class="btn btn-ghost" style="flex:1;" download>runtime.jar laden</a>
+                </div>
                 <div class="download-cmd">java -jar euphorix.jar mein_skript.ex</div>
               </div>
             </div>
@@ -295,10 +526,10 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
           <div style="display:grid; gap:16px;">
             <div class="download-card">
               <div>
-                <span class="download-card-badge badge-accent">1.045 Routinen · 76 Module</span>
+                <span class="download-card-badge badge-accent">1.068 Routinen · 76 Module</span>
                 <h3>Funktions- &amp; Prozedur-Referenz</h3>
                 <div class="download-meta">HTML (interaktive Suche) · PDF · Markdown</div>
-                <p>Alle 79 Built-ins und 966 öffentlichen Funktionen sämtlicher <code>eu_include/</code>-Module mit Signatur, Erklärung und Praxisbeispiel.</p>
+                <p>Alle 81 Built-ins (inkl. <code>profile</code>, <code>trace</code>, <code>warning</code>) und 987 öffentlichen Funktionen sämtlicher <code>eu_include/</code>-Module (inkl. WebSockets, CSRF, Embedded PG 19) mit Praxisbeispiel.</p>
               </div>
               <div style="display:grid; gap:8px;">
                 <a href="referenz.html" class="btn btn-primary">Im Browser öffnen (HTML) →</a>
@@ -311,10 +542,10 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
 
             <div class="download-card">
               <div>
-                <span class="download-card-badge">21 Kapitel · Aktuell</span>
+                <span class="download-card-badge">22 Kapitel · Neu v1.2</span>
                 <h3>Handbuch (DE) &amp; Manual (EN)</h3>
-                <div class="download-meta">PDF &amp; Markdown · inkl. HTTP/HTTPS-Server, ESP &amp; CRUD-Gen</div>
-                <p>Sprachreferenz, Architektur, ESP Server Pages, Hybrid-Webserver, VS-UI CRUD-Generator, JSON-DB, VS-TUI, Mail/Log/Migrate &amp; KI-Agenten.</p>
+                <div class="download-meta">PDF &amp; Markdown · inkl. Kapitel 22 (v1.2 Highlights)</div>
+                <p>Sprachreferenz, Architektur, Exceptions &amp; Stacktraces, VM-Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid-Webserver, ESP, CRUD-Generator v2, JSON-DB, VS-TUI &amp; KI-Agenten.</p>
               </div>
               <div style="display:grid; gap:8px;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -334,7 +565,7 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
       <div class="github-banner" style="margin-top: 32px;">
         <div>
           <h3>Open Source auf GitHub (GPLv3)</h3>
-          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Finanzrechner, CRUD-Schema-Demos und die automatische Testsuite.</p>
+          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Finanzrechner, CRUD-Schema-Demos, GitHub-Actions-CI und die parallele Testsuite.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
           <div class="github-clone-box">
@@ -351,12 +582,13 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
   <footer>
     <div class="footer-container">
       <div>
-        <p><strong>VS IT-Solutions</strong> – Volker Schulte · Euphorix Framework v1.0</p>
+        <p><strong>VS IT-Solutions</strong> – Volker Schulte · Euphorix Framework v1.2.0</p>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">&copy; 2026 Volker Schulte, Hameln. Open Source unter der GPLv3.</p>
       </div>
       <ul class="footer-links">
         <li><a href="index.html">Startseite</a></li>
         <li><a href="framework.html">Euphorix Framework</a></li>
+        <li><a href="#releases">Releasehistorie</a></li>
         <li><a href="rechner.html">Finanzrechner (47)</a></li>
         <li><a href="tutorial.html">Tutorial</a></li>
         <li><a href="impressum.html">Impressum &amp; Datenschutz</a></li>
@@ -365,5 +597,34 @@ log:info(<span class="token-str">"Server gestartet"</span>, {{<span class="token
   </footer>
 
   <script src="js/main.js"></script>
+  <script>
+    (function() {
+      var bar = document.getElementById('release-filter-bar');
+      var timeline = document.getElementById('release-timeline');
+      if (!bar || !timeline) return;
+      var btns = bar.querySelectorAll('.release-filter-btn');
+      var items = timeline.querySelectorAll('.release-item');
+
+      btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var filter = btn.getAttribute('data-filter');
+          btns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          items.forEach(function(item) {
+            var lis = item.querySelectorAll('.release-list li');
+            var visibleCount = 0;
+            lis.forEach(function(li) {
+              var cat = li.getAttribute('data-cat');
+              var show = (filter === 'all' || cat === filter);
+              li.style.display = show ? '' : 'none';
+              if (show) visibleCount++;
+            });
+            item.style.display = visibleCount > 0 ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

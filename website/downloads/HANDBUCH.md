@@ -1,9 +1,18 @@
-# Euphorix 1.0 (Java 25 VM für OpenEuphoria-Syntax) – Entwicklerhandbuch & API-Referenz
+# Euphorix 1.2 (Java 25 VM für OpenEuphoria-Syntax) – Entwicklerhandbuch & API-Referenz
 
 > 🇬🇧 **English version available:** [MANUAL.md](file:///home/volkix/prj/intpret/MANUAL.md) | 📚 **Funktionsreferenz:** [FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md) | 📄 **Übersicht:** [README.md](file:///home/volkix/prj/intpret/README.md) | ⚖️ **Lizenz:** [GNU GPLv3](file:///home/volkix/prj/intpret/LICENSE)
 
+> [!IMPORTANT]
+> **✨ Neu in Euphorix 1.2 (Highlights):**
+> * **Strukturierte Fehlerbehandlung & Stacktraces:** `try / catch / finally / throw` (fängt explizite Ausnahmen und VM-Laufzeitfehler ab) sowie vollständige **Call-Stack-Traces** mit Dateiname, Zeilennummer und Quellzeile.
+> * **VM-Profiler & Paralleler Test-Runner:** `--profile` / `profile(1)` für Routine-Hotspot-Analysen, `trace(1)` sowie `--test [--jobs N] [--junit report.xml]` mit Java-25-Virtual-Threads.
+> * **Embedded PostgreSQL 19 & PL/pgSQL-Helfer:** Vollwertiges eingebettetes PostgreSQL 19 mit permanentem Data-Directory (`pg:open_embedded`, `pg:call_proc`, `pg:call_func`, `pg:call_table`, `pg:notices`).
+> * **Native RFC 6455 WebSockets & ESP CSRF-Schutz:** Vollduplex-WebSockets (`http:ws_accept`, `http:ws_connect`, `http:ws_send`, `http:ws_recv`) und HMAC-signierte CSRF-Tokens (`esp:csrf_token`, `esp:verify_csrf`).
+> * **`euphorix-httpd` Hardening & Observability:** ACME HTTP-01 (`/.well-known/acme-challenge/`), `/healthz`, Prometheus `/metrics`, Graceful Shutdown und Dateischutz für `.db`/`.sqlite`/`.sql`/`.log`/`.env`.
+> * **CRUD-Generator v2 & LSP 3.17 v1.2:** `--db pgsql|embedded-pgsql`, `--auth` (PBKDF2 + JWT-Sessions), serverseitige Pagination/Sortierung/Suche, 1-Klick CSV/XLSX/PDF-Export sowie LSP Find-References, Rename, Workspace-Symbols und `.esp`-Diagnostik.
+
 > [!NOTE]
-> **Hinweis zur OpenEuphoria-Syntax:** **Euphorix** ist eine eigenständige, von Grund auf neu entwickelte Hochleistungs-VM in Java 25 (100 % Headless ohne Swing-/X11-Ballast). Sie interpretiert die etablierte, intuitive **OpenEuphoria 4.x-Syntax** und Standardbibliothek in Reinform, erweitert diese jedoch um modernste Java-25-Fähigkeiten (Project Leyden AOT-Cache, Virtual Threads, Go-Style Channels, Async/Await Futures, **eigenständigen Hybrid HTTP/HTTPS-Webserver `euphorix-httpd`**, **Euphorix Server Pages `std/esp.e`**, **kaskadierenden JSON-Schema CRUD-Generator**, High-Density Web-UI `std/vsui.e`, Browser-TUI `std/vstui.e`, JSON-Dokumentendatenbank `std/jsondb.e`, SMTP-Mail, Logging, Migrationen, JDBC für SQLite & PostgreSQL, UTF-8 und JSON/XML).
+> **Hinweis zur OpenEuphoria-Syntax:** **Euphorix** ist eine eigenständige, von Grund auf neu entwickelte Hochleistungs-VM in Java 25 (100 % Headless ohne Swing-/X11-Ballast). Sie interpretiert die etablierte, intuitive **OpenEuphoria 4.x-Syntax** und Standardbibliothek in Reinform, erweitert diese jedoch um modernste Java-25-Fähigkeiten (Project Leyden AOT-Cache, Virtual Threads, Go-Style Channels, Async/Await Futures, **`try/catch/finally` & Stacktraces**, **eigenständigen Hybrid HTTP/HTTPS-Webserver `euphorix-httpd`**, **Euphorix Server Pages `std/esp.e`**, **kaskadierenden JSON-Schema CRUD-Generator v2**, **Embedded PostgreSQL 19**, **RFC 6455 WebSockets**, High-Density Web-UI `std/vsui.e`, Browser-TUI `std/vstui.e`, JSON-Dokumentendatenbank `std/jsondb.e`, SMTP-Mail, Logging, Migrationen, JDBC für SQLite & PostgreSQL, UTF-8 und JSON/XML).
 
 Dieses Handbuch ist die vollständige Dokumentation und Referenz für **Euphorix** (`./euphorix`, `./euphorix-httpd`, `./euphorix-standalone` und `euphorix.jar`). Kompatibilitäts-Aliase wie `./eui-java` und `./eui-standalone` bleiben vollumfänglich erhalten.
 
@@ -144,8 +153,20 @@ Die Laufzeitumgebung kombiniert die schlanke, intuitive Syntax von OpenEuphoria 
 20. [Finanz- & Steuer-Suite (`eu_include/finanz/*.e`) & Finanzportal (`demo/finanz_portal.ex`)](#20-finanz---steuer-suite-eu_includefinanze--finanzportal-demofinanz_portalex)
    - 20.1 [Die 6 Finanzmodule im Überblick](#201-die-6-finanzmodule-im-überblick)
    - 20.2 [Web-Finanzportal & 47 Clean-Room-Rechner mit DIN-5008-`vsnuminput`](#202-web-finanzportal--47-clean-room-rechner-mit-din-5008-vsnuminput)
+21. [Produktions-Suite (`std/mail.e`, `std/log.e`, `std/env.e`, `std/migrate.e`, PgSQL-Pool) & Kaskadierender JSON-Schema CRUD-Generator (`--crud-gen`)](#21-produktions-suite-stdmaile-stdloge-stdenve-stdmigratee-pgsql-pool--kaskadierender-json-schema-crud-generator---crud-gen)
+   - 21.1 [E-Mail-Versand (`std/mail.e`)](#211-e-mail-versand-stdmaile)
+   - 21.2 [Strukturiertes Logging (`std/log.e`) & `.env`-Konfiguration (`std/env.e`)](#212-strukturiertes-logging-stdloge--env-konfiguration-stdenve)
+   - 21.3 [Schema-Migrationen (`std/migrate.e`) & PostgreSQL Connection-Pool (`std/pgsql.e`)](#213-schema-migrationen-stdmigratee--postgresql-connection-pool-stdpgsqle)
+   - 21.4 [Kaskadierender JSON-Schema CRUD-Generator mit VS-UI & ESP-AJAX (`euphorix --crud-gen`)](#214-kaskadierender-json-schema-crud-generator-mit-vs-ui--esp-ajax-euphorix---crud-gen)
+22. [✨ NEU (v1.2): Embedded PostgreSQL 19, Exceptions (`try/catch/finally`), Profiler, WebSockets & CRUD-Generator v2](#22-embedded-postgresql-19-exceptions-trycatchfinally-profiler-websockets--crud-generator-v2)
+   - 22.1 [Embedded PostgreSQL 19 & PL/pgSQL-Helfer (`std/pgsql.e`)](#221-embedded-postgresql-19--plpgsql-helfer-stdpgsqle)
+   - 22.2 [Strukturierte Fehlerbehandlung (`try / catch / finally / throw`) & Stacktraces](#222-strukturierte-fehlerbehandlung-try--catch--finally--throw--stacktraces)
+   - 22.3 [VM-Profiler (`--profile`), Tracer & Paralleler Test-Runner (`--test`)](#223-vm-profiler---profile-tracer--paralleler-test-runner---test)
+   - 22.4 [Native RFC 6455 WebSockets (`std/http.e`) & ESP CSRF-Schutz (`std/esp.e`)](#224-native-rfc-6455-websockets-stdhttpe--esp-csrf-schutz-stdespe)
+   - 22.5 [`euphorix-httpd` Hardening, ACME HTTP-01 & Observability](#225-euphorix-httpd-hardening-acme-http-01--observability)
+   - 22.6 [LSP 3.17 v1.2 & CRUD-Generator v2](#226-lsp-317-v12--crud-generator-v2)
 
-> 📚 **Vollständige Funktions- & Prozedur-Referenz:** Alle 83 eingebauten Standardroutinen sowie ausnahmslos alle 1.025 öffentlichen Funktionen und Prozeduren aller 81 `eu_include/`-Module mit Erklärung und praxisnahem Codebeispiel finden sich im separaten Referenzwerk **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
+> 📚 **Vollständige Funktions- & Prozedur-Referenz:** Alle **81 eingebauten Standardroutinen (Built-ins)** sowie ausnahmslos alle **987 öffentlichen Funktionen und Prozeduren** aller **76 `eu_include/`-Module** (= **1.068 Einträge**) mit Erklärung und praxisnahem Codebeispiel finden sich im separaten Referenzwerk **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
 
 ---
 
@@ -3555,3 +3576,45 @@ Generiert aus einem einzelnen, beliebig tief verschachtelten **JSON-Schema** (z.
 * **Direkteinstieg auf jeder Ebene:** Sowohl Hauptentität (`/kunden`) als auch jedes Subschema (`/rechnungen`, `/rechnungsposten`) besitzen eine eigene Listenansicht mit Suche, Eltern-Filter und Eltern-Dropdown beim Neuanlegen.
 * **Geräumige VS-UI Popups & natives ESP-AJAX:** Detail-Einträge (z. B. Rechnungsposten) werden über ein großzügiges 2-spaltiges `vsui:modal`-Popup angelegt und bearbeitet; jede Lösch-Aktion zeigt eine **Lösch-Bestätigung** inkl. Kaskaden-Warnung. Speichern, Ändern und Löschen laufen flackerfrei per `fetch()` gegen die generierte JSON-REST-API (`/api_<entity>` mit `GET`, `POST`, `PUT`, `DELETE`) plus gezieltem Panel-Refresh und `vsToast`-Feedback.
 * **Multi-Level-Breadcrumbs:** Jedes Formular (`kunden_form.esp`, `rechnungen_form.esp`, `rechnungsposten_form.esp`) zeigt den vollständigen Pfad nach oben (`Dashboard › Kunden › Muster GmbH › Rechnungen › RE-2026-001`).
+
+
+---
+
+## 22. Embedded PostgreSQL 19, Exceptions (`try/catch/finally`), Profiler, WebSockets & CRUD-Generator v2
+
+### 22.1 Embedded PostgreSQL 19 & PL/pgSQL-Helfer (`std/pgsql.e`)
+Mit `pg:open_embedded(data_dir, port, db_name)` und `pg:embedded_start(...)` startet Euphorix ein vollwertiges, eingebettetes **PostgreSQL 19** (`vendor/pgsql/bin`) mit permanentem Data-Directory – inklusive vollständiger **PL/pgSQL**-Unterstützung (`pg:call_proc`, `pg:call_func`, `pg:call_table`, `pg:notices`, Trigger, Transaktionen) und Connection-Pooling (`pg:pool_open`).
+
+### 22.2 Strukturierte Fehlerbehandlung (`try / catch / finally / throw`) & Stacktraces
+Euphorix unterstützt abwärtskompatible strukturierte Ausnahmebehandlung – sowohl für explizite `throw(wert)`-Ausnahmen (Strings, Zahlen, Sequenzen) als auch für VM-Laufzeitfehler (z. B. Division durch 0, Index-Grenzen, Typfehler):
+
+```euphoria
+try
+    atom q = 100 / 0
+catch err
+    puts(2, "Abgefangen: " & err & "\n")
+finally
+    puts(1, "Aufräumblock läuft immer (auch bei return)\n")
+end try
+```
+
+Unbehandelte Fehler geben automatisch einen vollständigen **Call-Stack-Trace** mit Routine, Dateiname, Zeilennummer und fehlerhafter Quellzeile aus.
+
+### 22.3 VM-Profiler (`--profile`), Tracer & Paralleler Test-Runner (`--test`)
+* **`./euphorix --profile skript.ex`** (oder zur Laufzeit `profile(1)` / `profile(0)`): Misst Aufrufanzahl, Eigenzeit (`Self ms`) und Gesamtzeit (`Total ms`) jeder Routine und gibt eine sortierte Hotspot-Tabelle aus.
+* **`trace(1)` / `warning("...")`**: Leichtgewichtiges Routine-Tracing und strukturierte Laufzeitwarnungen auf `stderr`.
+* **`./euphorix --test [pfade...] [--jobs N] [--junit report.xml]`**: Entdeckt `t_*.e`/`t_*.ex`, führt Tests parallel per Java-25-Virtual-Threads aus und schreibt optional JUnit-XML für CI-Pipelines.
+
+### 22.4 Native RFC 6455 WebSockets (`std/http.e`) & ESP CSRF-Schutz (`std/esp.e`)
+* **WebSockets**: `http:ws_is_upgrade(req)`, `http:ws_accept(req)`, `http:ws_connect(url)`, `http:ws_send(ws, msg)`, `http:ws_send_binary(ws, bytes)`, `http:ws_ping(ws)`, `http:ws_recv(ws, timeout_ms)` (inkl. automatischem Ping/Pong & Fragmentierung) und `http:ws_close(ws)`.
+* **ESP CSRF-Schutz**: `esp:csrf_token(secret, session_id, ttl)`, `esp:csrf_field(token)` und `esp:verify_csrf(token, secret, session_id)` mit kryptographischer HS256-Signatur.
+
+### 22.5 `euphorix-httpd` Hardening, ACME HTTP-01 & Observability
+* **Verschärfter Dateischutz**: Blockiert zusätzlich `.db`, `.sqlite`, `.sqlite3`, `.sqlite-wal`, `.sqlite-shm`, `.sql`, `.log`, `.bak`, `.env`, `.swp` (HTTP 403).
+* **Standardmäßig aktive TLS-Hostname-Prüfung**: Ausgehende HTTPS-Requests verifizieren Hostnamen standardmäßig (per Request abschaltbar via `verify_ssl=0` oder `EUPHORIX_INSECURE_TLS=1`).
+* **ACME HTTP-01 (`acme_challenge_dir` / `--acme-dir`)**: Liefert `/.well-known/acme-challenge/<token>` sicher über HTTP für Let's-Encrypt-Erneuerungen aus.
+* **Observability & Graceful Shutdown**: Eingebaute Endpoints `/healthz` (JSON) und `/metrics` (Prometheus-Format), konfigurierbares `max_request_body_mb` (`--max-body-mb`), binärsichere ESP-Downloads (PDF/XLSX) und `graceful_shutdown_sec`.
+
+### 22.6 LSP 3.17 v1.2 & CRUD-Generator v2
+* **LSP (`euphorix --lsp`)**: Neu mit `textDocument/references`, `textDocument/prepareRename`, `textDocument/rename`, `workspace/symbol` und Live-Diagnostics für **`.esp`-Templates** (`euphorix-esp`).
+* **CRUD-Generator v2 (`--crud-gen`)**: Unterstützt `--db sqlite|pgsql|embedded-pgsql`, optionales `--auth` (PBKDF2-Login, signiertes HttpOnly-Session-Cookie, 401-API-Schutz), serverseitige Pagination & Sortierung (`?page=&limit=&sort=&dir=&q=`) sowie 1-Klick-Export (`/export_<entity>?format=csv|xlsx|pdf`).

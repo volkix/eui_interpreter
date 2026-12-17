@@ -131,6 +131,11 @@ procedure main()
         printf(1, "   - %s (%s)\n", {dl_jar_fn, dl_jar_size})
     end if
 
+    if filesys:file_exists("runtime.jar") then
+        filesys:copy_file("runtime.jar", OUT_DIR & "/downloads/runtime.jar", 1)
+        puts(1, "   - runtime.jar (18 MB)\n")
+    end if
+
     if filesys:file_exists(dl_hde_src) then
         filesys:copy_file(dl_hde_src, OUT_DIR & "/downloads/" & dl_hde_fn, 1)
         printf(1, "   - %s (%s)\n", {dl_hde_fn, dl_hde_size})
@@ -1956,10 +1961,10 @@ $HTTP["url"] =~ "^/api/" {
     puts(1, "Verzeichnis: website/\n")
     puts(1, "Dateien:\n")
     puts(1, "  ├── website/index.html            (VS IT-Solutions Portal-Startseite)\n")
-    puts(1, "  ├── website/framework.html        (Euphorix Framework, ESP Code-Vorschau & Downloads)\n")
+    puts(1, "  ├── website/framework.html        (Euphorix Framework v1.2, Code-Vorschau, Releasehistorie & Downloads)\n")
     puts(1, "  ├── website/rechner.html          (47 deutsche Clean-Room Finanz- & Steuerrechner)\n")
     puts(1, "  ├── website/tutorial.html         (Interaktives Tutorial & Bibliotheken inkl. ESP)\n")
-    puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 73 Module)\n")
+    puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 76 Module / 1.068 Routinen)\n")
     puts(1, "  ├── website/impressum.html        (Rechtssicheres Impressum & Datenschutz)\n")
     puts(1, "  ├── website/css/style.css         (Modernes, responsives CSS-Theme)\n")
     puts(1, "  ├── website/js/main.js            (Echtzeit-Suche, Tab-Wechsler, Copy-Buttons)\n")

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VS IT-Solutions – Euphorix Framework &amp; 47 Finanzrechner</title>
-  <meta name="description" content="VS IT-Solutions (Volker Schulte): Das Euphorix OpenEuphoria-Framework auf Java 25 (Hybrid HTTP/HTTPS-Server, ESP, VS-UI CRUD-Generator, AOT-Cache) sowie 47 kostenlose deutsche Finanz- und Steuerrechner.">
+  <meta name="description" content="VS IT-Solutions (Volker Schulte): Das Euphorix 1.2 OpenEuphoria-Framework auf Java 25 (try/catch, Profiler, Embedded PostgreSQL 19, WebSockets, Hybrid HTTP/HTTPS-Server, ESP, CRUD-Generator v2) sowie 47 kostenlose deutsche Finanz- und Steuerrechner.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
@@ -17,7 +17,7 @@
         <img src="img/vsitsolutions.jpg" alt="Volker Schulte IT-Solutions" class="header-logo-img">
       </a>
       <div class="header-brand-meta">
-        <span class="meta-tag meta-tag-primary">Euphorix v1.0</span>
+        <span class="meta-tag meta-tag-primary">Euphorix v1.2.0</span>
         <span class="meta-tag">Java 25 · 42 MB Single-Binary</span>
         <span class="meta-tag">GPLv3 · Open Source</span>
       </div>
@@ -58,7 +58,7 @@
       </div>
       <div class="hero-kpi-strip">
         <span><strong>76</strong> Include-Module</span>
-        <span><strong>1.045</strong> dokumentierte Routinen</span>
+        <span><strong>1.068</strong> dokumentierte Routinen</span>
         <span><strong>42 MB</strong> Headless Single-Binary</span>
         <span><strong>~120 ms</strong> Kaltstart (AOT-Cache)</span>
         <span><strong>47</strong> Clean-Room Rechner</span>
@@ -85,7 +85,7 @@
               <div class="stat-tile-lbl">Module</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-tile-val">1.045</div>
+              <div class="stat-tile-val">1.068</div>
               <div class="stat-tile-lbl">Routinen</div>
             </div>
             <div class="stat-tile">
@@ -95,16 +95,16 @@
           </div>
 
           <ul class="big-card-list">
-            <li><strong>Hybrid HTTP/HTTPS-Server (<code>euphorix-httpd</code>):</strong> Lighttpd-Ersatz mit SNI, TLS-Hot-Reload, Reverse Proxy, Rate-Limit, Basic-Auth &amp; ESP-Bytecode-Cache.</li>
-            <li><strong>ESP &amp; VS-UI CRUD-Generator:</strong> Aus einem JSON-Schema direkt kaskadierende Web-Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups &amp; nativem ESP-AJAX.</li>
-            <li><strong>Produktions-Suite integriert:</strong> SQLite 3, PostgreSQL-Pool, JSON-DB, SMTP-Mail, Migrationen, Logging, MCP/RAG/LLM &amp; VS-TUI.</li>
-            <li><strong>Schnell &amp; schützbar:</strong> JDK-25-AOT-Cache, LSP 3.17 für NetBeans/VS Code sowie AOT-Bytecode (<code>.exb</code>) + Micro-Runtime.</li>
+            <li><strong>Neu in v1.2 (Sprache &amp; Tooling):</strong> <code>try/catch/finally/throw</code>, vollständige Stacktraces, VM-Profiler (<code>--profile</code>), paralleler <code>--test</code>-Runner &amp; LSP 3.17 v1.2.</li>
+            <li><strong>Gehärteter HTTP/HTTPS-Server &amp; WebSockets:</strong> ACME HTTP-01, <code>/healthz</code>, Prometheus <code>/metrics</code>, TLS-Hot-Reload, ESP CSRF-Schutz &amp; native RFC 6455 WebSockets.</li>
+            <li><strong>Embedded PostgreSQL 19 &amp; CRUD-Generator v2:</strong> Kaskadierende Web-Apps mit <code>--auth</code> (PBKDF2/JWT), Pagination, 1-Klick CSV/XLSX/PDF-Export &amp; PL/pgSQL-Helfern.</li>
+            <li><strong>Schnell &amp; autark:</strong> JDK-25-AOT-Cache (~120 ms), 42-MB-Single-Binary, VS-UI/VS-TUI, JSON-DB, SMTP-Mail, MCP/RAG/LLM &amp; <code>.exb</code>-Bytecode.</li>
           </ul>
         </div>
 
         <div class="big-card-actions">
           <a href="framework.html" class="btn btn-primary">Zum Framework &amp; Downloads →</a>
-          <a href="tutorial.html" class="btn btn-secondary">12-Kapitel-Tutorial</a>
+          <a href="framework.html#releases" class="btn btn-secondary">Releasehistorie (v1.2)</a>
         </div>
       </article>
 
@@ -158,28 +158,28 @@
       </div>
       <div class="highlights-grid-4">
         <div class="highlight-tile">
-          <span class="highlight-badge highlight-badge-new">Neu</span>
-          <h3>Hybrid HTTP/HTTPS-Server</h3>
-          <p>Eigenständiger Server (<code>euphorix-httpd</code>) für statische Dateien, ESP-Seiten, TLS-Hot-Reload, SNI-VHosts &amp; Reverse Proxy.</p>
-          <a href="framework.html#code-examples" class="highlight-link">Konfiguration ansehen →</a>
+          <span class="highlight-badge highlight-badge-new">Neu v1.2</span>
+          <h3><code>try/catch</code>, Profiler &amp; <code>--test</code></h3>
+          <p>Strukturierte Ausnahmebehandlung, vollständige Stacktraces mit Quellzeile, VM-Hotspot-Profiler &amp; paralleler JUnit-Test-Runner.</p>
+          <a href="framework.html#whats-new" class="highlight-link">Alle v1.2-Neuheiten →</a>
         </div>
         <div class="highlight-tile">
-          <span class="highlight-badge highlight-badge-new">Neu</span>
-          <h3>VS-UI CRUD-Generator</h3>
-          <p><code>--crud-gen</code> erzeugt aus JSON-Schemas kaskadierende Apps mit <code>vsui:grid</code>, <code>vsui:modal</code>-Popups &amp; nativem ESP-AJAX.</p>
-          <a href="framework.html#quickstart" class="highlight-link">In 2 Befehlen starten →</a>
+          <span class="highlight-badge highlight-badge-new">Neu v1.2</span>
+          <h3>Embedded PG 19, WS &amp; CRUD v2</h3>
+          <p>Eingebettetes PostgreSQL 19 mit PL/pgSQL, RFC 6455 WebSockets, ACME/Prometheus-<code>httpd</code> sowie CRUD v2 mit Auth &amp; Excel/PDF-Export.</p>
+          <a href="framework.html#code-examples" class="highlight-link">Code-Beispiele ansehen →</a>
         </div>
         <div class="highlight-tile">
           <span class="highlight-badge">Referenz</span>
-          <h3>1.045 Routinen (API)</h3>
-          <p>Alle 79 Built-ins und 966 öffentlichen Funktionen sämtlicher 76 <code>eu_include/</code>-Module mit Suchfilter und Praxisbeispiel.</p>
+          <h3>1.068 Routinen (API)</h3>
+          <p>Alle 81 Built-ins und 987 öffentlichen Funktionen sämtlicher 76 <code>eu_include/</code>-Module mit Suchfilter und Praxisbeispiel.</p>
           <a href="referenz.html" class="highlight-link">Referenz öffnen →</a>
         </div>
         <div class="highlight-tile">
-          <span class="highlight-badge">Doku</span>
-          <h3>Handbuch (21 Kap.) &amp; Tutorial</h3>
-          <p>Deutsches Handbuch, englisches Manual als PDF/Markdown sowie 12 lauffähige Tutorial-Kapitel für den schnellen Einstieg.</p>
-          <a href="framework.html#downloads" class="highlight-link">Zu den Downloads →</a>
+          <span class="highlight-badge">Doku &amp; Verlauf</span>
+          <h3>Handbuch (22 Kap.) &amp; Releases</h3>
+          <p>Deutsches Handbuch, englisches Manual als PDF/Markdown, 12 Tutorial-Kapitel sowie die vollständige Euphorix-Releasehistorie.</p>
+          <a href="framework.html#releases" class="highlight-link">Zur Releasehistorie →</a>
         </div>
       </div>
     </div>

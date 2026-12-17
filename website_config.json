@@ -1,10 +1,10 @@
 {
   "project": {
     "name": "Euphorix",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "tagline": "Next-Gen Virtual Machine für die prozedurale Programmiersprache OpenEuphoria",
     "headline": "Elegante prozedurale Syntax. Modernste Java 25 Power.",
-    "subheadline": "Euphorix interpretiert OpenEuphoria (openeuphoria.org) – eine prozedurale Programmiersprache mit bemerkenswert einfacher, intuitiver Syntax und mächtigen Sequences. Kombiniert mit einer 65.536-Register-VM, Java 25 Loom Virtual Threads, CSP Channels, Euphorix Server Pages (ESP), nativen Enterprise-Datenbanken und autarkem High-Density Web-Framework.",
+    "subheadline": "Euphorix 1.2 interpretiert OpenEuphoria (openeuphoria.org) auf einer 65.536-Register-VM mit try/catch/finally, Stacktraces, VM-Profiler, parallelem Test-Runner, Java 25 Loom Virtual Threads, RFC 6455 WebSockets, Euphorix Server Pages (ESP), Embedded PostgreSQL 19, gehärtetem Hybrid HTTP/HTTPS-Server und CRUD-Generator v2.",
     "github_url": "https://github.com/volkix/eui_interpreter",
     "openeuphoria_url": "https://openeuphoria.org",
     "license": "GPLv3"
@@ -14,18 +14,18 @@
       "filename": "euphorix-standalone",
       "source_path": "euphorix-standalone",
       "title": "Euphorix Standalone (Linux 64-Bit)",
-      "badge": "Empfohlen",
+      "badge": "Empfohlen · v1.2",
       "size": "42 MB",
-      "description": "Vollständig autarke Headless Single-Binary für 64-Bit Linux (inkl. Project Leyden AOT-Cache, Hybrid HTTP/HTTPS-Server & CRUD-Generator) – kein vorinstalliertes Java erforderlich!",
+      "description": "Vollständig autarke Headless Single-Binary für 64-Bit Linux (inkl. Project Leyden AOT-Cache, try/catch, Profiler, WebSockets, Hybrid HTTP/HTTPS-Server & CRUD-Generator v2) – kein vorinstalliertes Java erforderlich!",
       "cmd_install": "chmod +x euphorix-standalone && ./euphorix-standalone"
     },
     "jar": {
       "filename": "euphorix.jar",
       "source_path": "euphorix.jar",
       "title": "Euphorix JAR-Paket",
-      "badge": "Plattformunabhängig",
+      "badge": "Plattformunabhängig · v1.2",
       "size": "18 MB",
-      "description": "Portables Bytecode-Paket für Linux, Windows und macOS (ohne Swing-Ballast, inkl. HTTP/HTTPS-Server & CRUD-Generator). Benötigt Java 25+.",
+      "description": "Portables Bytecode-Paket für Linux, Windows und macOS (ohne Swing-Ballast, inkl. HTTP/HTTPS-Server, WebSockets, Profiler, LSP 3.17 v1.2 & CRUD-Generator v2). Benötigt Java 25+.",
       "cmd_install": "java -jar euphorix.jar"
     },
     "runtime": {
@@ -41,33 +41,33 @@
       "filename": "HANDBUCH.pdf",
       "source_path": "website/downloads/HANDBUCH.pdf",
       "title": "Deutsches Handbuch (PDF)",
-      "badge": "PDF Dokument",
-      "size": "3.4 MB",
-      "description": "Druckfertiges, formatiertes PDF-Dokument mit 21 thematischen Kapiteln inkl. Hybrid HTTP/HTTPS-Server, Euphorix Server Pages (ESP), VS-UI CRUD-Generator, JSON-DB, VS-TUI, Finanzsuite, MCP/RAG/LLM und vollständiger API-Referenz (1.045 Routinen)."
+      "badge": "PDF · 22 Kapitel",
+      "size": "3.5 MB",
+      "description": "Druckfertiges, formatiertes PDF-Dokument mit 22 Kapiteln inkl. try/catch/finally, Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid HTTP/HTTPS-Server, ESP, CRUD-Generator v2, JSON-DB, VS-TUI, Finanzsuite, MCP/RAG/LLM und vollständiger API-Referenz (1.068 Routinen)."
     },
     "manual_pdf": {
       "filename": "MANUAL.pdf",
       "source_path": "website/downloads/MANUAL.pdf",
       "title": "English Manual (PDF)",
-      "badge": "PDF Document",
-      "size": "3.5 MB",
-      "description": "Formatted, publication-quality PDF manual with 21 chapters including Hybrid HTTP/HTTPS Server, Euphorix Server Pages (ESP), VS-UI CRUD Generator, JSON-DB, VS-TUI, Finance Suite, MCP/RAG/LLM, VM architecture, and full standard library docs."
+      "badge": "PDF · 22 Chapters",
+      "size": "3.6 MB",
+      "description": "Formatted, publication-quality PDF manual with 22 chapters including try/catch/finally, VM Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid HTTP/HTTPS Server, ESP, CRUD Generator v2, JSON-DB, VS-TUI, Finance Suite, MCP/RAG/LLM, and full standard library docs."
     },
     "handbuch_de": {
       "filename": "HANDBUCH.md",
       "source_path": "HANDBUCH.md",
       "title": "Deutsches Handbuch",
-      "badge": "Deutsch",
-      "size": "286 KB",
-      "description": "Vollständige Referenzdokumentation (21 Kapitel inkl. Hybrid HTTP/HTTPS-Server, ESP, CRUD-Generator, AOT-Cache & 76 Include-Module)."
+      "badge": "Deutsch · v1.2",
+      "size": "295 KB",
+      "description": "Vollständige Referenzdokumentation (22 Kapitel inkl. Exceptions, Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid HTTP/HTTPS-Server, ESP, CRUD-Generator v2 & 76 Include-Module)."
     },
     "manual_en": {
       "filename": "MANUAL.md",
       "source_path": "MANUAL.md",
       "title": "English Developer Manual",
-      "badge": "English",
-      "size": "269 KB",
-      "description": "Developer manual, syntax guide, architecture details, Hybrid HTTP/HTTPS server, CRUD generator, AOT cache, and 76 standard library modules."
+      "badge": "English · v1.2",
+      "size": "278 KB",
+      "description": "Developer manual, syntax guide, exceptions, VM profiler, WebSockets, Embedded PostgreSQL 19, Hybrid HTTP/HTTPS server, CRUD generator v2, AOT cache, and 76 standard library modules."
     }
   },
   "impressum": {

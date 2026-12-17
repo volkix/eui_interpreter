@@ -40,6 +40,7 @@ include std/datetime.e as dt
 include std/http.e as http
 include std/pipeio.e as pipeio
 include std/hash.e as hash
+include std/auth.e as auth
 
 -- =============================================================================
 -- 1. Konstanten & Globaler Zustand
@@ -169,6 +170,40 @@ end function
 -- Serialisiert die aktuellen Response-Metadaten als Euphoria-Literal (für JSP-Subprozesse).
 public function encode_response_meta()
     return to_eu_literal({esp_resp_status, esp_resp_content_type, esp_resp_headers})
+end function
+
+--**
+-- Erzeugt ein kryptographisch signiertes CSRF-Token (HS256 mit Zufalls-Nonce, optionaler
+-- Session-Bindung und Ablaufzeit in Sekunden).
+public function csrf_token(sequence secret, sequence session_id = "", integer ttl_secs = 3600)
+    sequence nonce = auth:random_token(16)
+    sequence payload = "{\"n\":\"" & nonce & "\",\"sid\":\"" & session_id & "\"}"
+    return auth:create_jwt(payload, secret, ttl_secs)
+end function
+
+--**
+-- Erzeugt ein verstecktes HTML-Formularfeld `<input type="hidden" name="_csrf" value="...">`.
+public function csrf_field(sequence token, sequence field_name = "_csrf")
+    return "<input type=\"hidden\" name=\"" & escape_html(field_name) &
+           "\" value=\"" & escape_html(token) & "\">"
+end function
+
+--**
+-- Prüft ein eingereichtes CSRF-Token kryptographisch (Signatur, Ablaufzeit und optionale
+-- Session-Bindung). Gibt `1` bei gültigem Token, sonst `0` zurück.
+public function verify_csrf(sequence token, sequence secret, sequence session_id = "")
+    if length(token) = 0 or length(secret) = 0 then
+        return 0
+    end if
+    sequence vr = auth:verify_jwt(token, secret)
+    if not vr[1] then
+        return 0
+    end if
+    sequence expected = "\"sid\":\"" & session_id & "\""
+    if match(expected, vr[2]) > 0 then
+        return 1
+    end if
+    return 0
 end function
 
 -- =============================================================================

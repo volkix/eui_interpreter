@@ -1,0 +1,33 @@
+name: Euphorix CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
+          cache: maven
+
+      - name: Build Euphorix JARs, Wrappers & AOT Cache
+        run: |
+          make JDK25_HOME="$JAVA_HOME" java
+
+      - name: Run Euphorix Test Suite
+        run: |
+          make JDK25_HOME="$JAVA_HOME" test-java
+
+      - name: Run Built-in Parallel Test Runner
+        run: |
+          ./euphorix --test tests/t_try_catch.e tests/t_stacktrace_profile.e tests/t_websocket.e tests/t_esp.e tests/t_httpd.e tests/t_lsp.e tests/t_crud_gen.e

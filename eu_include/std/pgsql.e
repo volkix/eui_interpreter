@@ -49,7 +49,10 @@ end function
 --**
 -- Return `1` if `val` represents an SQL `NULL` value.
 public function is_null(object val)
-    return sequence(val) and length(val) = 2 and equal(val[1], json:JSON_NULL)
+    if sequence(val) and length(val) = 2 then
+        return equal(val[1], json:JSON_NULL)
+    end if
+    return 0
 end function
 
 --**

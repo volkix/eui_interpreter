@@ -39,7 +39,22 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class HttpModule implements MachineModule {
 
-    private static final int[] IDS = {200, 201, 202, 203, 204, 205, 206};
+    private static final int[] IDS = {200, 201, 202, 203, 204, 205, 206, 410, 411, 412, 413, 414};
+    private static final String WS_MAGIC_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+
+    private static final class WsConnInstance {
+        final Socket socket;
+        final InputStream in;
+        final OutputStream out;
+        final boolean isClient;
+
+        WsConnInstance(Socket socket, InputStream in, OutputStream out, boolean isClient) {
+            this.socket = socket;
+            this.in = in;
+            this.out = out;
+            this.isClient = isClient;
+        }
+    }
 
     private static final class HttpServerInstance {
         final ServerSocket serverSocket;
@@ -67,6 +82,7 @@ public final class HttpModule implements MachineModule {
 
     private final Map<Long, HttpServerInstance> httpServers = new ConcurrentHashMap<>();
     private final Map<Long, HttpConnInstance> httpConns = new ConcurrentHashMap<>();
+    private final Map<Long, WsConnInstance> wsConns = new ConcurrentHashMap<>();
     private final AtomicLong nextHttpId = new AtomicLong(1);
     private final Map<Long, Thread> workerThreads = new ConcurrentHashMap<>();
     private final AtomicLong nextWorkerPid = new AtomicLong(1000);
@@ -135,6 +151,26 @@ public final class HttpModule implements MachineModule {
                 outRes[0] = Value.fromInt(0);
                 return;
             }
+            case 410 -> { // M_WS_ACCEPT
+                outRes[0] = execWsAccept(arg);
+                return;
+            }
+            case 411 -> { // M_WS_CONNECT
+                outRes[0] = execWsConnect(arg);
+                return;
+            }
+            case 412 -> { // M_WS_SEND
+                outRes[0] = execWsSend(arg);
+                return;
+            }
+            case 413 -> { // M_WS_RECV
+                outRes[0] = execWsRecv(arg);
+                return;
+            }
+            case 414 -> { // M_WS_CLOSE
+                outRes[0] = execWsClose(arg);
+                return;
+            }
 
             default -> {}
         }
@@ -170,11 +206,12 @@ public final class HttpModule implements MachineModule {
         Sequence customHdrs = reqArgs.get(3).isSeq() ? reqArgs.get(3).asSeq() : null;
         long timeoutMs = (reqArgs.size() >= 5) ? reqArgs.get(4).toIntCoerce() : 10000L;
         boolean verifySsl = (reqArgs.size() >= 6) ? (reqArgs.get(5).toIntCoerce() != 0) : true;
+        boolean followRedirects = (reqArgs.size() >= 7) ? (reqArgs.get(6).toIntCoerce() != 0) : true;
 
         try {
             HttpClient.Builder cb = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
-                .followRedirects(HttpClient.Redirect.NORMAL)
+                .followRedirects(followRedirects ? HttpClient.Redirect.NORMAL : HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofMillis(timeoutMs > 0 ? timeoutMs : 10000L));
             if (!verifySsl) {
                 cb.sslContext(createTrustAllSslContext());
@@ -561,6 +598,339 @@ public final class HttpModule implements MachineModule {
             return Value.fromInt(1);
         }
         return Value.fromInt(0);
+    }
+
+    // =========================================================================
+    // RFC 6455 Native WebSocket Server & Client (IDs 410..414)
+    // =========================================================================
+
+    private static String computeWsAcceptKey(String secKey) throws Exception {
+        java.security.MessageDigest sha1 = java.security.MessageDigest.getInstance("SHA-1");
+        byte[] digest = sha1.digest((secKey.trim() + WS_MAGIC_GUID).getBytes(StandardCharsets.US_ASCII));
+        return Base64.getEncoder().encodeToString(digest);
+    }
+
+    private Value execWsAccept(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 2) return Value.fromInt(-1);
+        Sequence s = arg.asSeq();
+        long connId = s.get(0).toIntCoerce();
+        String secKey = s.get(1).toUtf8String();
+        if (secKey.isBlank()) return Value.fromInt(-1);
+
+        HttpConnInstance conn = httpConns.remove(connId);
+        if (conn == null) return Value.fromInt(-1);
+
+        try {
+            String accept = computeWsAcceptKey(secKey);
+            String resp = "HTTP/1.1 101 Switching Protocols\r\n"
+                    + "Upgrade: websocket\r\n"
+                    + "Connection: Upgrade\r\n"
+                    + "Sec-WebSocket-Accept: " + accept + "\r\n\r\n";
+            conn.out.write(resp.getBytes(StandardCharsets.US_ASCII));
+            conn.out.flush();
+
+            long wsId = nextHttpId.getAndIncrement();
+            wsConns.put(wsId, new WsConnInstance(conn.socket, conn.in, conn.out, false));
+            return Value.fromInt(wsId);
+        } catch (Exception e) {
+            try { conn.socket.close(); } catch (IOException ignored) {}
+            return Value.fromInt(-1);
+        }
+    }
+
+    private Value execWsConnect(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 1) return Value.fromInt(-1);
+        Sequence s = arg.asSeq();
+        String urlStr = s.get(0).toUtf8String();
+        Sequence extraHdrs = (s.size() >= 2 && s.get(1).isSeq()) ? s.get(1).asSeq() : null;
+        int timeoutMs = (s.size() >= 3) ? (int) s.get(2).toIntCoerce() : 10000;
+        boolean verifySsl = (s.size() >= 4) ? (s.get(3).toIntCoerce() != 0) : true;
+
+        try {
+            URI uri = URI.create(urlStr);
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase() : "ws";
+            boolean tls = "wss".equals(scheme) || "https".equals(scheme);
+            String host = uri.getHost();
+            int port = uri.getPort();
+            if (port <= 0) port = tls ? 443 : 80;
+            String path = (uri.getRawPath() == null || uri.getRawPath().isEmpty()) ? "/" : uri.getRawPath();
+            if (uri.getRawQuery() != null && !uri.getRawQuery().isEmpty()) {
+                path += "?" + uri.getRawQuery();
+            }
+
+            Socket sock;
+            if (tls) {
+                SSLContext sslCtx = verifySsl ? SSLContext.getDefault() : createTrustAllSslContext();
+                SSLSocket sslSock = (SSLSocket) sslCtx.getSocketFactory().createSocket();
+                sslSock.connect(new InetSocketAddress(host, port), timeoutMs > 0 ? timeoutMs : 10000);
+                if (verifySsl) {
+                    SSLParameters params = sslSock.getSSLParameters();
+                    params.setEndpointIdentificationAlgorithm("HTTPS");
+                    sslSock.setSSLParameters(params);
+                }
+                sslSock.startHandshake();
+                sock = sslSock;
+            } else {
+                sock = new Socket();
+                sock.connect(new InetSocketAddress(host, port), timeoutMs > 0 ? timeoutMs : 10000);
+            }
+            sock.setSoTimeout(timeoutMs > 0 ? timeoutMs : 10000);
+
+            byte[] nonce = new byte[16];
+            new SecureRandom().nextBytes(nonce);
+            String secKey = Base64.getEncoder().encodeToString(nonce);
+            String expectedAccept = computeWsAcceptKey(secKey);
+
+            StringBuilder req = new StringBuilder();
+            req.append("GET ").append(path).append(" HTTP/1.1\r\n");
+            req.append("Host: ").append(host).append((port == 80 || port == 443) ? "" : (":" + port)).append("\r\n");
+            req.append("Upgrade: websocket\r\n");
+            req.append("Connection: Upgrade\r\n");
+            req.append("Sec-WebSocket-Key: ").append(secKey).append("\r\n");
+            req.append("Sec-WebSocket-Version: 13\r\n");
+            if (extraHdrs != null) {
+                for (int i = 0; i < extraHdrs.size(); i++) {
+                    Value h = extraHdrs.get(i);
+                    if (h.isSeq() && h.asSeq().size() >= 2) {
+                        req.append(h.asSeq().get(0).toUtf8String()).append(": ")
+                           .append(h.asSeq().get(1).toUtf8String()).append("\r\n");
+                    }
+                }
+            }
+            req.append("\r\n");
+
+            OutputStream out = sock.getOutputStream();
+            InputStream in = sock.getInputStream();
+            out.write(req.toString().getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+
+            // Read HTTP 101 response header byte-by-byte until \r\n\r\n (do not over-read WS frame bytes!)
+            ByteArrayOutputStream hdrBuf = new ByteArrayOutputStream(256);
+            int state = 0;
+            while (state < 4) {
+                int b = in.read();
+                if (b < 0) {
+                    sock.close();
+                    return Value.fromInt(-1);
+                }
+                hdrBuf.write(b);
+                if ((state == 0 && b == '\r') || (state == 1 && b == '\n')
+                        || (state == 2 && b == '\r') || (state == 3 && b == '\n')) {
+                    state++;
+                } else {
+                    state = (b == '\r') ? 1 : 0;
+                }
+                if (hdrBuf.size() > 16384) {
+                    sock.close();
+                    return Value.fromInt(-1);
+                }
+            }
+
+            String hdrStr = hdrBuf.toString(StandardCharsets.US_ASCII);
+            if (!hdrStr.startsWith("HTTP/1.1 101") && !hdrStr.startsWith("HTTP/1.0 101")) {
+                sock.close();
+                return Value.fromInt(-1);
+            }
+            boolean acceptOk = false;
+            for (String line : hdrStr.split("\r\n")) {
+                int col = line.indexOf(':');
+                if (col > 0 && "sec-websocket-accept".equalsIgnoreCase(line.substring(0, col).trim())) {
+                    acceptOk = expectedAccept.equals(line.substring(col + 1).trim());
+                }
+            }
+            if (!acceptOk) {
+                sock.close();
+                return Value.fromInt(-1);
+            }
+
+            long wsId = nextHttpId.getAndIncrement();
+            wsConns.put(wsId, new WsConnInstance(sock, in, out, true));
+            return Value.fromInt(wsId);
+        } catch (Exception e) {
+            return Value.fromInt(-1);
+        }
+    }
+
+    private static void writeWsFrame(WsConnInstance ws, int opcode, byte[] payload) throws IOException {
+        synchronized (ws.out) {
+            int b0 = 0x80 | (opcode & 0x0F); // FIN=1
+            int len = payload.length;
+            int maskBit = ws.isClient ? 0x80 : 0x00;
+
+            ws.out.write(b0);
+            if (len < 126) {
+                ws.out.write(maskBit | len);
+            } else if (len <= 0xFFFF) {
+                ws.out.write(maskBit | 126);
+                ws.out.write((len >>> 8) & 0xFF);
+                ws.out.write(len & 0xFF);
+            } else {
+                ws.out.write(maskBit | 127);
+                long l = len;
+                for (int i = 7; i >= 0; i--) {
+                    ws.out.write((int) ((l >>> (i * 8)) & 0xFF));
+                }
+            }
+
+            if (ws.isClient) {
+                byte[] mask = new byte[4];
+                new SecureRandom().nextBytes(mask);
+                ws.out.write(mask);
+                byte[] masked = new byte[len];
+                for (int i = 0; i < len; i++) {
+                    masked[i] = (byte) (payload[i] ^ mask[i & 3]);
+                }
+                ws.out.write(masked);
+            } else {
+                ws.out.write(payload);
+            }
+            ws.out.flush();
+        }
+    }
+
+    private static byte[] readExactBytes(InputStream in, int len) throws IOException {
+        byte[] buf = new byte[len];
+        int off = 0;
+        while (off < len) {
+            int n = in.read(buf, off, len - off);
+            if (n < 0) throw new IOException("EOF");
+            off += n;
+        }
+        return buf;
+    }
+
+    private Value execWsSend(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 2) return Value.fromInt(-1);
+        Sequence s = arg.asSeq();
+        long wsId = s.get(0).toIntCoerce();
+        byte[] payload = s.get(1).toRawBytes();
+        int opcode = (s.size() >= 3) ? (int) s.get(2).toIntCoerce() : 1;
+
+        WsConnInstance ws = wsConns.get(wsId);
+        if (ws == null) return Value.fromInt(-1);
+        try {
+            writeWsFrame(ws, opcode, payload);
+            return Value.fromInt(1);
+        } catch (IOException e) {
+            return Value.fromInt(-1);
+        }
+    }
+
+    private Value execWsRecv(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().size() < 1) return Value.fromInt(-1);
+        Sequence s = arg.asSeq();
+        long wsId = s.get(0).toIntCoerce();
+        int timeoutMs = (s.size() >= 2) ? (int) s.get(1).toIntCoerce() : 30000;
+
+        WsConnInstance ws = wsConns.get(wsId);
+        if (ws == null) return Value.fromInt(-1);
+
+        try {
+            ws.socket.setSoTimeout(Math.max(0, timeoutMs));
+            ByteArrayOutputStream assembled = new ByteArrayOutputStream();
+            int messageOpcode = -1;
+
+            for (;;) {
+                int b0 = ws.in.read();
+                if (b0 < 0) {
+                    wsConns.remove(wsId);
+                    try { ws.socket.close(); } catch (IOException ignored) {}
+                    return Value.fromInt(0);
+                }
+                int b1 = ws.in.read();
+                if (b1 < 0) {
+                    wsConns.remove(wsId);
+                    try { ws.socket.close(); } catch (IOException ignored) {}
+                    return Value.fromInt(0);
+                }
+
+                boolean fin = (b0 & 0x80) != 0;
+                int opcode = b0 & 0x0F;
+                boolean masked = (b1 & 0x80) != 0;
+                long len = b1 & 0x7F;
+                if (len == 126) {
+                    byte[] ext = readExactBytes(ws.in, 2);
+                    len = ((ext[0] & 0xFF) << 8) | (ext[1] & 0xFF);
+                } else if (len == 127) {
+                    byte[] ext = readExactBytes(ws.in, 8);
+                    len = 0;
+                    for (int i = 0; i < 8; i++) len = (len << 8) | (ext[i] & 0xFF);
+                }
+                if (len > 32 * 1024 * 1024) {
+                    throw new IOException("WebSocket frame exceeds 32 MB limit");
+                }
+
+                byte[] mask = masked ? readExactBytes(ws.in, 4) : null;
+                byte[] payload = (len > 0) ? readExactBytes(ws.in, (int) len) : new byte[0];
+                if (masked) {
+                    for (int i = 0; i < payload.length; i++) {
+                        payload[i] = (byte) (payload[i] ^ mask[i & 3]);
+                    }
+                }
+
+                if (opcode == 0x8) { // Close
+                    try { writeWsFrame(ws, 0x8, new byte[0]); } catch (IOException ignored) {}
+                    wsConns.remove(wsId);
+                    try { ws.socket.close(); } catch (IOException ignored) {}
+                    return Value.fromInt(0);
+                }
+                if (opcode == 0x9) { // Ping -> auto Pong
+                    writeWsFrame(ws, 0xA, payload);
+                    continue;
+                }
+                if (opcode == 0xA) { // Pong -> return or continue
+                    Sequence res = new Sequence(2);
+                    res.setElement(0, Value.fromInt(0xA));
+                    res.setElement(1, Value.fromRawBytes(payload));
+                    return Value.fromSeq(res);
+                }
+
+                if (opcode != 0x0) {
+                    messageOpcode = opcode;
+                }
+                assembled.write(payload);
+                if (fin) {
+                    Sequence res = new Sequence(2);
+                    res.setElement(0, Value.fromInt(messageOpcode >= 0 ? messageOpcode : 1));
+                    res.setElement(1, Value.fromRawBytes(assembled.toByteArray()));
+                    return Value.fromSeq(res);
+                }
+            }
+        } catch (SocketTimeoutException te) {
+            return Value.fromInt(-2); // Timeout (connection still alive)
+        } catch (IOException e) {
+            wsConns.remove(wsId);
+            try { ws.socket.close(); } catch (IOException ignored) {}
+            return Value.fromInt(-1);
+        }
+    }
+
+    private Value execWsClose(Value arg) {
+        long wsId;
+        int code = 1000;
+        byte[] reasonBytes = new byte[0];
+        if (arg.isSeq() && arg.asSeq().size() >= 1) {
+            Sequence s = arg.asSeq();
+            wsId = s.get(0).toIntCoerce();
+            if (s.size() >= 2) code = (int) s.get(1).toIntCoerce();
+            if (s.size() >= 3) reasonBytes = s.get(2).toRawBytes();
+        } else {
+            wsId = arg.toIntCoerce();
+        }
+
+        WsConnInstance ws = wsConns.remove(wsId);
+        if (ws == null) return Value.fromInt(0);
+        try {
+            byte[] payload = new byte[2 + reasonBytes.length];
+            payload[0] = (byte) ((code >>> 8) & 0xFF);
+            payload[1] = (byte) (code & 0xFF);
+            System.arraycopy(reasonBytes, 0, payload, 2, reasonBytes.length);
+            writeWsFrame(ws, 0x8, payload);
+        } catch (IOException ignored) {
+        } finally {
+            try { ws.socket.close(); } catch (IOException ignored) {}
+        }
+        return Value.fromInt(1);
     }
 
 }

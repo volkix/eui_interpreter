@@ -65,6 +65,10 @@ public enum TokenType {
     KwElsedef("elsedef"),
     KwRoutine("routine"),
     KwDeprecate("deprecate"),
+    KwTry("try"),
+    KwCatch("catch"),
+    KwFinally("finally"),
+    KwThrow("throw"),
 
     // Logical Operators (Keyword-based in Euphoria)
     KwAnd("and"),

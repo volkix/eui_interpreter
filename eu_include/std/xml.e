@@ -65,7 +65,10 @@ end function
 -- =============================================================================
 
 public function is_element(object node)
-    return sequence(node) and length(node) >= 5 and equal(node[1], XML_ELEMENT)
+    if sequence(node) and length(node) >= 5 then
+        return equal(node[1], XML_ELEMENT)
+    end if
+    return 0
 end function
 
 public function tag(sequence node)
