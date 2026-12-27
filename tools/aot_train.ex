@@ -33,7 +33,7 @@ procedure aot_worker(atom c, atom val)
 end procedure
 
 procedure run_training()
-    -- 1. Core VM loops, sequences, sort, math
+    -- 1. Core VM loops, sequences, sort, math, find & in-place indexing
     sequence nums = {}
     for i = 1 to 200 do
         nums = append(nums, remainder(i * 37, 97))
@@ -43,6 +43,19 @@ procedure run_training()
     if total < 0 then
         abort(1)
     end if
+    sequence aot_on = repeat(1, 256)
+    for it = 1 to 50 do
+        sequence fl = aot_on
+        integer p = 2
+        while p <= 256 do
+            p = find(1, fl, p)
+            if not p then exit end if
+            for k = p + p to 256 by p do
+                fl[k] = 0
+            end for
+            p += 1
+        end while
+    end for
 
     -- 2. Text, UTF-8, Base64, DateTime
     sequence s = utf8:upper("Euphorix AOT-Training: äöü ß")

@@ -13,10 +13,10 @@ mkdir -p "$NB_PREFS"
 mkdir -p "$NB_DIR/config/Services/MIMEResolver"
 
 CLIENT_PROPS="$NB_PREFS/client.properties"
-JSON_DESC='[{"id":"euphorix","extensions":"ex e ew eu","syntaxGrammar":"'$GRAMMAR'","languageServer":"'$DIR'/euphorix --lsp","name":"Euphorix (OpenEuphoria)","icon":"","mimeType":"text/x-ext-euphorix","debugger":false,"languageId":"euphoria"}]'
+JSON_DESC='[{"id":"euphorix","extensions":"ex e ew eu esp","syntaxGrammar":"'$GRAMMAR'","languageServer":"'$DIR'/euphorix --lsp","name":"Euphorix (OpenEuphoria)","icon":"","mimeType":"text/x-ext-euphorix","debugger":false,"languageId":"euphoria"}]'
 ESCAPED_DESC=$(printf '%s' "$JSON_DESC" | sed 's/:/\\:/g')
 
-echo "=== Konfiguriere Apache NetBeans für Euphorix LSP ==="
+echo "=== Konfiguriere Apache NetBeans für Euphorix LSP (v1.2.1) ==="
 if [ -f "$CLIENT_PROPS" ] && grep -q "language.descriptions=" "$CLIENT_PROPS"; then
     sed -i "s|^language.descriptions=.*|language.descriptions=$ESCAPED_DESC|" "$CLIENT_PROPS"
 else
@@ -33,6 +33,7 @@ cat << 'EOF' > "$NB_DIR/config/Services/MIMEResolver/euphorix.xml"
         <ext name="e"/>
         <ext name="ew"/>
         <ext name="eu"/>
+        <ext name="esp"/>
         <resolver mime="text/x-ext-euphorix"/>
     </file>
 </MIME-resolver>
@@ -42,7 +43,7 @@ echo "✓ NetBeans-LSP-Konfiguration aktualisiert in:"
 echo "  $CLIENT_PROPS"
 echo "✓ NetBeans-MIMEResolver  : $NB_DIR/config/Services/MIMEResolver/euphorix.xml"
 echo "✓ Sprachserver-Befehl    : $DIR/euphorix --lsp"
-echo "✓ Dateiendungen          : ex e ew eu"
+echo "✓ Dateiendungen          : ex e ew eu esp"
 echo "✓ MIME-Typ               : text/x-ext-euphorix"
 echo "✓ TextMate-Grammatik     : $GRAMMAR"
 echo

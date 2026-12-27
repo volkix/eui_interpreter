@@ -265,7 +265,7 @@ public final class Main {
     }
 
     private static void runRepl(boolean dumpBytecode, List<String> includeDirs, List<String> defines) {
-        System.out.println("Euphorix 1.2.0 (Java 25 VM für OpenEuphoria-Syntax)");
+        System.out.println("Euphorix 1.2.1 (Java 25 VM für OpenEuphoria-Syntax)");
         System.out.println("Tippe Euphoria-Anweisungen ein (oder 'exit' zum Beenden):");
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
@@ -372,7 +372,7 @@ public final class Main {
                 outFile = arg.substring(3);
                 continue;
             } else if (arg.equals("-v") || arg.equals("--version")) {
-                System.out.println("Euphorix 1.2.0 (Java 25 VM / OpenEuphoria 4.x Syntax)");
+                System.out.println("Euphorix 1.2.1 (Java 25 VM / OpenEuphoria 4.x Syntax)");
                 System.exit(0);
             } else if (arg.equals("--lsp") || arg.equals("-lsp")) {
                 LspServer.runStdio();
@@ -404,22 +404,29 @@ public final class Main {
             } else if ((arg.startsWith("-D") || arg.startsWith("-d")) && arg.length() > 2) {
                 defines.add(arg.substring(2));
             } else if (arg.equals("-h") || arg.equals("--help")) {
-                System.out.println("Verwendung: euphorix [-batch] [--watch] [--disasm] [--time] [-b|--compile] [--bind] [-o out] [-i dir] [-D TAG] [-e \"code\"] [datei.ex|.exb [args...]]");
+                System.out.println("Verwendung: euphorix [Optionen] [datei.ex|.exb [args...]]");
+                System.out.println("            euphorix                      (startet interaktive REPL)");
                 System.out.println("Optionen:");
-                System.out.println("  -b, --compile       Kompiliert Euphoria-Quellcode (.ex) in Standalone-Bytecode (.exb)");
-                System.out.println("  --bind              Bündet Quellcode & Bytecode in ein selbst-ausführendes Executable");
-                System.out.println("  -o <datei>          Ausgabedateiname für --compile oder --bind");
-                System.out.println("  -t, --time          Misst Parse/Compile- vs. VM-Ausführungszeit (Benchmark)");
-                System.out.println("  --profile           Aktiviert den VM-Profiler (Aufrufzahlen & Laufzeiten pro Routine)");
-                System.out.println("  --test [pfade...]   Führt Tests parallel per Virtual Threads aus (--jobs N, --junit out.xml)");
-                System.out.println("  --disasm            Gibt Bytecode-Instruktionen disassembliert im Klartext aus");
-                System.out.println("  --lsp               Startet den Language Server Protocol (LSP) Dienst (für NetBeans/VSCode)");
-                System.out.println("  --serve [dir|json]  Startet den Hybrid HTTP/HTTPS- & ESP-Webserver (--serve --help für Details)");
-                System.out.println("  --crud-gen <schema> Generiert eine kaskadierende CRUD-Webanwendung aus einem JSON-Schema");
-                System.out.println("  -w, --watch         Auto-Reload bei Änderungen der Quelldateien");
-                System.out.println("  -i <dir>            Fügt ein Verzeichnis zu den Include-Pfaden hinzu");
-                System.out.println("  -D <TAG>            Definiert ein Präprozessor-Symbol");
-                System.out.println("  -e \"code\"           Führt einen Euphoria-Code-Schnipsel direkt aus");
+                System.out.println("  -b, --compile             Kompiliert Euphoria-Quellcode (.ex) in Standalone-Bytecode (.exb)");
+                System.out.println("  --bind                    Bündelt Bytecode + Shell-Stub in direkt ausführbare Datei (ohne JRE; benötigt euphorix-rt/Java 25)");
+                System.out.println("  --run-bound <bin>         Führt ein gebundenes Binär-Executable direkt aus");
+                System.out.println("  -o <datei>                Ausgabedateiname für --compile oder --bind");
+                System.out.println("  -t, --time                Misst Parse/Compile- vs. VM-Ausführungszeit (Benchmark)");
+                System.out.println("  --profile                 Aktiviert den VM-Profiler (Aufrufzahlen & Laufzeiten pro Routine)");
+                System.out.println("  --test [pfade...]         Führt Tests parallel per Virtual Threads aus (--test --help für Details)");
+                System.out.println("  --disasm                  Gibt Bytecode-Instruktionen disassembliert im Klartext aus");
+                System.out.println("  --lsp                     Startet den Language Server Protocol (LSP) Dienst (für NetBeans/VSCode)");
+                System.out.println("  --serve, --httpd [...]    Startet den Hybrid HTTP/HTTPS- & ESP-Webserver (--serve --help für Details)");
+                System.out.println("  --crud-gen <schema>       Generiert eine kaskadierende CRUD-Webanwendung (--crud-gen --help für Details)");
+                System.out.println("  -w, --watch               Auto-Reload bei Änderungen der Quelldateien");
+                System.out.println("  -i, -I <dir>              Fügt ein Verzeichnis zu den Include-Pfaden hinzu");
+                System.out.println("  -D, -d <TAG>              Definiert ein Präprozessor-Symbol (ifdef)");
+                System.out.println("  -c <eu.cfg>               Lädt Include-Pfade (-i) & Defines (-D) aus einer Konfigurationsdatei");
+                System.out.println("  -e \"code\"                 Führt einen Euphoria-Code-Schnipsel direkt aus");
+                System.out.println("  -batch, --batch           OpenEuphoria-Kompatibilitätsflag (Batch-Modus)");
+                System.out.println("  -v, --version             Zeigt die Euphorix-Version an");
+                System.out.println("  -h, --help                Zeigt diese Hilfe an");
+                System.out.println("Umgebungsvariablen: EUPHORIX_INC / EUINC, EUPHORIX_NO_AOT=1, EUPHORIX_INSECURE_TLS=1");
                 System.exit(0);
             } else if (filename == null) {
                 filename = arg;

@@ -1,4 +1,4 @@
-# Euphorix 1.2 – Next-Gen VM for OpenEuphoria
+# Euphorix 1.2.1 – Next-Gen VM for OpenEuphoria
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Java 25](https://img.shields.io/badge/Java-25%20(Loom%20%7C%20FFM)-orange.svg)](https://openjdk.org/)
@@ -31,7 +31,7 @@ Euphorix combines the simplicity of procedural programming with modern enterpris
 | **🛡️ Exceptions, Stacktraces, Profiler & `--test`** | `try / catch / finally`<br>`--profile` · `--test` | **NEU!** Strukturierte Fehlerbehandlung (`try/catch/finally/throw`, fängt auch VM-Laufzeitfehler), **vollständige Stacktraces mit Dateiname & Quellzeile**, **VM-Profiler (`--profile`)**, **paralleler Virtual-Thread Test-Runner (`--test --junit`)**, **ESP-CSRF-Schutz (`esp:csrf_token`)** und **native RFC 6455 WebSockets (`http:ws_*`)**! |
 | **⚡ Project Leyden AOT-Cache** | `make aot` | **NEU!** JDK 25 AOT-Cache (JEP 514/515) verkürzt den Kaltstart um 50–62 % (~120 ms) – auch automatisch im 42-MB-Single-Binary (`euphorix-standalone`). |
 | **📧 Mail, Logging, Env & Migrationen** | `std/mail.e`, `std/log.e`<br>`std/env.e`, `std/migrate.e` | **NEU!** Reiner JDK-SMTP-Client (STARTTLS/SMTPS/Anhänge), strukturiertes Text/JSON-Logging mit Rotation, `.env`-Loader, transaktionale SQLite/PostgreSQL-Schema-Migrationen & PostgreSQL Connection-Pooling (`pg:pool_*`). |
-| **Model Context Protocol (MCP)** | `std/mcp.e` | Voller **MCP Server & Client** über Stdio JSON-RPC. Schreibt deklarative Tools & Ressourcen für Claude Desktop, Cursor, Copilot und autonome Agenten. |
+| **Model Context Protocol (MCP)** | `std/mcp.e`<br>`tools/pg_mcp_server.ex` | Voller **MCP Server & Client** über Stdio JSON-RPC inkl. abgesichertem **PostgreSQL Text-to-SQL MCP-Server** (`tools/pg_mcp_server.ex` mit Schema-/FK-/Index-Inspektion, automatischer `synonym_regeln`/`pg_trgm`/`pgvector`-Erkennung, `READ ONLY`-Transaktion, `--demo` & `--selftest`). |
 | **Universal LLM Client** | `std/llm.e` | Direkte Inferenz & Embeddings für **Ollama** (lokal), OpenAI, Anthropic & DeepSeek mit automatischem Streaming und JSON-Output. |
 | **Hybrid RAG & Vector Search** | `std/rag.e` | Ultraschnelle semantische Vektorsuche kombiniert mit SQLite FTS5 Volltextsuche für Retrieval-Augmented Generation im Speicher. |
 | **Language Server Protocol (LSP 3.17)** | `euphorix --lsp` | Vollwertige IDE-Unterstützung für **Apache NetBeans** & **VS Code**: Live-Syntaxdiagnostik (**inkl. `.esp`-Templates**), Autovervollständigung mit Snippets, Hover-Dokumentation, Go-to-Definition, **Find References**, **Symbol Rename**, **Workspace Symbols** und Document Outline. |
@@ -80,10 +80,12 @@ upstream <%- app_name %>_backend {
 
 ## 📖 Documentation & Tutorials
 
-* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (81 Built-ins)** sowie **alle 987 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.068 Einträge**) mit einem wirksamen Praxisbeispiel.
-* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (**21 Kapitel**: Sprache, **ESP Server Pages**, **Hybrid HTTP/HTTPS-Server**, **VS-UI CRUD-Generator**, JSON-DB, VS-TUI, Finanzsuite, KI-Agenten, MCP, RAG & Architektur).
-* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (**21 chapters**, including ESP Server Pages, Hybrid HTTP/HTTPS Server, VS-UI CRUD Generator, JSON-DB, VS-TUI, Finance Suite, AI agents, MCP & RAG).
-* 📚 **[tutorial/](tutorial/)** & **[website/tutorial.html](website/tutorial.html)** – **12 praxisnahe Kapitel** mit ausführlich erklärten, 100% lauffähigen Codebeispielen für alle Standard-Include-Dateien (`std/*.e`).
+* 📚 **[tutorial/](tutorial/README.md)** & **[website/tutorial.html](website/tutorial.html)** – **Der empfohlene Einstieg!** **19 praxisnahe Kapitel (`00`–`18`)** von den Sprachgrundlagen bis zu Embedded PostgreSQL 19, WebSockets, ESP, KI/MCP, Produktions-Suite, CRUD-Generator & Deployment – alle 76 Module 100 % lauffähig per `./euphorix tutorial/alle_beispiele_ausfuehren.ex`.
+* 🧪 **[examples/](examples/README.md)** – **Kompakte Einzel-Feature-Rezepte** (`01`–`20` + Kurzbeispiele) für gezielte Aufgabenstellungen (UTF-8, JSON-Schema, XML/XPath, Cron, RAG, Embedded PG, PG-MCP-Client).
+* 🚀 **[demo/](demo/README.md)** – **Vollständige, startbare Muster-Anwendungen & Showcases** zum Ausprobieren im Browser (`vsui_demo.ex`, `vstui_demo.ex`, `ui5_demo.ex`, `esp_demo.ex`, `httpd/`, `crud_schema/`, `finanz_portal.ex`).
+* 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (81 Built-ins)** sowie **alle 987 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.068 Einträge**) mit Praxisbeispiel.
+* 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (**23 Kapitel**: Sprache, ESP Server Pages, Hybrid HTTP/HTTPS-Server, VS-UI CRUD-Generator, Embedded PostgreSQL 19, JSON-DB, VS-TUI, Finanzsuite, KI/MCP/PG-MCP, CLI & Architektur).
+* 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (**23 chapters**, covering ESP, Hybrid HTTP/HTTPS Server, CRUD Generator v2, Embedded PostgreSQL 19, JSON-DB, VS-TUI, Finance Suite, AI/MCP, CLI & architecture).
 * 🌐 **[website/](website/)** – Statische, produktionsfertige Präsentations- und Dokumentations-Webseite für Webserver (z. B. **lighttpd**), inklusive konfigurierbarem Impressum & DSGVO-Datenschutz (`make website`).
 
 ---
@@ -165,13 +167,12 @@ euphorix.cmd my_script.ex
 # E. Profile performance hotspots or run tests in parallel with JUnit XML output
 ./euphorix --profile examples/sieve.ex
 ./euphorix --test tests/t_try_catch.e tests/t_websocket.e tests/t_pgsql_embedded.e --junit report.xml
-./euphorix-httpd ./meine_crud_app/httpd.json
 
-# E. Self-contained 42 MB headless single-binary (bundles mini-JRE, AOT training & web assets)
+# F. Self-contained ~42 MB headless single-binary (bundles mini-JRE, AOT training & web assets)
 ./tools/build_standalone.sh --app my_script.ex -o my_script-standalone
 ```
 
-### 4. Run the Complete Tutorial Suite (12 Chapters)
+### 4. Run the Complete Tutorial Suite (19 Chapters: `00`–`18`)
 ```bash
 ./euphorix tutorial/alle_beispiele_ausfuehren.ex
 ```
@@ -292,9 +293,9 @@ make website
 ## 📁 Repository Structure
 
 ```
-├── FUNKTIONSREFERENZ.md         # Vollständige Funktions- & Prozedur-Referenz mit Beispielen
-├── HANDBUCH.md                  # Vollständiges deutsches Handbuch (20 Kapitel)
-├── MANUAL.md                    # Comprehensive English Developer Manual (20 chapters)
+├── FUNKTIONSREFERENZ.md         # Vollständige Funktions- & Prozedur-Referenz (76 Module, 1.068 Einträge)
+├── HANDBUCH.md                  # Vollständiges deutsches Handbuch (23 Kapitel)
+├── MANUAL.md                    # Comprehensive English Developer Manual (23 chapters)
 ├── README.md                    # Project overview & architectural guide
 ├── Makefile                     # Build, test, standalone & website automation
 ├── pom.xml                      # Maven build descriptor (Java 25, SQLite, PostgreSQL, Jackson)
@@ -331,30 +332,34 @@ make website
 │   ├── finanz/                  # German Finance & Tax Suite (8 modules)
 │   └── euphoria/                # Runtime version & platform metadata (info.e)
 │
-├── tutorial/                    # 15 runnable tutorial chapters
+├── tutorial/                    # 19 runnable tutorial chapters (00–18, all 76 modules) + README.md
+│   ├── 00_einstieg_sprache.ex   # Grundtypen, Slicing ($), CoW, Vektor-Arithmetik, switch, try/catch
 │   ├── 01_datenstrukturen.ex    # Sequenzen, Slicing, Maps, Stacks, Sort, Search, Serialize
 │   ├── 02_text_und_regex.ex     # Strings, Formatierung, Regex, UTF-8, Wildcards, Pretty
 │   ├── 03_dateisystem_und_io.ex # Datei-IO, Filesystem-Checks, Pipes
 │   ├── 04_mathematik_und_statistik.ex # Mathe, Potenzen, Statistik, Primzahlen, Scinot
 │   ├── 05_datum_und_uhrzeit.ex  # Timestamps, ISO-Formatierung, Fristen, Differenzen
 │   ├── 06_json_und_xml.ex       # JSON, JSONPath, Schema-Validierung, XML/XPath
-│   ├── 07_datenbanken.ex        # SQLite Transaktionen, PostgreSQL & SQLite JSON-DB
-│   ├── 08_netzwerk_und_web.ex   # URLs, HTTP-REST, Sockets, DNS, Auth/JWT, Sessions & SSE
+│   ├── 07_datenbanken.ex        # SQLite, Embedded PostgreSQL 19 + PL/pgSQL & JSON-DB
+│   ├── 08_netzwerk_und_web.ex   # URLs, HTTP-REST, WebSockets (RFC 6455), Sockets, Auth/JWT & SSE
 │   ├── 09_nebenlaeufigkeit.ex   # Loom Virtual Threads, CSP Channels, Tasks & Cron-Scheduler
-│   ├── 10_web_und_gui.ex        # ESP Server Pages, VS-UI, VS-TUI & SAP UI5
+│   ├── 10_web_und_gui.ex        # ESP Server Pages (inkl. CSRF), VS-UI, VS-TUI & SAP UI5
 │   ├── 11_system_und_cli.ex     # OS-Umgebung, ANSI-Konsole, CLI-Parser, Info & Error
-│   ├── 12_interop_und_testing.ex# Java JDK 25, Hex, Base64, Hashes, Machine & Testing
+│   ├── 12_interop_und_testing.ex# Java JDK 25, Crypto, Machine, Unittest, Exceptions & --profile/--test
 │   ├── 13_office_und_reporting.ex # CSV, native Excel (.xlsx) & PDF 1.4 Geschäftsberichte
-│   ├── 14_ki_mcp_rag_llm.ex     # MCP Server, Hybrid-RAG (FTS5 + Vektoren) & LLM-Client
+│   ├── 14_ki_mcp_rag_llm.ex     # MCP Server, PostgreSQL Text-to-SQL MCP, Hybrid-RAG & LLM-Client
 │   ├── 15_finanzsuite.ex        # 47 deutsche Clean-Room Finanz- & Steuerrechner (finanz/*)
-│   └── alle_beispiele_ausfuehren.ex # Master test runner executing all 15 chapters
+│   ├── 16_produktion_und_betrieb.ex # std/env.e, std/log.e, std/migrate.e & std/mail.e
+│   ├── 17_webserver_und_crud_generator.ex # euphorix-httpd / --serve & CRUD-Generator v2 (--crud-gen)
+│   ├── 18_deployment_cli_und_ide.ex # --compile, --bind, euphorix-rt, Standalone & LSP 3.17
+│   └── alle_beispiele_ausfuehren.ex # Master test runner executing all 19 chapters
 │
 ├── website/                     # Production-ready static website (lighttpd ready)
 │   ├── index.html               # VS IT-Solutions portal homepage (Framework & 47 calculators)
 │   ├── framework.html           # Euphorix Framework showcase, ESP code tabs & downloads
 │   ├── rechner.html             # Interactive portal of 47 Clean-Room German finance & tax calculators
-│   ├── tutorial.html            # Interactive library cookbook (incl. ESP, MCP/RAG & Finanzsuite)
-│   ├── referenz.html            # Complete interactive API reference (73 modules, 1,038 routines)
+│   ├── tutorial.html            # Interactive library cookbook (19 chapters 00–18, 1:1 synced)
+│   ├── referenz.html            # Complete interactive API reference (76 modules, 1,068 routines)
 │   ├── impressum.html           # Centralized legal notice & GDPR privacy policy
 │   ├── css/style.css            # Responsive, modern flat stylesheet
 │   ├── js/main.js               # Search filter, code copy & tab controller
@@ -362,18 +367,19 @@ make website
 │   └── lighttpd_sample.conf     # Server configuration template for lighttpd
 │
 ├── website_config.json          # Central configuration for site metadata, downloads & legal info
-├── tools/                       # Build tools & generators
+├── tools/                       # Build tools, generators & PostgreSQL MCP server
+│   ├── pg_mcp_server.ex         # Read-Only PostgreSQL Text-to-SQL MCP Server (--demo / --selftest)
 │   ├── build_website.ex         # Native Euphoria website builder (`make website`)
-│   ├── generate_tutorial.py     # Tutorial HTML generator (14 chapters incl. ESP & Finanzsuite)
-│   ├── generate_referenz.py     # Auto-generator for FUNKTIONSREFERENZ.md (73 modules)
+│   ├── generate_tutorial.py     # Tutorial HTML generator (19 chapters 00–18)
+│   ├── generate_referenz.py     # Auto-generator for FUNKTIONSREFERENZ.md (76 modules)
 │   ├── generate_referenz_web_pdf.py # Generator for website/referenz.html & FUNKTIONSREFERENZ.pdf
 │   ├── generate_pdf.py          # Headless Chrome PDF manual generator (HANDBUCH/MANUAL.pdf)
 │   └── build_standalone.sh      # Minimal JRE bundler via jlink
 │
 ├── java/src/main/java/eu/       # Java 25 Register VM implementation
-├── demo/                        # GUI & Web-UI interactive demonstrations
-├── examples/                    # REST microservices, database, XML, and stdlib examples
-└── tests/                       # Automated regression & unit test suite (100% passing)
+├── demo/                        # Complete runnable showcase apps & web servers (+ demo/README.md)
+├── examples/                    # Focused single-feature recipes 01–20 (+ examples/README.md)
+└── tests/                       # Automated regression & unit test suite + tests/fixtures/ (100% passing)
 ```
 
 ---

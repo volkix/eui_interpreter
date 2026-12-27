@@ -126,6 +126,29 @@ if sequence(proc) and length(proc) >= 4 then
 
     test_equal("LSP formatting returns textEdit", 1, match("newText", fmt_resp) > 0 and match("\"id\":5", fmt_resp) > 0)
 
+    -- H. Test dynamic eu_include/finanz/kredit.e indexing (include completion, namespace kredit:, alias kr:)
+    sequence finanz_code = "include fin\\ninclude finanz/kredit.e as kr\\nkredit:\\nkr:\\n"
+    sequence finanz_change = make_lsp_msg(sprintf("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\",\"params\":{\"textDocument\":{\"uri\":\"file:///home/volkix/prj/intpret/demo/test_clean.ex\",\"version\":3},\"contentChanges\":[{\"text\":\"%s\"}]}}", {
+        finanz_code
+    }))
+    pipeio:write(pin, finanz_change)
+    sequence finanz_diag = read_lsp_msg(pout)
+
+    sequence inc_comp_req = make_lsp_msg("{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"textDocument/completion\",\"params\":{\"textDocument\":{\"uri\":\"file:///home/volkix/prj/intpret/demo/test_clean.ex\"},\"position\":{\"line\":0,\"character\":11}}}")
+    pipeio:write(pin, inc_comp_req)
+    sequence inc_comp_resp = read_lsp_msg(pout)
+    test_equal("LSP include completion finds finanz/kredit.e", 1, match("finanz/kredit.e", inc_comp_resp) > 0)
+
+    sequence kredit_comp_req = make_lsp_msg("{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"textDocument/completion\",\"params\":{\"textDocument\":{\"uri\":\"file:///home/volkix/prj/intpret/demo/test_clean.ex\"},\"position\":{\"line\":2,\"character\":7},\"context\":{\"triggerCharacter\":\":\"}}}")
+    pipeio:write(pin, kredit_comp_req)
+    sequence kredit_comp_resp = read_lsp_msg(pout)
+    test_equal("LSP kredit: completion contains calc_kredit", 1, match("calc_kredit", kredit_comp_resp) > 0 and match("finanz/kredit.e", kredit_comp_resp) > 0)
+
+    sequence alias_comp_req = make_lsp_msg("{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"textDocument/completion\",\"params\":{\"textDocument\":{\"uri\":\"file:///home/volkix/prj/intpret/demo/test_clean.ex\"},\"position\":{\"line\":3,\"character\":3},\"context\":{\"triggerCharacter\":\":\"}}}")
+    pipeio:write(pin, alias_comp_req)
+    sequence alias_comp_resp = read_lsp_msg(pout)
+    test_equal("LSP alias kr: completion contains calc_kredit", 1, match("calc_kredit", alias_comp_resp) > 0)
+
     -- Clean shutdown
     pipeio:close(pin)
     pipeio:close(pout)

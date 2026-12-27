@@ -164,6 +164,7 @@ public final class VM {
     private static final int OP_HALT            = 41;
     private static final int OP_PUSH_TRY        = 42;
     private static final int OP_POP_TRY         = 43;
+    private static final int BID_FIND           = BuiltinId.Find.ordinal();
     private static final int OP_THROW           = 44;
 
     private Program prog;
@@ -1438,21 +1439,37 @@ public final class VM {
                         return false;
                     }
                     final int pos = (int) idx - 1;
-                    final Value old = s.data[pos];
                     final byte ck = rKind[rc];
-                    if (ck == Value.KIND_INT) {
-                        final long val = rInt[rc];
-                        s.data[pos] = (val == 0) ? Value.ZERO : (val == 1) ? Value.ONE : Value.fromInt(val);
-                    } else if (ck == Value.KIND_F64) {
-                        s.data[pos] = Value.fromF64(rF64[rc]);
-                    } else if (ck == Value.KIND_SEQ) {
-                        final Value rhs = rSeq[rc];
-                        rhs.seqVal.refCount++;
-                        s.data[pos] = rhs;
+                    if (s.hasNestedSeq) {
+                        final Value old = s.data[pos];
+                        if (ck == Value.KIND_INT) {
+                            final long val = rInt[rc];
+                            s.data[pos] = (val == 0) ? Value.ZERO : (val == 1) ? Value.ONE : Value.fromInt(val);
+                        } else if (ck == Value.KIND_F64) {
+                            s.data[pos] = Value.fromF64(rF64[rc]);
+                        } else if (ck == Value.KIND_SEQ) {
+                            final Value rhs = rSeq[rc];
+                            rhs.seqVal.refCount++;
+                            s.data[pos] = rhs;
+                        } else {
+                            s.data[pos] = Value.NONE;
+                        }
+                        if (old != null && old.kind == Value.KIND_SEQ) old.release();
                     } else {
-                        s.data[pos] = Value.NONE;
+                        if (ck == Value.KIND_INT) {
+                            final long val = rInt[rc];
+                            s.data[pos] = (val == 0) ? Value.ZERO : (val == 1) ? Value.ONE : Value.fromInt(val);
+                        } else if (ck == Value.KIND_F64) {
+                            s.data[pos] = Value.fromF64(rF64[rc]);
+                        } else if (ck == Value.KIND_SEQ) {
+                            final Value rhs = rSeq[rc];
+                            s.hasNestedSeq = true;
+                            rhs.seqVal.refCount++;
+                            s.data[pos] = rhs;
+                        } else {
+                            s.data[pos] = Value.NONE;
+                        }
                     }
-                    if (old != null && old.kind == Value.KIND_SEQ) old.release();
                 }
                 case OP_GET_SLICE -> {
                     if (!execGetSlice(base + ((ins >>> 8) & 0xFF), base + ((ins >>> 16) & 0xFF), base + ((ins >>> 24) & 0xFF), frame, ip)) {
@@ -1547,7 +1564,15 @@ public final class VM {
                     final int argBase = base + dest + 1;
                     final int arity = target.arity;
                     for (int i = 0; i < arity; i++) {
-                        copyReg(newBase + i, argBase + i);
+                        final int src = argBase + i;
+                        final int dst = newBase + i;
+                        final byte sk = rKind[src];
+                        if (rKind[dst] == Value.KIND_SEQ) { rSeq[dst].release(); rSeq[dst] = null; }
+                        rKind[dst] = sk;
+                        if (sk == Value.KIND_INT) rInt[dst] = rInt[src];
+                        else if (sk == Value.KIND_F64) rF64[dst] = rF64[src];
+                        else if (sk == Value.KIND_SEQ) { rSeq[dst] = rSeq[src]; rSeq[src] = null; }
+                        rKind[src] = Value.KIND_NONE;
                     }
                     frame.ip = ip;
                     frame = pushFrame(target, 0, newBase, base + dest);
@@ -1556,9 +1581,33 @@ public final class VM {
                     ip = 0;
                 }
                 case OP_BUILTIN -> {
+                    final int dest = (ins >>> 8) & 0xFF;
+                    final int bid = (ins >>> 16) & 0xFF;
+                    final int argc = (ins >>> 24) & 0xFF;
+                    if (bid == BID_FIND) {
+                        if (!execBuiltinFind(base, dest, argc, frame, ip)) {
+                            return false;
+                        }
+                        final int argStart = base + dest + 1;
+                        for (int i = 0; i < argc; i++) {
+                            final int ar = argStart + i;
+                            if (rKind[ar] == Value.KIND_SEQ) { rSeq[ar].release(); rSeq[ar] = null; }
+                            rKind[ar] = Value.KIND_NONE;
+                        }
+                        break;
+                    }
+                    final long savedTask = this.currentTaskId;
                     frame.ip = ip;
-                    if (!execBuiltin(BuiltinId.VALUES[(ins >>> 16) & 0xFF], base, (ins >>> 8) & 0xFF, (ins >>> 24) & 0xFF, frame)) {
+                    if (!execBuiltin(BuiltinId.VALUES[bid], base, dest, argc, frame)) {
                         return false;
+                    }
+                    if (this.currentTaskId == savedTask) {
+                        final int argStart = base + dest + 1;
+                        for (int i = 0; i < argc; i++) {
+                            final int ar = argStart + i;
+                            if (rKind[ar] == Value.KIND_SEQ) { rSeq[ar].release(); rSeq[ar] = null; }
+                            rKind[ar] = Value.KIND_NONE;
+                        }
                     }
                     frame = fStack[frameDepth - 1];
                     base = frame.baseReg;
@@ -2079,25 +2128,7 @@ public final class VM {
                 return true;
             }
             case Find -> {
-                Value needle = getReg(argsIdx);
-                Value hayVal = getReg(argsIdx + 1);
-                if (argc < 2 || argc > 3 || !hayVal.isSeq()) {
-                    runtimeError(frame, "find(needle, haystack [, start]) erwartet eine Sequenz als 2. Argument");
-                    return false;
-                }
-                Sequence hay = hayVal.asSeq();
-                int start = (argc == 3 && !getReg(argsIdx + 2).isNone())
-                    ? (int) Math.max(1L, getReg(argsIdx + 2).toIntCoerce())
-                    : 1;
-                long found = 0;
-                for (int i = start; i <= hay.size(); i++) {
-                    if (Value.equal(needle, hay.get(i - 1))) {
-                        found = i;
-                        break;
-                    }
-                }
-                setReg(base + dest, Value.fromInt(found));
-                return true;
+                return execBuiltinFind(base, dest, argc, frame, frame.ip);
             }
             case Match -> {
                 Value needleVal = getReg(argsIdx);
@@ -2425,6 +2456,67 @@ public final class VM {
                 setReg(base + dest, Value.fromInt(0));
                 return true;
             }
+            default -> {
+                return execBuiltinSystem(id, base, dest, argc, frame);
+            }
+        }
+    }
+
+    private boolean execBuiltinFind(int base, int dest, int argc, CallFrame frame, int ip) {
+        final int argsIdx = base + dest + 1;
+        if (argc < 2 || argc > 3 || regKind[argsIdx + 1] != Value.KIND_SEQ) {
+            frame.ip = ip;
+            runtimeError(frame, "find(needle, haystack [, start]) erwartet eine Sequenz als 2. Argument");
+            return false;
+        }
+        final Sequence hay = regSeq[argsIdx + 1].seqVal;
+        int start = 1;
+        if (argc == 3) {
+            final byte sk = regKind[argsIdx + 2];
+            if (sk == Value.KIND_INT) {
+                long sv = regInt[argsIdx + 2];
+                start = (sv > 1L) ? (int) sv : 1;
+            } else if (sk == Value.KIND_F64) {
+                long sv = (long) Math.floor(regF64[argsIdx + 2]);
+                start = (sv > 1L) ? (int) sv : 1;
+            }
+        }
+        long found = 0;
+        final Value[] data = hay.data;
+        final int len = hay.len;
+        final byte nk = regKind[argsIdx];
+        if (nk == Value.KIND_INT) {
+            final long target = regInt[argsIdx];
+            for (int i = start - 1; i < len; i++) {
+                final Value v = data[i];
+                if (v.kind == Value.KIND_INT) {
+                    if (v.intVal == target) {
+                        found = i + 1;
+                        break;
+                    }
+                } else if (v.kind == Value.KIND_F64) {
+                    if (v.floatVal == (double) target) {
+                        found = i + 1;
+                        break;
+                    }
+                }
+            }
+        } else {
+            final Value needle = getReg(argsIdx);
+            for (int i = start - 1; i < len; i++) {
+                if (Value.equal(needle, data[i])) {
+                    found = i + 1;
+                    break;
+                }
+            }
+        }
+        setRegInt(base + dest, found);
+        return true;
+    }
+
+    private boolean execBuiltinSystem(BuiltinId id, int base, int dest, int argc, CallFrame frame) {
+        int argsIdx = base + dest + 1;
+        switch (id) {
             case Time -> {
                 double elapsed = (System.nanoTime() - startTimeNanos) / 1_000_000_000.0;
                 elapsed = Math.floor(elapsed * 100.0) / 100.0;
@@ -2892,8 +2984,10 @@ public final class VM {
                 setReg(base + dest, Value.fromInt(0));
                 return true;
             }
+            default -> {
+                return false;
+            }
         }
-        return false;
     }
 
     public long allocVirtualMemory(long size) {

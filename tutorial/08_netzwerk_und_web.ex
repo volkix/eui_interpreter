@@ -13,6 +13,7 @@ include std/net/common.e as net_common
 include std/auth.e as auth
 include std/session.e as sess
 include std/sse.e as sse
+include std/thread.e as thread
 
 puts(1, "=====================================================================\n")
 puts(1, "  KAPITEL 8: Netzwerk, HTTP, SSE, Sockets, Auth & Sessions\n")
@@ -112,4 +113,39 @@ printf(1, "Set-Cookie Header:       %s\n", {sess:cookie_header(sid)})
 sess:destroy(sid)
 
 sequence sse_msg = sse:event("ticker", `{"kurs":184.25}`, "ev-42", 3000)
-printf(1, "SSE Event-Frame:\n%s", {sse_msg})
+printf(1, "SSE Event-Frame:\n%s\n", {sse_msg})
+
+
+-- -----------------------------------------------------------------------------
+-- 7. Native RFC 6455 WebSockets (std/http.e: http:ws_*)
+-- Bidirektionale Echtzeit-Kommunikation (Text, Binär, Ping/Pong) mit Loom-Threads.
+-- -----------------------------------------------------------------------------
+puts(1, "--- 7. Native RFC 6455 WebSockets (http:ws_*) ---\n")
+integer ws_port = 18957
+integer ws_srv  = http:server_create("127.0.0.1", ws_port)
+
+procedure tut_ws_echo_server()
+    object req = http:accept_request(ws_srv, 4000)
+    if sequence(req) and http:ws_is_upgrade(req) then
+        integer ws = http:ws_accept(req)
+        if ws > 0 then
+            object msg = http:ws_recv(ws, 4000)
+            if sequence(msg) then
+                integer _ = http:ws_send(ws, "ECHO: " & msg[2])
+            end if
+            integer _ = http:ws_close(ws, 1000, "done")
+        end if
+    end if
+end procedure
+
+integer ws_tid = thread:spawn(routine_id("tut_ws_echo_server"), {})
+integer ws_cli = http:ws_connect(sprintf("ws://127.0.0.1:%d/ws", {ws_port}), {}, 4000, 1)
+if ws_cli > 0 then
+    integer _ = http:ws_send(ws_cli, "Hallo WebSocket 1.2!")
+    object ws_reply = http:ws_recv(ws_cli, 4000)
+    if sequence(ws_reply) then
+        printf(1, "WebSocket Echo empfangen: '%s'\n", {ws_reply[2]})
+    end if
+    integer _ = http:ws_close(ws_cli, 1000, "bye")
+end if
+http:server_close(ws_srv)

@@ -15,3 +15,11 @@
 /serialize.dat
 hs_err_pid*.log
 tests/hs_err_pid*.log
+*.exb
+/test_results*.json
+/unreadable.d/
+/tests/unreadable.d/
+/.directory1/
+/.directory2/
+/directory1/
+/directory2/

@@ -73,4 +73,15 @@ sequence call_resp = mcp:dispatch(srv,
     `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"berechne_mwst","arguments":{"netto":100.0,"satz":19.0}}}`)
 
 printf(1, "MCP initialize Antwort: %d Bytes JSON-RPC\n", {length(init_resp)})
-printf(1, "MCP tools/call Antwort: %s\n", {call_resp})
+printf(1, "MCP tools/call Antwort: %s\n\n", {call_resp})
+
+
+-- -----------------------------------------------------------------------------
+-- 4. Produktionsfertiger PostgreSQL Text-to-SQL MCP-Server (tools/pg_mcp_server.ex)
+-- Inspiziert Live-Tabellen, FKs, Indizes, erkennt synonym_regeln/pg_trgm/pgvector
+-- automatisch und erzwingt strikte READ-ONLY-Transaktionen für KI-Clients!
+-- -----------------------------------------------------------------------------
+puts(1, "--- 4. PostgreSQL Text-to-SQL MCP-Server (tools/pg_mcp_server.ex) ---\n")
+puts(1, "  Selbsttest ohne externe DB:  ./euphorix tools/pg_mcp_server.ex --selftest\n")
+puts(1, "  Demo mit Embedded PG 19:     ./euphorix examples/19_pg_mcp_client_demo.ex\n")
+puts(1, "  Eigene PostgreSQL-DB:        ./euphorix tools/pg_mcp_server.ex --dsn \"host=localhost dbname=erp user=ro\"\n")

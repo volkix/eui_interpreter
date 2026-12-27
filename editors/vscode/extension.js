@@ -184,7 +184,7 @@ function startLspServer(context) {
 
         if (statusBarItem) {
             statusBarItem.text = '$(check) Euphorix LSP: Aktiv';
-            statusBarItem.tooltip = 'Euphorix Language Server 1.2 (Live-Diagnostik & IntelliSense)';
+            statusBarItem.tooltip = 'Euphorix Language Server 1.2.1 (Live-Diagnostik & IntelliSense)';
             statusBarItem.show();
         }
 
@@ -290,6 +290,13 @@ function activate(context) {
                         contentChanges: [{ text: evt.document.getText() }]
                     });
                 }, 150);
+            }
+        }),
+        vscode.workspace.onDidSaveTextDocument(doc => {
+            if (doc.languageId === 'euphoria' && lspProcess) {
+                sendRpc('textDocument/didSave', {
+                    textDocument: { uri: doc.uri.toString() }
+                });
             }
         }),
         vscode.workspace.onDidCloseTextDocument(doc => {

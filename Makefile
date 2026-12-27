@@ -1,5 +1,5 @@
 # ==============================================================================
-# Euphorix 1.2 (Java 25 High-Performance VM for OpenEuphoria Syntax)
+# Euphorix 1.2.1 (Java 25 High-Performance VM for OpenEuphoria Syntax)
 # ==============================================================================
 
 JDK25_HOME     ?= $(if $(wildcard /home/volkix/prg/jdk25/bin/java),/home/volkix/prg/jdk25,$(if $(JAVA_HOME),$(JAVA_HOME),/usr/lib/jvm/java-25-openjdk))
@@ -112,7 +112,7 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) examples/hello.ex
 	./$(JAVA_BIN) examples/sieve.ex
 	./$(JAVA_BIN) examples/oe4_features.ex
-	./$(JAVA_BIN) examples/stdlib_full_test.ex
+	./$(JAVA_BIN) tests/t_stdlib_full.ex
 	./$(JAVA_BIN) examples/http_demo.ex
 	./$(JAVA_BIN) examples/data_sqlite_demo.ex
 	./$(JAVA_BIN) examples/01_utf8_textverarbeitung.ex
@@ -126,7 +126,7 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) examples/09_excel_und_csv_demo.ex
 	./$(JAVA_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(JAVA_BIN) examples/11_vsui_charts_und_upload_demo.ex
-	./$(JAVA_BIN) examples/12_cron_scheduler_demo.ex
+	./$(JAVA_BIN) examples/20_cron_scheduler_demo.ex
 	./$(JAVA_BIN) examples/16_jsondb_schema_indexing_demo.ex
 	./$(JAVA_BIN) examples/17_jsondb_relational_demo.ex
 	./$(JAVA_BIN) examples/esp_non_html_demo.ex
@@ -155,7 +155,7 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/hello.ex
 	./$(STANDALONE_BIN) examples/sieve.ex
 	./$(STANDALONE_BIN) examples/oe4_features.ex
-	./$(STANDALONE_BIN) examples/stdlib_full_test.ex
+	./$(STANDALONE_BIN) tests/t_stdlib_full.ex
 	./$(STANDALONE_BIN) examples/http_demo.ex
 	./$(STANDALONE_BIN) examples/data_sqlite_demo.ex
 	./$(STANDALONE_BIN) examples/01_utf8_textverarbeitung.ex
@@ -169,7 +169,7 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/09_excel_und_csv_demo.ex
 	./$(STANDALONE_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(STANDALONE_BIN) examples/11_vsui_charts_und_upload_demo.ex
-	./$(STANDALONE_BIN) examples/12_cron_scheduler_demo.ex
+	./$(STANDALONE_BIN) examples/20_cron_scheduler_demo.ex
 	./$(STANDALONE_BIN) examples/16_jsondb_schema_indexing_demo.ex
 	./$(STANDALONE_BIN) examples/17_jsondb_relational_demo.ex
 	./$(STANDALONE_BIN) examples/esp_non_html_demo.ex

@@ -16,7 +16,7 @@
 --   * KEINE Funktionstasten (F1-F12), dadurch keine Browser-Konflikte!
 --
 -- Starten mit:
---   ./euphorix examples/12_vstui_demo.ex
+--   ./euphorix demo/vstui_demo.ex
 -- Anschließend im Browser öffnen:
 --   http://localhost:8092
 -- =============================================================================

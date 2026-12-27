@@ -34,6 +34,9 @@ public final class LspServer {
     // Standard Library & Built-in Documentation Cache
     private static final Map<String, RoutineDoc> BUILTIN_DOCS = new LinkedHashMap<>();
     private static final Map<String, List<RoutineDoc>> NAMESPACE_DOCS = new LinkedHashMap<>();
+    private static final Map<String, List<RoutineDoc>> FILE_DOCS = new LinkedHashMap<>();
+    private static final Map<String, String> NAMESPACE_REL_PATHS = new LinkedHashMap<>();
+    private static final Set<String> INCLUDE_FILES = new TreeSet<>();
     private static final Map<String, List<RoutineDoc>> GLOBAL_STD_DOCS = new LinkedHashMap<>();
     private static final Map<String, String> KEYWORD_DOCS = new LinkedHashMap<>();
     private static final Map<String, String> KEYWORD_SNIPPETS = new LinkedHashMap<>();
@@ -46,6 +49,7 @@ public final class LspServer {
             String signature,
             String desc,
             String filePath,
+            String relPath,
             int line,
             List<String> paramNames,
             int kind
@@ -148,52 +152,119 @@ public final class LspServer {
     }
 
     private static void addBuiltin(String name, String sig, String desc, List<String> params) {
-        BUILTIN_DOCS.put(name, new RoutineDoc(name, "", sig, desc, "", 0, params, 12)); // 12 = Function
+        BUILTIN_DOCS.put(name, new RoutineDoc(name, "", sig, desc, "", "", 0, params, 12)); // 12 = Function
     }
 
     /**
-     * Finds the stdlib directory on disk.
+     * Finds all include root directories (eu_include/ + EUPHORIX_INC / EUINC).
+     */
+    public static List<Path> findIncludeDirs() {
+        List<Path> dirs = new ArrayList<>();
+        Set<Path> seen = new LinkedHashSet<>();
+
+        List<String> candidates = new ArrayList<>();
+        candidates.add("eu_include");
+        candidates.add("../eu_include");
+        try {
+            var cs = LspServer.class.getProtectionDomain().getCodeSource();
+            if (cs != null && cs.getLocation() != null) {
+                Path jarDir = Path.of(cs.getLocation().toURI()).getParent();
+                if (jarDir != null) {
+                    candidates.add(jarDir.resolve("eu_include").toString());
+                    if (jarDir.getParent() != null) {
+                        candidates.add(jarDir.getParent().resolve("eu_include").toString());
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        candidates.add("/home/volkix/prj/intpret/eu_include");
+
+        for (String envVar : new String[]{"EUPHORIX_INC", "EUINC"}) {
+            String raw = System.getenv(envVar);
+            if (raw != null && !raw.isBlank()) {
+                for (String part : raw.split(Pattern.quote(File.pathSeparator))) {
+                    if (!part.isBlank()) candidates.add(part.trim());
+                }
+            }
+        }
+
+        for (String c : candidates) {
+            try {
+                Path p = Path.of(c).toAbsolutePath().normalize();
+                if (Files.isDirectory(p) && seen.add(p)) {
+                    dirs.add(p);
+                }
+            } catch (Exception ignored) {}
+        }
+        return dirs;
+    }
+
+    /**
+     * Finds the stdlib directory (eu_include/std) on disk.
      */
     public static Path findStdDir() {
-        String[] candidates = {
-            "eu_include/std",
-            "../eu_include/std",
-            "/home/volkix/prj/intpret/eu_include/std"
-        };
-        for (String c : candidates) {
-            Path p = Path.of(c).toAbsolutePath().normalize();
-            if (Files.isDirectory(p)) {
-                return p;
+        for (Path root : findIncludeDirs()) {
+            Path std = root.resolve("std");
+            if (Files.isDirectory(std)) {
+                return std;
             }
         }
         return null;
     }
 
     /**
-     * Dynamically indexes all standard library files in eu_include/std/*.e.
+     * Dynamically indexes all library files across eu_include/ (std/, finanz/, euphoria/, custom subdirs)
+     * as well as any directories configured via EUPHORIX_INC / EUINC.
      */
-    private static void indexStandardLibrary() {
-        Path stdDir = findStdDir();
-        if (stdDir == null) return;
+    private static synchronized void indexStandardLibrary() {
+        NAMESPACE_DOCS.clear();
+        FILE_DOCS.clear();
+        NAMESPACE_REL_PATHS.clear();
+        INCLUDE_FILES.clear();
+        GLOBAL_STD_DOCS.clear();
 
-        try (var stream = Files.walk(stdDir, 2)) {
-            stream.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".e")).forEach(p -> {
-                try {
-                    indexStdFile(p);
-                } catch (Exception ignored) {}
-            });
-        } catch (Exception ignored) {}
+        List<Path> includeRoots = findIncludeDirs();
+        Set<Path> indexedFiles = new HashSet<>();
+
+        for (Path root : includeRoots) {
+            try (var stream = Files.walk(root, 4)) {
+                List<Path> files = stream
+                        .filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".e"))
+                        .sorted()
+                        .toList();
+                for (Path p : files) {
+                    Path norm = p.toAbsolutePath().normalize();
+                    if (!indexedFiles.add(norm)) continue;
+                    String relPath = root.relativize(norm).toString().replace('\\', '/');
+                    INCLUDE_FILES.add(relPath);
+                    try {
+                        indexStdFile(norm, relPath);
+                    } catch (Exception ignored) {}
+                }
+            } catch (Exception ignored) {}
+        }
     }
 
-    private static void indexStdFile(Path file) throws Exception {
+    private static void indexStdFile(Path file, String relPath) throws Exception {
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         String fileName = file.getFileName().toString();
-        String defaultNs = fileName.substring(0, fileName.length() - 2); // e.g. "mcp.e" -> "mcp"
+        String defaultNs = fileName.substring(0, fileName.length() - 2); // e.g. "kredit.e" -> "kredit"
         String ns = defaultNs;
 
         Pattern nsPattern = Pattern.compile("(?i)^\\s*namespace\\s+([a-zA-Z0-9_]+)");
         Pattern routinePattern = Pattern.compile("(?i)^\\s*(public|export|global)?\\s*(function|procedure|type)\\s+([a-zA-Z0-9_]+)\\s*\\(([^)]*)\\)");
         Pattern constPattern = Pattern.compile("(?i)^\\s*(public|export|global)?\\s*constant\\s+([a-zA-Z0-9_]+)");
+
+        // First scan for explicit namespace declaration before routines
+        for (String line : lines) {
+            Matcher nsm = nsPattern.matcher(line);
+            if (nsm.find()) {
+                ns = nsm.group(1);
+                break;
+            }
+        }
+        NAMESPACE_REL_PATHS.putIfAbsent(ns, relPath);
+        String fileKey = relPath.toLowerCase(Locale.ROOT);
 
         StringBuilder docBuf = new StringBuilder();
 
@@ -213,6 +284,7 @@ public final class LspServer {
             Matcher nsm = nsPattern.matcher(line);
             if (nsm.find()) {
                 ns = nsm.group(1);
+                NAMESPACE_REL_PATHS.putIfAbsent(ns, relPath);
             }
 
             Matcher rm = routinePattern.matcher(line);
@@ -235,9 +307,10 @@ public final class LspServer {
                 docBuf.setLength(0);
 
                 int kind = type.equals("function") ? 12 : (type.equals("procedure") ? 6 : 5);
-                RoutineDoc doc = new RoutineDoc(rName, ns, signature, docText, file.toAbsolutePath().toString(), l, pNames, kind);
+                RoutineDoc doc = new RoutineDoc(rName, ns, signature, docText, file.toAbsolutePath().toString(), relPath, l, pNames, kind);
 
                 NAMESPACE_DOCS.computeIfAbsent(ns, k -> new ArrayList<>()).add(doc);
+                FILE_DOCS.computeIfAbsent(fileKey, k -> new ArrayList<>()).add(doc);
                 GLOBAL_STD_DOCS.computeIfAbsent(rName.toLowerCase(), k -> new ArrayList<>()).add(doc);
                 continue;
             }
@@ -249,8 +322,9 @@ public final class LspServer {
                 String docText = docBuf.toString().trim();
                 docBuf.setLength(0);
 
-                RoutineDoc doc = new RoutineDoc(cName, ns, signature, docText, file.toAbsolutePath().toString(), l, List.of(), 14);
+                RoutineDoc doc = new RoutineDoc(cName, ns, signature, docText, file.toAbsolutePath().toString(), relPath, l, List.of(), 14);
                 NAMESPACE_DOCS.computeIfAbsent(ns, k -> new ArrayList<>()).add(doc);
+                FILE_DOCS.computeIfAbsent(fileKey, k -> new ArrayList<>()).add(doc);
                 GLOBAL_STD_DOCS.computeIfAbsent(cName.toLowerCase(), k -> new ArrayList<>()).add(doc);
                 continue;
             }
@@ -262,10 +336,48 @@ public final class LspServer {
     }
 
     /**
+     * Extracts explicit `include <path> as <alias>` mappings from the currently open document.
+     */
+    private static Map<String, String> extractDocAliases(String doc) {
+        Map<String, String> aliases = new LinkedHashMap<>();
+        if (doc == null || doc.isEmpty()) return aliases;
+        Pattern p = Pattern.compile("(?i)^\\s*(?:public\\s+)?include\\s+[\"']?([^\\s\"']+)[\"']?\\s+as\\s+([a-zA-Z0-9_]+)", Pattern.MULTILINE);
+        Matcher m = p.matcher(doc);
+        while (m.find()) {
+            String incPath = m.group(1).replace('\\', '/').toLowerCase(Locale.ROOT);
+            String alias = m.group(2);
+            aliases.put(alias, incPath);
+        }
+        return aliases;
+    }
+
+    private static List<RoutineDoc> resolveNamespaceDocs(String ns, String currentDoc) {
+        if (ns == null || ns.isEmpty()) return null;
+        Map<String, String> aliases = extractDocAliases(currentDoc);
+        String aliasedFile = aliases.get(ns);
+        if (aliasedFile != null) {
+            List<RoutineDoc> byFile = FILE_DOCS.get(aliasedFile);
+            if (byFile != null) return byFile;
+            if (!aliasedFile.startsWith("std/")) {
+                byFile = FILE_DOCS.get("std/" + aliasedFile);
+                if (byFile != null) return byFile;
+            }
+        }
+        return NAMESPACE_DOCS.get(ns);
+    }
+
+    private static String displayRelPath(RoutineDoc r) {
+        if (r.relPath() != null && !r.relPath().isEmpty()) {
+            return r.relPath();
+        }
+        return (r.ns() != null && !r.ns().isEmpty()) ? ("std/" + r.ns() + ".e") : "";
+    }
+
+    /**
      * Start the LSP JSON-RPC loop reading from standard input and writing to standard output.
      */
     public static void runStdio() {
-        System.err.println("[EUPHORIX-LSP] Language Server 1.2.0 gestartet (bereit für NetBeans / VS Code).");
+        System.err.println("[EUPHORIX-LSP] Language Server 1.2.1 gestartet (bereit für NetBeans / VS Code).");
         try {
             InputStream in = System.in;
             OutputStream out = System.out;
@@ -361,6 +473,13 @@ public final class LspServer {
                     diagnoseDocument(uri, text, out);
                 }
             }
+            case "textDocument/didSave" -> {
+                String uri = params.path("textDocument").path("uri").asText();
+                String savedPath = uriToPath(uri);
+                if (savedPath != null && savedPath.endsWith(".e")) {
+                    indexStandardLibrary();
+                }
+            }
             case "textDocument/didClose" -> {
                 String uri = params.path("textDocument").path("uri").asText();
                 OPEN_DOCS.remove(uri);
@@ -423,7 +542,7 @@ public final class LspServer {
 
         ObjectNode serverInfo = MAPPER.createObjectNode();
         serverInfo.put("name", "euphorix-lsp");
-        serverInfo.put("version", "1.2.0");
+        serverInfo.put("version", "1.2.1");
 
         ObjectNode result = MAPPER.createObjectNode();
         result.set("capabilities", capabilities);
@@ -456,14 +575,12 @@ public final class LspServer {
         if (target == null || target.isBlank()) return null;
         target = target.replace("\"", "").replace("'", "").trim();
 
-        // 1. Check in stdlib
-        Path stdDir = findStdDir();
-        if (stdDir != null) {
-            Path stdParent = stdDir.getParent();
-            Path candidate = stdParent.resolve(target);
+        // 1. Check in all include roots (eu_include/ + EUPHORIX_INC / EUINC)
+        for (Path incRoot : findIncludeDirs()) {
+            Path candidate = incRoot.resolve(target);
             if (Files.exists(candidate)) return candidate.toAbsolutePath().normalize();
-            Path directStd = stdDir.resolve(target.startsWith("std/") ? target.substring(4) : target);
-            if (Files.exists(directStd)) return directStd.toAbsolutePath().normalize();
+            Path stdCandidate = incRoot.resolve("std").resolve(target.startsWith("std/") ? target.substring(4) : target);
+            if (Files.exists(stdCandidate)) return stdCandidate.toAbsolutePath().normalize();
         }
 
         // 2. Check relative to current document
@@ -636,34 +753,24 @@ public final class LspServer {
         Matcher incMatcher = Pattern.compile("(?i)include\\s+[\"']?([a-zA-Z0-9_/\\.\\-]*)$").matcher(prefixBeforeCursor);
         if (incMatcher.find()) {
             String partial = incMatcher.group(1).toLowerCase();
-            String[] stdIncludes = {
-                "std/io.e", "std/vsui.e", "std/map.e", "std/json.e", "std/json_schema.e",
-                "std/mcp.e", "std/rag.e", "std/llm.e", "std/thread.e", "std/channel.e",
-                "std/task.e", "std/cron.e", "std/sqlite.e", "std/pgsql.e", "std/migrate.e",
-                "std/mail.e", "std/log.e", "std/env.e", "std/esp.e", "std/vstui.e",
-                "std/utf8.e", "std/xml.e", "std/excel.e", "std/csv.e", "std/pdf_report.e",
-                "std/auth.e", "std/session.e", "std/sse.e", "std/socket.e", "std/net/dns.e",
-                "std/net/url.e", "std/ui5.e", "std/sequence.e", "std/text.e", "std/regex.e",
-                "std/math.e", "std/stats.e", "std/rand.e", "std/datetime.e", "std/filesys.e",
-                "std/pipeio.e", "std/search.e", "std/sort.e", "std/console.e", "std/os.e",
-                "std/unittest.e", "std/java.e", "std/jsondb.e"
-            };
-            for (String inc : stdIncludes) {
-                if (partial.isEmpty() || inc.toLowerCase().startsWith(partial) || (inc.startsWith("std/") && inc.substring(4).toLowerCase().startsWith(partial))) {
+            for (String inc : INCLUDE_FILES) {
+                String incLower = inc.toLowerCase(Locale.ROOT);
+                String baseName = incLower.contains("/") ? incLower.substring(incLower.lastIndexOf('/') + 1) : incLower;
+                if (partial.isEmpty() || incLower.startsWith(partial) || baseName.startsWith(partial)) {
                     ObjectNode item = items.addObject();
                     item.put("label", inc);
                     item.put("kind", 17); // 17 = File
-                    item.put("detail", "Standardbibliothek Include");
+                    item.put("detail", "Euphorix Bibliothek (" + inc + ")");
                     item.put("insertText", inc);
                 }
             }
         } else if (Pattern.compile("([a-zA-Z0-9_]+):([a-zA-Z0-9_]*)$").matcher(prefixBeforeCursor).find()) {
-            // 1. Check if user typed "namespace:" (e.g. "mcp:", "rag:", "llm:", "vsui:", "map:", "json:")
+            // 1. Check if user typed "namespace:" (e.g. "kredit:", "mcp:", "vsui:", or local "include ... as alias")
             Matcher nsMatcher = Pattern.compile("([a-zA-Z0-9_]+):([a-zA-Z0-9_]*)$").matcher(prefixBeforeCursor);
             if (nsMatcher.find()) {
                 String ns = nsMatcher.group(1);
                 String partial = nsMatcher.group(2).toLowerCase();
-                List<RoutineDoc> docs = NAMESPACE_DOCS.get(ns);
+                List<RoutineDoc> docs = resolveNamespaceDocs(ns, doc);
                 if (docs != null) {
                     for (RoutineDoc r : docs) {
                         if (partial.isEmpty() || r.name().toLowerCase().startsWith(partial)) {
@@ -671,7 +778,7 @@ public final class LspServer {
                                 ObjectNode item = items.addObject();
                                 item.put("label", r.name());
                                 item.put("kind", r.kind());
-                                item.put("detail", r.signature());
+                                item.put("detail", r.signature() + " (" + displayRelPath(r) + ")");
                                 item.put("documentation", r.desc());
                                 item.put("insertText", r.name());
                             }
@@ -725,14 +832,25 @@ public final class LspServer {
                 }
             }
 
-            // 5. Standard Namespaces (mcp:, rag:, llm:, vsui:, map:, json:, etc.)
+            // 5. All Indexed Namespaces (std/*, finanz/*, euphoria/*, custom) + document include aliases
             for (String ns : NAMESPACE_DOCS.keySet()) {
                 String label = ns + ":";
                 if (seenLabels.add(label)) {
                     ObjectNode item = items.addObject();
                     item.put("label", label);
                     item.put("kind", 9); // 9 = Module
-                    item.put("detail", "Standardmodul " + ns);
+                    String rel = NAMESPACE_REL_PATHS.getOrDefault(ns, ns + ".e");
+                    item.put("detail", "Modul " + rel);
+                    item.put("insertText", label);
+                }
+            }
+            for (Map.Entry<String, String> aliasEntry : extractDocAliases(doc).entrySet()) {
+                String label = aliasEntry.getKey() + ":";
+                if (seenLabels.add(label)) {
+                    ObjectNode item = items.addObject();
+                    item.put("label", label);
+                    item.put("kind", 9); // 9 = Module
+                    item.put("detail", "Include-Alias -> " + aliasEntry.getValue());
                     item.put("insertText", label);
                 }
             }
@@ -801,7 +919,7 @@ public final class LspServer {
                         ObjectNode item = items.addObject();
                         item.put("label", r.name());
                         item.put("kind", r.kind());
-                        item.put("detail", r.signature() + " (std/" + r.ns() + ".e)");
+                        item.put("detail", r.signature() + " (" + displayRelPath(r) + ")");
                         if (r.desc() != null && !r.desc().isBlank()) {
                             String shortDesc = r.desc().length() > 250 ? r.desc().substring(0, 247) + "..." : r.desc();
                             item.put("documentation", shortDesc);
@@ -925,12 +1043,13 @@ public final class LspServer {
 
         String markdown = null;
 
-        // Check namespace prefix: "mcp:server", "vsui:numinput"
+        // Check namespace prefix: "kredit:calc_kredit", "mcp:server", "vsui:numinput", or include alias
         String ns = extractNamespacePrefix(curLine, character);
-        if (ns != null && NAMESPACE_DOCS.containsKey(ns)) {
-            for (RoutineDoc r : NAMESPACE_DOCS.get(ns)) {
+        List<RoutineDoc> nsDocs = resolveNamespaceDocs(ns, doc);
+        if (nsDocs != null) {
+            for (RoutineDoc r : nsDocs) {
                 if (r.name().equals(word)) {
-                    markdown = String.format("### `%s`\n\n%s\n\n*Definiert in `std/%s.e`*", r.signature(), r.desc(), ns);
+                    markdown = String.format("### `%s`\n\n%s\n\n*Definiert in `%s`*", r.signature(), r.desc(), displayRelPath(r));
                     break;
                 }
             }
@@ -945,7 +1064,7 @@ public final class LspServer {
             List<RoutineDoc> matches = GLOBAL_STD_DOCS.get(word.toLowerCase());
             if (!matches.isEmpty()) {
                 RoutineDoc r = matches.get(0);
-                markdown = String.format("### `%s`\n\n%s\n\n*Standardbibliothek `std/%s.e`*", r.signature(), r.desc(), r.ns());
+                markdown = String.format("### `%s`\n\n%s\n\n*Bibliothek `%s`*", r.signature(), r.desc(), displayRelPath(r));
             }
         }
 
@@ -953,8 +1072,12 @@ public final class LspServer {
             markdown = KEYWORD_DOCS.get(word);
         }
 
-        if (markdown == null && NAMESPACE_DOCS.containsKey(word)) {
-            markdown = String.format("### Standardmodul `%s`\n\nStellt %d Routinen und Konstanten bereit.", word, NAMESPACE_DOCS.get(word).size());
+        if (markdown == null) {
+            List<RoutineDoc> modDocs = resolveNamespaceDocs(word, doc);
+            if (modDocs != null) {
+                String rel = NAMESPACE_REL_PATHS.getOrDefault(word, extractDocAliases(doc).getOrDefault(word, word + ".e"));
+                markdown = String.format("### Modul `%s` (`%s`)\n\nStellt %d Routinen und Konstanten bereit.", word, rel, modDocs.size());
+            }
         }
 
         // Search user-defined routine in doc
@@ -1440,7 +1563,7 @@ public final class LspServer {
             String[] parts = key.split(":", 2);
             String ns = parts[0];
             String rName = parts[1];
-            List<RoutineDoc> docs = NAMESPACE_DOCS.get(ns);
+            List<RoutineDoc> docs = resolveNamespaceDocs(ns, currentDoc);
             if (docs != null) {
                 for (RoutineDoc r : docs) {
                     if (r.name().equalsIgnoreCase(rName)) return r;
@@ -1470,7 +1593,7 @@ public final class LspServer {
                     }
                 }
                 String sig = String.format("%s %s(%s)", type, key, args);
-                return new RoutineDoc(key, "", sig, "Im aktuellen Dokument deklariert", uriToPath(uri), 0, pNames, type.equals("function") ? 12 : 6);
+                return new RoutineDoc(key, "", sig, "Im aktuellen Dokument deklariert", uriToPath(uri), "", 0, pNames, type.equals("function") ? 12 : 6);
             }
         }
         return null;

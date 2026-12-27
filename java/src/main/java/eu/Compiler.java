@@ -84,13 +84,15 @@ public final class Compiler {
         Lexer lexer;
         Token curr;
         Token prev;
+        boolean typeCheckEnabled;
 
-        IncludeFrame(String filePath, String currentNs, Lexer lexer, Token curr, Token prev) {
+        IncludeFrame(String filePath, String currentNs, Lexer lexer, Token curr, Token prev, boolean typeCheckEnabled) {
             this.filePath = filePath;
             this.currentNs = currentNs;
             this.lexer = lexer;
             this.curr = curr;
             this.prev = prev;
+            this.typeCheckEnabled = typeCheckEnabled;
         }
     }
 
@@ -243,6 +245,7 @@ public final class Compiler {
     private Token prev;
     private String currentFile;
     private String currentNs = "";
+    private boolean typeCheckEnabled = true;
     private boolean hadError = false;
     private String errorMsg = "";
 
@@ -387,6 +390,7 @@ public final class Compiler {
                 curr = parent.curr;
                 currentFile = parent.filePath;
                 currentNs = parent.currentNs;
+                typeCheckEnabled = parent.typeCheckEnabled;
                 if (curr.type != TokenType.Eof) break;
                 continue;
             }
@@ -1137,13 +1141,14 @@ public final class Compiler {
             }
         }
 
-        includeStack.add(new IncludeFrame(currentFile, currentNs, lexer, curr, prev));
+        includeStack.add(new IncludeFrame(currentFile, currentNs, lexer, curr, prev, typeCheckEnabled));
         if (scannedIncludeFiles.add(resolved)) {
             prescanFileRoutines(fileContent, resolved, alias);
         }
 
         currentFile = resolved;
         currentNs = alias;
+        typeCheckEnabled = true;
         lexer = new Lexer(fileContent);
         advance();
     }
@@ -1578,11 +1583,14 @@ public final class Compiler {
 
     private void skipWithWithoutDirective() {
         int dirLine = prev.line;
-        if (prev.type == TokenType.KwWith && curr.line == dirLine && "define".equals(curr.lexeme)) {
+        boolean isWith = (prev.type == TokenType.KwWith);
+        if (isWith && curr.line == dirLine && "define".equals(curr.lexeme)) {
             advance();
             if (curr.line == dirLine && check(TokenType.Identifier)) {
                 definedSymbols.add(curr.lexeme);
             }
+        } else if (curr.line == dirLine && "type_check".equals(curr.lexeme)) {
+            typeCheckEnabled = isWith;
         }
         while (!check(TokenType.Eof) && curr.line == dirLine) {
             advance();
@@ -1760,7 +1768,7 @@ public final class Compiler {
                 if (match(TokenType.Equal)) {
                     int base = nextReg;
                     int r = parseExpr();
-                    if (customTypeRoutine > 0) {
+                    if (typeCheckEnabled && customTypeRoutine > 0) {
                         emitAbx(Op.CheckType, r, customTypeRoutine + 4);
                     }
                     emitAbx(Op.SetGlobal, r, gidx);
@@ -1773,7 +1781,7 @@ public final class Compiler {
                     if (exprReg != reg) {
                         emitAbc(Op.Move, reg, exprReg, 0);
                     }
-                    if (type != VarType.Object || customTypeRoutine > 0) {
+                    if (typeCheckEnabled && (type != VarType.Object || customTypeRoutine > 0)) {
                         emitAbx(Op.CheckType, reg, customTypeRoutine > 0 ? (customTypeRoutine + 4) : type.ordinal());
                     }
                     freeRegsTo(reg + 1);
@@ -2154,7 +2162,7 @@ public final class Compiler {
         for (int i = 0; i < currentRoutine().arity; i++) {
             VarType pt = currentRoutine().paramTypes.get(i);
             int ct = currentRoutine().paramCustomTypeRoutine.get(i);
-            if (pt != VarType.Object || ct > 0) {
+            if (typeCheckEnabled && (pt != VarType.Object || ct > 0)) {
                 emitAbx(Op.CheckType, i, ct > 0 ? (ct + 4) : pt.ordinal());
             }
         }
@@ -3015,11 +3023,10 @@ public final class Compiler {
                         omitted.add(true);
                     } else {
                         int r = parseExpr();
-                        int slot = allocReg();
-                        if (r != slot) {
-                            emitAbc(Op.Move, slot, r, 0);
+                        if (r >= base && nextReg <= r) {
+                            nextReg = r + 1;
                         }
-                        argRegs.add(slot);
+                        argRegs.add(r);
                         omitted.add(false);
                     }
                 } while (match(TokenType.Comma));
@@ -3076,18 +3083,26 @@ public final class Compiler {
             int curSeq = targetReg;
             for (;;) {
                 dollarSeqStack.add(curSeq);
-                int idx1 = allocReg();
+                int savedIdxBase = nextReg;
                 int e1 = parseExpr();
-                if (e1 != idx1) emitAbc(Op.Move, idx1, e1, 0);
-                freeRegsTo(idx1 + 1);
 
                 boolean isSlice = false;
+                int idx1;
                 if (match(TokenType.DotDot)) {
                     isSlice = true;
+                    idx1 = savedIdxBase;
+                    if (nextReg <= idx1) allocReg();
+                    if (e1 != idx1) emitAbc(Op.Move, idx1, e1, 0);
+                    freeRegsTo(idx1 + 1);
                     int idx2 = allocReg();
                     int e2 = parseExpr();
                     if (e2 != idx2) emitAbc(Op.Move, idx2, e2, 0);
                     freeRegsTo(idx2 + 1);
+                } else {
+                    idx1 = e1;
+                    if (idx1 >= savedIdxBase && nextReg <= idx1) {
+                        nextReg = idx1 + 1;
+                    }
                 }
                 dollarSeqStack.remove(dollarSeqStack.size() - 1);
                 consume(TokenType.RBracket, "Erwartet ']' nach Index oder Slice");
@@ -3168,12 +3183,12 @@ public final class Compiler {
                     }
                     VarType vt = locals.get(localIdx).type;
                     int ct = locals.get(localIdx).customTypeRoutine;
-                    if (vt != VarType.Object || ct > 0) {
+                    if (typeCheckEnabled && (vt != VarType.Object || ct > 0)) {
                         emitAbx(Op.CheckType, targetReg, ct > 0 ? (ct + 4) : vt.ordinal());
                     }
                 } else {
                     int ct = prog.globals.get(globalIdx).customTypeRoutine;
-                    if (ct > 0) {
+                    if (typeCheckEnabled && ct > 0) {
                         emitAbx(Op.CheckType, rhs, ct + 4);
                     }
                     emitAbx(Op.SetGlobal, rhs, globalIdx);
@@ -3187,12 +3202,12 @@ public final class Compiler {
                 if (localIdx >= 0) {
                     VarType vt = locals.get(localIdx).type;
                     int ct = locals.get(localIdx).customTypeRoutine;
-                    if (vt != VarType.Object || ct > 0) {
+                    if (typeCheckEnabled && (vt != VarType.Object || ct > 0)) {
                         emitAbx(Op.CheckType, targetReg, ct > 0 ? (ct + 4) : vt.ordinal());
                     }
                 } else {
                     int ct = prog.globals.get(globalIdx).customTypeRoutine;
-                    if (ct > 0) {
+                    if (typeCheckEnabled && ct > 0) {
                         emitAbx(Op.CheckType, targetReg, ct + 4);
                     }
                     emitAbx(Op.SetGlobal, targetReg, globalIdx);
@@ -3419,6 +3434,7 @@ public final class Compiler {
             }
 
             if (match(TokenType.LParen)) {
+                int callBase = nextReg;
                 List<Integer> argRegs = new ArrayList<>();
                 List<Boolean> omitted = new ArrayList<>();
                 if (!check(TokenType.RParen)) {
@@ -3435,11 +3451,10 @@ public final class Compiler {
                             omitted.add(true);
                         } else {
                             int r = parseExpr();
-                            int slot = allocReg();
-                            if (r != slot) {
-                                emitAbc(Op.Move, slot, r, 0);
+                            if (r >= callBase && nextReg <= r) {
+                                nextReg = r + 1;
                             }
-                            argRegs.add(slot);
+                            argRegs.add(r);
                             omitted.add(false);
                         }
                     } while (match(TokenType.Comma));
@@ -3477,7 +3492,22 @@ public final class Compiler {
             }
             int globalIdx = resolveGlobal(name, ns);
             if (globalIdx >= 0) {
+                GlobalVarInfo gv = prog.globals.get(globalIdx);
                 int dst = allocReg();
+                if (gv.isConstant && gv.initialValue != null && !gv.initialValue.isNone()) {
+                    if (gv.initialValue.isInt()) {
+                        long iv = gv.initialValue.asInt();
+                        if (iv >= Short.MIN_VALUE && iv <= Short.MAX_VALUE) {
+                            emitAsbx(Op.LoadImm, dst, (int) iv);
+                        } else {
+                            emitAbx(Op.LoadK, dst, addConstant(gv.initialValue));
+                        }
+                        return parsePostfix(dst);
+                    } else if (gv.initialValue.isF64()) {
+                        emitAbx(Op.LoadK, dst, addConstant(gv.initialValue));
+                        return parsePostfix(dst);
+                    }
+                }
                 emitAbx(Op.GetGlobal, dst, globalIdx);
                 return parsePostfix(dst);
             }
@@ -3495,12 +3525,14 @@ public final class Compiler {
         int cur = baseReg;
         while (match(TokenType.LBracket)) {
             dollarSeqStack.add(cur);
-            int idx1 = allocReg();
+            int savedIdxBase = nextReg;
             int e1 = parseExpr();
-            if (e1 != idx1) emitAbc(Op.Move, idx1, e1, 0);
-            freeRegsTo(idx1 + 1);
 
             if (match(TokenType.DotDot)) {
+                int idx1 = savedIdxBase;
+                if (nextReg <= idx1) allocReg();
+                if (e1 != idx1) emitAbc(Op.Move, idx1, e1, 0);
+                freeRegsTo(idx1 + 1);
                 int idx2 = allocReg();
                 int e2 = parseExpr();
                 if (e2 != idx2) emitAbc(Op.Move, idx2, e2, 0);
@@ -3516,9 +3548,10 @@ public final class Compiler {
                 dollarSeqStack.remove(dollarSeqStack.size() - 1);
                 consume(TokenType.RBracket, "Erwartet ']' nach Sequenz-Index");
 
-                emitAbc(Op.GetIdx, idx1, cur, idx1);
-                freeRegsTo(idx1 + 1);
-                cur = idx1;
+                int dst = (e1 >= savedIdxBase) ? e1 : allocReg();
+                emitAbc(Op.GetIdx, dst, cur, e1);
+                freeRegsTo(dst + 1);
+                cur = dst;
             }
         }
         return cur;

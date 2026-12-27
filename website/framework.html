@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Euphorix Framework v1.2 &amp; Java 25 VM – VS IT-Solutions</title>
-  <meta name="description" content="Euphorix 1.2: Prozedurale OpenEuphoria-Sprache auf Java 25 mit try/catch/finally, Stacktraces, VM-Profiler, --test Runner, Embedded PostgreSQL 19, RFC 6455 WebSockets, Hybrid HTTP/HTTPS-Server, ESP-Engine, CRUD-Generator v2 und LSP 3.17.">
+  <title>Euphorix Framework v1.2.1 &amp; Java 25 VM – VS IT-Solutions</title>
+  <meta name="description" content="Euphorix 1.2.1: Prozedurale OpenEuphoria-Sprache auf Java 25 mit C2-JIT-optimierter VM, PostgreSQL Text-to-SQL MCP-Server, try/catch/finally, Stacktraces, VM-Profiler, --test Runner, Embedded PostgreSQL 19, RFC 6455 WebSockets, Hybrid HTTP/HTTPS-Server, ESP-Engine, CRUD-Generator v2 und LSP 3.17.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
@@ -17,7 +17,7 @@
         <img src="img/vsitsolutions.jpg" alt="Volker Schulte IT-Solutions" class="header-logo-img">
       </a>
       <div class="header-brand-meta">
-        <span class="meta-tag meta-tag-primary">Euphorix v1.2.0</span>
+        <span class="meta-tag meta-tag-primary">Euphorix v1.2.1</span>
         <span class="meta-tag">76 Module · 1.068 Routinen</span>
         <span class="meta-tag">42 MB Headless + AOT</span>
       </div>
@@ -49,12 +49,12 @@
   <section class="hero">
     <div class="hero-container">
       <div class="hero-badges">
-        <span class="pill pill-accent">Neu in v1.2: try/catch, Profiler &amp; --test</span>
-        <span class="pill pill-accent">Embedded PostgreSQL 19 &amp; WebSockets</span>
+        <span class="pill pill-accent">Neu in v1.2.1: 20–30× VM-Speedup &amp; PG-MCP</span>
+        <span class="pill pill-accent">try/catch, Profiler, Embedded PG 19 &amp; WebSockets</span>
         <span class="pill pill-primary">Java 25 Loom VM + AOT-Cache</span>
         <span class="pill">CRUD-Generator v2 &amp; HTTP/HTTPS Server</span>
       </div>
-      <h1>Euphorix 1.2 – Prozedurale Klarheit, vollständiger Enterprise-Stack.</h1>
+      <h1>Euphorix 1.2.1 – Prozedurale Klarheit, vollständiger Enterprise-Stack.</h1>
       <p class="lead">
         Eine einzige 42-MB-Binary ohne npm, Webpack oder Java-Vorinstallation: OpenEuphoria-Register-VM mit <strong><code>try/catch/finally</code> &amp; Stacktraces</strong>, <strong>VM-Profiler</strong>, <strong>Embedded PostgreSQL 19</strong>, nativen <strong>RFC 6455 WebSockets</strong>, gehärtetem <strong>HTTP/HTTPS-Webserver</strong>, <strong>ESP-Templates</strong>, <strong>CRUD-Generator v2</strong> und <strong>KI-Agenten</strong>.
       </p>
@@ -369,12 +369,33 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
 
       <div class="release-timeline" id="release-timeline">
 
-        <!-- Release v1.2.0 -->
+        <!-- Release v1.2.1 -->
         <article class="release-item release-item-latest">
           <div class="release-header">
             <div class="release-ver-group">
-              <span class="release-ver">v1.2.0</span>
+              <span class="release-ver">v1.2.1</span>
               <span class="release-status-pill">Aktuell</span>
+              <span class="release-title">VM/JIT-Performance (20–30×), PostgreSQL Text-to-SQL MCP-Server &amp; CLI-Referenz</span>
+            </div>
+            <span class="release-date">27.12.2026</span>
+          </div>
+          <p class="release-summary">
+            Performance- und Qualitäts-Update für VM &amp; Compiler (<code>sieve8k</code> von ~80–93 s auf ~3–4 s beschleunigt), neuer abgesicherter Read-Only PostgreSQL MCP-Server sowie vollständige Kommandozeilen-Referenz (23 Handbuch-Kapitel).
+          </p>
+          <ul class="release-list">
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">VM</span><span><strong>Copy-on-Write RefCount-Fix &amp; Compiler-Optimierung:</strong> Freigabe temporärer Argumentregister nach <code>OP_BUILTIN</code>/<code>OP_CALL</code> eliminiert unnötige Sequenz-Vollkopien; flaches <code>Sequence</code>-Klonen ohne <code>O(N)</code>-Scan, Konstanten-Inlining &amp; wirksames <code>without type_check</code>.</span></li>
+            <li data-cat="vm"><span class="release-cat-tag cat-vm">JIT</span><span><strong>HotSpot C2-JIT für alle Builtins:</strong> Aufteilung von <code>execBuiltin</code> unter das 8-KB-Limit sowie dedizierter Integer-Fast-Path für <code>find()</code> (<code>sieve8k</code> 20–30× schneller).</span></li>
+            <li data-cat="db"><span class="release-cat-tag cat-db">MCP/DB</span><span><strong>PostgreSQL Text-to-SQL MCP-Server (<code>tools/pg_mcp_server.ex</code>):</strong> Read-Only Stdio-MCP-Server mit Live-Schema-, Foreign-Key- &amp; Index-Inspektion, automatischer <code>synonym_regeln</code>/<code>pg_trgm</code>/<code>pgvector</code>-Erkennung, <code>READ ONLY</code>-Transaktion, <code>--demo</code>, <code>--selftest</code> &amp; Schritt-für-Schritt-Beispiel (<code>examples/19_pg_mcp_client_demo.ex</code>).</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">LSP/IDE</span><span><strong>LSP 3.17 Voll-Indizierung &amp; IDE-Skripte:</strong> Dynamische rekursive Indizierung aller Unterordner in <code>eu_include/</code> (<code>std/</code>, <code>finanz/</code>, eigene Module) inkl. <code>include ... as</code>-Aliases &amp; Live-Reindizierung beim Speichern, neuer <code>.vsix</code>-Installer (<code>tools/install_vscode_ext.sh</code>) sowie NetBeans-Projektgenerator (<code>tools/new_netbeans_project.sh</code>).</span></li>
+            <li data-cat="tool"><span class="release-cat-tag cat-tool">Doku</span><span><strong>19-Kapitel-Tutorial-Suite (00–18) &amp; CLI-Referenz:</strong> 100-%-Abdeckung aller 76 Standardmodule (inkl. Spracheinstieg, Embedded PG 19, WebSockets, Produktions-Suite, CRUD-Gen &amp; Deployment), 1:1 synchron mit <code>tutorial.html</code>, klare Trennung <code>tutorial/</code> vs. <code>examples/</code> vs. <code>demo/</code> sowie neues Kapitel 23 in <code>HANDBUCH.md</code>/<code>MANUAL.md</code>.</span></li>
+          </ul>
+        </article>
+
+        <!-- Release v1.2.0 -->
+        <article class="release-item">
+          <div class="release-header">
+            <div class="release-ver-group">
+              <span class="release-ver">v1.2.0</span>
               <span class="release-title">Exceptions, Profiler, WebSockets, Hardening, LSP v1.2 &amp; CRUD v2</span>
             </div>
             <span class="release-date">17.12.2026</span>
@@ -480,8 +501,8 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
   <section id="downloads" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Downloads, Handbücher &amp; Referenz (v1.2)</h2>
-        <p>Links die direkt ausführbaren Pakete, rechts die vollständige Dokumentation (22 Kapitel &amp; 1.068 Routinen).</p>
+        <h2>Downloads, Handbücher &amp; Referenz (v1.2.1)</h2>
+        <p>Links die direkt ausführbaren Pakete, rechts die vollständige Dokumentation (23 Kapitel &amp; 1.068 Routinen).</p>
       </div>
 
       <div class="dl-two-col">
@@ -491,10 +512,10 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
           <div style="display:grid; gap:16px;">
             <div class="download-card featured">
               <div>
-                <span class="download-card-badge">Empfohlen · v1.2</span>
+                <span class="download-card-badge">Empfohlen · v1.2.1</span>
                 <h3>Euphorix Standalone</h3>
                 <div class="download-meta">Linux 64-Bit · 42 MB · Zero Dependencies · AOT-Cache</div>
-                <p>Vollständig autarke Headless-Single-Binary inkl. Minimal-JRE, <code>try/catch</code>, Profiler, WebSockets, HTTP/HTTPS-Server, CRUD-Generator v2 &amp; VS-UI-Assets – ohne vorinstalliertes Java.</p>
+                <p>Vollständig autarke Headless-Single-Binary inkl. Minimal-JRE, C2-JIT-optimierter VM, <code>try/catch</code>, Profiler, WebSockets, HTTP/HTTPS-Server, CRUD-Generator v2 &amp; VS-UI-Assets – ohne vorinstalliertes Java.</p>
               </div>
               <div>
                 <a href="downloads/euphorix-standalone" class="btn btn-primary" download>Standalone herunterladen</a>
@@ -504,7 +525,7 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
 
             <div class="download-card">
               <div>
-                <span class="download-card-badge">Plattformunabhängig · v1.2</span>
+                <span class="download-card-badge">Plattformunabhängig · v1.2.1</span>
                 <h3>Euphorix Fat-JAR &amp; Bytecode-Runtime</h3>
                 <div class="download-meta">Linux / Windows / macOS · 18 MB · Java 25+</div>
                 <p>Portables Fat-JAR (<code>euphorix.jar</code>) inkl. Compiler, LSP, HTTP/HTTPS-Server &amp; CRUD-Generator v2 sowie schlanke <code>runtime.jar</code> für geschützte <code>.exb</code>-Deployments.</p>
@@ -542,10 +563,10 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
 
             <div class="download-card">
               <div>
-                <span class="download-card-badge">22 Kapitel · Neu v1.2</span>
+                <span class="download-card-badge">23 Kapitel · Neu v1.2.1</span>
                 <h3>Handbuch (DE) &amp; Manual (EN)</h3>
-                <div class="download-meta">PDF &amp; Markdown · inkl. Kapitel 22 (v1.2 Highlights)</div>
-                <p>Sprachreferenz, Architektur, Exceptions &amp; Stacktraces, VM-Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid-Webserver, ESP, CRUD-Generator v2, JSON-DB, VS-TUI &amp; KI-Agenten.</p>
+                <div class="download-meta">PDF &amp; Markdown · inkl. Kapitel 23 (CLI-Referenz &amp; PG-MCP)</div>
+                <p>Sprachreferenz, Architektur, vollständige CLI-Referenz, PostgreSQL MCP-Server, Exceptions &amp; Stacktraces, VM-Profiler, WebSockets, Embedded PostgreSQL 19, Hybrid-Webserver, ESP, CRUD-Generator v2, JSON-DB, VS-TUI &amp; KI-Agenten.</p>
               </div>
               <div style="display:grid; gap:8px;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -565,7 +586,7 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
       <div class="github-banner" style="margin-top: 32px;">
         <div>
           <h3>Open Source auf GitHub (GPLv3)</h3>
-          <p>Quellcode, alle 12 Tutorial-Kapitel, die 47 Finanzrechner, CRUD-Schema-Demos, GitHub-Actions-CI und die parallele Testsuite.</p>
+          <p>Quellcode, alle 19 Tutorial-Kapitel (00–18), die 47 Finanzrechner, CRUD-Schema-Demos, GitHub-Actions-CI und die parallele Testsuite.</p>
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
           <div class="github-clone-box">
@@ -582,7 +603,7 @@ mail:send(cfg, <span class="token-str">"kunde@example.de"</span>, <span class="t
   <footer>
     <div class="footer-container">
       <div>
-        <p><strong>VS IT-Solutions</strong> – Volker Schulte · Euphorix Framework v1.2.0</p>
+        <p><strong>VS IT-Solutions</strong> – Volker Schulte · Euphorix Framework v1.2.1</p>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">&copy; 2026 Volker Schulte, Hameln. Open Source unter der GPLv3.</p>
       </div>
       <ul class="footer-links">

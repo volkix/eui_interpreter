@@ -1,9 +1,14 @@
-# Euphorix 1.2 (Java 25 VM für OpenEuphoria-Syntax) – Entwicklerhandbuch & API-Referenz
+# Euphorix 1.2.1 (Java 25 VM für OpenEuphoria-Syntax) – Entwicklerhandbuch & API-Referenz
 
 > 🇬🇧 **English version available:** [MANUAL.md](file:///home/volkix/prj/intpret/MANUAL.md) | 📚 **Funktionsreferenz:** [FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md) | 📄 **Übersicht:** [README.md](file:///home/volkix/prj/intpret/README.md) | ⚖️ **Lizenz:** [GNU GPLv3](file:///home/volkix/prj/intpret/LICENSE)
 
 > [!IMPORTANT]
-> **✨ Neu in Euphorix 1.2 (Highlights):**
+> **✨ Neu in Euphorix 1.2.1 (VM-Performance, PostgreSQL-MCP & CLI-Referenz):**
+> * **20–30× schnellere VM & Compiler (`sieve8k`: ~80–93 s → ~3–4 s):** Behebung des Copy-on-Write-RefCount-Lecks in Temp-Registern (`OP_BUILTIN`/`OP_CALL`), HotSpot C2-JIT für alle Builtins (`execBuiltin`-Split + `Find`-Fast-Path), wirksames `without type_check`, Konstanten-Inlining & flaches `Sequence`-Klonen.
+> * **PostgreSQL Text-to-SQL MCP-Server (`tools/pg_mcp_server.ex`):** Abgesicherter Read-Only MCP-Server mit Live-Schema-, Foreign-Key- & Index-Inspektion, automatischer `synonym_regeln`/`pg_trgm`/`pgvector`-Erkennung, `READ ONLY`-Transaktion, `--demo` (Embedded PG 19) & `--selftest`.
+> * **Vollständige CLI-Referenz (Kapitel 23):** Alle Kommandozeilen-Optionen, `--help`-Ergänzungen, Umgebungsvariablen sowie klare Abgrenzung `--compile` vs. `--bind` vs. `tools/build_standalone.sh --app`.
+>
+> **Highlights der 1.2-Reihe:**
 > * **Strukturierte Fehlerbehandlung & Stacktraces:** `try / catch / finally / throw` (fängt explizite Ausnahmen und VM-Laufzeitfehler ab) sowie vollständige **Call-Stack-Traces** mit Dateiname, Zeilennummer und Quellzeile.
 > * **VM-Profiler & Paralleler Test-Runner:** `--profile` / `profile(1)` für Routine-Hotspot-Analysen, `trace(1)` sowie `--test [--jobs N] [--junit report.xml]` mit Java-25-Virtual-Threads.
 > * **Embedded PostgreSQL 19 & PL/pgSQL-Helfer:** Vollwertiges eingebettetes PostgreSQL 19 mit permanentem Data-Directory (`pg:open_embedded`, `pg:call_proc`, `pg:call_func`, `pg:call_table`, `pg:notices`).
@@ -149,7 +154,7 @@ Die Laufzeitumgebung kombiniert die schlanke, intuitive Syntax von OpenEuphoria 
    - 19.1 [Architektur & Vollbild-Konzept (`100vw × 100vh`, ohne F-Tasten-Konflikte)](#191-architektur--vollbild-konzept-100vw--100vh-ohne-f-tasten-konflikte)
    - 19.2 [Vollständige Komponenten-Suite (`std/vstui.e`)](#192-vollständige-komponenten-suite-stdvstuie)
    - 19.3 [Praxisbeispiel: Interaktives VS-TUI Cockpit mit Live-Patches](#193-praxisbeispiel-interaktives-vs-tui-cockpit-mit-live-patches)
-   - 19.4 [Demos & Tests (`examples/12_vstui_demo.ex`, `tests/t_vstui.e`)](#194-demos--tests-examples12_vstui_demoex-testst_vstuie)
+   - 19.4 [Demos & Tests (`demo/vstui_demo.ex`, `tests/t_vstui.e`)](#194-demos--tests-examples12_vstui_demoex-testst_vstuie)
 20. [Finanz- & Steuer-Suite (`eu_include/finanz/*.e`) & Finanzportal (`demo/finanz_portal.ex`)](#20-finanz---steuer-suite-eu_includefinanze--finanzportal-demofinanz_portalex)
    - 20.1 [Die 6 Finanzmodule im Überblick](#201-die-6-finanzmodule-im-überblick)
    - 20.2 [Web-Finanzportal & 47 Clean-Room-Rechner mit DIN-5008-`vsnuminput`](#202-web-finanzportal--47-clean-room-rechner-mit-din-5008-vsnuminput)
@@ -165,6 +170,14 @@ Die Laufzeitumgebung kombiniert die schlanke, intuitive Syntax von OpenEuphoria 
    - 22.4 [Native RFC 6455 WebSockets (`std/http.e`) & ESP CSRF-Schutz (`std/esp.e`)](#224-native-rfc-6455-websockets-stdhttpe--esp-csrf-schutz-stdespe)
    - 22.5 [`euphorix-httpd` Hardening, ACME HTTP-01 & Observability](#225-euphorix-httpd-hardening-acme-http-01--observability)
    - 22.6 [LSP 3.17 v1.2 & CRUD-Generator v2](#226-lsp-317-v12--crud-generator-v2)
+23. [Vollständige Kommandozeilen-Referenz (CLI-Parameter & Umgebungsvariablen)](#23-vollständige-kommandozeilen-referenz-cli-parameter--umgebungsvariablen)
+   - 23.1 [Haupt-CLI (`euphorix` / `eux` / `eui-java`)](#231-haupt-cli-euphorix--eux--eui-java)
+   - 23.2 [Bytecode-Runtime (`euphorix-rt` / `runtime.jar`)](#232-bytecode-runtime-euphorix-rt--runtimejar)
+   - 23.3 [Webserver (`euphorix --serve` / `euphorix-httpd`)](#233-webserver-euphorix---serve--euphorix-httpd)
+   - 23.4 [Paralleler Test-Runner (`euphorix --test`)](#234-paralleler-test-runner-euphorix---test)
+   - 23.5 [CRUD-Generator (`euphorix --crud-gen`)](#235-crud-generator-euphorix---crud-gen)
+   - 23.6 [Umgebungsvariablen & Startskripte](#236-umgebungsvariablen--startskripte)
+   - 23.7 [Anwenderhandbuch: PostgreSQL per KI abfragen (`tools/pg_mcp_server.ex`)](#237-anwenderhandbuch-postgresql-per-ki-abfragen-toolspg_mcp_serverex)
 
 > 📚 **Vollständige Funktions- & Prozedur-Referenz:** Alle **81 eingebauten Standardroutinen (Built-ins)** sowie ausnahmslos alle **987 öffentlichen Funktionen und Prozeduren** aller **76 `eu_include/`-Module** (= **1.068 Einträge**) mit Erklärung und praxisnahem Codebeispiel finden sich im separaten Referenzwerk **[FUNKTIONSREFERENZ.md](file:///home/volkix/prj/intpret/FUNKTIONSREFERENZ.md)**.
 
@@ -2458,14 +2471,14 @@ Alle Beispielprogramme befinden sich in `demo/` und `examples/` und können dire
 ./euphorix examples/11_vsui_charts_und_upload_demo.ex
 
 # 10. Background Task Scheduler (Cron) & Realtime SSE
-./euphorix examples/12_cron_scheduler_demo.ex
+./euphorix examples/20_cron_scheduler_demo.ex
 
 # 11. Euphorix Server Pages (ESP) – On-the-Fly HTML & Nicht-HTML Templates (JSP/PHP-Stil)
 ./euphorix demo/esp_demo.ex
 ./euphorix examples/esp_non_html_demo.ex
 
 # 12. Vollbild-TUI Cockpit im Browser (std/vstui.e auf Port 8092)
-./euphorix examples/12_vstui_demo.ex
+./euphorix demo/vstui_demo.ex
 
 # 13. Systemd Service Unit Generator für Linux-Dienste
 ./euphorix tools/make_service.ex examples/05_rest_api_microservice.ex euphorix-api "REST API" volkix
@@ -2578,7 +2591,7 @@ integer job_id = cron:schedule_interval("cleanup", 60, routine_id("aufraeumen"))
 cron:start()
 ```
 
-Ein vollständiges Anwendungsbeispiel befindet sich in [examples/12_cron_scheduler_demo.ex](file:///home/volkix/prj/intpret/examples/12_cron_scheduler_demo.ex).
+Ein vollständiges Anwendungsbeispiel befindet sich in [examples/20_cron_scheduler_demo.ex](file:///home/volkix/prj/intpret/examples/20_cron_scheduler_demo.ex).
 
 ---
 
@@ -3499,12 +3512,12 @@ end function
 
 ---
 
-### 19.4 Demos & Tests (`examples/12_vstui_demo.ex`, `tests/t_vstui.e`)
+### 19.4 Demos & Tests (`demo/vstui_demo.ex`, `tests/t_vstui.e`)
 
 ```bash
 # 1. Vollständiges VS-TUI ERP-Cockpit im Browser starten (http://localhost:8092)
 #    Inkl. 4 Tabs, 20 scrollbaren Kunden, DIN-5008-NumInput, Kalender-Modal, Bild & Balkendiagramm:
-./euphorix examples/12_vstui_demo.ex
+./euphorix demo/vstui_demo.ex
 
 # 2. Vollständige Unit-Testsuite für std/vstui.e ausführen:
 ./euphorix tests/t_vstui.e
@@ -3618,3 +3631,226 @@ Unbehandelte Fehler geben automatisch einen vollständigen **Call-Stack-Trace** 
 ### 22.6 LSP 3.17 v1.2 & CRUD-Generator v2
 * **LSP (`euphorix --lsp`)**: Neu mit `textDocument/references`, `textDocument/prepareRename`, `textDocument/rename`, `workspace/symbol` und Live-Diagnostics für **`.esp`-Templates** (`euphorix-esp`).
 * **CRUD-Generator v2 (`--crud-gen`)**: Unterstützt `--db sqlite|pgsql|embedded-pgsql`, optionales `--auth` (PBKDF2-Login, signiertes HttpOnly-Session-Cookie, 401-API-Schutz), serverseitige Pagination & Sortierung (`?page=&limit=&sort=&dir=&q=`) sowie 1-Klick-Export (`/export_<entity>?format=csv|xlsx|pdf`).
+
+---
+
+## 23. Vollständige Kommandozeilen-Referenz (CLI-Parameter & Umgebungsvariablen)
+
+Alle Kommandozeilen-Optionen sind zusätzlich jederzeit direkt im Terminal über `--help` abrufbar (`./euphorix --help`, `./euphorix --serve --help`, `./euphorix --test --help`, `./euphorix --crud-gen --help`, `./euphorix-rt --help`).
+
+### 23.1 Haupt-CLI (`euphorix` / `eux` / `eui-java`)
+
+Aufruf: `euphorix [Optionen] [datei.ex|.exb [Skript-Argumente...]]` *(ohne Datei startet die interaktive REPL)*
+
+| Parameter | Beschreibung |
+|---|---|
+| `-b`, `--compile` | Kompiliert eine `.ex`-Quelldatei in kompakten Standalone-Bytecode (`.exb`) |
+| `--bind` | Bündelt Bytecode + kleinen `#!/bin/sh`-Launcher-Stub in eine direkt ausführbare Datei (`./app`) – **ohne** Java-JRE (benötigt `euphorix-rt`/`runtime.jar` + Java 25 auf dem Zielsystem) |
+| `--run-bound <bin>` | Führt eine mit `--bind` erzeugte Datei direkt aus (wird intern vom Shell-Stub aufgerufen) |
+| `-o <datei>`, `-o=<datei>` | Ausgabedateiname für `--compile` oder `--bind` |
+| `-t`, `--time` | Misst Lexer/Compiler- bzw. Ladezeit getrennt von der VM-Ausführungszeit |
+| `--profile`, `-profile` | Aktiviert den VM-Profiler (Aufrufzahlen, Eigen- und Gesamtzeit je Routine) |
+| `--test`, `-test [...]` | Startet den parallelen Virtual-Thread-Test-Runner (siehe [23.4](#234-paralleler-test-runner-euphorix---test)) |
+| `--disasm`, `-disasm` | Gibt den erzeugten bzw. geladenen Bytecode disassembliert im Klartext aus |
+| `--lsp`, `-lsp` | Startet den Language Server Protocol (LSP 3.17) Dienst über `stdio` |
+| `--serve`, `--httpd [...]` | Startet den Hybrid HTTP/HTTPS- & ESP-Webserver (siehe [23.3](#233-webserver-euphorix---serve--euphorix-httpd)) |
+| `--crud-gen`, `--generate-crud [...]` | Generiert eine CRUD-Webanwendung aus einem JSON-Schema (siehe [23.5](#235-crud-generator-euphorix---crud-gen)) |
+| `-w`, `--watch` | Beobachtet Skript & Verzeichnis und startet bei Dateiänderungen automatisch neu |
+| `-i <dir>`, `-I <dir>` *(auch `=dir`)* | Fügt ein zusätzliches Verzeichnis zu den Include-Suchpfaden hinzu |
+| `-D <TAG>`, `-d <TAG>` *(auch `-DTAG` / `=TAG`)* | Definiert ein `ifdef`-Präprozessor-Symbol |
+| `-c <eu.cfg>`, `-c=<eu.cfg>` | Lädt Include-Pfade (`-i`) und Defines (`-D`) aus einer Konfigurationsdatei |
+| `-e "code"` | Führt einen Euphoria-Code-Schnipsel direkt ohne Datei aus |
+| `-batch`, `--batch` | OpenEuphoria-Kompatibilitätsflag (Batch-Modus) |
+| `-v`, `--version` | Zeigt die Euphorix-Versionskennung an |
+| `-h`, `--help` | Zeigt die Kurzübersicht aller Haupt-CLI-Optionen an |
+
+> **Abgrenzung `--compile` vs. `--bind` vs. `tools/build_standalone.sh --app`:**
+> * **`--compile` (`.exb`, wenige KB):** Nur der kompilierte Bytecode (ohne Quellcode). Start auf dem Zielsystem via `./euphorix-rt app.exb` (benötigt Java 25 + `runtime.jar`).
+> * **`--bind` (wenige KB):** Hängt denselben Bytecode an ein kleines `#!/bin/sh`-Startskript (Marker `__EUPHORIX_BOUND_PAYLOAD__`). Dadurch direkt als `./app` aufrufbar, **enthält aber weder Java noch `runtime.jar`** – der Stub sucht auf dem Zielrechner nach `euphorix-rt`, `runtime.jar` oder `euphorix` (im `PATH`, im selben Ordner oder unter `~/.cache/euphorix/java25-runtime/`).
+> * **`./tools/build_standalone.sh --app app.ex -o app-standalone` (~43 MB):** Bündelt eine per `jlink` abgespeckte **Java-25-JRE** + `runtime.jar` + Bytecode (`app.exb`) in **eine einzige autarke Linux-64-Bit-Binärdatei**, die ganz ohne vorinstalliertes Java läuft.
+
+### 23.2 Bytecode-Runtime (`euphorix-rt` / `runtime.jar`)
+
+Die reine Laufzeitumgebung ohne Compiler/Lexer führt vorkompilierte `.exb`-Dateien und gebundene Executables aus (`euphorix-rt [Optionen] datei.exb [args...]`).
+
+| Parameter | Beschreibung |
+|---|---|
+| `-t`, `--time` | Misst Bytecode-Ladezeit und VM-Ausführungszeit |
+| `--disasm`, `-disasm` | Gibt den geladenen Bytecode disassembliert aus |
+| `--run-bound <bin>` | Führt ein gebundenes Binär-Executable aus |
+| `-batch`, `--batch` | OpenEuphoria-Kompatibilitätsflag |
+| `-v`, `--version` | Zeigt die Version der Runtime an |
+| `-h`, `--help` | Zeigt die Hilfe der Runtime an |
+
+### 23.3 Webserver (`euphorix --serve` / `euphorix-httpd`)
+
+Aufruf: `euphorix --serve [webroot|httpd.json] [Optionen]` oder `euphorix-httpd [webroot|httpd.json] [Optionen]`. CLI-Flags überschreiben Werte aus `httpd.json`.
+
+| Parameter | Beschreibung |
+|---|---|
+| `--config <datei>` *(auch `=`)* | Lädt die Server-Konfiguration aus einer `httpd.json` |
+| `--init-config [datei]` | Erzeugt eine fertige Beispiel-`httpd.json` und beendet sich |
+| `--hash-password <pw>` | Erzeugt einen PBKDF2-Passwort-Hash für Basic Auth in `httpd.json` |
+| `--root <dir>` *(auch `=`)* | Webroot-Verzeichnis (Standard: `.`) |
+| `--host <addr>` *(auch `=`)* | Bind-Adresse (Standard: `127.0.0.1`) |
+| `--port`, `--http-port <n>` *(auch `=`)* | HTTP-Port (`0` = deaktiviert, Standard: `8080`) |
+| `--https-port <n>` *(auch `=`)* | HTTPS-Port (Standard: `8443` sobald TLS konfiguriert ist) |
+| `--cert <fullchain.pem>` *(auch `=`)* | PEM-Zertifikat / Chain (mit automatischem Zero-Downtime Hot-Reload) |
+| `--key <privkey.pem>` *(auch `=`)* | PEM Private Key (PKCS#8 RSA/EC/Ed25519 oder PKCS#1 RSA) |
+| `--keystore <file.p12>` *(auch `=`)* | PKCS#12- oder JKS-Keystore (mit automatischem Hot-Reload) |
+| `--keystore-password <pw>` *(auch `=`)* | Passwort für den Keystore |
+| `--self-signed` | Erzeugt automatisch ein lokales Dev-TLS-Zertifikat für `localhost` |
+| `--self-signed-dir <dir>` | Zielverzeichnis für das erzeugte Self-Signed-Zertifikat |
+| `--self-signed-hosts <list>` | Zusätzliche Hostnamen/IPs (SAN) für das Self-Signed-Zertifikat |
+| `--tls-reload-sec <n>` *(auch `=`)* | Prüfintervall in Sekunden für TLS-Hot-Reload (Standard: `10`) |
+| `--redirect-https` | Leitet HTTP per `301` auf HTTPS um und setzt HSTS |
+| `--acme-dir <dir>` | Verzeichnis für ACME HTTP-01 Challenges (`/.well-known/acme-challenge/`) |
+| `--no-esp` | Deaktiviert ESP-Ausführung (reiner Static- & Reverse-Proxy-Betrieb) |
+| `--no-dev-errors` | Verbirgt ESP-Fehlerdetails im Produktivbetrieb |
+| `--dir-listing` | Aktiviert Verzeichnisauflistung, wenn keine Indexdatei vorhanden ist |
+| `--max-body-mb <n>` | Maximale Request-Body-Größe in MB (Standard: `32`) |
+| `--no-metrics` | Deaktiviert den Prometheus-Endpoint `/metrics` |
+| `--log-file <datei>` *(auch `=`)* | Schreibt das Access-Log in eine rotierende Logdatei |
+| `--quiet` | Deaktiviert Access-Log-Ausgaben auf `stdout` |
+| `-i <dir>`, `-I <dir>` | Zusätzlicher Euphoria Include-Pfad für ESP-Skripte |
+| `-h`, `--help` | Zeigt alle Webserver-Optionen an |
+
+### 23.4 Paralleler Test-Runner (`euphorix --test`)
+
+Aufruf: `euphorix --test [Optionen] [dateien_oder_verzeichnisse...]` *(Standard-Suchpfad: `tests/`, erkennt `t_*.e` und `t_*.ex`)*
+
+| Parameter | Beschreibung |
+|---|---|
+| `-j <N>`, `--jobs <N>` | Anzahl paralleler Virtual-Thread-Worker (Standard: CPU-Kerne) |
+| `--timeout <sek>` | Timeout pro Testdatei in Sekunden (Standard: `90`) |
+| `--junit <datei>` | Schreibt die Testergebnisse zusätzlich als JUnit-XML für CI-Pipelines |
+| `-v`, `--verbose` | Zeigt Ausgaben auch für bestandene Tests an |
+| `-h`, `--help` | Zeigt die Hilfe des Test-Runners an |
+
+### 23.5 CRUD-Generator (`euphorix --crud-gen`)
+
+Aufruf: `euphorix --crud-gen <schema.json> [-o <ausgabe_verzeichnis>] [Optionen]`
+
+| Parameter | Beschreibung |
+|---|---|
+| `-o <dir>`, `--out <dir>` | Ausgabeverzeichnis der generierten Webanwendung |
+| `--db <backend>` | Datenbank-Backend: `sqlite` (Standard), `pgsql` oder `embedded-pgsql` |
+| `--pg-url <conninfo>` | PostgreSQL-Verbindungsstring (für `--db pgsql`) |
+| `--pg-port <port>` | Port für Embedded PostgreSQL (Standard: `54339`) |
+| `--pg-db <name>` | Datenbankname für Embedded PostgreSQL (Standard: `euphorix_crud`) |
+| `--auth` | Aktiviert PBKDF2-Login, signierte Session-Cookies & API-Authentifizierung |
+| `--admin-user <name>` | Standard-Admin-Benutzername bei `--auth` (Standard: `admin`) |
+| `--admin-pass <pass>` | Standard-Admin-Passwort bei `--auth` (Standard: `admin123`) |
+| `--page-size <n>` | Einträge pro Seite in Listenansichten (Standard: `25`) |
+| `-h`, `--help` | Zeigt die Hilfe des CRUD-Generators an |
+
+### 23.6 Umgebungsvariablen & Startskripte
+
+| Variable | Wirkung |
+|---|---|
+| `EUPHORIX_INC` / `EUINC` | Doppelpunkt-/Semikolon-getrennte Liste zusätzlicher Include-Suchpfade |
+| `EUPHORIX_NO_AOT=1` | Deaktiviert den JDK-25-AOT-Cache (`euphorix.aot` / `runtime.aot`) in den Startskripten `./euphorix` und `./euphorix-rt` (nützlich z. B. für lange C2-JIT-Benchmarks) |
+| `EUPHORIX_INSECURE_TLS=1` | Deaktiviert die TLS-Hostname-Prüfung für ausgehende HTTPS-Verbindungen in `std/http.e` (nur für lokale Testzertifikate verwenden) |
+
+### 23.7 Anwenderhandbuch: PostgreSQL per KI abfragen (`tools/pg_mcp_server.ex`)
+
+Mit **`tools/pg_mcp_server.ex`** liefert Euphorix ab v1.2.1 einen sofort einsatzbereiten, mehrfach abgesicherten Read-Only **Model Context Protocol (MCP)**-Server (Stdio). Damit können Anwender Fragen in normaler Sprache an eine beliebige PostgreSQL-Datenbank stellen – z. B. *„Zeig mir alle Rechnungen zu Kunde Heinz Meier mit einer Rechnungssumme > 1000 Euro“* oder *„Finde alle Notizen zum Thema Heirat“*.
+
+Der Server übermittelt dem KI-Assistenten automatisch die exakte Tabellenstruktur (inkl. Spaltenkommentaren, **Foreign Keys** und **Indizes**) und führt das generierte `SELECT` streng geschützt im Nur-Lese-Modus aus.
+
+#### Schritt 1: In 10 Sekunden ohne eigene Datenbank ausprobieren
+
+Euphorix bringt eine sofort lauffähige **Schritt-für-Schritt-Beispielanwendung** (`examples/19_pg_mcp_client_demo.ex`) mit, die automatisch das eingebettete PostgreSQL 19 mit ERP-Demodaten (`kunden`, `rechnungen`, `notizen`, `synonyme`) startet:
+
+```bash
+# 1. Kurzübersicht aller Optionen anzeigen
+./euphorix tools/pg_mcp_server.ex help
+
+# 2. Automatisierter Selbsttest (Schema, Abfragen, Synonyme, 8 Sicherheitstests)
+./euphorix tools/pg_mcp_server.ex --selftest
+
+# 3. Vollständige Schritt-für-Schritt-Beispielanwendung ausführen (7 Schritte live)
+./euphorix examples/19_pg_mcp_client_demo.ex
+```
+
+Die Beispielanwendung zeigt live über Stdio-MCP: Handshake → Werkzeugliste → Live-Schema (`get_schema`) → Beispieldaten (`get_table_sample`) → `EXPLAIN`-Prüfung → Tabellen-Ergebnis für *Heinz Meier > 1000 €* → Synonym-Suche (*„Heirat“* findet auch *„Eheschliessung“*) → Live-Blockade von `DELETE FROM rechnungen`.
+
+**Mit eigenem lokalen Offline-LLM (Ollama, 100 % ohne Cloud):**
+```bash
+./euphorix examples/19_pg_mcp_client_demo.ex --ollama "Zeig mir alle offenen Rechnungen"
+./euphorix examples/19_pg_mcp_client_demo.ex --ollama --model llama3 "Welche Kunden wohnen in Stuttgart?"
+```
+
+#### Schritt 2: Eigene PostgreSQL-Datenbank sicher vorbereiten
+
+Lege für den KI-Zugriff in PostgreSQL immer einen **dedizierten Nur-Lese-Benutzer** an, der ausschließlich `SELECT` auf freigegebene Tabellen/Views besitzt:
+
+```sql
+CREATE ROLE mcp_readonly LOGIN PASSWORD 'SICHERES_PASSWORT';
+GRANT CONNECT ON DATABASE meinedb TO mcp_readonly;
+GRANT USAGE ON SCHEMA public TO mcp_readonly;
+GRANT SELECT ON TABLE public.kunden, public.rechnungen, public.notizen TO mcp_readonly;
+```
+
+**Praxis-Tipps für noch bessere Treffer:**
+* **Fachbegriffe per `COMMENT ON` erklären:** Kommentare wie `COMMENT ON COLUMN rechnungen.betrag_brutto IS 'Rechnungssumme in EUR inkl. MwSt';` werden von `get_schema` automatisch an die KI weitergegeben.
+* **Eigene Synonyme (optional):** Legst du eine Tabelle `synonyme (gruppe_id INT, begriff TEXT)` und die View `synonym_regeln (target tsquery, substitute tsquery)` an, erkennt `pg_mcp_server.ex` diese **automatisch** und weist die KI auf `ts_rewrite(...)` hin (komplettes Beispiel in `tools/pg_mcp_server.ex` unter `start_demo_db`).
+* **Tippfehler-Toleranz & Vektoren (optional):** Auch `CREATE EXTENSION pg_trgm;` und `pgvector`-Spalten werden automatisch erkannt und im Schema-Report ausgewiesen.
+
+#### Schritt 3: In deinen KI-Assistenten einbinden (Antigravity / Claude Desktop / Cursor)
+
+Trage den Server per **Stdio-Transport** in die MCP-Konfiguration ein – z. B. in **`~/.gemini/config/mcp_config.json`** (Antigravity) oder **`claude_desktop_config.json`** (Claude Desktop):
+
+**Zum Ausprobieren (Demo-DB ohne PostgreSQL-Installation):**
+```json
+{
+  "mcpServers": {
+    "euphorix-pg-demo": {
+      "command": "/pfad/zu/euphorix",
+      "args": ["/pfad/zu/tools/pg_mcp_server.ex", "--demo"]
+    }
+  }
+}
+```
+
+**Für deine echte PostgreSQL-Datenbank:**
+```json
+{
+  "mcpServers": {
+    "meine-datenbank": {
+      "command": "/pfad/zu/euphorix",
+      "args": ["/pfad/zu/tools/pg_mcp_server.ex"],
+      "env": {
+        "PG_CONN": "postgresql://mcp_readonly:SICHERES_PASSWORT@127.0.0.1:5432/meinedb",
+        "PG_SCHEMA": "public",
+        "PG_TABLES": "kunden,rechnungen,notizen",
+        "PG_MAX_ROWS": "200",
+        "PG_TIMEOUT_MS": "5000"
+      }
+    }
+  }
+}
+```
+*(Ohne `PG_TABLES` werden alle Tabellen und Views im angegebenen Schema sichtbar.)*
+
+#### Schritt 4: Beispiel-Fragen im Chat
+
+Nach dem Neustart des KI-Assistenten kannst du direkt natürlichsprachige Fragen stellen:
+* *„Zeig mir alle Rechnungen zu Kunde Heinz Meier mit einer Rechnungssumme über 1000 Euro.“*
+* *„Welche Kunden haben offene Rechnungen und wie hoch ist der Gesamtbetrag pro Kunde?“*
+* *„Finde alle Notizen zum Thema Heirat.“* (bezieht automatisch Synonyme wie *Eheschließung* / *Eheschliessung* / *Hochzeit* ein)
+
+#### Schritt 5: Übersicht der Werkzeuge, Optionen & Sicherheit
+
+| Option (CLI / Env) | Standard | Beschreibung |
+|---|---|---|
+| `--conn` / `PG_CONN` | *(leer)* | PostgreSQL Connection-URI (`postgresql://user:pass@host:5432/db`) |
+| `--schema` / `PG_SCHEMA` | `public` | Abzufragendes PostgreSQL-Schema |
+| `--tables` / `PG_TABLES` | *(alle)* | Kommaliste freigegebener Tabellen/Views (Whitelist) |
+| `--max-rows` / `PG_MAX_ROWS` | `200` | Harte Zeilenobergrenze pro Abfrage (max. `2000`) |
+| `--timeout-ms` / `PG_TIMEOUT_MS` | `5000` | Abfrage-Timeout in Millisekunden (max. `30000`) |
+| `--demo` / `--selftest` / `help` | – | Demo-Modus (Embedded PG 19), Selbsttest oder Hilfe |
+
+* **Bereitgestellte MCP-Tools & Resources:** `get_schema` (und Resource `pg://schema`), `get_table_sample`, `explain_sql`, `query_readonly` sowie Prompt `ask_database`.
+* **Mehrstufige Sicherheit:** SQL-Validator (nur einzelnes `SELECT`/`WITH`, blockt DML/DDL/`;`/Dollar-Quoting/`pg_sleep`/`pg_read_file`), `SET LOCAL TRANSACTION READ ONLY`, `statement_timeout`, hartes `LIMIT` und garantierter `ROLLBACK` nach jeder Abfrage.
+* **Datenschutz-Hinweis:** Bei Cloud-KI-Clients (z. B. Claude, Antigravity) werden das gelesene Schema und die zurückgelieferten Ergebniszeilen an das Cloud-Modell gesendet. Für streng vertrauliche Daten nutze denselben MCP-Server komplett offline mit einem lokalen Ollama-Modell (z. B. wie in `examples/19_pg_mcp_client_demo.ex --ollama`).

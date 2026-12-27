@@ -1683,7 +1683,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div>
             <h3>%s</h3>
             <div class="download-meta">
-              <span>20 Kapitel</span> • <span>1.038 Routinen</span>
+              <span>23 Kapitel</span> • <span>1.068 Routinen</span>
             </div>
             <p>%s</p>
           </div>
@@ -1704,7 +1704,7 @@ puts(<span class="token-num">1</span>, json_str)</pre>
           <div>
             <h3>%s</h3>
             <div class="download-meta">
-              <span>20 Chapters</span> • <span>Full Reference</span>
+              <span>23 Chapters</span> • <span>Full Reference</span>
             </div>
             <p>%s</p>
           </div>
@@ -1961,7 +1961,7 @@ $HTTP["url"] =~ "^/api/" {
     puts(1, "Verzeichnis: website/\n")
     puts(1, "Dateien:\n")
     puts(1, "  ├── website/index.html            (VS IT-Solutions Portal-Startseite)\n")
-    puts(1, "  ├── website/framework.html        (Euphorix Framework v1.2, Code-Vorschau, Releasehistorie & Downloads)\n")
+    puts(1, "  ├── website/framework.html        (Euphorix Framework v1.2.1, Code-Vorschau, Releasehistorie & Downloads)\n")
     puts(1, "  ├── website/rechner.html          (47 deutsche Clean-Room Finanz- & Steuerrechner)\n")
     puts(1, "  ├── website/tutorial.html         (Interaktives Tutorial & Bibliotheken inkl. ESP)\n")
     puts(1, "  ├── website/referenz.html         (Vollständige Funktionsreferenz aller 76 Module / 1.068 Routinen)\n")

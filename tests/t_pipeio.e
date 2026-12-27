@@ -25,7 +25,11 @@ end ifdef
 
 object z = pipe:create()
 
-object p = pipe:exec(interpreter & " "& stdseq:join({"..","demo","pipe_sub.ex"},fs:SLASH), z)
+sequence pipe_sub_path = stdseq:join({"tests","fixtures","pipe_sub.ex"},fs:SLASH)
+if not fs:file_exists(pipe_sub_path) then
+	pipe_sub_path = stdseq:join({"fixtures","pipe_sub.ex"},fs:SLASH)
+end if
+object p = pipe:exec(interpreter & " " & pipe_sub_path, z)
 if atom(p) then
 	test_fail("pipe:exec #1")
 	abort(1)

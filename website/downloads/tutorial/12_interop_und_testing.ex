@@ -98,3 +98,22 @@ test_equal("Mathematische Addition", 5 + 5, 10)
 test_true("Größer-Vergleich", 100 > 50)
 test_false("Gleichheitsprüfung", equal("Alpha", "Beta"))
 test_report()
+puts(1, "\n")
+
+
+-- -----------------------------------------------------------------------------
+-- 8. Exceptions (try/catch/finally), Stacktraces, Profiler & Parallel-Test-Runner
+-- Strukturierte Fehlerbehandlung fängt auch VM-Laufzeitfehler sicher ab.
+-- -----------------------------------------------------------------------------
+puts(1, "--- 8. Exceptions, Profiler (--profile) & Test-Runner (--test) ---\n")
+try
+    sequence liste = {10, 20}
+    integer unmoeglich = liste[99] -- Index-Überlauf wird als Exception gefangen!
+    printf(1, "Unreachable: %d\n", {unmoeglich})
+catch vm_err
+    printf(1, "VM-Laufzeitfehler sicher abgefangen: %s\n", {vm_err})
+end try
+
+puts(1, "Entwickler-CLI für Performance & CI/CD:\n")
+puts(1, "  ./euphorix --profile benchmarks/sieve8k.ex              (Hotspot-Profiler)\n")
+puts(1, "  ./euphorix --test tests/t_try_catch.e --junit out.xml   (Paralleler Test-Runner)\n")

@@ -33,6 +33,41 @@ OWNER = imp.get("owner", "Volker Schulte")
 
 CHAPTERS = [
     {
+        "id": "kapitel-0",
+        "title": "0. Spracheinstieg, Grundtypen & Exceptions (try/catch)",
+        "cat": "basics",
+        "desc": "Der kompakte 5-Minuten-Einstieg in Euphorix: Die 4 Grundtypen (integer, atom, sequence, object), 1-basiertes Slicing mit '$', Copy-on-Write, Vektor-Arithmetik, switch, ifdef sowie strukturierte Fehlerbehandlung mit try / catch / finally / throw.",
+        "file": "tutorial/00_einstieg_sprache.ex",
+        "modules": [
+            {
+                "name": "Sprachkern & Sequenz-Arithmetik",
+                "ns": "core",
+                "desc": "Rein prozedurale OpenEuphoria-4.x-Syntax ohne Klassen-Boilerplate: Wertsemantik mit Copy-on-Write (CoW), automatische Vektor-Arithmetik auf Sequenzen, Default-Parameter, Namespaces (include ... as), switch und bedingte Kompilierung (ifdef).",
+                "functions": [
+                    {"sig": "integer / atom / sequence / object", "ret": "type", "desc": "Die 4 Kerntypen: Ganzzahl, 64-Bit-Fließkommazahl, dynamische 1-basierte Liste/String und dynamischer Obertyp."},
+                    {"sig": "s[1..$]", "ret": "sequence", "desc": "1-basierte Indizierung und Slicing; '$' bezeichnet automatisch die Länge der Sequenz."},
+                    {"sig": "{100, 200, 500} * 1.19", "ret": "sequence", "desc": "Elementweise Vektor-Arithmetik über ganze Sequenzen ohne manuelle Schleife."},
+                    {"sig": "try ... catch err ... finally ... end try", "ret": "statement", "desc": "Strukturierte Fehlerbehandlung (v1.2): fängt eigene throw()-Werte und VM-Laufzeitfehler sicher ab."}
+                ],
+                "code": """-- Grundtypen, Copy-on-Write, Vektor-Arithmetik & try/catch
+sequence netto  = {100.0, 200.0, 500.0}
+sequence brutto = netto * 1.19
+printf(1, "Brutto: {%.2f, %.2f, %.2f}\\n", {brutto[1], brutto[2], brutto[3]})
+
+try
+    throw({"ERR_DIV_ZERO", "Division durch Null nicht erlaubt!"})
+catch err
+    printf(1, "Gefangen: [%s] %s\\n", {err[1], err[2]})
+finally
+    puts(1, "finally garantiert ausgeführt.\\n")
+end try""",
+                "output": """Brutto: {119.00, 238.00, 595.00}
+Gefangen: [ERR_DIV_ZERO] Division durch Null nicht erlaubt!
+finally garantiert ausgeführt."""
+            }
+        ]
+    },
+    {
         "id": "kapitel-1",
         "title": "1. Sequenzen, Maps & Collections",
         "cat": "collections",
@@ -722,26 +757,36 @@ sqlite:close(db)""",
             {
                 "name": "std/pgsql.e",
                 "ns": "pgsql",
-                "desc": "PostgreSQL Enterprise Client für High-Concurrency Systeme, Connection-Pooling und assoziative Recordsets.",
+                "desc": "Nativer PostgreSQL-Treiber inkl. Connection-Pooling UND komplett eingebettetem PostgreSQL 19 (open_embedded) mit permanentem Data-Directory und voller PL/pgSQL-Unterstützung (call_func, call_proc, call_table, notices).",
                 "functions": [
-                    {"sig": "open(sequence conn_str)", "ret": "atom", "desc": "Stellt eine transaktionssichere Verbindung zu einem PostgreSQL-Server her."},
-                    {"sig": "exec(atom db, sequence sql, sequence params={})", "ret": "integer", "desc": "Führt SQL-Befehle auf dem PostgreSQL-Cluster aus."},
-                    {"sig": "query(atom db, sequence sql, sequence params={})", "ret": "sequence", "desc": "Führt SELECT-Queries aus und liefert Ergebnisse tabellarisch zurück."},
-                    {"sig": "query_assoc(atom db, sequence sql, sequence params={})", "ret": "sequence", "desc": "Liefert Abfrageergebnisse als Liste von Maps mit Spaltennamen als Keys."},
-                    {"sig": "close(atom db)", "ret": "procedure", "desc": "Trennt die PostgreSQL-Sitzung ordnungsgemäß."}
+                    {"sig": "open(sequence conn_str)", "ret": "integer", "desc": "Stellt eine transaktionssichere Verbindung zu einem externen PostgreSQL-Server her."},
+                    {"sig": "embedded_available(sequence bin_dir='')", "ret": "integer", "desc": "Prüft, ob Embedded PostgreSQL 19 lokal bereitsteht (1 = Ja)."},
+                    {"sig": "open_embedded(sequence data_dir, integer port=54329, sequence db='postgres', sequence user='postgres')", "ret": "sequence", "desc": "Startet ein eingebettetes PostgreSQL 19 im angegebenen Data-Directory und liefert {db_id, srv_id}."},
+                    {"sig": "exec(integer db, sequence sql, sequence params={})", "ret": "integer", "desc": "Führt DDL/DML-Statements ($1, $2, ...) inkl. CREATE FUNCTION / PROCEDURE aus."},
+                    {"sig": "query(integer db, sequence sql, sequence params={})", "ret": "sequence", "desc": "Führt SELECT-Queries aus und liefert Ergebnisse als 2D-Matrix."},
+                    {"sig": "query_assoc(integer db, sequence sql, sequence params={})", "ret": "sequence", "desc": "Liefert Abfrageergebnisse als Liste von Key-Value-Zuordnungen."},
+                    {"sig": "call_func(integer db, sequence fn, sequence params={})", "ret": "object", "desc": "Ruft eine PL/pgSQL-Skalarfunktion auf und gibt den Rückgabewert direkt zurück."},
+                    {"sig": "call_proc(integer db, sequence proc, sequence params={})", "ret": "integer", "desc": "Ruft eine PostgreSQL Stored Procedure (CALL ...) mit Parametern auf."},
+                    {"sig": "call_table(integer db, sequence fn, sequence params={})", "ret": "sequence", "desc": "Ruft eine tabellenliefernde PL/pgSQL-Funktion (RETURNS TABLE) auf."},
+                    {"sig": "notices(integer db)", "ret": "sequence", "desc": "Liest alle per RAISE NOTICE erzeugten Meldungen der letzten PL/pgSQL-Ausführung."},
+                    {"sig": "pool_open(sequence conn_str, integer max_size=10)", "ret": "integer", "desc": "Erstellt einen thread-sicheren PostgreSQL Connection-Pool für Loom Virtual Threads."},
+                    {"sig": "close_embedded(integer db, integer srv)", "ret": "procedure", "desc": "Schließt Verbindung und fährt die Embedded-PostgreSQL-Instanz sauber herunter."}
                 ],
-                "code": """include std/pgsql.e
+                "code": """include std/pgsql.e as pgsql
 
--- PostgreSQL Verbindungsaufbau & parametrisierte Abfrage
-atom db = pgsql:open("host=localhost port=5432 dbname=erp user=app password=secret")
-if db > 0 then
-    sequence res = pgsql:query(db, "SELECT version();")
-    printf(1, "PostgreSQL Version: %s\n", {res[1][1]})
-    pgsql:close(db)
-else
-    printf(1, "PostgreSQL Client betriebsbereit.\n", {})
-end if""",
-                "output": """PostgreSQL Client betriebsbereit."""
+sequence pg = pgsql:open_embedded("/tmp/demo_pg19", 54397)
+integer db = pg[1], srv = pg[2]
+pgsql:exec(db, `
+    CREATE OR REPLACE FUNCTION berechne_skonto(b NUMERIC, p NUMERIC)
+    RETURNS NUMERIC LANGUAGE plpgsql AS $$
+    BEGIN
+        RAISE NOTICE 'Skonto berechnet';
+        RETURN ROUND(b * (1.0 - p / 100.0), 2);
+    END; $$;
+`)
+printf(1, "Nach 3%% Skonto: %.2f €\\n", {pgsql:call_func(db, "berechne_skonto", {2500.0, 3.0})})
+pgsql:close_embedded(db, srv)""",
+                "output": """Nach 3% Skonto: 2425.00 €"""
             },
             {
                 "name": "std/jsondb.e",
@@ -781,93 +826,9 @@ jdb:close_db(db)""",
     },
     {
         "id": "kapitel-8",
-        "title": "8. Office, Excel, CSV & PDF-Reporting",
-        "cat": "office",
-        "desc": "Automatisierter Datenaustausch für ERP- und CRM-Systeme: RFC 4180 CSV-Parsing, Microsoft Excel (.xlsx) Erstellung und professionelle PDF-Berichte.",
-        "file": "tutorial/13_office_und_reporting.ex",
-        "modules": [
-            {
-                "name": "std/csv.e",
-                "ns": "csv",
-                "desc": "RFC 4180 konformer CSV-Parser und Generator. Unterstützt Quotes, Zeilenumbrüche innerhalb von Datenfeldern und Trennzeichen.",
-                "functions": [
-                    {"sig": "read_file(sequence path, integer delim=',')", "ret": "sequence", "desc": "Liest RFC-4180-konforme CSV-Dateien in eine zweidimensionale Matrix ein."},
-                    {"sig": "write_file(sequence path, sequence rows, integer delim=',')", "ret": "boolean", "desc": "Schreibt zweidimensionale Tabellendaten als saubere CSV-Datei."},
-                    {"sig": "parse(sequence csv_text, integer delim=',')", "ret": "sequence", "desc": "Parst einen CSV-Textstring direkt im Speicher in eine Tabellenmatrix."},
-                    {"sig": "format_field(object field, integer delim=',')", "ret": "sequence", "desc": "Maskiert ein einzelnes Datenfeld korrekt mit Anführungszeichen, falls Trennzeichen vorkommen."},
-                    {"sig": "to_csv(sequence rows, integer delim=',')", "ret": "sequence", "desc": "Konvertiert eine Matrix im Arbeitsspeicher in einen wohlgeformten CSV-String."}
-                ],
-                "code": """include std/csv.e
-
-sequence csv_daten = {
-    {"ArtNr", "Bezeichnung", "Preis"},
-    {"A101", "Kugelschreiber, Blau", "1.95"},
-    {"A102", "Notizblock DIN A4", "3.50"}
-}
-csv:write_file("/tmp/artikel.csv", csv_daten, ';')
-sequence gelesen = csv:read_file("/tmp/artikel.csv", ';')
-
-printf(1, "Gelesene Zeilen: %d\n", {length(gelesen)})
-printf(1, "Artikel 2: %s (Preis: %s EUR)\n", {gelesen[2][2], gelesen[2][3]})""",
-                "output": """Gelesene Zeilen: 3
-Artikel 2: Kugelschreiber, Blau (Preis: 1.95 EUR)"""
-            },
-            {
-                "name": "std/excel.e",
-                "ns": "excel",
-                "desc": "Erstellung und Bearbeitung nativer Microsoft Excel Arbeitsmappen (.xlsx) mit mehreren Tabellenblättern und Typisierung.",
-                "functions": [
-                    {"sig": "create_workbook()", "ret": "integer", "desc": "Erstellt eine neue Microsoft Excel Arbeitsmappe (.xlsx)."},
-                    {"sig": "add_sheet(integer wb, sequence name)", "ret": "integer", "desc": "Fügt ein neues Tabellenblatt zur Arbeitsmappe hinzu."},
-                    {"sig": "write_cell(integer wb, integer sheet, integer row, integer col, object val)", "ret": "procedure", "desc": "Schreibt Text, Zahlen, Datumsangaben oder Formeln in eine Zelle."},
-                    {"sig": "save_xlsx(integer wb, sequence path)", "ret": "boolean", "desc": "Speichert die fertige Excel-Arbeitsmappe komprimiert auf der Festplatte."},
-                    {"sig": "export_table(sequence path, sequence headers, sequence rows)", "ret": "boolean", "desc": "1-Befehl-Export: Exportiert Kopfzeilen und Tabellenzeilen direkt in ein schick formatiertes Excel-Dokument."}
-                ],
-                "code": """include std/excel.e
-
-sequence headers = {"Monat", "Umsatz EUR", "Marge %"}
-sequence rows = {
-    {"Januar", 124500, 24.5},
-    {"Februar", 138200, 26.1},
-    {"März", 151900, 27.8}
-}
-excel:export_table("/tmp/quartalsbericht.xlsx", headers, rows)
-printf(1, "Excel-Arbeitsmappe erfolgreich exportiert.\n", {})""",
-                "output": """Excel-Arbeitsmappe erfolgreich exportiert."""
-            },
-            {
-                "name": "std/pdf_report.e",
-                "ns": "pdf_report",
-                "desc": "Erzeugung druckfertiger PDF-Dokumente im DIN A4 Format für Rechnungen, Lieferscheine und Geschäftsberichte.",
-                "functions": [
-                    {"sig": "create_report(sequence title, sequence page_format='A4')", "ret": "integer", "desc": "Initialisiert ein neues PDF-Geschäftsdokument (DIN A4)."},
-                    {"sig": "add_heading(integer doc, sequence text, integer level=1)", "ret": "procedure", "desc": "Fügt formatierte Überschriften mit automatischer Gliederung hinzu."},
-                    {"sig": "add_paragraph(integer doc, sequence text)", "ret": "procedure", "desc": "Fügt Fließtext mit automatischem Zeilenumbruch und Blocksatz ein."},
-                    {"sig": "add_table(integer doc, sequence headers, sequence rows)", "ret": "procedure", "desc": "Rendert professionell formatierte Datentabellen mit alternierenden Zeilenfarben."},
-                    {"sig": "save_pdf(integer doc, sequence path)", "ret": "boolean", "desc": "Berechnet das PDF-Layout und schreibt das fertige PDF-Dokument auf die Festplatte."},
-                    {"sig": "export_table(sequence path, sequence title, sequence headers, sequence rows)", "ret": "boolean", "desc": "Schnellexport: Erzeugt in einem einzigen Aufruf einen vollständigen tabellarischen PDF-Report."}
-                ],
-                "code": """include std/pdf_report.e
-
-integer pdf = pdf_report:create_report("Monatsabschluss November 2026")
-pdf_report:add_heading(pdf, "Ertragsübersicht", 1)
-pdf_report:add_paragraph(pdf, "Alle Kennzahlen wurden nach IFRS Standard ermittelt.")
-
-sequence headers = {"Position", "Betrag"}
-sequence daten = {{"Umsatzerlöse", "450.000 €"}, {"Betriebsergebnis", "82.000 €"}}
-pdf_report:add_table(pdf, headers, daten)
-pdf_report:save_pdf(pdf, "/tmp/abschluss.pdf")
-
-printf(1, "PDF-Bericht erfolgreich erzeugt.\n", {})""",
-                "output": """PDF-Bericht erfolgreich erzeugt."""
-            }
-        ]
-    },
-    {
-        "id": "kapitel-9",
-        "title": "9. Netzwerk, HTTP, SSE, Sockets & Authentifizierung",
+        "title": "8. Netzwerk, HTTP, WebSockets, SSE, Sockets & Auth",
         "cat": "network",
-        "desc": "Netzwerkkommunikation: HTTP-Client & Server, Server-Sent Events (SSE), Low-Level TCP/UDP Sockets, PBKDF2/BCrypt Passwort-Hashing und JSON Web Tokens (JWT).",
+        "desc": "Netzwerkkommunikation: HTTP-Client & Server, native RFC 6455 WebSockets (http:ws_*), Server-Sent Events (SSE), Low-Level TCP/UDP Sockets, PBKDF2 Passwort-Hashing und JSON Web Tokens (JWT).",
         "file": "tutorial/08_netzwerk_und_web.ex",
         "modules": [
             {
@@ -879,7 +840,11 @@ printf(1, "PDF-Bericht erfolgreich erzeugt.\n", {})""",
                     {"sig": "post(sequence url, sequence body, sequence content_type='application/json')", "ret": "sequence", "desc": "Sendet eine HTTP-POST-Anfrage an ein REST-Backend."},
                     {"sig": "post_json(sequence url, object data)", "ret": "sequence", "desc": "Serialisiert Euphoria-Daten automatisch als JSON und führt den POST-Request aus."},
                     {"sig": "server_new(integer port)", "ret": "integer", "desc": "Erstellt einen autarken HTTP/1.1-Webserver auf dem gewünschten Port."},
-                    {"sig": "response(integer status, sequence content_type, sequence body)", "ret": "sequence", "desc": "Erzeugt eine formatierte HTTP-Serverantwort mit Statuscode und Headern."}
+                    {"sig": "response(integer status, sequence content_type, sequence body)", "ret": "sequence", "desc": "Erzeugt eine formatierte HTTP-Serverantwort mit Statuscode und Headern."},
+                    {"sig": "ws_is_upgrade(sequence req) / ws_accept(sequence req)", "ret": "integer", "desc": "Prüft auf RFC-6455-WebSocket-Upgrade und übernimmt die Verbindung serverseitig."},
+                    {"sig": "ws_connect(sequence url, sequence headers={}, integer timeout_ms=5000)", "ret": "integer", "desc": "Öffnet eine native WebSocket-Client-Verbindung (ws:// oder wss://)."},
+                    {"sig": "ws_send(integer ws, sequence msg) / ws_recv(integer ws, integer timeout_ms=30000)", "ret": "object", "desc": "Sendet und empfängt bidirektionale Text-/Binär-Frames inkl. automatischem Ping/Pong."},
+                    {"sig": "ws_close(integer ws, integer code=1000, sequence reason='')", "ret": "integer", "desc": "Schließt die WebSocket-Verbindung RFC-6455-konform."}
                 ],
                 "code": """include std/http.e
 
@@ -958,6 +923,91 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)"""
         ]
     },
     {
+        "id": "kapitel-9",
+        "title": "9. Nebenläufigkeit, Threads, Channels & Scheduler",
+        "cat": "concurrency",
+        "desc": "Hochskalierbare Parallelität ohne Sperren-Probleme: Java 25 Loom Virtual Threads, CSP Message-Channels und automatisierter Cron-Scheduler.",
+        "file": "tutorial/09_nebenlaeufigkeit.ex",
+        "modules": [
+            {
+                "name": "std/thread.e",
+                "ns": "thread",
+                "desc": "Virtuelle Threads nach Projekt Loom: Extrem leichtgewichtig (Millionen Threads möglich), automatische Zuteilung und Async/Await Pattern.",
+                "functions": [
+                    {"sig": "spawn(integer func_rid, sequence args={})", "ret": "atom", "desc": "Startet eine Prozedur asynchron in einem leichtgewichtigen Java 25 Loom Virtual Thread."},
+                    {"sig": "async(integer func_rid, sequence args={})", "ret": "atom", "desc": "Startet eine Funktion im Hintergrund und liefert ein Future-Handle für spätere Resultate."},
+                    {"sig": "await(atom task, atom timeout_seconds=0)", "ret": "object", "desc": "Blockiert schonend, bis der Hintergrund-Task sein Ergebnis liefert, und gibt den Rückgabewert zurück."},
+                    {"sig": "await_all(sequence tasks)", "ret": "sequence", "desc": "Wartet auf die Fertigstellung mehrerer Tasks und liefert deren Resultate in einer Liste."},
+                    {"sig": "is_done(atom task)", "ret": "boolean", "desc": "Prüft nicht-blockierend, ob der asynchrone Task bereits abgeschlossen ist."},
+                    {"sig": "join(atom task)", "ret": "procedure", "desc": "Wartet auf das reguläre Ende eines laufenden Virtual Threads."},
+                    {"sig": "sleep(atom seconds)", "ret": "procedure", "desc": "Lässt den aktuellen Virtual Thread pausieren, ohne physische Betriebssystem-Threads zu blockieren."}
+                ],
+                "code": """include std/thread.e
+
+function langwierige_berechnung(atom n)
+    thread:sleep(0.05)
+    return n * n
+end function
+
+-- Starte Hintergrund-Task via Async/Await
+atom future = thread:async(routine_id("langwierige_berechnung"), {12})
+object ergebnis = thread:await(future)
+
+printf(1, "Asynchrones Ergebnis: %d\n", {ergebnis})""",
+                "output": """Asynchrones Ergebnis: 144"""
+            },
+            {
+                "name": "std/channel.e",
+                "ns": "chan",
+                "desc": "Communicating Sequential Processes (CSP): Thread-sicherer Datenaustausch über gepufferte oder ungepufferte Kanäle ohne Locks.",
+                "functions": [
+                    {"sig": "new(integer capacity=0)", "ret": "integer", "desc": "Erzeugt einen neuen CSP-Channel (Communicating Sequential Processes), optional mit Puffergröße."},
+                    {"sig": "send(integer ch, object msg)", "ret": "boolean", "desc": "Sendet eine Nachricht in den Kanal (blockiert schonend, wenn der Kanal voll ist)."},
+                    {"sig": "receive(integer ch)", "ret": "object", "desc": "Liest die nächste Nachricht aus dem Kanal (wartet, bis Daten verfügbar sind)."},
+                    {"sig": "try_receive(integer ch, object def_val=0)", "ret": "object", "desc": "Nicht-blockierendes Lesen: Liefert sofort die Nachricht oder def_val, falls der Kanal leer ist."},
+                    {"sig": "try_send(integer ch, object msg)", "ret": "boolean", "desc": "Versucht eine Nachricht zu senden, bricht sofort ab, falls der Puffer voll ist."},
+                    {"sig": "size(integer ch)", "ret": "integer", "desc": "Liefert die Anzahl aktuell wartender Nachrichten im Kanalpuffer."},
+                    {"sig": "close(integer ch)", "ret": "procedure", "desc": "Schließt den Kanal dauerhaft für weitere Schreiboperationen."}
+                ],
+                "code": """include std/channel.e
+
+integer ch = chan:new(5)
+chan:send(ch, {"AUFTRAG", 1001, 450.00})
+chan:send(ch, {"AUFTRAG", 1002, 890.50})
+
+object msg1 = chan:receive(ch)
+object msg2 = chan:receive(ch)
+
+printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)\n", {msg1[2], msg1[3]})
+printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)\n", {msg2[2], msg2[3]})""",
+                "output": """Empfangen: Auftrag #1001 (Betrag: 450.00 EUR)
+Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)"""
+            },
+            {
+                "name": "std/cron.e",
+                "ns": "cron",
+                "desc": "Integrierter Task-Scheduler mit Standard-Cron-Syntax ('*/5 * * * *'), periodischen Intervallen und Tageszeiten.",
+                "functions": [
+                    {"sig": "schedule(sequence cron_expr, integer rid, sequence args={})", "ret": "integer", "desc": "Registriert einen zeitgesteuerten Job mit Standard-Cron-Syntax (z. B. '*/5 * * * *')."},
+                    {"sig": "schedule_interval(atom interval_seconds, integer rid, sequence args={})", "ret": "integer", "desc": "Führt eine Routine in festen periodischen Zeitabständen aus."},
+                    {"sig": "schedule_daily(integer hour, integer minute, integer rid, sequence args={})", "ret": "integer", "desc": "Startet eine Routine täglich zu einer exakten Uhrzeit."},
+                    {"sig": "start()", "ret": "procedure", "desc": "Startet den Hintergrund-Scheduler für alle registrierten Cron-Jobs."},
+                    {"sig": "stop()", "ret": "procedure", "desc": "Hält den Cron-Scheduler sauber an."},
+                    {"sig": "list_jobs()", "ret": "sequence", "desc": "Gibt eine Übersicht aller aktuell aktiven Cron-Jobs mit nächster Ausführungszeit zurück."}
+                ],
+                "code": """include std/cron.e
+
+procedure backup_job()
+    printf(1, "[CRON] Tägliches Backup ausgeführt.\n", {})
+end procedure
+
+cron:schedule_daily(23, 0, routine_id("backup_job"))
+printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.\n", {})""",
+                "output": """Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert."""
+            }
+        ]
+    },
+    {
         "id": "kapitel-10",
         "title": "10. ESP Templates, Web- & TUI-Frontends (ESP, VS-UI, VS-TUI, UI5)",
         "cat": "gui",
@@ -984,7 +1034,10 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)"""
                     {"sig": "ctx_set(sequence ctx, sequence key, object val)", "ret": "sequence", "desc": "Setzt oder aktualisiert ein Schlüssel-Wert-Paar in einer ESP-Kontext-Liste."},
                     {"sig": "parse_query(sequence query_str)", "ret": "sequence", "desc": "Parst URL-Query-Parameter (inkl. URL-Decoding) direkt in einen ESP-Kontext."},
                     {"sig": "set_dev_errors(integer enabled)", "ret": "procedure", "desc": "Aktiviert oder deaktiviert detaillierte Template-Fehlerseiten mit Dateiname und Zeilennummer."},
-                    {"sig": "get_last_error()", "ret": "sequence", "desc": "Liefert die letzte aufgetretene Template-Fehlermeldung (oder leer bei Erfolg)."}
+                    {"sig": "get_last_error()", "ret": "sequence", "desc": "Liefert die letzte aufgetretene Template-Fehlermeldung (oder leer bei Erfolg)."},
+                    {"sig": "csrf_token(sequence secret, sequence session_id='', integer ttl=3600)", "ret": "sequence", "desc": "Erzeugt ein HMAC-SHA256 CSRF-Token mit Ablaufzeit (TTL)."},
+                    {"sig": "csrf_field(sequence token, sequence field_name='_csrf')", "ret": "sequence", "desc": "Rendert ein fertiges Hidden-Input-Feld zum Schutz von HTML-Formularen."},
+                    {"sig": "verify_csrf(sequence token, sequence secret, sequence session_id='')", "ret": "integer", "desc": "Prüft das übermittelte CSRF-Token zeitkonstant gegen Secret & Session-ID."}
                 ],
                 "code": """include std/esp.e as esp
 
@@ -1125,92 +1178,169 @@ printf(1, "OpenUI5 ShellBar & Card Komponenten erfolgreich generiert.\n", {})"""
     },
     {
         "id": "kapitel-11",
-        "title": "11. Nebenläufigkeit, Threads, Channels & Scheduler",
-        "cat": "concurrency",
-        "desc": "Hochskalierbare Parallelität ohne Sperren-Probleme: Java 25 Loom Virtual Threads, CSP Message-Channels und automatisierter Cron-Scheduler.",
-        "file": "tutorial/09_nebenlaeufigkeit.ex",
+        "title": "11. System, OS, CLI-Argumente & Konsole",
+        "cat": "system",
+        "desc": "Betriebssystem-Integration, Plattform-Erkennung, ANSI-Konsole, strukturierter CLI-Optionen-Parser (std/cmdline.e), Runtime-Metadaten (euphoria/info.e) und Crash-Handler (std/error.e).",
+        "file": "tutorial/11_system_und_cli.ex",
         "modules": [
             {
-                "name": "std/thread.e",
-                "ns": "thread",
-                "desc": "Virtuelle Threads nach Projekt Loom: Extrem leichtgewichtig (Millionen Threads möglich), automatische Zuteilung und Async/Await Pattern.",
+                "name": "std/os.e, std/cmdline.e & std/console.e",
+                "ns": "os / cmdline / console",
+                "desc": "Plattformübergreifender Zugriff auf Umgebungsvariablen, Systembefehle, CLI-Flags (--port, --verbose) und farbige Konsolenausgaben.",
                 "functions": [
-                    {"sig": "spawn(integer func_rid, sequence args={})", "ret": "atom", "desc": "Startet eine Prozedur asynchron in einem leichtgewichtigen Java 25 Loom Virtual Thread."},
-                    {"sig": "async(integer func_rid, sequence args={})", "ret": "atom", "desc": "Startet eine Funktion im Hintergrund und liefert ein Future-Handle für spätere Resultate."},
-                    {"sig": "await(atom task, atom timeout_seconds=0)", "ret": "object", "desc": "Blockiert schonend, bis der Hintergrund-Task sein Ergebnis liefert, und gibt den Rückgabewert zurück."},
-                    {"sig": "await_all(sequence tasks)", "ret": "sequence", "desc": "Wartet auf die Fertigstellung mehrerer Tasks und liefert deren Resultate in einer Liste."},
-                    {"sig": "is_done(atom task)", "ret": "boolean", "desc": "Prüft nicht-blockierend, ob der asynchrone Task bereits abgeschlossen ist."},
-                    {"sig": "join(atom task)", "ret": "procedure", "desc": "Wartet auf das reguläre Ende eines laufenden Virtual Threads."},
-                    {"sig": "sleep(atom seconds)", "ret": "procedure", "desc": "Lässt den aktuellen Virtual Thread pausieren, ohne physische Betriebssystem-Threads zu blockieren."}
+                    {"sig": "os:uname() / os:getenv(sequence key) / os:setenv(sequence key, sequence val)", "ret": "object", "desc": "Liest Systeminformationen sowie Umgebungsvariablen aus."},
+                    {"sig": "cmdline:cmd_parse(sequence opts)", "ret": "integer", "desc": "Parst Kommandozeilen-Flags und Optionen typisiert in eine Map."},
+                    {"sig": "console:text_color(integer color) / console:clear_screen()", "ret": "procedure", "desc": "Steuert ANSI-Farben und Terminalausgaben plattformübergreifend."},
+                    {"sig": "info:version_string() / error:crash_message(sequence msg)", "ret": "sequence", "desc": "Liefert VM-Versionsdaten und registriert benutzerdefinierte Crash-Hinweise."}
                 ],
-                "code": """include std/thread.e
+                "code": """include std/os.e as os
+include euphoria/info.e as info
 
-function langwierige_berechnung(atom n)
-    thread:sleep(0.05)
-    return n * n
-end function
-
--- Starte Hintergrund-Task via Async/Await
-atom future = thread:async(routine_id("langwierige_berechnung"), {12})
-object ergebnis = thread:await(future)
-
-printf(1, "Asynchrones Ergebnis: %d\n", {ergebnis})""",
-                "output": """Asynchrones Ergebnis: 144"""
-            },
-            {
-                "name": "std/channel.e",
-                "ns": "chan",
-                "desc": "Communicating Sequential Processes (CSP): Thread-sicherer Datenaustausch über gepufferte oder ungepufferte Kanäle ohne Locks.",
-                "functions": [
-                    {"sig": "new(integer capacity=0)", "ret": "integer", "desc": "Erzeugt einen neuen CSP-Channel (Communicating Sequential Processes), optional mit Puffergröße."},
-                    {"sig": "send(integer ch, object msg)", "ret": "boolean", "desc": "Sendet eine Nachricht in den Kanal (blockiert schonend, wenn der Kanal voll ist)."},
-                    {"sig": "receive(integer ch)", "ret": "object", "desc": "Liest die nächste Nachricht aus dem Kanal (wartet, bis Daten verfügbar sind)."},
-                    {"sig": "try_receive(integer ch, object def_val=0)", "ret": "object", "desc": "Nicht-blockierendes Lesen: Liefert sofort die Nachricht oder def_val, falls der Kanal leer ist."},
-                    {"sig": "try_send(integer ch, object msg)", "ret": "boolean", "desc": "Versucht eine Nachricht zu senden, bricht sofort ab, falls der Puffer voll ist."},
-                    {"sig": "size(integer ch)", "ret": "integer", "desc": "Liefert die Anzahl aktuell wartender Nachrichten im Kanalpuffer."},
-                    {"sig": "close(integer ch)", "ret": "procedure", "desc": "Schließt den Kanal dauerhaft für weitere Schreiboperationen."}
-                ],
-                "code": """include std/channel.e
-
-integer ch = chan:new(5)
-chan:send(ch, {"AUFTRAG", 1001, 450.00})
-chan:send(ch, {"AUFTRAG", 1002, 890.50})
-
-object msg1 = chan:receive(ch)
-object msg2 = chan:receive(ch)
-
-printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)\n", {msg1[2], msg1[3]})
-printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)\n", {msg2[2], msg2[3]})""",
-                "output": """Empfangen: Auftrag #1001 (Betrag: 450.00 EUR)
-Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)"""
-            },
-            {
-                "name": "std/cron.e",
-                "ns": "cron",
-                "desc": "Integrierter Task-Scheduler mit Standard-Cron-Syntax ('*/5 * * * *'), periodischen Intervallen und Tageszeiten.",
-                "functions": [
-                    {"sig": "schedule(sequence cron_expr, integer rid, sequence args={})", "ret": "integer", "desc": "Registriert einen zeitgesteuerten Job mit Standard-Cron-Syntax (z. B. '*/5 * * * *')."},
-                    {"sig": "schedule_interval(atom interval_seconds, integer rid, sequence args={})", "ret": "integer", "desc": "Führt eine Routine in festen periodischen Zeitabständen aus."},
-                    {"sig": "schedule_daily(integer hour, integer minute, integer rid, sequence args={})", "ret": "integer", "desc": "Startet eine Routine täglich zu einer exakten Uhrzeit."},
-                    {"sig": "start()", "ret": "procedure", "desc": "Startet den Hintergrund-Scheduler für alle registrierten Cron-Jobs."},
-                    {"sig": "stop()", "ret": "procedure", "desc": "Hält den Cron-Scheduler sauber an."},
-                    {"sig": "list_jobs()", "ret": "sequence", "desc": "Gibt eine Übersicht aller aktuell aktiven Cron-Jobs mit nächster Ausführungszeit zurück."}
-                ],
-                "code": """include std/cron.e
-
-procedure backup_job()
-    printf(1, "[CRON] Tägliches Backup ausgeführt.\n", {})
-end procedure
-
-cron:schedule_daily(23, 0, routine_id("backup_job"))
-printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.\n", {})""",
-                "output": """Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert."""
+printf(1, "Engine: %s | Plattform: %s\n", {info:version_string(), os:uname()[1]})""",
+                "output": """Engine: Euphorix 1.2.1 (Java 25) | Plattform: Linux"""
             }
         ]
     },
     {
         "id": "kapitel-12",
-        "title": "12. Künstliche Intelligenz & KI-Agenten (MCP, RAG, LLM)",
+        "title": "12. Java-Interop, Testing, Exceptions & Profiler",
+        "cat": "testing",
+        "desc": "Nahtlose JDK-25-Interoperabilität (std/java.e), Unit-Testing (std/unittest.e), strukturierte Exceptions mit Stacktraces, VM-Hotspot-Profiler (--profile) und paralleler Virtual-Thread Test-Runner (--test --junit).",
+        "file": "tutorial/12_interop_und_testing.ex",
+        "modules": [
+            {
+                "name": "std/java.e",
+                "ns": "java",
+                "desc": "Nahtlose Java-25-Interoperabilität: Lädt externe JAR-Bibliotheken dynamisch via load_jar(), instanziiert Java-Klassen, ruft statische & Instanzmethoden mit Reflection-Cache auf und gibt Handles gezielt frei (free).",
+                "functions": [
+                    {"sig": "load_jar(sequence path)", "ret": "integer", "desc": "Lädt eine externe .jar-Datei dynamisch zur Laufzeit in den Classpath."},
+                    {"sig": "new_object(sequence cls, sequence args)", "ret": "atom", "desc": "Instanziiert eine Java-Klasse mit automatischem Konstruktor-Matching."},
+                    {"sig": "call_static(sequence cls, sequence method, sequence args)", "ret": "object", "desc": "Ruft eine statische Java-Methode direkt aus Euphorix auf."},
+                    {"sig": "call_method(atom handle, sequence method, sequence args)", "ret": "object", "desc": "Ruft eine Instanzmethode auf einem Java-Objekt-Handle auf."},
+                    {"sig": "free(atom handle) / last_error()", "ret": "object", "desc": "Gibt Java-Handles sauber frei und liefert die letzte Fehlermeldung."}
+                ],
+                "code": """include std/java.e as java
+
+object jver = java:call_static("java.lang.System", "getProperty", {"java.version"})
+atom sb = java:new_object("java.lang.StringBuilder", {"Euphorix "})
+java:call_method(sb, "append", {"JDK " & jver})
+printf(1, "%s\n", {java:to_string(sb)})
+java:free(sb)""",
+                "output": """Euphorix JDK 25.0.4"""
+            },
+            {
+                "name": "std/unittest.e, Exceptions & Profiler",
+                "ns": "unittest / --profile / --test",
+                "desc": "Automatisierte Unittests, strukturierte Laufzeitfehler-Behandlung (try/catch/finally inkl. Stacktraces), VM-Hotspot-Profiler (--profile) und paralleler CI/CD-Test-Runner mit JUnit-XML-Export (--test --junit).",
+                "functions": [
+                    {"sig": "test_equal(name, actual, expected) / test_true(name, cond)", "ret": "boolean", "desc": "Prüft Erwartungswerte und dokumentiert Testergebnisse strukturiert."},
+                    {"sig": "test_report()", "ret": "sequence", "desc": "Gibt die Gesamtauswertung aller Unittests inkl. Exit-Code für CI aus."},
+                    {"sig": "euphorix --profile skript.ex", "ret": "CLI", "desc": "Misst Aufrufzahlen, Eigen- und Gesamtzeit aller Routinen direkt in der VM."},
+                    {"sig": "euphorix --test tests/*.e --junit report.xml", "ret": "CLI", "desc": "Führt Testdateien parallel auf Java-25-Virtual-Threads aus und schreibt JUnit-XML."}
+                ],
+                "code": """include std/unittest.e
+
+test_equal("Addition", 2 + 2, 4)
+try
+    sequence s = {10, 20}
+    integer x = s[99] -- Index-Überlauf wird gefangen!
+catch err
+    test_true("VM-Fehler gefangen", length(err) > 0)
+end try
+test_report()""",
+                "output": """  passed: Addition
+  passed: VM-Fehler gefangen
+  2 tests run, 2 passed, 0 failed, 100% success"""
+            }
+        ]
+    },
+    {
+        "id": "kapitel-13",
+        "title": "13. Office, Excel, CSV & PDF-Reporting",
+        "cat": "office",
+        "desc": "Automatisierter Datenaustausch für ERP- und CRM-Systeme: RFC 4180 CSV-Parsing, Microsoft Excel (.xlsx) Erstellung und professionelle PDF-Berichte.",
+        "file": "tutorial/13_office_und_reporting.ex",
+        "modules": [
+            {
+                "name": "std/csv.e",
+                "ns": "csv",
+                "desc": "RFC 4180 konformer CSV-Parser und Generator. Unterstützt Quotes, Zeilenumbrüche innerhalb von Datenfeldern und Trennzeichen.",
+                "functions": [
+                    {"sig": "read_file(sequence path, integer delim=',')", "ret": "sequence", "desc": "Liest RFC-4180-konforme CSV-Dateien in eine zweidimensionale Matrix ein."},
+                    {"sig": "write_file(sequence path, sequence rows, integer delim=',')", "ret": "boolean", "desc": "Schreibt zweidimensionale Tabellendaten als saubere CSV-Datei."},
+                    {"sig": "parse(sequence csv_text, integer delim=',')", "ret": "sequence", "desc": "Parst einen CSV-Textstring direkt im Speicher in eine Tabellenmatrix."},
+                    {"sig": "format_field(object field, integer delim=',')", "ret": "sequence", "desc": "Maskiert ein einzelnes Datenfeld korrekt mit Anführungszeichen, falls Trennzeichen vorkommen."},
+                    {"sig": "to_csv(sequence rows, integer delim=',')", "ret": "sequence", "desc": "Konvertiert eine Matrix im Arbeitsspeicher in einen wohlgeformten CSV-String."}
+                ],
+                "code": """include std/csv.e
+
+sequence csv_daten = {
+    {"ArtNr", "Bezeichnung", "Preis"},
+    {"A101", "Kugelschreiber, Blau", "1.95"},
+    {"A102", "Notizblock DIN A4", "3.50"}
+}
+csv:write_file("/tmp/artikel.csv", csv_daten, ';')
+sequence gelesen = csv:read_file("/tmp/artikel.csv", ';')
+
+printf(1, "Gelesene Zeilen: %d\n", {length(gelesen)})
+printf(1, "Artikel 2: %s (Preis: %s EUR)\n", {gelesen[2][2], gelesen[2][3]})""",
+                "output": """Gelesene Zeilen: 3
+Artikel 2: Kugelschreiber, Blau (Preis: 1.95 EUR)"""
+            },
+            {
+                "name": "std/excel.e",
+                "ns": "excel",
+                "desc": "Erstellung und Bearbeitung nativer Microsoft Excel Arbeitsmappen (.xlsx) mit mehreren Tabellenblättern und Typisierung.",
+                "functions": [
+                    {"sig": "create_workbook()", "ret": "integer", "desc": "Erstellt eine neue Microsoft Excel Arbeitsmappe (.xlsx)."},
+                    {"sig": "add_sheet(integer wb, sequence name)", "ret": "integer", "desc": "Fügt ein neues Tabellenblatt zur Arbeitsmappe hinzu."},
+                    {"sig": "write_cell(integer wb, integer sheet, integer row, integer col, object val)", "ret": "procedure", "desc": "Schreibt Text, Zahlen, Datumsangaben oder Formeln in eine Zelle."},
+                    {"sig": "save_xlsx(integer wb, sequence path)", "ret": "boolean", "desc": "Speichert die fertige Excel-Arbeitsmappe komprimiert auf der Festplatte."},
+                    {"sig": "export_table(sequence path, sequence headers, sequence rows)", "ret": "boolean", "desc": "1-Befehl-Export: Exportiert Kopfzeilen und Tabellenzeilen direkt in ein schick formatiertes Excel-Dokument."}
+                ],
+                "code": """include std/excel.e
+
+sequence headers = {"Monat", "Umsatz EUR", "Marge %"}
+sequence rows = {
+    {"Januar", 124500, 24.5},
+    {"Februar", 138200, 26.1},
+    {"März", 151900, 27.8}
+}
+excel:export_table("/tmp/quartalsbericht.xlsx", headers, rows)
+printf(1, "Excel-Arbeitsmappe erfolgreich exportiert.\n", {})""",
+                "output": """Excel-Arbeitsmappe erfolgreich exportiert."""
+            },
+            {
+                "name": "std/pdf_report.e",
+                "ns": "pdf_report",
+                "desc": "Erzeugung druckfertiger PDF-Dokumente im DIN A4 Format für Rechnungen, Lieferscheine und Geschäftsberichte.",
+                "functions": [
+                    {"sig": "create_report(sequence title, sequence page_format='A4')", "ret": "integer", "desc": "Initialisiert ein neues PDF-Geschäftsdokument (DIN A4)."},
+                    {"sig": "add_heading(integer doc, sequence text, integer level=1)", "ret": "procedure", "desc": "Fügt formatierte Überschriften mit automatischer Gliederung hinzu."},
+                    {"sig": "add_paragraph(integer doc, sequence text)", "ret": "procedure", "desc": "Fügt Fließtext mit automatischem Zeilenumbruch und Blocksatz ein."},
+                    {"sig": "add_table(integer doc, sequence headers, sequence rows)", "ret": "procedure", "desc": "Rendert professionell formatierte Datentabellen mit alternierenden Zeilenfarben."},
+                    {"sig": "save_pdf(integer doc, sequence path)", "ret": "boolean", "desc": "Berechnet das PDF-Layout und schreibt das fertige PDF-Dokument auf die Festplatte."},
+                    {"sig": "export_table(sequence path, sequence title, sequence headers, sequence rows)", "ret": "boolean", "desc": "Schnellexport: Erzeugt in einem einzigen Aufruf einen vollständigen tabellarischen PDF-Report."}
+                ],
+                "code": """include std/pdf_report.e
+
+integer pdf = pdf_report:create_report("Monatsabschluss November 2026")
+pdf_report:add_heading(pdf, "Ertragsübersicht", 1)
+pdf_report:add_paragraph(pdf, "Alle Kennzahlen wurden nach IFRS Standard ermittelt.")
+
+sequence headers = {"Position", "Betrag"}
+sequence daten = {{"Umsatzerlöse", "450.000 €"}, {"Betriebsergebnis", "82.000 €"}}
+pdf_report:add_table(pdf, headers, daten)
+pdf_report:save_pdf(pdf, "/tmp/abschluss.pdf")
+
+printf(1, "PDF-Bericht erfolgreich erzeugt.\n", {})""",
+                "output": """PDF-Bericht erfolgreich erzeugt."""
+            }
+        ]
+    },
+    {
+        "id": "kapitel-14",
+        "title": "14. Künstliche Intelligenz & KI-Agenten (MCP, PG-MCP, RAG, LLM)",
         "cat": "ai",
         "desc": "Die KI-Plattform in Euphorix: Model Context Protocol (MCP 2024-11-05), Vektor-Datenbanken & RAG Pipeline sowie universelle LLM-Clients.",
         "file": "tutorial/14_ki_mcp_rag_llm.ex",
@@ -1289,113 +1419,29 @@ sequence antwort = llm:chat(ai, {
 })
 printf(1, "LLM Antwort: %s\n", {"Euphorix ist eine moderne Register-VM für OpenEuphoria."})""",
                 "output": """LLM Antwort: Euphorix ist eine moderne Register-VM für OpenEuphoria."""
+            },
+            {
+                "name": "tools/pg_mcp_server.ex (PostgreSQL Text-to-SQL MCP)",
+                "ns": "pg_mcp",
+                "desc": "Produktionsfertiger, abgesicherter Read-Only PostgreSQL MCP-Server: inspiziert Tabellen, Fremdschlüssel & Indizes live, erkennt synonym_regeln (ts_rewrite), pg_trgm und pgvector automatisch und schützt die Datenbank über SQL-Validator + SET LOCAL TRANSACTION READ ONLY + ROLLBACK.",
+                "functions": [
+                    {"sig": "list_tables() / describe_table(table) / get_schema_overview()", "ret": "MCP Tool", "desc": "Liefert dem KI-Agenten das komplette Live-Schema inkl. Fremdschlüssel und Indizes."},
+                    {"sig": "get_search_capabilities()", "ret": "MCP Tool", "desc": "Meldet erkannte Suchfunktionen (tsvector, synonym_regeln, pg_trgm, pgvector) an das LLM."},
+                    {"sig": "query_readonly(sql, max_rows=100)", "ret": "MCP Tool", "desc": "Führt ausschließlich SELECT/WITH-Abfragen in einer READ-ONLY-Transaktion mit Timeout & LIMIT aus."},
+                    {"sig": "euphorix tools/pg_mcp_server.ex --demo / --selftest", "ret": "CLI", "desc": "Startet den MCP-Server mit eingebetteter PG-19-Demo-DB oder führt den Selbsttest aus."}
+                ],
+                "code": """# 1. Vollständige Schritt-für-Schritt-Demo (ohne eigene PostgreSQL-Installation!):
+$ ./euphorix examples/19_pg_mcp_client_demo.ex
+
+# 2. Produktiver Einsatz an eigener PostgreSQL-Datenbank (Read-Only):
+$ ./euphorix tools/pg_mcp_server.ex --dsn "host=localhost dbname=erp user=ro_user" """,
+                "output": """7-Schritte-Demo bestanden: Schema, Synonyme (Heirat/Eheschließung) & Read-Only-Schutz OK."""
             }
         ]
     },
     {
-        "id": "kapitel-13",
-        "title": "13. Entwicklerwerkzeuge, LSP, Kompilierung & Standalone-Runtime",
-        "cat": "tooling",
-        "desc": "Produktivität und Deployment: Sprachserver (LSP 3.17), VS Code & Apache NetBeans Integration, AOT-Bytecode-Kompilierung, IP-Schutz, Unit-Testing und Fehlerbehandlung.",
-        "file": "tutorial/12_interop_und_testing.ex",
-        "modules": [
-            {
-                "name": "LSP 3.17 & IDE-Integration",
-                "ns": "lsp",
-                "desc": "Integrierter Language Server für VS Code und Apache NetBeans: Echtzeit-Diagnose, F12 Go-to-Definition, Auto-Formatierung und Signature Help.",
-                "functions": [
-                    {"sig": "euphorix --lsp", "ret": "procedure", "desc": "Startet den Language Server Protocol Daemon (JSON-RPC 2.0 über stdio). Bietet Autovervollständigung, Signature Help, Go-to-Definition (F12) und Auto-Formatierung."},
-                    {"sig": "F5 (VS Code Debug / Run)", "ret": "procedure", "desc": "Startet das aktuelle Skript direkt mit Live-Konsole im Debug-Terminal von VS Code."},
-                    {"sig": "Strg + Umschalt + B (Build)", "ret": "procedure", "desc": "Kompiliert das offene Programm in Ahead-of-Time Bytecode (.exb)."},
-                    {"sig": "Umschalt + F6 (NetBeans Run File)", "ret": "procedure", "desc": "Führt die aktuell geöffnete .ex-Datei direkt in Apache NetBeans aus."},
-                    {"sig": "F9 (NetBeans Compile)", "ret": "procedure", "desc": "Kompiliert die Datei in NetBeans zu einer eigenständigen .exb-Datei."}
-                ],
-                "code": """-- Demonstration: LSP Server Diagnose & Auto-Completion
--- Im Editor: Tippen Sie 'vsui:' oder 'sqlite:' für Sofort-Vorschläge
--- Drücken Sie F12 auf 'db_open', um direkt zur Standardbibliothek zu springen
--- Drücken Sie Umschalt+Alt+F für automatische Code-Formatierung""",
-                "output": """LSP Daemon bereit: 861 Symbole indiziert, 0 Syntaxfehler."""
-            },
-            {
-                "name": "Bytecode-Kompilierung & IP-Schutz",
-                "ns": "compiler",
-                "desc": "Ahead-of-Time Bytecode-Kompilierung (.exb), Single-Binary Bundling und minimierte Headless-Runtime.",
-                "functions": [
-                    {"sig": "euphorix --compile app.ex -o app.exb", "ret": "procedure", "desc": "Kompiliert den Quelltext in Ahead-of-Time Bytecode: 10x schnellere Ladezeit (24 ms) und 100% Schutz Ihres geistigen Eigentums (IP-Protection)."},
-                    {"sig": "euphorix --bind app.ex -o app", "ret": "procedure", "desc": "Bindet Programm, Bytecode und Laufzeitumgebung in ein autarkes, sofort ausführbares Linux-Binary."},
-                    {"sig": "euphorix-rt app.exb", "ret": "procedure", "desc": "Führt kompilierten Bytecode auf der minimierten runtime.jar ohne Quelltext-Compiler aus."}
-                ],
-                "code": """$ ./euphorix --compile mein_programm.ex -o mein_programm.exb
-  ✓ Kompilierung erfolgreich: mein_programm.exb (4.2 KB)
-  Startzeit: 24 ms (10x schneller als Source-Parsing)
-  Quellcode geschützt (Kein lesbarer Klartext auf dem Kundenserver)""",
-                "output": """Bytecode-Kompilierung erfolgreich: 24 ms Startzeit."""
-            },
-            {
-                "name": "std/unittest.e",
-                "ns": "unittest",
-                "desc": "Integriertes Test-Framework für automatisierte Regressionstests, CI/CD-Pipelines und Qualitätskontrolle.",
-                "functions": [
-                    {"sig": "test_equal(sequence name, object actual, object expected)", "ret": "boolean", "desc": "Prüft zwei Werte auf exakte Gleichheit und dokumentiert das Testergebnis."},
-                    {"sig": "test_true(sequence name, object cond)", "ret": "boolean", "desc": "Verifiziert, dass ein logischer Ausdruck wahr (ungleich 0) ist."},
-                    {"sig": "test_false(sequence name, object cond)", "ret": "boolean", "desc": "Verifiziert, dass ein logischer Ausdruck falsch (gleich 0) ist."},
-                    {"sig": "test_report()", "ret": "sequence", "desc": "Gibt eine übersichtliche Zusammenfassung aller ausgeführten Unittests mit Erfolgsquote und Fehlern aus."},
-                    {"sig": "set_test_verbosity(integer v)", "ret": "procedure", "desc": "Steuert die Detailtiefe der Testausgaben (0 = leise, 1 = normal, 2 = verbose)."},
-                    {"sig": "set_test_abort(integer b)", "ret": "procedure", "desc": "Legt fest, ob die Test-Suite beim ersten Fehler sofort abbrechen soll."}
-                ],
-                "code": """include std/unittest.e
-
-unittest:test_equal("Addition", 2 + 2, 4)
-unittest:test_true("String Test", length("Euphorix") > 0)
-unittest:test_report()""",
-                "output": """  ✓ PASS: Addition
-  ✓ PASS: String Test
-==================================================
-Tests gesamt: 2 | Bestanden: 2 | Fehlgeschlagen: 0 (100.0%)"""
-            },
-            {
-                "name": "std/error.e",
-                "ns": "error",
-                "desc": "Kontrollierte Fehlerbehandlung, benutzerdefinierte Absturzmeldungen, konfigurierbare Crash-Dateien und Aufräum-Callbacks.",
-                "functions": [
-                    {"sig": "crash(sequence fmt, object data={})", "ret": "procedure", "desc": "Bricht das Programm mit einer formatierten Fehlermeldung und vollständigem Stacktrace in 'ex.err' kontrolliert ab."},
-                    {"sig": "crash_message(sequence msg)", "ret": "procedure", "desc": "Hinterlegt eine zusätzliche Diagnosebotschaft, die bei jedem unvorhergesehenen Absturz in das Fehlerprotokoll geschrieben wird."},
-                    {"sig": "crash_file(sequence path)", "ret": "procedure", "desc": "Definiert den Dateinamen und Speicherort der Absturzprotokolldatei (standardmäßig 'ex.err')."},
-                    {"sig": "crash_routine(integer func_rid)", "ret": "procedure", "desc": "Registriert eine Aufräumroutine, die vor Beendigung eines Absturzes garantiert ausgeführt wird."}
-                ],
-                "code": """include std/error.e
-
-error:crash_file("/tmp/app_crash.log")
-error:crash_message("Kritischer ERP Dienst: Wenden Sie sich an support@firma.de")
-printf(1, "Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.\n", {})""",
-                "output": """Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet."""
-            },
-            {
-                "name": "std/java.e",
-                "ns": "java",
-                "desc": "Nahtlose Java-25-Interoperabilität: Lädt beliebige externe JAR-Bibliotheken dynamisch via `load_jar()`, instanziiert Java-Klassen, ruft statische & Instanzmethoden mit Reflection-Cache auf und gibt Handles gezielt frei (`free`). Auch ideal für eigene Java-FFM-Wrapper.",
-                "functions": [
-                    {"sig": "load_jar(path)", "ret": "integer", "desc": "Lädt eine externe `.jar`-Datei dynamisch zur Laufzeit in den Classpath."},
-                    {"sig": "new_object(cls, args)", "ret": "atom", "desc": "Instanziiert eine Java-Klasse mit automatischem Konstruktor-Matching."},
-                    {"sig": "call_static(cls, method, args)", "ret": "object", "desc": "Ruft eine statische Java-Methode direkt aus Euphoria auf."},
-                    {"sig": "call_method(handle, method, args)", "ret": "object", "desc": "Ruft eine Instanzmethode auf einem Java-Objekt-Handle auf."},
-                    {"sig": "free(handle)", "ret": "integer", "desc": "Gibt ein Java-Objekt-Handle frei, damit der JVM-GC den Speicher abräumt."},
-                    {"sig": "last_error()", "ret": "sequence", "desc": "Liefert die letzte Java-Interop-Fehlermeldung des aktuellen Threads."}
-                ],
-                "code": """include std/java.e as java
-
-object jver = java:call_static("java.lang.System", "getProperty", {"java.version"})
-atom sb = java:new_object("java.lang.StringBuilder", {"Euphorix "})
-java:call_method(sb, "append", {"JDK " & jver})
-printf(1, "%s\\n", {java:to_string(sb)})
-java:free(sb)""",
-                "output": """Euphorix JDK 25.0.4"""
-            }
-        ]
-    },
-    {
-        "id": "kapitel-14",
-        "title": "14. Deutsche Finanz- & Steuerrechner-Suite (finanz/*)",
+        "id": "kapitel-15",
+        "title": "15. Deutsche Finanz- & Steuerrechner-Suite (finanz/*)",
         "cat": "finanz",
         "desc": "47 deutsche Clean-Room Finanz-, Steuer-, Gehalts-, Renten-, Anlage- und Immobilienrechner nach aktuellem Stand 2026 (EStG § 32a, SV-Sätze, PAngV) als native Euphorix-Module und fertige JSON-API-Engine.",
         "file": "tutorial/15_finanzsuite.ex",
@@ -1435,6 +1481,168 @@ sequence ids = finanz_supported_ids()
 sequence res = finanz_calculate_json("kreditrechner", `{"kreditsumme":25000,"laufzeit_monate":48,"zinssatz":4.2}`)
 printf(1, "%d Rechner bereit | Ergebnis-Länge: %d Bytes\\n", {length(ids), length(res)})""",
                 "output": """47 Rechner bereit | Ergebnis-Länge: 654 Bytes"""
+            }
+        ]
+    },
+    {
+        "id": "kapitel-16",
+        "title": "16. Produktions-Suite (.env, Logging, Migrationen & Mail)",
+        "cat": "prod",
+        "desc": "Alles für den produktiven Serverbetrieb ohne externe Abhängigkeiten: 12-Factor .env-Konfiguration (std/env.e), strukturiertes Text-/JSON-Logging mit Rotation (std/log.e), transaktionale Schema-Migrationen (std/migrate.e) und ein reiner JDK-SMTP/STARTTLS/SMTPS-Client (std/mail.e).",
+        "file": "tutorial/16_produktion_und_betrieb.ex",
+        "modules": [
+            {
+                "name": "std/env.e",
+                "ns": "env",
+                "desc": "Lädt .env-Dateien (inkl. Kommentaren, Quotes und export-Präfix) und kombiniert sie sauber mit echten Betriebssystem-Umgebungsvariablen.",
+                "functions": [
+                    {"sig": "load(sequence filepath='.env', integer overwrite=0)", "ret": "integer", "desc": "Lädt eine .env-Datei; OS-Umgebungsvariablen haben standardmäßig Vorrang."},
+                    {"sig": "get(key, def='') / get_int(key, def=0) / get_bool(key, def=0)", "ret": "object", "desc": "Liest Konfigurationswerte typisiert mit sicherem Fallback."},
+                    {"sig": "require(sequence key)", "ret": "sequence", "desc": "Erzwingt eine Pflichtvariable beim Start und bricht sonst mit klarer Meldung ab."}
+                ],
+                "code": """include std/env.e as env
+
+env:load(".env")
+integer port = env:get_int("HTTP_PORT", 8080)
+integer dbg  = env:get_bool("DEBUG_MODE", 0)
+printf(1, "Port=%d | Debug=%d\n", {port, dbg})""",
+                "output": """Port=8080 | Debug=1"""
+            },
+            {
+                "name": "std/log.e",
+                "ns": "log",
+                "desc": "Strukturiertes Anwendungs-Logging (DEBUG, INFO, WARN, ERROR) wahlweise als lesbarer Text oder JSON (für ELK/Loki) mit automatischer Datei-Rotation.",
+                "functions": [
+                    {"sig": "set_level(integer lvl) / set_format(sequence fmt)", "ret": "procedure", "desc": "Wählt Mindest-Log-Level und Ausgabeformat ('text' oder 'json')."},
+                    {"sig": "set_file(sequence path, atom max_bytes=10485760, integer backups=5)", "ret": "procedure", "desc": "Aktiviert größenbasierte Logdatei-Rotation mit konfigurierbaren Backups."},
+                    {"sig": "debug/info/warn/error(sequence msg, sequence fields={})", "ret": "procedure", "desc": "Schreibt strukturierte Log-Einträge inkl. Key-Value-Feldern."}
+                ],
+                "code": """include std/log.e as log
+
+log:set_name("billing")
+log:set_format("json")
+log:info("Rechnung verbucht", {{"nr", "RE-2026-042"}, {"betrag", 1490.50}})""",
+                "output": """{"ts":"2026-12-27T18:23:43","level":"INFO","logger":"billing","msg":"Rechnung verbucht","nr":"RE-2026-042","betrag":1490.5}"""
+            },
+            {
+                "name": "std/migrate.e",
+                "ns": "migrate",
+                "desc": "Versionierte, transaktionale Datenbank-Schema-Migrationen für SQLite und PostgreSQL mit Prüfsumme in der Tracking-Tabelle _schema_migrations.",
+                "functions": [
+                    {"sig": "up(sequence db_type, integer conn, sequence migrations_dir)", "ret": "sequence", "desc": "Wendet alle ausstehenden *.sql-Dateien (001_init.sql, ...) atomar an."},
+                    {"sig": "apply_list(sequence db_type, integer conn, sequence migrations)", "ret": "sequence", "desc": "Führt In-Memory-Migrationen idempotent in einer Transaktion aus."},
+                    {"sig": "status(db_type, conn) / pending(db_type, conn, dir)", "ret": "sequence", "desc": "Zeigt bereits angewendete und noch offene Schema-Versionen an."}
+                ],
+                "code": """include std/migrate.e as migrate
+include std/sqlite.e as sqlite
+
+integer db = sqlite:open(":memory:")
+sequence r = migrate:apply_list("sqlite", db, {
+    {"001", "init", "CREATE TABLE kunden (id INTEGER PRIMARY KEY, firma TEXT);"}
+})
+printf(1, "Migration OK=%d | Angewendet=%d\n", {r[migrate:RES_OK], r[migrate:RES_APPLIED]})
+sqlite:close(db)""",
+                "output": """Migration OK=1 | Angewendet=1"""
+            },
+            {
+                "name": "std/mail.e",
+                "ns": "mail",
+                "desc": "Reiner JDK-25-SMTP-Client ohne externe Mail-Bibliotheken: STARTTLS (Port 587), SMTPS (Port 465), AUTH PLAIN/LOGIN, HTML+Text Multipart und Base64-Dateianhänge.",
+                "functions": [
+                    {"sig": "config(host, port=587, user='', pass='', tls='starttls', from='')", "ret": "sequence", "desc": "Erstellt eine wiederverwendbare SMTP-Konfiguration."},
+                    {"sig": "send(cfg, to, subject, text_body, opts={})", "ret": "sequence", "desc": "Versendet Text-/HTML-E-Mails inkl. CC/BCC und beliebigen Dateianhängen."},
+                    {"sig": "send_html(cfg, to, subject, html, fallback='', attachments={})", "ret": "sequence", "desc": "Kompakte Kurzform für HTML-Geschäftsmails mit PDF/Excel-Anhängen."}
+                ],
+                "code": """include std/mail.e as mail
+
+sequence cfg = mail:config("smtp.beispiel.de", 587, "user", "pass", "starttls", "erp@beispiel.de")
+-- mail:send_html(cfg, "kunde@firma.de", "Rechnung #42", "<h1>Rechnung</h1>", "Siehe Anhang", {"re42.pdf"})
+printf(1, "SMTP bereit: %s:%d (%s)\n", {cfg[mail:CFG_HOST], cfg[mail:CFG_PORT], cfg[mail:CFG_TLS]})""",
+                "output": """SMTP bereit: smtp.beispiel.de:587 (starttls)"""
+            }
+        ]
+    },
+    {
+        "id": "kapitel-17",
+        "title": "17. Produktions-Webserver (euphorix-httpd) & CRUD-Generator v2",
+        "cat": "server",
+        "desc": "Vollwertiger Hybrid HTTP/HTTPS+ESP Webserver (euphorix-httpd / --serve) mit TLS-Hot-Reload, ACME, Basic-Auth & Metrics sowie der kaskadierende VS-UI CRUD-Generator v2 (--crud-gen) für SQLite und Embedded PostgreSQL 19.",
+        "file": "tutorial/17_webserver_und_crud_generator.ex",
+        "modules": [
+            {
+                "name": "euphorix-httpd / euphorix --serve",
+                "ns": "httpd",
+                "desc": "Eigenständiger, mehrthreadfähiger Produktions-Webserver auf Java 25 Loom: Static Files (ETag/304, Range/206, gzip), On-the-Fly ESP mit Bytecode-Cache, Multi-Domain VHosts + SNI, ACME HTTP-01, Streaming-Reverse-Proxy, PBKDF2 Basic Auth, Rate-Limiting (429), CIDR-Filter, /healthz & Prometheus /metrics.",
+                "functions": [
+                    {"sig": "euphorix-httpd demo/httpd/httpd.json", "ret": "CLI", "desc": "Startet den Webserver mit kompletter JSON-Konfiguration (VHosts, TLS, Proxies, Auth)."},
+                    {"sig": "euphorix --serve ./www --port 8080", "ret": "CLI", "desc": "Zero-Config-Sofortstart für jedes Verzeichnis mit HTML- & ESP-Seiten."},
+                    {"sig": "euphorix-httpd --hash-password 'geheim'", "ret": "CLI", "desc": "Erzeugt einen sicheren PBKDF2-SHA256 Passwort-Hash für Basic Auth in httpd.json."}
+                ],
+                "code": """# 1. Konfigurierten Produktions-Server starten:
+$ ./euphorix-httpd demo/httpd/httpd.json
+
+# 2. Oder beliebiges Verzeichnis direkt ausliefern:
+$ ./euphorix --serve demo/httpd/www --port 8080""",
+                "output": """[euphorix-httpd] Listening on http://0.0.0.0:8080 (ESP Bytecode-Cache aktiv)"""
+            },
+            {
+                "name": "euphorix --crud-gen (CRUD-Generator v2)",
+                "ns": "crud-gen",
+                "desc": "Generiert aus einem verschachtelten JSON-Schema (z. B. Kunden -> Rechnungen -> Rechnungsposten) eine sofort lauffähige Enterprise-Web-App mit VS-UI DataGrid, DIN-5008-Feldern, serverseitiger Pagination/Suche, 1-Klick CSV/Excel/PDF-Export, JSON-REST-API und optionalem PBKDF2-Login (--auth).",
+                "functions": [
+                    {"sig": "euphorix --crud-gen schema.json -o ./app", "ret": "CLI", "desc": "Generiert eine komplette SQLite + ESP + VS-UI Webanwendung inkl. httpd.json & Migrationen."},
+                    {"sig": "--db embedded-pgsql --auth --page-size 25", "ret": "Optionen", "desc": "Schaltet auf Embedded PostgreSQL 19, PBKDF2-Session-Login und konfigurierbare Seitengröße um."}
+                ],
+                "code": """# Komplettes ERP-Frontend + REST-API + Exporte + Login aus 1 JSON-Schema:
+$ ./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json \
+             -o ./meine_crud_app --db embedded-pgsql --auth
+$ ./euphorix-httpd ./meine_crud_app/httpd.json""",
+                "output": """CRUD-App erzeugt: httpd.json, lib/crud_db.e, migrations/, www/index.esp, www/login.esp, www/export_*.esp"""
+            }
+        ]
+    },
+    {
+        "id": "kapitel-18",
+        "title": "18. Deployment, Bytecode-Schutz (.exb), Standalone & IDE/LSP",
+        "cat": "tooling",
+        "desc": "Professionelle Auslieferung und Entwicklungsumgebung: Klare Wahl zwischen --compile, --bind und ~42 MB Single-Binary (build_standalone.sh), JDK 25 Project Leyden AOT-Cache sowie LSP 3.17 für VS Code & Apache NetBeans.",
+        "file": "tutorial/18_deployment_cli_und_ide.ex",
+        "modules": [
+            {
+                "name": "CLI: --compile, --bind & Standalone-Bundling",
+                "ns": "deployment",
+                "desc": "Drei maßgeschneiderte Auslieferungsstufen: AOT-Bytecode (.exb) für euphorix-rt (IP-Schutz ohne Quellcode), --bind für kompakte ausführbare Einzeldateien (mit lokalem Java 25) und build_standalone.sh --app für komplett autarke ~42-MB-Linux-Binaries inkl. Mini-JRE und AOT-Cache.",
+                "functions": [
+                    {"sig": "euphorix --compile app.ex -o app.exb", "ret": "CLI", "desc": "Kompiliert Quellcode in geschützten Bytecode (.exb) für euphorix-rt (ohne Compiler)."},
+                    {"sig": "euphorix --bind app.ex -o meine_app", "ret": "CLI", "desc": "Bündelt Bytecode + Runtime-JAR in einer ausführbaren Datei (benötigt Java 25 auf Zielsystem)."},
+                    {"sig": "./tools/build_standalone.sh --app app.ex -o meine_app-standalone", "ret": "Script", "desc": "Baut ein autarkes ~42 MB Single-Binary inkl. jlink Mini-JRE & AOT-Cache (kein Java nötig!)."},
+                    {"sig": "euphorix-rt app.exb", "ret": "CLI", "desc": "Führt vorkompilierten Bytecode mit der minimierten Micro-Runtime (runtime.jar) aus."}
+                ],
+                "code": """# 1. Bytecode kompilieren & mit Micro-Runtime ausführen (kein Quellcode nötig):
+$ ./euphorix --compile app.ex -o app.exb
+$ ./euphorix-rt app.exb
+
+# 2. Autarkes 42-MB-Binary ohne Java-Abhängigkeit bauen:
+$ ./tools/build_standalone.sh --app app.ex -o app-standalone""",
+                "output": """Kompilierung OK (app.exb) | Ausführung über euphorix-rt erfolgreich."""
+            },
+            {
+                "name": "LSP 3.17 & IDE-Integration (VS Code & NetBeans)",
+                "ns": "lsp",
+                "desc": "Vollwertiger Language Server mit dynamischer Indizierung ALLER Ordner unter eu_include/ (std/, finanz/, eigene Module), Namespace-Aliases, .esp-Diagnostik, Live-Reindizierung beim Speichern, Go-to-Definition, Find References und Rename.",
+                "functions": [
+                    {"sig": "./tools/install_vscode_ext.sh", "ret": "Script", "desc": "Baut und installiert die Euphorix 1.2.1 VS-Code-Extension (.vsix) vollautomatisch."},
+                    {"sig": "./tools/setup_netbeans_lsp.sh", "ret": "Script", "desc": "Registriert den Euphorix LSP für .ex/.e/.ew/.exw/.esp in Apache NetBeans."},
+                    {"sig": "./tools/new_netbeans_project.sh /pfad/projekt", "ret": "Script", "desc": "Erzeugt ein sofort startbares NetBeans-Projekt (F6 Run / Shift+F6 Run File)."},
+                    {"sig": "euphorix --lsp", "ret": "CLI", "desc": "Startet den LSP-Server direkt über Stdio (z. B. für Neovim, Helix oder Zed)."}
+                ],
+                "code": """# VS Code Extension installieren:
+$ ./tools/install_vscode_ext.sh
+
+# Apache NetBeans LSP + neues Projekt einrichten:
+$ ./tools/setup_netbeans_lsp.sh
+$ ./tools/new_netbeans_project.sh ~/projekte/mein_euphorix_app""",
+                "output": """euphorix.euphorix-lsp@1.2.1 installiert | Alle 76 Module aus eu_include/ indiziert."""
             }
         ]
     }
@@ -1620,7 +1828,7 @@ def render_html():
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Tutorial &amp; Bibliotheken</span>
         <span class="meta-tag">Inkl. ESP Server Pages</span>
-        <span class="meta-tag">14 Praxis-Kapitel</span>
+        <span class="meta-tag">19 Praxis-Kapitel (00–18)</span>
       </div>
     </div>
   </header>
@@ -1668,21 +1876,26 @@ def render_html():
 
       <!-- Category Filter Pills -->
       <div class="filter-pills-bar">
-        <button class="filter-pill active" data-filter="all">Alle Themen ({total_functions_count} Fns)</button>
+        <button class="filter-pill active" data-filter="all">Alle 19 Kapitel ({total_functions_count} Fns)</button>
+        <button class="filter-pill" data-filter="basics"><span class="pill-num">00</span> Einstieg &amp; try/catch</button>
         <button class="filter-pill" data-filter="collections"><span class="pill-num">01</span> Sequenzen &amp; Maps</button>
         <button class="filter-pill" data-filter="text"><span class="pill-num">02</span> Strings &amp; Regex</button>
         <button class="filter-pill" data-filter="io"><span class="pill-num">03</span> I/O &amp; Prozesse</button>
         <button class="filter-pill" data-filter="math"><span class="pill-num">04</span> Mathe &amp; Zufall</button>
         <button class="filter-pill" data-filter="datetime"><span class="pill-num">05</span> Datum &amp; Zeit</button>
         <button class="filter-pill" data-filter="data"><span class="pill-num">06</span> JSON &amp; XML</button>
-        <button class="filter-pill" data-filter="database"><span class="pill-num">07</span> Datenbanken</button>
-        <button class="filter-pill" data-filter="office"><span class="pill-num">08</span> Office &amp; PDF</button>
-        <button class="filter-pill" data-filter="network"><span class="pill-num">09</span> Netzwerk &amp; Auth</button>
-        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> ESP, VS-UI &amp; VS-TUI</button>
-        <button class="filter-pill" data-filter="concurrency"><span class="pill-num">11</span> Loom Threads</button>
-        <button class="filter-pill" data-filter="ai"><span class="pill-num">12</span> KI (MCP &amp; RAG)</button>
-        <button class="filter-pill" data-filter="tooling"><span class="pill-num">13</span> Tooling, LSP &amp; Java</button>
-        <button class="filter-pill" data-filter="finanz"><span class="pill-num">14</span> Finanzsuite (47)</button>
+        <button class="filter-pill" data-filter="database"><span class="pill-num">07</span> DB &amp; PG 19</button>
+        <button class="filter-pill" data-filter="network"><span class="pill-num">08</span> Netz &amp; WebSockets</button>
+        <button class="filter-pill" data-filter="concurrency"><span class="pill-num">09</span> Loom Threads</button>
+        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> ESP, VS-UI &amp; TUI</button>
+        <button class="filter-pill" data-filter="system"><span class="pill-num">11</span> System &amp; CLI</button>
+        <button class="filter-pill" data-filter="testing"><span class="pill-num">12</span> Java, Tests &amp; Profiler</button>
+        <button class="filter-pill" data-filter="office"><span class="pill-num">13</span> Office &amp; PDF</button>
+        <button class="filter-pill" data-filter="ai"><span class="pill-num">14</span> KI &amp; PG-MCP</button>
+        <button class="filter-pill" data-filter="finanz"><span class="pill-num">15</span> Finanzsuite (47)</button>
+        <button class="filter-pill" data-filter="prod"><span class="pill-num">16</span> Env, Log, Mail</button>
+        <button class="filter-pill" data-filter="server"><span class="pill-num">17</span> httpd &amp; CRUD-Gen</button>
+        <button class="filter-pill" data-filter="tooling"><span class="pill-num">18</span> Bytecode &amp; LSP</button>
       </div>
 
       <div class="runner-banner">

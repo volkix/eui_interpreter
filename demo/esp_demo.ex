@@ -11,7 +11,7 @@
 
 include std/http.e as http
 include std/esp.e as esp
-include finanz/kredit.e
+include finanz/kredit.e as kredit
 
 -- Beliebige Euphorix-Funktion für In-Process ESP-Templates registrieren
 function tpl_calc_kredit(sequence args)
@@ -19,10 +19,11 @@ function tpl_calc_kredit(sequence args)
     integer monate = floor(esp:parse_num_de(args[2], 60.0))
     atom zins = esp:parse_num_de(args[3], 4.5)
     integer art = 1
+    
     if length(args) >= 4 then
         art = floor(esp:parse_num_de(args[4], 1.0))
     end if
-    return calc_kredit(summe, monate, zins, art)
+    return kredit:calc_kredit(summe, monate, zins, art)
 end function
 
 esp:register_func("calc_kredit", routine_id("tpl_calc_kredit"))

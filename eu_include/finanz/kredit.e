@@ -5,6 +5,8 @@
 -- Umschuldung mit Vorfälligkeit, Leasingrechner
 -- =============================================================================
 
+namespace kredit
+
 include std/math.e
 
 function runde_cent_k(atom wert)

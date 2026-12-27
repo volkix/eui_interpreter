@@ -2789,7 +2789,7 @@ object res = finanz_calculate_json("elem_1", `{"name":"Euphorix","aktiv":true}`)
 
 #### `finanz/kredit.e`
 
-**finanz/kredit.e** · **Routinen:** 10 · Quelle: [finanz/kredit.e](eu_include/finanz/kredit.e)
+**finanz/kredit.e** · Namespace: `kredit` · **Routinen:** 10 · Quelle: [finanz/kredit.e](eu_include/finanz/kredit.e)
 
 Modul: finanz/kredit.e Euphorix Finanzrechner Suite (Clean-Room): Kredite, Darlehen & Leasing Ratenkredit, Tilgungsplan, Baufinanzierung/Hypothek, Dispokredit,
 

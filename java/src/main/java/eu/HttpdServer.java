@@ -2949,14 +2949,19 @@ public final class HttpdServer {
         System.out.println("  --keystore <file.p12>       PKCS#12- oder JKS-Keystore (automatisches Hot-Reload)");
         System.out.println("  --keystore-password <pw>    Passwort für Keystore");
         System.out.println("  --self-signed               Erzeugt automatisch ein lokales Dev-Zertifikat für localhost");
+        System.out.println("  --self-signed-dir <dir>     Zielverzeichnis für das erzeugte Self-Signed-Zertifikat");
+        System.out.println("  --self-signed-hosts <list>  Zusätzliche Hostnamen/IPs (SAN) für Self-Signed-Zertifikat");
         System.out.println("  --tls-reload-sec <n>        Prüfintervall in Sekunden für TLS-Hot-Reload (Standard: 10)");
         System.out.println("  --redirect-https            Leitet HTTP automatisch per 301 auf HTTPS um (+ HSTS)");
+        System.out.println("  --acme-dir <dir>            Verzeichnis für ACME HTTP-01 Challenges (/.well-known/acme-challenge/)");
         System.out.println("  --no-esp                    Deaktiviert ESP-Ausführung (reiner Static/Proxy-Server)");
         System.out.println("  --no-dev-errors             Verbirgt ESP-Fehlerdetails im Produktivbetrieb");
         System.out.println("  --dir-listing               Aktiviert Verzeichnisauflistung ohne Indexdatei");
+        System.out.println("  --max-body-mb <n>           Maximale Request-Body-Größe in MB (Standard: 32)");
+        System.out.println("  --no-metrics                Deaktiviert Prometheus /metrics Endpoint");
         System.out.println("  --log-file <datei>          Schreibt Access-Log in rotierende Logdatei");
         System.out.println("  --quiet                     Deaktiviert Access-Log-Ausgaben auf stdout");
-        System.out.println("  -i <dir>                    Zusätzlicher Euphoria Include-Pfad für ESP");
+        System.out.println("  -i, -I <dir>                Zusätzlicher Euphoria Include-Pfad für ESP");
     }
 
     public static int runCli(String[] args, List<String> inheritedIncludeDirs) {

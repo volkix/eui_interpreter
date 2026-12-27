@@ -64,8 +64,12 @@ elsedef
 end ifdef
 
 sequence port = sprintf("%d", rand(999) + 5000)
+sequence sock_srv_path = "tests/fixtures/sock_server.ex"
+if not fs:file_exists(sock_srv_path) then
+	sock_srv_path = "fixtures/sock_server.ex"
+end if
 object p = pipe:exec(interpreter & " " & build_commandline( option_switches() ) & 
-	" ../demo/net/sock_server.ex " & port, pipe:create())
+	" " & sock_srv_path & " " & port, pipe:create())
 if atom(p) then
 	test_fail("could not launch temporary server")
 else

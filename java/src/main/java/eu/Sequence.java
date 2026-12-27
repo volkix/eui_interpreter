@@ -15,6 +15,7 @@ public final class Sequence {
     public int refCount = 0;
     public int regexId = -1;
     public List<Integer> cleanupRids = null;
+    public boolean hasNestedSeq = false;
 
     Value[] data;
     int len;
@@ -39,6 +40,7 @@ public final class Sequence {
         this.len = size;
         Arrays.fill(this.data, fill);
         if (fill.kind == Value.KIND_SEQ && fill.seqVal != null) {
+            this.hasNestedSeq = true;
             fill.seqVal.refCount += size;
         }
     }
@@ -48,6 +50,7 @@ public final class Sequence {
      */
     public Sequence(Sequence other) {
         this.regexId = other.regexId;
+        this.hasNestedSeq = other.hasNestedSeq;
         int n = other.len;
         this.len = n;
         if (n == 0) {
@@ -57,10 +60,12 @@ public final class Sequence {
         Value[] src = other.data;
         Value[] dst = new Value[n];
         System.arraycopy(src, 0, dst, 0, n);
-        for (int i = 0; i < n; i++) {
-            Value v = dst[i];
-            if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
-                v.seqVal.refCount++;
+        if (other.hasNestedSeq) {
+            for (int i = 0; i < n; i++) {
+                Value v = dst[i];
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                    v.seqVal.refCount++;
+                }
             }
         }
         this.data = dst;
@@ -90,12 +95,17 @@ public final class Sequence {
 
     public void set(int index, Value newVal) {
         if (newVal.kind == Value.KIND_SEQ && newVal.seqVal != null) {
+            hasNestedSeq = true;
             newVal.seqVal.refCount++;
         }
-        Value oldVal = data[index];
-        data[index] = newVal;
-        if (oldVal != null && oldVal.kind == Value.KIND_SEQ && oldVal.seqVal != null) {
-            oldVal.release();
+        if (hasNestedSeq) {
+            Value oldVal = data[index];
+            data[index] = newVal;
+            if (oldVal != null && oldVal.kind == Value.KIND_SEQ && oldVal.seqVal != null) {
+                oldVal.release();
+            }
+        } else {
+            data[index] = newVal;
         }
     }
 
@@ -115,6 +125,7 @@ public final class Sequence {
 
     public void add(Value val) {
         if (val.kind == Value.KIND_SEQ && val.seqVal != null) {
+            hasNestedSeq = true;
             val.seqVal.refCount++;
         }
         if (len == data.length) {
@@ -129,6 +140,7 @@ public final class Sequence {
 
     public void add(int index, Value val) {
         if (val.kind == Value.KIND_SEQ && val.seqVal != null) {
+            hasNestedSeq = true;
             val.seqVal.refCount++;
         }
         if (len == data.length) {
@@ -151,10 +163,13 @@ public final class Sequence {
         ensureCapacity(len + otherLen);
         Value[] src = other.data;
         System.arraycopy(src, 0, data, len, otherLen);
-        for (int i = 0; i < otherLen; i++) {
-            Value v = src[i];
-            if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
-                v.seqVal.refCount++;
+        if (other.hasNestedSeq) {
+            hasNestedSeq = true;
+            for (int i = 0; i < otherLen; i++) {
+                Value v = src[i];
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                    v.seqVal.refCount++;
+                }
             }
         }
         len += otherLen;
@@ -169,10 +184,13 @@ public final class Sequence {
         }
         Value[] src = other.data;
         System.arraycopy(src, 0, data, index, otherLen);
-        for (int i = 0; i < otherLen; i++) {
-            Value v = src[i];
-            if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
-                v.seqVal.refCount++;
+        if (other.hasNestedSeq) {
+            hasNestedSeq = true;
+            for (int i = 0; i < otherLen; i++) {
+                Value v = src[i];
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                    v.seqVal.refCount++;
+                }
             }
         }
         len += otherLen;
@@ -218,12 +236,17 @@ public final class Sequence {
     }
 
     public void clear() {
-        for (int i = 0; i < len; i++) {
-            Value old = data[i];
-            if (old != null && old.kind == Value.KIND_SEQ && old.seqVal != null) {
-                old.release();
+        if (hasNestedSeq) {
+            for (int i = 0; i < len; i++) {
+                Value old = data[i];
+                if (old != null && old.kind == Value.KIND_SEQ && old.seqVal != null) {
+                    old.release();
+                }
+                data[i] = null;
             }
-            data[i] = null;
+            hasNestedSeq = false;
+        } else {
+            data = EMPTY_DATA;
         }
         len = 0;
     }

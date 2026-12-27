@@ -35,9 +35,12 @@ test_equal("ArrayList:get(0)", "Apfel", java:call_method(list, "get", {0}))
 test_equal("ArrayList:get(1)", "Banane", java:call_method(list, "get", {1}))
 
 -- 5. Dynamic JAR loading and custom class calls
-sequence jar_path = "demo/test_calc.jar"
+sequence jar_path = "tests/fixtures/test_calc.jar"
 if not fs:file_exists(jar_path) then
-    jar_path = "../demo/test_calc.jar"
+    jar_path = "fixtures/test_calc.jar"
+end if
+if not fs:file_exists(jar_path) then
+    jar_path = "../tests/fixtures/test_calc.jar"
 end if
 
 test_equal("java:load_jar", 1, java:load_jar(jar_path))

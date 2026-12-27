@@ -79,7 +79,17 @@ sequence rendered_cfg = esp:render(cfg_tpl, {
         {{"host", "127.0.0.1"}, {"port", 9091}}
     }}
 })
-printf(1, "Nicht-HTML-Config (Rohausgabe mit <%%- ... %%>):\n%s\n\n", {rendered_cfg})
+printf(1, "Nicht-HTML-Config (Rohausgabe mit <%%- ... %%>):\n%s\n", {rendered_cfg})
+
+-- Integrierter CSRF-Schutz für Formulare (HMAC-SHA256 Token mit TTL)
+sequence csrf_secret = "geheimer-app-schluessel-2026"
+sequence csrf_tok    = esp:csrf_token(csrf_secret, "sess-42", 3600)
+sequence csrf_input  = esp:csrf_field(csrf_tok)
+printf(1, "ESP CSRF-Feld: %s...\n", {csrf_input[1..48]})
+printf(1, "CSRF-Prüfung (gültig / ungültig): %d / %d\n\n", {
+    esp:verify_csrf(csrf_tok, csrf_secret, "sess-42"),
+    esp:verify_csrf("manipuliert", csrf_secret, "sess-42")
+})
 
 
 -- -----------------------------------------------------------------------------
@@ -104,5 +114,5 @@ printf(1, "Live-Patch Größe:  %d Bytes (inkl. native Inputs & Unicode-Chart)\n
 puts(1, "--- 5. Deployment & Standalone-Bundling ---\n")
 puts(1, "Bytecode-Kompilierung: ./euphorix --compile app.ex -o app.exb (10x schnellerer Start)\n")
 puts(1, "Reine Runtime:         java -jar runtime.jar app.exb (ohne Compiler/Quellcode)\n")
-puts(1, "53 MB Single-Binary:   ./tools/build_standalone.sh --app app.ex (Zero-Dependency)\n")
-puts(1, "Enthält Webserver, ESP, VS-TUI & alle 22 VS-UI-Assets – ideal hinter lighttpd/Nginx.\n")
+puts(1, "42 MB Single-Binary:   ./tools/build_standalone.sh --app app.ex (Zero-Dependency)\n")
+puts(1, "Enthält Webserver, ESP, VS-TUI & alle 22 VS-UI-Assets (Details siehe Kapitel 17 & 18).\n")

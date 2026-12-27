@@ -19,7 +19,7 @@
       <div class="header-brand-meta">
         <span class="meta-tag meta-tag-primary">Tutorial &amp; Bibliotheken</span>
         <span class="meta-tag">Inkl. ESP Server Pages</span>
-        <span class="meta-tag">14 Praxis-Kapitel</span>
+        <span class="meta-tag">19 Praxis-Kapitel (00–18)</span>
       </div>
     </div>
   </header>
@@ -49,7 +49,7 @@
     <div class="container">
       <div class="hero-badges">
         <span class="pill pill-primary">📚 Vollständige Tutorial- &amp; API-Referenz</span>
-        <span class="pill pill-accent">✓ 351 Funktionen ausführlich erklärt</span>
+        <span class="pill pill-accent">✓ 387 Funktionen ausführlich erklärt</span>
         <span class="pill">🔥 NEU: ESP Server Pages (std/esp.e)</span>
         <span class="pill">⚡ Inkl. MCP, RAG, LLM &amp; Loom Threads</span>
       </div>
@@ -67,21 +67,26 @@
 
       <!-- Category Filter Pills -->
       <div class="filter-pills-bar">
-        <button class="filter-pill active" data-filter="all">Alle Themen (351 Fns)</button>
+        <button class="filter-pill active" data-filter="all">Alle 19 Kapitel (387 Fns)</button>
+        <button class="filter-pill" data-filter="basics"><span class="pill-num">00</span> Einstieg &amp; try/catch</button>
         <button class="filter-pill" data-filter="collections"><span class="pill-num">01</span> Sequenzen &amp; Maps</button>
         <button class="filter-pill" data-filter="text"><span class="pill-num">02</span> Strings &amp; Regex</button>
         <button class="filter-pill" data-filter="io"><span class="pill-num">03</span> I/O &amp; Prozesse</button>
         <button class="filter-pill" data-filter="math"><span class="pill-num">04</span> Mathe &amp; Zufall</button>
         <button class="filter-pill" data-filter="datetime"><span class="pill-num">05</span> Datum &amp; Zeit</button>
         <button class="filter-pill" data-filter="data"><span class="pill-num">06</span> JSON &amp; XML</button>
-        <button class="filter-pill" data-filter="database"><span class="pill-num">07</span> Datenbanken</button>
-        <button class="filter-pill" data-filter="office"><span class="pill-num">08</span> Office &amp; PDF</button>
-        <button class="filter-pill" data-filter="network"><span class="pill-num">09</span> Netzwerk &amp; Auth</button>
-        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> ESP, VS-UI &amp; VS-TUI</button>
-        <button class="filter-pill" data-filter="concurrency"><span class="pill-num">11</span> Loom Threads</button>
-        <button class="filter-pill" data-filter="ai"><span class="pill-num">12</span> KI (MCP &amp; RAG)</button>
-        <button class="filter-pill" data-filter="tooling"><span class="pill-num">13</span> Tooling, LSP &amp; Java</button>
-        <button class="filter-pill" data-filter="finanz"><span class="pill-num">14</span> Finanzsuite (47)</button>
+        <button class="filter-pill" data-filter="database"><span class="pill-num">07</span> DB &amp; PG 19</button>
+        <button class="filter-pill" data-filter="network"><span class="pill-num">08</span> Netz &amp; WebSockets</button>
+        <button class="filter-pill" data-filter="concurrency"><span class="pill-num">09</span> Loom Threads</button>
+        <button class="filter-pill" data-filter="gui"><span class="pill-num">10</span> ESP, VS-UI &amp; TUI</button>
+        <button class="filter-pill" data-filter="system"><span class="pill-num">11</span> System &amp; CLI</button>
+        <button class="filter-pill" data-filter="testing"><span class="pill-num">12</span> Java, Tests &amp; Profiler</button>
+        <button class="filter-pill" data-filter="office"><span class="pill-num">13</span> Office &amp; PDF</button>
+        <button class="filter-pill" data-filter="ai"><span class="pill-num">14</span> KI &amp; PG-MCP</button>
+        <button class="filter-pill" data-filter="finanz"><span class="pill-num">15</span> Finanzsuite (47)</button>
+        <button class="filter-pill" data-filter="prod"><span class="pill-num">16</span> Env, Log, Mail</button>
+        <button class="filter-pill" data-filter="server"><span class="pill-num">17</span> httpd &amp; CRUD-Gen</button>
+        <button class="filter-pill" data-filter="tooling"><span class="pill-num">18</span> Bytecode &amp; LSP</button>
       </div>
 
       <div class="runner-banner">
@@ -98,9 +103,22 @@
       
       <!-- Sticky Sidebar -->
       <aside class="tutorial-sidebar">
-        <div class="sidebar-title">Themen &amp; Module (52)</div>
+        <div class="sidebar-title">Themen &amp; Module (60)</div>
         <nav class="sidebar-nav">
           
+        <div class="sidebar-chap-group" data-cat="basics">
+          <a href="#kapitel-0" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">00</span>
+            <span class="sidebar-chap-name">Spracheinstieg, Grundtypen & Exceptions (try/catch)</span>
+            <span class="sidebar-chap-count">4</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-Sprachkern-&-Sequenz-Arithmetik" class="sidebar-mod-link">Sprachkern & Sequenz-Arithmetik</a></li>
+            
+          </ul>
+        </div>
+        
         <div class="sidebar-chap-group" data-cat="collections">
           <a href="#kapitel-1" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">01</span>
@@ -221,7 +239,7 @@
           <a href="#kapitel-7" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">07</span>
             <span class="sidebar-chap-name">Relationale & NoSQL Datenbanken</span>
-            <span class="sidebar-chap-count">23</span>
+            <span class="sidebar-chap-count">30</span>
           </a>
           <ul class="sidebar-sublist">
         
@@ -234,28 +252,11 @@
           </ul>
         </div>
         
-        <div class="sidebar-chap-group" data-cat="office">
+        <div class="sidebar-chap-group" data-cat="network">
           <a href="#kapitel-8" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">08</span>
-            <span class="sidebar-chap-name">Office, Excel, CSV & PDF-Reporting</span>
-            <span class="sidebar-chap-count">16</span>
-          </a>
-          <ul class="sidebar-sublist">
-        
-            <li><a href="#mod-std-csv-e" class="sidebar-mod-link">std/csv.e</a></li>
-            
-            <li><a href="#mod-std-excel-e" class="sidebar-mod-link">std/excel.e</a></li>
-            
-            <li><a href="#mod-std-pdf_report-e" class="sidebar-mod-link">std/pdf_report.e</a></li>
-            
-          </ul>
-        </div>
-        
-        <div class="sidebar-chap-group" data-cat="network">
-          <a href="#kapitel-9" class="sidebar-chap-link">
-            <span class="sidebar-chap-badge">09</span>
-            <span class="sidebar-chap-name">Netzwerk, HTTP, SSE, Sockets & Authentifizierung</span>
-            <span class="sidebar-chap-count">23</span>
+            <span class="sidebar-chap-name">Netzwerk, HTTP, WebSockets, SSE, Sockets & Auth</span>
+            <span class="sidebar-chap-count">27</span>
           </a>
           <ul class="sidebar-sublist">
         
@@ -270,28 +271,9 @@
           </ul>
         </div>
         
-        <div class="sidebar-chap-group" data-cat="gui">
-          <a href="#kapitel-10" class="sidebar-chap-link">
-            <span class="sidebar-chap-badge">10</span>
-            <span class="sidebar-chap-name">ESP Templates, Web- & TUI-Frontends (ESP, VS-UI, VS-TUI, UI5)</span>
-            <span class="sidebar-chap-count">63</span>
-          </a>
-          <ul class="sidebar-sublist">
-        
-            <li><a href="#mod-std-esp-e" class="sidebar-mod-link">std/esp.e</a></li>
-            
-            <li><a href="#mod-std-vsui-e" class="sidebar-mod-link">std/vsui.e</a></li>
-            
-            <li><a href="#mod-std-vstui-e" class="sidebar-mod-link">std/vstui.e</a></li>
-            
-            <li><a href="#mod-std-ui5-e" class="sidebar-mod-link">std/ui5.e</a></li>
-            
-          </ul>
-        </div>
-        
         <div class="sidebar-chap-group" data-cat="concurrency">
-          <a href="#kapitel-11" class="sidebar-chap-link">
-            <span class="sidebar-chap-badge">11</span>
+          <a href="#kapitel-9" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">09</span>
             <span class="sidebar-chap-name">Nebenläufigkeit, Threads, Channels & Scheduler</span>
             <span class="sidebar-chap-count">20</span>
           </a>
@@ -306,11 +288,75 @@
           </ul>
         </div>
         
-        <div class="sidebar-chap-group" data-cat="ai">
+        <div class="sidebar-chap-group" data-cat="gui">
+          <a href="#kapitel-10" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">10</span>
+            <span class="sidebar-chap-name">ESP Templates, Web- & TUI-Frontends (ESP, VS-UI, VS-TUI, UI5)</span>
+            <span class="sidebar-chap-count">66</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-std-esp-e" class="sidebar-mod-link">std/esp.e</a></li>
+            
+            <li><a href="#mod-std-vsui-e" class="sidebar-mod-link">std/vsui.e</a></li>
+            
+            <li><a href="#mod-std-vstui-e" class="sidebar-mod-link">std/vstui.e</a></li>
+            
+            <li><a href="#mod-std-ui5-e" class="sidebar-mod-link">std/ui5.e</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="system">
+          <a href="#kapitel-11" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">11</span>
+            <span class="sidebar-chap-name">System, OS, CLI-Argumente & Konsole</span>
+            <span class="sidebar-chap-count">4</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-std-os-e,-std-cmdline-e-&-std-console-e" class="sidebar-mod-link">std/os.e, std/cmdline.e & std/console.e</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="testing">
           <a href="#kapitel-12" class="sidebar-chap-link">
             <span class="sidebar-chap-badge">12</span>
-            <span class="sidebar-chap-name">Künstliche Intelligenz & KI-Agenten (MCP, RAG, LLM)</span>
-            <span class="sidebar-chap-count">23</span>
+            <span class="sidebar-chap-name">Java-Interop, Testing, Exceptions & Profiler</span>
+            <span class="sidebar-chap-count">9</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-std-java-e" class="sidebar-mod-link">std/java.e</a></li>
+            
+            <li><a href="#mod-std-unittest-e,-Exceptions-&-Profiler" class="sidebar-mod-link">std/unittest.e, Exceptions & Profiler</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="office">
+          <a href="#kapitel-13" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">13</span>
+            <span class="sidebar-chap-name">Office, Excel, CSV & PDF-Reporting</span>
+            <span class="sidebar-chap-count">16</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-std-csv-e" class="sidebar-mod-link">std/csv.e</a></li>
+            
+            <li><a href="#mod-std-excel-e" class="sidebar-mod-link">std/excel.e</a></li>
+            
+            <li><a href="#mod-std-pdf_report-e" class="sidebar-mod-link">std/pdf_report.e</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="ai">
+          <a href="#kapitel-14" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">14</span>
+            <span class="sidebar-chap-name">Künstliche Intelligenz & KI-Agenten (MCP, PG-MCP, RAG, LLM)</span>
+            <span class="sidebar-chap-count">27</span>
           </a>
           <ul class="sidebar-sublist">
         
@@ -320,33 +366,14 @@
             
             <li><a href="#mod-std-llm-e" class="sidebar-mod-link">std/llm.e</a></li>
             
-          </ul>
-        </div>
-        
-        <div class="sidebar-chap-group" data-cat="tooling">
-          <a href="#kapitel-13" class="sidebar-chap-link">
-            <span class="sidebar-chap-badge">13</span>
-            <span class="sidebar-chap-name">Entwicklerwerkzeuge, LSP, Kompilierung & Standalone-Runtime</span>
-            <span class="sidebar-chap-count">24</span>
-          </a>
-          <ul class="sidebar-sublist">
-        
-            <li><a href="#mod-LSP-3-17-&-IDE-Integration" class="sidebar-mod-link">LSP 3.17 & IDE-Integration</a></li>
-            
-            <li><a href="#mod-Bytecode-Kompilierung-&-IP-Schutz" class="sidebar-mod-link">Bytecode-Kompilierung & IP-Schutz</a></li>
-            
-            <li><a href="#mod-std-unittest-e" class="sidebar-mod-link">std/unittest.e</a></li>
-            
-            <li><a href="#mod-std-error-e" class="sidebar-mod-link">std/error.e</a></li>
-            
-            <li><a href="#mod-std-java-e" class="sidebar-mod-link">std/java.e</a></li>
+            <li><a href="#mod-tools-pg_mcp_server-ex-(PostgreSQL-Text-to-SQL-MCP)" class="sidebar-mod-link">tools/pg_mcp_server.ex (PostgreSQL Text-to-SQL MCP)</a></li>
             
           </ul>
         </div>
         
         <div class="sidebar-chap-group" data-cat="finanz">
-          <a href="#kapitel-14" class="sidebar-chap-link">
-            <span class="sidebar-chap-badge">14</span>
+          <a href="#kapitel-15" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">15</span>
             <span class="sidebar-chap-name">Deutsche Finanz- & Steuerrechner-Suite (finanz/*)</span>
             <span class="sidebar-chap-count">8</span>
           </a>
@@ -359,11 +386,167 @@
           </ul>
         </div>
         
+        <div class="sidebar-chap-group" data-cat="prod">
+          <a href="#kapitel-16" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">16</span>
+            <span class="sidebar-chap-name">Produktions-Suite (.env, Logging, Migrationen & Mail)</span>
+            <span class="sidebar-chap-count">12</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-std-env-e" class="sidebar-mod-link">std/env.e</a></li>
+            
+            <li><a href="#mod-std-log-e" class="sidebar-mod-link">std/log.e</a></li>
+            
+            <li><a href="#mod-std-migrate-e" class="sidebar-mod-link">std/migrate.e</a></li>
+            
+            <li><a href="#mod-std-mail-e" class="sidebar-mod-link">std/mail.e</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="server">
+          <a href="#kapitel-17" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">17</span>
+            <span class="sidebar-chap-name">Produktions-Webserver (euphorix-httpd) & CRUD-Generator v2</span>
+            <span class="sidebar-chap-count">5</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-euphorix-httpd---euphorix---serve" class="sidebar-mod-link">euphorix-httpd / euphorix --serve</a></li>
+            
+            <li><a href="#mod-euphorix---crud-gen-(CRUD-Generator-v2)" class="sidebar-mod-link">euphorix --crud-gen (CRUD-Generator v2)</a></li>
+            
+          </ul>
+        </div>
+        
+        <div class="sidebar-chap-group" data-cat="tooling">
+          <a href="#kapitel-18" class="sidebar-chap-link">
+            <span class="sidebar-chap-badge">18</span>
+            <span class="sidebar-chap-name">Deployment, Bytecode-Schutz (.exb), Standalone & IDE/LSP</span>
+            <span class="sidebar-chap-count">8</span>
+          </a>
+          <ul class="sidebar-sublist">
+        
+            <li><a href="#mod-CLI:---compile,---bind-&-Standalone-Bundling" class="sidebar-mod-link">CLI: --compile, --bind & Standalone-Bundling</a></li>
+            
+            <li><a href="#mod-LSP-3-17-&-IDE-Integration-(VS-Code-&-NetBeans)" class="sidebar-mod-link">LSP 3.17 & IDE-Integration (VS Code & NetBeans)</a></li>
+            
+          </ul>
+        </div>
+        
         </nav>
       </aside>
 
       <!-- Tutorial Content Column -->
       <section class="tutorial-content-area" id="tutorial-cards-container">
+        
+        <section id="kapitel-0" class="tutorial-chapter-section" data-cat="basics">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 00</span>
+                <span class="cat-pill">BASICS</span>
+                <span class="count-pill">4 Funktionen</span>
+                <span class="mod-count-pill">1 Module</span>
+              </div>
+              <a href="downloads/tutorial/00_einstieg_sprache.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/00_einstieg_sprache.ex</a>
+            </div>
+            <h2 class="chapter-title">Spracheinstieg, Grundtypen & Exceptions (try/catch)</h2>
+            <p class="chapter-desc">Der kompakte 5-Minuten-Einstieg in Euphorix: Die 4 Grundtypen (integer, atom, sequence, object), 1-basiertes Slicing mit '$', Copy-on-Write, Vektor-Arithmetik, switch, ifdef sowie strukturierte Fehlerbehandlung mit try / catch / finally / throw.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-Sprachkern-&-Sequenz-Arithmetik" class="chap-mod-chip">Sprachkern & Sequenz-Arithmetik</a>
+            </div>
+          </div>
+        
+            <article id="mod-Sprachkern-&-Sequenz-Arithmetik" class="tutorial-card" data-cat="basics" data-keywords="Sprachkern & Sequenz-Arithmetik core integer / atom / sequence / object s[1..$] {100, 200, 500} * 1.19 try ... catch err ... finally ... end try">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">Sprachkern & Sequenz-Arithmetik</span>
+                  <span class="ns-pill">Namespace: core</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Rein prozedurale OpenEuphoria-4.x-Syntax ohne Klassen-Boilerplate: Wertsemantik mit Copy-on-Write (CoW), automatische Vektor-Arithmetik auf Sequenzen, Default-Parameter, Namespaces (include ... as), switch und bedingte Kompilierung (ifdef).</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>4 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">integer / atom / sequence / object</code></td>
+                      <td><span class="type-badge object">type</span></td>
+                      <td>Die 4 Kerntypen: Ganzzahl, 64-Bit-Fließkommazahl, dynamische 1-basierte Liste/String und dynamischer Obertyp.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">s[1..$]</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>1-basierte Indizierung und Slicing; '$' bezeichnet automatisch die Länge der Sequenz.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">{100, 200, 500} * 1.19</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Elementweise Vektor-Arithmetik über ganze Sequenzen ohne manuelle Schleife.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">try ... catch err ... finally ... end try</code></td>
+                      <td><span class="type-badge object">statement</span></td>
+                      <td>Strukturierte Fehlerbehandlung (v1.2): fängt eigene throw()-Werte und VM-Laufzeitfehler sicher ab.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">-- Grundtypen, Copy-on-Write, Vektor-Arithmetik &amp; try/catch
+sequence netto  = {100.0, 200.0, 500.0}
+sequence brutto = netto * 1.19
+printf(1, "Brutto: {%.2f, %.2f, %.2f}\n", {brutto[1], brutto[2], brutto[3]})
+
+try
+    throw({"ERR_DIV_ZERO", "Division durch Null nicht erlaubt!"})
+catch err
+    printf(1, "Gefangen: [%s] %s\n", {err[1], err[2]})
+finally
+    puts(1, "finally garantiert ausgeführt.\n")
+end try</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Brutto: {119.00, 238.00, 595.00}
+Gefangen: [ERR_DIV_ZERO] Division durch Null nicht erlaubt!
+finally garantiert ausgeführt.</pre>
+              </div>
+            </article>
+            
+        </section>
         
         <section id="kapitel-1" class="tutorial-chapter-section" data-cat="collections">
           <div class="chapter-banner">
@@ -2909,7 +3092,7 @@ Buch-ID: B101</pre>
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 07</span>
                 <span class="cat-pill">DATABASE</span>
-                <span class="count-pill">23 Funktionen</span>
+                <span class="count-pill">30 Funktionen</span>
                 <span class="mod-count-pill">3 Module</span>
               </div>
               <a href="downloads/tutorial/07_datenbanken.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/07_datenbanken.ex</a>
@@ -3022,7 +3205,7 @@ sqlite:close(db)</code></pre>
               </div>
             </article>
             
-            <article id="mod-std-pgsql-e" class="tutorial-card" data-cat="database" data-keywords="std/pgsql.e pgsql open exec query query_assoc close">
+            <article id="mod-std-pgsql-e" class="tutorial-card" data-cat="database" data-keywords="std/pgsql.e pgsql open embedded_available open_embedded exec query query_assoc call_func call_proc call_table notices pool_open close_embedded">
               <div class="card-header">
                 <div>
                   <span class="mod-pill">std/pgsql.e</span>
@@ -3030,13 +3213,13 @@ sqlite:close(db)</code></pre>
                 </div>
                 <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
               </div>
-              <p class="mod-explanation">PostgreSQL Enterprise Client für High-Concurrency Systeme, Connection-Pooling und assoziative Recordsets.</p>
+              <p class="mod-explanation">Nativer PostgreSQL-Treiber inkl. Connection-Pooling UND komplett eingebettetem PostgreSQL 19 (open_embedded) mit permanentem Data-Directory und voller PL/pgSQL-Unterstützung (call_func, call_proc, call_table, notices).</p>
               
               
                 <div class="api-table-wrapper">
                   <div class="api-table-header">
                     <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>5 Funktionen</span>
+                    <span>12 Funktionen</span>
                   </div>
                   <table class="api-table">
                     <thead>
@@ -3050,32 +3233,74 @@ sqlite:close(db)</code></pre>
                       
                     <tr>
                       <td><code class="fn-sig">open(sequence conn_str)</code></td>
-                      <td><span class="type-badge atom">atom</span></td>
-                      <td>Stellt eine transaktionssichere Verbindung zu einem PostgreSQL-Server her.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">exec(atom db, sequence sql, sequence params={})</code></td>
                       <td><span class="type-badge integer">integer</span></td>
-                      <td>Führt SQL-Befehle auf dem PostgreSQL-Cluster aus.</td>
+                      <td>Stellt eine transaktionssichere Verbindung zu einem externen PostgreSQL-Server her.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">query(atom db, sequence sql, sequence params={})</code></td>
+                      <td><code class="fn-sig">embedded_available(sequence bin_dir='')</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Prüft, ob Embedded PostgreSQL 19 lokal bereitsteht (1 = Ja).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">open_embedded(sequence data_dir, integer port=54329, sequence db='postgres', sequence user='postgres')</code></td>
                       <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Führt SELECT-Queries aus und liefert Ergebnisse tabellarisch zurück.</td>
+                      <td>Startet ein eingebettetes PostgreSQL 19 im angegebenen Data-Directory und liefert {db_id, srv_id}.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">query_assoc(atom db, sequence sql, sequence params={})</code></td>
+                      <td><code class="fn-sig">exec(integer db, sequence sql, sequence params={})</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Führt DDL/DML-Statements ($1, $2, ...) inkl. CREATE FUNCTION / PROCEDURE aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">query(integer db, sequence sql, sequence params={})</code></td>
                       <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Liefert Abfrageergebnisse als Liste von Maps mit Spaltennamen als Keys.</td>
+                      <td>Führt SELECT-Queries aus und liefert Ergebnisse als 2D-Matrix.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">close(atom db)</code></td>
+                      <td><code class="fn-sig">query_assoc(integer db, sequence sql, sequence params={})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liefert Abfrageergebnisse als Liste von Key-Value-Zuordnungen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">call_func(integer db, sequence fn, sequence params={})</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Ruft eine PL/pgSQL-Skalarfunktion auf und gibt den Rückgabewert direkt zurück.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">call_proc(integer db, sequence proc, sequence params={})</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Ruft eine PostgreSQL Stored Procedure (CALL ...) mit Parametern auf.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">call_table(integer db, sequence fn, sequence params={})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Ruft eine tabellenliefernde PL/pgSQL-Funktion (RETURNS TABLE) auf.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">notices(integer db)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liest alle per RAISE NOTICE erzeugten Meldungen der letzten PL/pgSQL-Ausführung.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">pool_open(sequence conn_str, integer max_size=10)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Erstellt einen thread-sicheren PostgreSQL Connection-Pool für Loom Virtual Threads.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">close_embedded(integer db, integer srv)</code></td>
                       <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Trennt die PostgreSQL-Sitzung ordnungsgemäß.</td>
+                      <td>Schließt Verbindung und fährt die Embedded-PostgreSQL-Instanz sauber herunter.</td>
                     </tr>
                     
                     </tbody>
@@ -3087,19 +3312,20 @@ sqlite:close(db)</code></pre>
                 <div class="code-box-header">
                   <span>Euphoria Quellcode-Beispiel</span>
                 </div>
-                <pre><code class="lang-euphoria">include std/pgsql.e
+                <pre><code class="lang-euphoria">include std/pgsql.e as pgsql
 
--- PostgreSQL Verbindungsaufbau &amp; parametrisierte Abfrage
-atom db = pgsql:open("host=localhost port=5432 dbname=erp user=app password=secret")
-if db &gt; 0 then
-    sequence res = pgsql:query(db, "SELECT version();")
-    printf(1, "PostgreSQL Version: %s
-", {res[1][1]})
-    pgsql:close(db)
-else
-    printf(1, "PostgreSQL Client betriebsbereit.
-", {})
-end if</code></pre>
+sequence pg = pgsql:open_embedded("/tmp/demo_pg19", 54397)
+integer db = pg[1], srv = pg[2]
+pgsql:exec(db, `
+    CREATE OR REPLACE FUNCTION berechne_skonto(b NUMERIC, p NUMERIC)
+    RETURNS NUMERIC LANGUAGE plpgsql AS $$
+    BEGIN
+        RAISE NOTICE 'Skonto berechnet';
+        RETURN ROUND(b * (1.0 - p / 100.0), 2);
+    END; $$;
+`)
+printf(1, "Nach 3%% Skonto: %.2f €\n", {pgsql:call_func(db, "berechne_skonto", {2500.0, 3.0})})
+pgsql:close_embedded(db, srv)</code></pre>
               </div>
 
               <div class="output-box">
@@ -3109,7 +3335,7 @@ end if</code></pre>
                   <span class="terminal-dot green"></span>
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
-                <pre class="output-pre">PostgreSQL Client betriebsbereit.</pre>
+                <pre class="output-pre">Nach 3% Skonto: 2425.00 €</pre>
               </div>
             </article>
             
@@ -3244,326 +3470,26 @@ jdb:close_db(db)</code></pre>
             
         </section>
         
-        <section id="kapitel-8" class="tutorial-chapter-section" data-cat="office">
+        <section id="kapitel-8" class="tutorial-chapter-section" data-cat="network">
           <div class="chapter-banner">
             <div class="chapter-banner-top">
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 08</span>
-                <span class="cat-pill">OFFICE</span>
-                <span class="count-pill">16 Funktionen</span>
-                <span class="mod-count-pill">3 Module</span>
-              </div>
-              <a href="downloads/tutorial/13_office_und_reporting.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/13_office_und_reporting.ex</a>
-            </div>
-            <h2 class="chapter-title">Office, Excel, CSV & PDF-Reporting</h2>
-            <p class="chapter-desc">Automatisierter Datenaustausch für ERP- und CRM-Systeme: RFC 4180 CSV-Parsing, Microsoft Excel (.xlsx) Erstellung und professionelle PDF-Berichte.</p>
-            <div class="chapter-modules-nav">
-              <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-std-csv-e" class="chap-mod-chip">std/csv.e</a><a href="#mod-std-excel-e" class="chap-mod-chip">std/excel.e</a><a href="#mod-std-pdf_report-e" class="chap-mod-chip">std/pdf_report.e</a>
-            </div>
-          </div>
-        
-            <article id="mod-std-csv-e" class="tutorial-card" data-cat="office" data-keywords="std/csv.e csv read_file write_file parse format_field to_csv">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/csv.e</span>
-                  <span class="ns-pill">Namespace: csv</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">RFC 4180 konformer CSV-Parser und Generator. Unterstützt Quotes, Zeilenumbrüche innerhalb von Datenfeldern und Trennzeichen.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>5 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">read_file(sequence path, integer delim=',')</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Liest RFC-4180-konforme CSV-Dateien in eine zweidimensionale Matrix ein.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">write_file(sequence path, sequence rows, integer delim=',')</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Schreibt zweidimensionale Tabellendaten als saubere CSV-Datei.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">parse(sequence csv_text, integer delim=',')</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Parst einen CSV-Textstring direkt im Speicher in eine Tabellenmatrix.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">format_field(object field, integer delim=',')</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Maskiert ein einzelnes Datenfeld korrekt mit Anführungszeichen, falls Trennzeichen vorkommen.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">to_csv(sequence rows, integer delim=',')</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Konvertiert eine Matrix im Arbeitsspeicher in einen wohlgeformten CSV-String.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">include std/csv.e
-
-sequence csv_daten = {
-    {"ArtNr", "Bezeichnung", "Preis"},
-    {"A101", "Kugelschreiber, Blau", "1.95"},
-    {"A102", "Notizblock DIN A4", "3.50"}
-}
-csv:write_file("/tmp/artikel.csv", csv_daten, ';')
-sequence gelesen = csv:read_file("/tmp/artikel.csv", ';')
-
-printf(1, "Gelesene Zeilen: %d
-", {length(gelesen)})
-printf(1, "Artikel 2: %s (Preis: %s EUR)
-", {gelesen[2][2], gelesen[2][3]})</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">Gelesene Zeilen: 3
-Artikel 2: Kugelschreiber, Blau (Preis: 1.95 EUR)</pre>
-              </div>
-            </article>
-            
-            <article id="mod-std-excel-e" class="tutorial-card" data-cat="office" data-keywords="std/excel.e excel create_workbook add_sheet write_cell save_xlsx export_table">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/excel.e</span>
-                  <span class="ns-pill">Namespace: excel</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Erstellung und Bearbeitung nativer Microsoft Excel Arbeitsmappen (.xlsx) mit mehreren Tabellenblättern und Typisierung.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>5 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">create_workbook()</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Erstellt eine neue Microsoft Excel Arbeitsmappe (.xlsx).</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">add_sheet(integer wb, sequence name)</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Fügt ein neues Tabellenblatt zur Arbeitsmappe hinzu.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">write_cell(integer wb, integer sheet, integer row, integer col, object val)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Schreibt Text, Zahlen, Datumsangaben oder Formeln in eine Zelle.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">save_xlsx(integer wb, sequence path)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Speichert die fertige Excel-Arbeitsmappe komprimiert auf der Festplatte.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">export_table(sequence path, sequence headers, sequence rows)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>1-Befehl-Export: Exportiert Kopfzeilen und Tabellenzeilen direkt in ein schick formatiertes Excel-Dokument.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">include std/excel.e
-
-sequence headers = {"Monat", "Umsatz EUR", "Marge %"}
-sequence rows = {
-    {"Januar", 124500, 24.5},
-    {"Februar", 138200, 26.1},
-    {"März", 151900, 27.8}
-}
-excel:export_table("/tmp/quartalsbericht.xlsx", headers, rows)
-printf(1, "Excel-Arbeitsmappe erfolgreich exportiert.
-", {})</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">Excel-Arbeitsmappe erfolgreich exportiert.</pre>
-              </div>
-            </article>
-            
-            <article id="mod-std-pdf_report-e" class="tutorial-card" data-cat="office" data-keywords="std/pdf_report.e pdf_report create_report add_heading add_paragraph add_table save_pdf export_table">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/pdf_report.e</span>
-                  <span class="ns-pill">Namespace: pdf_report</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Erzeugung druckfertiger PDF-Dokumente im DIN A4 Format für Rechnungen, Lieferscheine und Geschäftsberichte.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>6 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">create_report(sequence title, sequence page_format='A4')</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Initialisiert ein neues PDF-Geschäftsdokument (DIN A4).</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">add_heading(integer doc, sequence text, integer level=1)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Fügt formatierte Überschriften mit automatischer Gliederung hinzu.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">add_paragraph(integer doc, sequence text)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Fügt Fließtext mit automatischem Zeilenumbruch und Blocksatz ein.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">add_table(integer doc, sequence headers, sequence rows)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Rendert professionell formatierte Datentabellen mit alternierenden Zeilenfarben.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">save_pdf(integer doc, sequence path)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Berechnet das PDF-Layout und schreibt das fertige PDF-Dokument auf die Festplatte.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">export_table(sequence path, sequence title, sequence headers, sequence rows)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Schnellexport: Erzeugt in einem einzigen Aufruf einen vollständigen tabellarischen PDF-Report.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">include std/pdf_report.e
-
-integer pdf = pdf_report:create_report("Monatsabschluss November 2026")
-pdf_report:add_heading(pdf, "Ertragsübersicht", 1)
-pdf_report:add_paragraph(pdf, "Alle Kennzahlen wurden nach IFRS Standard ermittelt.")
-
-sequence headers = {"Position", "Betrag"}
-sequence daten = {{"Umsatzerlöse", "450.000 €"}, {"Betriebsergebnis", "82.000 €"}}
-pdf_report:add_table(pdf, headers, daten)
-pdf_report:save_pdf(pdf, "/tmp/abschluss.pdf")
-
-printf(1, "PDF-Bericht erfolgreich erzeugt.
-", {})</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">PDF-Bericht erfolgreich erzeugt.</pre>
-              </div>
-            </article>
-            
-        </section>
-        
-        <section id="kapitel-9" class="tutorial-chapter-section" data-cat="network">
-          <div class="chapter-banner">
-            <div class="chapter-banner-top">
-              <div class="chapter-badge-group">
-                <span class="chap-badge">Kapitel 09</span>
                 <span class="cat-pill">NETWORK</span>
-                <span class="count-pill">23 Funktionen</span>
+                <span class="count-pill">27 Funktionen</span>
                 <span class="mod-count-pill">4 Module</span>
               </div>
               <a href="downloads/tutorial/08_netzwerk_und_web.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/08_netzwerk_und_web.ex</a>
             </div>
-            <h2 class="chapter-title">Netzwerk, HTTP, SSE, Sockets & Authentifizierung</h2>
-            <p class="chapter-desc">Netzwerkkommunikation: HTTP-Client & Server, Server-Sent Events (SSE), Low-Level TCP/UDP Sockets, PBKDF2/BCrypt Passwort-Hashing und JSON Web Tokens (JWT).</p>
+            <h2 class="chapter-title">Netzwerk, HTTP, WebSockets, SSE, Sockets & Auth</h2>
+            <p class="chapter-desc">Netzwerkkommunikation: HTTP-Client & Server, native RFC 6455 WebSockets (http:ws_*), Server-Sent Events (SSE), Low-Level TCP/UDP Sockets, PBKDF2 Passwort-Hashing und JSON Web Tokens (JWT).</p>
             <div class="chapter-modules-nav">
               <span class="chap-nav-label">Module im Kapitel:</span>
               <a href="#mod-std-http-e" class="chap-mod-chip">std/http.e</a><a href="#mod-std-sse-e" class="chap-mod-chip">std/sse.e</a><a href="#mod-std-socket-e" class="chap-mod-chip">std/socket.e</a><a href="#mod-std-auth-e-&-std-session-e" class="chap-mod-chip">std/auth.e & std/session.e</a>
             </div>
           </div>
         
-            <article id="mod-std-http-e" class="tutorial-card" data-cat="network" data-keywords="std/http.e http get post post_json server_new response">
+            <article id="mod-std-http-e" class="tutorial-card" data-cat="network" data-keywords="std/http.e http get post post_json server_new response ws_is_upgrade ws_connect ws_send ws_close">
               <div class="card-header">
                 <div>
                   <span class="mod-pill">std/http.e</span>
@@ -3577,7 +3503,7 @@ printf(1, "PDF-Bericht erfolgreich erzeugt.
                 <div class="api-table-wrapper">
                   <div class="api-table-header">
                     <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>5 Funktionen</span>
+                    <span>9 Funktionen</span>
                   </div>
                   <table class="api-table">
                     <thead>
@@ -3617,6 +3543,30 @@ printf(1, "PDF-Bericht erfolgreich erzeugt.
                       <td><code class="fn-sig">response(integer status, sequence content_type, sequence body)</code></td>
                       <td><span class="type-badge sequence">sequence</span></td>
                       <td>Erzeugt eine formatierte HTTP-Serverantwort mit Statuscode und Headern.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ws_is_upgrade(sequence req) / ws_accept(sequence req)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Prüft auf RFC-6455-WebSocket-Upgrade und übernimmt die Verbindung serverseitig.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ws_connect(sequence url, sequence headers={}, integer timeout_ms=5000)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Öffnet eine native WebSocket-Client-Verbindung (ws:// oder wss://).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ws_send(integer ws, sequence msg) / ws_recv(integer ws, integer timeout_ms=30000)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Sendet und empfängt bidirektionale Text-/Binär-Frames inkl. automatischem Ping/Pong.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">ws_close(integer ws, integer code=1000, sequence reason='')</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Schließt die WebSocket-Verbindung RFC-6455-konform.</td>
                     </tr>
                     
                     </tbody>
@@ -3928,13 +3878,335 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)</pre>
             
         </section>
         
+        <section id="kapitel-9" class="tutorial-chapter-section" data-cat="concurrency">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 09</span>
+                <span class="cat-pill">CONCURRENCY</span>
+                <span class="count-pill">20 Funktionen</span>
+                <span class="mod-count-pill">3 Module</span>
+              </div>
+              <a href="downloads/tutorial/09_nebenlaeufigkeit.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/09_nebenlaeufigkeit.ex</a>
+            </div>
+            <h2 class="chapter-title">Nebenläufigkeit, Threads, Channels & Scheduler</h2>
+            <p class="chapter-desc">Hochskalierbare Parallelität ohne Sperren-Probleme: Java 25 Loom Virtual Threads, CSP Message-Channels und automatisierter Cron-Scheduler.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-std-thread-e" class="chap-mod-chip">std/thread.e</a><a href="#mod-std-channel-e" class="chap-mod-chip">std/channel.e</a><a href="#mod-std-cron-e" class="chap-mod-chip">std/cron.e</a>
+            </div>
+          </div>
+        
+            <article id="mod-std-thread-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/thread.e thread spawn async await await_all is_done join sleep">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/thread.e</span>
+                  <span class="ns-pill">Namespace: thread</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Virtuelle Threads nach Projekt Loom: Extrem leichtgewichtig (Millionen Threads möglich), automatische Zuteilung und Async/Await Pattern.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>7 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">spawn(integer func_rid, sequence args={})</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Startet eine Prozedur asynchron in einem leichtgewichtigen Java 25 Loom Virtual Thread.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">async(integer func_rid, sequence args={})</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Startet eine Funktion im Hintergrund und liefert ein Future-Handle für spätere Resultate.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">await(atom task, atom timeout_seconds=0)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Blockiert schonend, bis der Hintergrund-Task sein Ergebnis liefert, und gibt den Rückgabewert zurück.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">await_all(sequence tasks)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Wartet auf die Fertigstellung mehrerer Tasks und liefert deren Resultate in einer Liste.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">is_done(atom task)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Prüft nicht-blockierend, ob der asynchrone Task bereits abgeschlossen ist.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">join(atom task)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Wartet auf das reguläre Ende eines laufenden Virtual Threads.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">sleep(atom seconds)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Lässt den aktuellen Virtual Thread pausieren, ohne physische Betriebssystem-Threads zu blockieren.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/thread.e
+
+function langwierige_berechnung(atom n)
+    thread:sleep(0.05)
+    return n * n
+end function
+
+-- Starte Hintergrund-Task via Async/Await
+atom future = thread:async(routine_id("langwierige_berechnung"), {12})
+object ergebnis = thread:await(future)
+
+printf(1, "Asynchrones Ergebnis: %d
+", {ergebnis})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Asynchrones Ergebnis: 144</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-channel-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/channel.e chan new send receive try_receive try_send size close">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/channel.e</span>
+                  <span class="ns-pill">Namespace: chan</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Communicating Sequential Processes (CSP): Thread-sicherer Datenaustausch über gepufferte oder ungepufferte Kanäle ohne Locks.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>7 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">new(integer capacity=0)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Erzeugt einen neuen CSP-Channel (Communicating Sequential Processes), optional mit Puffergröße.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">send(integer ch, object msg)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Sendet eine Nachricht in den Kanal (blockiert schonend, wenn der Kanal voll ist).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">receive(integer ch)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Liest die nächste Nachricht aus dem Kanal (wartet, bis Daten verfügbar sind).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">try_receive(integer ch, object def_val=0)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Nicht-blockierendes Lesen: Liefert sofort die Nachricht oder def_val, falls der Kanal leer ist.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">try_send(integer ch, object msg)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Versucht eine Nachricht zu senden, bricht sofort ab, falls der Puffer voll ist.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">size(integer ch)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Liefert die Anzahl aktuell wartender Nachrichten im Kanalpuffer.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">close(integer ch)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Schließt den Kanal dauerhaft für weitere Schreiboperationen.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/channel.e
+
+integer ch = chan:new(5)
+chan:send(ch, {"AUFTRAG", 1001, 450.00})
+chan:send(ch, {"AUFTRAG", 1002, 890.50})
+
+object msg1 = chan:receive(ch)
+object msg2 = chan:receive(ch)
+
+printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)
+", {msg1[2], msg1[3]})
+printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)
+", {msg2[2], msg2[3]})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Empfangen: Auftrag #1001 (Betrag: 450.00 EUR)
+Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-cron-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/cron.e cron schedule schedule_interval schedule_daily start stop list_jobs">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/cron.e</span>
+                  <span class="ns-pill">Namespace: cron</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Integrierter Task-Scheduler mit Standard-Cron-Syntax ('*/5 * * * *'), periodischen Intervallen und Tageszeiten.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>6 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">schedule(sequence cron_expr, integer rid, sequence args={})</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Registriert einen zeitgesteuerten Job mit Standard-Cron-Syntax (z. B. '*/5 * * * *').</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">schedule_interval(atom interval_seconds, integer rid, sequence args={})</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Führt eine Routine in festen periodischen Zeitabständen aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">schedule_daily(integer hour, integer minute, integer rid, sequence args={})</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Startet eine Routine täglich zu einer exakten Uhrzeit.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">start()</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Startet den Hintergrund-Scheduler für alle registrierten Cron-Jobs.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">stop()</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Hält den Cron-Scheduler sauber an.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">list_jobs()</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Gibt eine Übersicht aller aktuell aktiven Cron-Jobs mit nächster Ausführungszeit zurück.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/cron.e
+
+procedure backup_job()
+    printf(1, "[CRON] Tägliches Backup ausgeführt.
+", {})
+end procedure
+
+cron:schedule_daily(23, 0, routine_id("backup_job"))
+printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.
+", {})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.</pre>
+              </div>
+            </article>
+            
+        </section>
+        
         <section id="kapitel-10" class="tutorial-chapter-section" data-cat="gui">
           <div class="chapter-banner">
             <div class="chapter-banner-top">
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 10</span>
                 <span class="cat-pill">GUI</span>
-                <span class="count-pill">63 Funktionen</span>
+                <span class="count-pill">66 Funktionen</span>
                 <span class="mod-count-pill">4 Module</span>
               </div>
               <a href="downloads/tutorial/10_web_und_gui.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/10_web_und_gui.ex</a>
@@ -3947,7 +4219,7 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)</pre>
             </div>
           </div>
         
-            <article id="mod-std-esp-e" class="tutorial-card" data-cat="gui" data-keywords="std/esp.e esp render render_file exec exec_file transpile http_response serve_dir register_func escape_html format_num_de parse_num_de ctx_get ctx_set parse_query set_dev_errors get_last_error">
+            <article id="mod-std-esp-e" class="tutorial-card" data-cat="gui" data-keywords="std/esp.e esp render render_file exec exec_file transpile http_response serve_dir register_func escape_html format_num_de parse_num_de ctx_get ctx_set parse_query set_dev_errors get_last_error csrf_token csrf_field verify_csrf">
               <div class="card-header">
                 <div>
                   <span class="mod-pill">std/esp.e</span>
@@ -3961,7 +4233,7 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)</pre>
                 <div class="api-table-wrapper">
                   <div class="api-table-header">
                     <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>16 Funktionen</span>
+                    <span>19 Funktionen</span>
                   </div>
                   <table class="api-table">
                     <thead>
@@ -4067,6 +4339,24 @@ Passwortprüfung falsch:   0 (0 = Abgelehnt)</pre>
                       <td><code class="fn-sig">get_last_error()</code></td>
                       <td><span class="type-badge sequence">sequence</span></td>
                       <td>Liefert die letzte aufgetretene Template-Fehlermeldung (oder leer bei Erfolg).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">csrf_token(sequence secret, sequence session_id='', integer ttl=3600)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Erzeugt ein HMAC-SHA256 CSRF-Token mit Ablaufzeit (TTL).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">csrf_field(sequence token, sequence field_name='_csrf')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Rendert ein fertiges Hidden-Input-Feld zum Schutz von HTML-Formularen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">verify_csrf(sequence token, sequence secret, sequence session_id='')</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Prüft das übermittelte CSRF-Token zeitkonstant gegen Secret & Session-ID.</td>
                     </tr>
                     
                     </tbody>
@@ -4583,40 +4873,40 @@ printf(1, "OpenUI5 ShellBar &amp; Card Komponenten erfolgreich generiert.
             
         </section>
         
-        <section id="kapitel-11" class="tutorial-chapter-section" data-cat="concurrency">
+        <section id="kapitel-11" class="tutorial-chapter-section" data-cat="system">
           <div class="chapter-banner">
             <div class="chapter-banner-top">
               <div class="chapter-badge-group">
                 <span class="chap-badge">Kapitel 11</span>
-                <span class="cat-pill">CONCURRENCY</span>
-                <span class="count-pill">20 Funktionen</span>
-                <span class="mod-count-pill">3 Module</span>
+                <span class="cat-pill">SYSTEM</span>
+                <span class="count-pill">4 Funktionen</span>
+                <span class="mod-count-pill">1 Module</span>
               </div>
-              <a href="downloads/tutorial/09_nebenlaeufigkeit.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/09_nebenlaeufigkeit.ex</a>
+              <a href="downloads/tutorial/11_system_und_cli.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/11_system_und_cli.ex</a>
             </div>
-            <h2 class="chapter-title">Nebenläufigkeit, Threads, Channels & Scheduler</h2>
-            <p class="chapter-desc">Hochskalierbare Parallelität ohne Sperren-Probleme: Java 25 Loom Virtual Threads, CSP Message-Channels und automatisierter Cron-Scheduler.</p>
+            <h2 class="chapter-title">System, OS, CLI-Argumente & Konsole</h2>
+            <p class="chapter-desc">Betriebssystem-Integration, Plattform-Erkennung, ANSI-Konsole, strukturierter CLI-Optionen-Parser (std/cmdline.e), Runtime-Metadaten (euphoria/info.e) und Crash-Handler (std/error.e).</p>
             <div class="chapter-modules-nav">
               <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-std-thread-e" class="chap-mod-chip">std/thread.e</a><a href="#mod-std-channel-e" class="chap-mod-chip">std/channel.e</a><a href="#mod-std-cron-e" class="chap-mod-chip">std/cron.e</a>
+              <a href="#mod-std-os-e,-std-cmdline-e-&-std-console-e" class="chap-mod-chip">std/os.e, std/cmdline.e & std/console.e</a>
             </div>
           </div>
         
-            <article id="mod-std-thread-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/thread.e thread spawn async await await_all is_done join sleep">
+            <article id="mod-std-os-e,-std-cmdline-e-&-std-console-e" class="tutorial-card" data-cat="system" data-keywords="std/os.e, std/cmdline.e & std/console.e os / cmdline / console os:uname cmdline:cmd_parse console:text_color info:version_string">
               <div class="card-header">
                 <div>
-                  <span class="mod-pill">std/thread.e</span>
-                  <span class="ns-pill">Namespace: thread</span>
+                  <span class="mod-pill">std/os.e, std/cmdline.e & std/console.e</span>
+                  <span class="ns-pill">Namespace: os / cmdline / console</span>
                 </div>
                 <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
               </div>
-              <p class="mod-explanation">Virtuelle Threads nach Projekt Loom: Extrem leichtgewichtig (Millionen Threads möglich), automatische Zuteilung und Async/Await Pattern.</p>
+              <p class="mod-explanation">Plattformübergreifender Zugriff auf Umgebungsvariablen, Systembefehle, CLI-Flags (--port, --verbose) und farbige Konsolenausgaben.</p>
               
               
                 <div class="api-table-wrapper">
                   <div class="api-table-header">
                     <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>7 Funktionen</span>
+                    <span>4 Funktionen</span>
                   </div>
                   <table class="api-table">
                     <thead>
@@ -4629,45 +4919,27 @@ printf(1, "OpenUI5 ShellBar &amp; Card Komponenten erfolgreich generiert.
                     <tbody>
                       
                     <tr>
-                      <td><code class="fn-sig">spawn(integer func_rid, sequence args={})</code></td>
-                      <td><span class="type-badge atom">atom</span></td>
-                      <td>Startet eine Prozedur asynchron in einem leichtgewichtigen Java 25 Loom Virtual Thread.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">async(integer func_rid, sequence args={})</code></td>
-                      <td><span class="type-badge atom">atom</span></td>
-                      <td>Startet eine Funktion im Hintergrund und liefert ein Future-Handle für spätere Resultate.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">await(atom task, atom timeout_seconds=0)</code></td>
+                      <td><code class="fn-sig">os:uname() / os:getenv(sequence key) / os:setenv(sequence key, sequence val)</code></td>
                       <td><span class="type-badge object">object</span></td>
-                      <td>Blockiert schonend, bis der Hintergrund-Task sein Ergebnis liefert, und gibt den Rückgabewert zurück.</td>
+                      <td>Liest Systeminformationen sowie Umgebungsvariablen aus.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">await_all(sequence tasks)</code></td>
+                      <td><code class="fn-sig">cmdline:cmd_parse(sequence opts)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Parst Kommandozeilen-Flags und Optionen typisiert in eine Map.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">console:text_color(integer color) / console:clear_screen()</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Steuert ANSI-Farben und Terminalausgaben plattformübergreifend.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">info:version_string() / error:crash_message(sequence msg)</code></td>
                       <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Wartet auf die Fertigstellung mehrerer Tasks und liefert deren Resultate in einer Liste.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">is_done(atom task)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Prüft nicht-blockierend, ob der asynchrone Task bereits abgeschlossen ist.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">join(atom task)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Wartet auf das reguläre Ende eines laufenden Virtual Threads.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">sleep(atom seconds)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Lässt den aktuellen Virtual Thread pausieren, ohne physische Betriebssystem-Threads zu blockieren.</td>
+                      <td>Liefert VM-Versionsdaten und registriert benutzerdefinierte Crash-Hinweise.</td>
                     </tr>
                     
                     </tbody>
@@ -4679,19 +4951,11 @@ printf(1, "OpenUI5 ShellBar &amp; Card Komponenten erfolgreich generiert.
                 <div class="code-box-header">
                   <span>Euphoria Quellcode-Beispiel</span>
                 </div>
-                <pre><code class="lang-euphoria">include std/thread.e
+                <pre><code class="lang-euphoria">include std/os.e as os
+include euphoria/info.e as info
 
-function langwierige_berechnung(atom n)
-    thread:sleep(0.05)
-    return n * n
-end function
-
--- Starte Hintergrund-Task via Async/Await
-atom future = thread:async(routine_id("langwierige_berechnung"), {12})
-object ergebnis = thread:await(future)
-
-printf(1, "Asynchrones Ergebnis: %d
-", {ergebnis})</code></pre>
+printf(1, "Engine: %s | Plattform: %s
+", {info:version_string(), os:uname()[1]})</code></pre>
               </div>
 
               <div class="output-box">
@@ -4701,25 +4965,46 @@ printf(1, "Asynchrones Ergebnis: %d
                   <span class="terminal-dot green"></span>
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
-                <pre class="output-pre">Asynchrones Ergebnis: 144</pre>
+                <pre class="output-pre">Engine: Euphorix 1.2.1 (Java 25) | Plattform: Linux</pre>
               </div>
             </article>
             
-            <article id="mod-std-channel-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/channel.e chan new send receive try_receive try_send size close">
+        </section>
+        
+        <section id="kapitel-12" class="tutorial-chapter-section" data-cat="testing">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 12</span>
+                <span class="cat-pill">TESTING</span>
+                <span class="count-pill">9 Funktionen</span>
+                <span class="mod-count-pill">2 Module</span>
+              </div>
+              <a href="downloads/tutorial/12_interop_und_testing.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/12_interop_und_testing.ex</a>
+            </div>
+            <h2 class="chapter-title">Java-Interop, Testing, Exceptions & Profiler</h2>
+            <p class="chapter-desc">Nahtlose JDK-25-Interoperabilität (std/java.e), Unit-Testing (std/unittest.e), strukturierte Exceptions mit Stacktraces, VM-Hotspot-Profiler (--profile) und paralleler Virtual-Thread Test-Runner (--test --junit).</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-std-java-e" class="chap-mod-chip">std/java.e</a><a href="#mod-std-unittest-e,-Exceptions-&-Profiler" class="chap-mod-chip">std/unittest.e, Exceptions & Profiler</a>
+            </div>
+          </div>
+        
+            <article id="mod-std-java-e" class="tutorial-card" data-cat="testing" data-keywords="std/java.e java load_jar new_object call_static call_method free">
               <div class="card-header">
                 <div>
-                  <span class="mod-pill">std/channel.e</span>
-                  <span class="ns-pill">Namespace: chan</span>
+                  <span class="mod-pill">std/java.e</span>
+                  <span class="ns-pill">Namespace: java</span>
                 </div>
                 <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
               </div>
-              <p class="mod-explanation">Communicating Sequential Processes (CSP): Thread-sicherer Datenaustausch über gepufferte oder ungepufferte Kanäle ohne Locks.</p>
+              <p class="mod-explanation">Nahtlose Java-25-Interoperabilität: Lädt externe JAR-Bibliotheken dynamisch via load_jar(), instanziiert Java-Klassen, ruft statische & Instanzmethoden mit Reflection-Cache auf und gibt Handles gezielt frei (free).</p>
               
               
                 <div class="api-table-wrapper">
                   <div class="api-table-header">
                     <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>7 Funktionen</span>
+                    <span>5 Funktionen</span>
                   </div>
                   <table class="api-table">
                     <thead>
@@ -4732,45 +5017,33 @@ printf(1, "Asynchrones Ergebnis: %d
                     <tbody>
                       
                     <tr>
-                      <td><code class="fn-sig">new(integer capacity=0)</code></td>
+                      <td><code class="fn-sig">load_jar(sequence path)</code></td>
                       <td><span class="type-badge integer">integer</span></td>
-                      <td>Erzeugt einen neuen CSP-Channel (Communicating Sequential Processes), optional mit Puffergröße.</td>
+                      <td>Lädt eine externe .jar-Datei dynamisch zur Laufzeit in den Classpath.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">send(integer ch, object msg)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Sendet eine Nachricht in den Kanal (blockiert schonend, wenn der Kanal voll ist).</td>
+                      <td><code class="fn-sig">new_object(sequence cls, sequence args)</code></td>
+                      <td><span class="type-badge atom">atom</span></td>
+                      <td>Instanziiert eine Java-Klasse mit automatischem Konstruktor-Matching.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">receive(integer ch)</code></td>
+                      <td><code class="fn-sig">call_static(sequence cls, sequence method, sequence args)</code></td>
                       <td><span class="type-badge object">object</span></td>
-                      <td>Liest die nächste Nachricht aus dem Kanal (wartet, bis Daten verfügbar sind).</td>
+                      <td>Ruft eine statische Java-Methode direkt aus Euphorix auf.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">try_receive(integer ch, object def_val=0)</code></td>
+                      <td><code class="fn-sig">call_method(atom handle, sequence method, sequence args)</code></td>
                       <td><span class="type-badge object">object</span></td>
-                      <td>Nicht-blockierendes Lesen: Liefert sofort die Nachricht oder def_val, falls der Kanal leer ist.</td>
+                      <td>Ruft eine Instanzmethode auf einem Java-Objekt-Handle auf.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">try_send(integer ch, object msg)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Versucht eine Nachricht zu senden, bricht sofort ab, falls der Puffer voll ist.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">size(integer ch)</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Liefert die Anzahl aktuell wartender Nachrichten im Kanalpuffer.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">close(integer ch)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Schließt den Kanal dauerhaft für weitere Schreiboperationen.</td>
+                      <td><code class="fn-sig">free(atom handle) / last_error()</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Gibt Java-Handles sauber frei und liefert die letzte Fehlermeldung.</td>
                     </tr>
                     
                     </tbody>
@@ -4782,19 +5055,14 @@ printf(1, "Asynchrones Ergebnis: %d
                 <div class="code-box-header">
                   <span>Euphoria Quellcode-Beispiel</span>
                 </div>
-                <pre><code class="lang-euphoria">include std/channel.e
+                <pre><code class="lang-euphoria">include std/java.e as java
 
-integer ch = chan:new(5)
-chan:send(ch, {"AUFTRAG", 1001, 450.00})
-chan:send(ch, {"AUFTRAG", 1002, 890.50})
-
-object msg1 = chan:receive(ch)
-object msg2 = chan:receive(ch)
-
-printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)
-", {msg1[2], msg1[3]})
-printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)
-", {msg2[2], msg2[3]})</code></pre>
+object jver = java:call_static("java.lang.System", "getProperty", {"java.version"})
+atom sb = java:new_object("java.lang.StringBuilder", {"Euphorix "})
+java:call_method(sb, "append", {"JDK " &amp; jver})
+printf(1, "%s
+", {java:to_string(sb)})
+java:free(sb)</code></pre>
               </div>
 
               <div class="output-box">
@@ -4804,20 +5072,306 @@ printf(1, "Empfangen: Auftrag #%d (Betrag: %.2f EUR)
                   <span class="terminal-dot green"></span>
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
-                <pre class="output-pre">Empfangen: Auftrag #1001 (Betrag: 450.00 EUR)
-Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)</pre>
+                <pre class="output-pre">Euphorix JDK 25.0.4</pre>
               </div>
             </article>
             
-            <article id="mod-std-cron-e" class="tutorial-card" data-cat="concurrency" data-keywords="std/cron.e cron schedule schedule_interval schedule_daily start stop list_jobs">
+            <article id="mod-std-unittest-e,-Exceptions-&-Profiler" class="tutorial-card" data-cat="testing" data-keywords="std/unittest.e, Exceptions & Profiler unittest / --profile / --test test_equal test_report euphorix --profile skript.ex euphorix --test tests/*.e --junit report.xml">
               <div class="card-header">
                 <div>
-                  <span class="mod-pill">std/cron.e</span>
-                  <span class="ns-pill">Namespace: cron</span>
+                  <span class="mod-pill">std/unittest.e, Exceptions & Profiler</span>
+                  <span class="ns-pill">Namespace: unittest / --profile / --test</span>
                 </div>
                 <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
               </div>
-              <p class="mod-explanation">Integrierter Task-Scheduler mit Standard-Cron-Syntax ('*/5 * * * *'), periodischen Intervallen und Tageszeiten.</p>
+              <p class="mod-explanation">Automatisierte Unittests, strukturierte Laufzeitfehler-Behandlung (try/catch/finally inkl. Stacktraces), VM-Hotspot-Profiler (--profile) und paralleler CI/CD-Test-Runner mit JUnit-XML-Export (--test --junit).</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>4 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">test_equal(name, actual, expected) / test_true(name, cond)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Prüft Erwartungswerte und dokumentiert Testergebnisse strukturiert.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">test_report()</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Gibt die Gesamtauswertung aller Unittests inkl. Exit-Code für CI aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix --profile skript.ex</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Misst Aufrufzahlen, Eigen- und Gesamtzeit aller Routinen direkt in der VM.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix --test tests/*.e --junit report.xml</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Führt Testdateien parallel auf Java-25-Virtual-Threads aus und schreibt JUnit-XML.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/unittest.e
+
+test_equal("Addition", 2 + 2, 4)
+try
+    sequence s = {10, 20}
+    integer x = s[99] -- Index-Überlauf wird gefangen!
+catch err
+    test_true("VM-Fehler gefangen", length(err) &gt; 0)
+end try
+test_report()</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">passed: Addition
+  passed: VM-Fehler gefangen
+  2 tests run, 2 passed, 0 failed, 100% success</pre>
+              </div>
+            </article>
+            
+        </section>
+        
+        <section id="kapitel-13" class="tutorial-chapter-section" data-cat="office">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 13</span>
+                <span class="cat-pill">OFFICE</span>
+                <span class="count-pill">16 Funktionen</span>
+                <span class="mod-count-pill">3 Module</span>
+              </div>
+              <a href="downloads/tutorial/13_office_und_reporting.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/13_office_und_reporting.ex</a>
+            </div>
+            <h2 class="chapter-title">Office, Excel, CSV & PDF-Reporting</h2>
+            <p class="chapter-desc">Automatisierter Datenaustausch für ERP- und CRM-Systeme: RFC 4180 CSV-Parsing, Microsoft Excel (.xlsx) Erstellung und professionelle PDF-Berichte.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-std-csv-e" class="chap-mod-chip">std/csv.e</a><a href="#mod-std-excel-e" class="chap-mod-chip">std/excel.e</a><a href="#mod-std-pdf_report-e" class="chap-mod-chip">std/pdf_report.e</a>
+            </div>
+          </div>
+        
+            <article id="mod-std-csv-e" class="tutorial-card" data-cat="office" data-keywords="std/csv.e csv read_file write_file parse format_field to_csv">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/csv.e</span>
+                  <span class="ns-pill">Namespace: csv</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">RFC 4180 konformer CSV-Parser und Generator. Unterstützt Quotes, Zeilenumbrüche innerhalb von Datenfeldern und Trennzeichen.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>5 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">read_file(sequence path, integer delim=',')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Liest RFC-4180-konforme CSV-Dateien in eine zweidimensionale Matrix ein.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">write_file(sequence path, sequence rows, integer delim=',')</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Schreibt zweidimensionale Tabellendaten als saubere CSV-Datei.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">parse(sequence csv_text, integer delim=',')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Parst einen CSV-Textstring direkt im Speicher in eine Tabellenmatrix.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">format_field(object field, integer delim=',')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Maskiert ein einzelnes Datenfeld korrekt mit Anführungszeichen, falls Trennzeichen vorkommen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">to_csv(sequence rows, integer delim=',')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Konvertiert eine Matrix im Arbeitsspeicher in einen wohlgeformten CSV-String.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/csv.e
+
+sequence csv_daten = {
+    {"ArtNr", "Bezeichnung", "Preis"},
+    {"A101", "Kugelschreiber, Blau", "1.95"},
+    {"A102", "Notizblock DIN A4", "3.50"}
+}
+csv:write_file("/tmp/artikel.csv", csv_daten, ';')
+sequence gelesen = csv:read_file("/tmp/artikel.csv", ';')
+
+printf(1, "Gelesene Zeilen: %d
+", {length(gelesen)})
+printf(1, "Artikel 2: %s (Preis: %s EUR)
+", {gelesen[2][2], gelesen[2][3]})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Gelesene Zeilen: 3
+Artikel 2: Kugelschreiber, Blau (Preis: 1.95 EUR)</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-excel-e" class="tutorial-card" data-cat="office" data-keywords="std/excel.e excel create_workbook add_sheet write_cell save_xlsx export_table">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/excel.e</span>
+                  <span class="ns-pill">Namespace: excel</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Erstellung und Bearbeitung nativer Microsoft Excel Arbeitsmappen (.xlsx) mit mehreren Tabellenblättern und Typisierung.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>5 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">create_workbook()</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Erstellt eine neue Microsoft Excel Arbeitsmappe (.xlsx).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">add_sheet(integer wb, sequence name)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Fügt ein neues Tabellenblatt zur Arbeitsmappe hinzu.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">write_cell(integer wb, integer sheet, integer row, integer col, object val)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Schreibt Text, Zahlen, Datumsangaben oder Formeln in eine Zelle.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">save_xlsx(integer wb, sequence path)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Speichert die fertige Excel-Arbeitsmappe komprimiert auf der Festplatte.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">export_table(sequence path, sequence headers, sequence rows)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>1-Befehl-Export: Exportiert Kopfzeilen und Tabellenzeilen direkt in ein schick formatiertes Excel-Dokument.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/excel.e
+
+sequence headers = {"Monat", "Umsatz EUR", "Marge %"}
+sequence rows = {
+    {"Januar", 124500, 24.5},
+    {"Februar", 138200, 26.1},
+    {"März", 151900, 27.8}
+}
+excel:export_table("/tmp/quartalsbericht.xlsx", headers, rows)
+printf(1, "Excel-Arbeitsmappe erfolgreich exportiert.
+", {})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Excel-Arbeitsmappe erfolgreich exportiert.</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-pdf_report-e" class="tutorial-card" data-cat="office" data-keywords="std/pdf_report.e pdf_report create_report add_heading add_paragraph add_table save_pdf export_table">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/pdf_report.e</span>
+                  <span class="ns-pill">Namespace: pdf_report</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Erzeugung druckfertiger PDF-Dokumente im DIN A4 Format für Rechnungen, Lieferscheine und Geschäftsberichte.</p>
               
               
                 <div class="api-table-wrapper">
@@ -4836,39 +5390,39 @@ Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)</pre>
                     <tbody>
                       
                     <tr>
-                      <td><code class="fn-sig">schedule(sequence cron_expr, integer rid, sequence args={})</code></td>
+                      <td><code class="fn-sig">create_report(sequence title, sequence page_format='A4')</code></td>
                       <td><span class="type-badge integer">integer</span></td>
-                      <td>Registriert einen zeitgesteuerten Job mit Standard-Cron-Syntax (z. B. '*/5 * * * *').</td>
+                      <td>Initialisiert ein neues PDF-Geschäftsdokument (DIN A4).</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">schedule_interval(atom interval_seconds, integer rid, sequence args={})</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Führt eine Routine in festen periodischen Zeitabständen aus.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">schedule_daily(integer hour, integer minute, integer rid, sequence args={})</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Startet eine Routine täglich zu einer exakten Uhrzeit.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">start()</code></td>
+                      <td><code class="fn-sig">add_heading(integer doc, sequence text, integer level=1)</code></td>
                       <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Startet den Hintergrund-Scheduler für alle registrierten Cron-Jobs.</td>
+                      <td>Fügt formatierte Überschriften mit automatischer Gliederung hinzu.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">stop()</code></td>
+                      <td><code class="fn-sig">add_paragraph(integer doc, sequence text)</code></td>
                       <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Hält den Cron-Scheduler sauber an.</td>
+                      <td>Fügt Fließtext mit automatischem Zeilenumbruch und Blocksatz ein.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">list_jobs()</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Gibt eine Übersicht aller aktuell aktiven Cron-Jobs mit nächster Ausführungszeit zurück.</td>
+                      <td><code class="fn-sig">add_table(integer doc, sequence headers, sequence rows)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Rendert professionell formatierte Datentabellen mit alternierenden Zeilenfarben.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">save_pdf(integer doc, sequence path)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Berechnet das PDF-Layout und schreibt das fertige PDF-Dokument auf die Festplatte.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">export_table(sequence path, sequence title, sequence headers, sequence rows)</code></td>
+                      <td><span class="type-badge boolean">boolean</span></td>
+                      <td>Schnellexport: Erzeugt in einem einzigen Aufruf einen vollständigen tabellarischen PDF-Report.</td>
                     </tr>
                     
                     </tbody>
@@ -4880,15 +5434,18 @@ Empfangen: Auftrag #1002 (Betrag: 890.50 EUR)</pre>
                 <div class="code-box-header">
                   <span>Euphoria Quellcode-Beispiel</span>
                 </div>
-                <pre><code class="lang-euphoria">include std/cron.e
+                <pre><code class="lang-euphoria">include std/pdf_report.e
 
-procedure backup_job()
-    printf(1, "[CRON] Tägliches Backup ausgeführt.
-", {})
-end procedure
+integer pdf = pdf_report:create_report("Monatsabschluss November 2026")
+pdf_report:add_heading(pdf, "Ertragsübersicht", 1)
+pdf_report:add_paragraph(pdf, "Alle Kennzahlen wurden nach IFRS Standard ermittelt.")
 
-cron:schedule_daily(23, 0, routine_id("backup_job"))
-printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.
+sequence headers = {"Position", "Betrag"}
+sequence daten = {{"Umsatzerlöse", "450.000 €"}, {"Betriebsergebnis", "82.000 €"}}
+pdf_report:add_table(pdf, headers, daten)
+pdf_report:save_pdf(pdf, "/tmp/abschluss.pdf")
+
+printf(1, "PDF-Bericht erfolgreich erzeugt.
 ", {})</code></pre>
               </div>
 
@@ -4899,28 +5456,28 @@ printf(1, "Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.
                   <span class="terminal-dot green"></span>
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
-                <pre class="output-pre">Cron-Job 'Tägliches Backup' für 23:00 Uhr registriert.</pre>
+                <pre class="output-pre">PDF-Bericht erfolgreich erzeugt.</pre>
               </div>
             </article>
             
         </section>
         
-        <section id="kapitel-12" class="tutorial-chapter-section" data-cat="ai">
+        <section id="kapitel-14" class="tutorial-chapter-section" data-cat="ai">
           <div class="chapter-banner">
             <div class="chapter-banner-top">
               <div class="chapter-badge-group">
-                <span class="chap-badge">Kapitel 12</span>
+                <span class="chap-badge">Kapitel 14</span>
                 <span class="cat-pill">AI</span>
-                <span class="count-pill">23 Funktionen</span>
-                <span class="mod-count-pill">3 Module</span>
+                <span class="count-pill">27 Funktionen</span>
+                <span class="mod-count-pill">4 Module</span>
               </div>
               <a href="downloads/tutorial/14_ki_mcp_rag_llm.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/14_ki_mcp_rag_llm.ex</a>
             </div>
-            <h2 class="chapter-title">Künstliche Intelligenz & KI-Agenten (MCP, RAG, LLM)</h2>
+            <h2 class="chapter-title">Künstliche Intelligenz & KI-Agenten (MCP, PG-MCP, RAG, LLM)</h2>
             <p class="chapter-desc">Die KI-Plattform in Euphorix: Model Context Protocol (MCP 2024-11-05), Vektor-Datenbanken & RAG Pipeline sowie universelle LLM-Clients.</p>
             <div class="chapter-modules-nav">
               <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-std-mcp-e" class="chap-mod-chip">std/mcp.e</a><a href="#mod-std-rag-e" class="chap-mod-chip">std/rag.e</a><a href="#mod-std-llm-e" class="chap-mod-chip">std/llm.e</a>
+              <a href="#mod-std-mcp-e" class="chap-mod-chip">std/mcp.e</a><a href="#mod-std-rag-e" class="chap-mod-chip">std/rag.e</a><a href="#mod-std-llm-e" class="chap-mod-chip">std/llm.e</a><a href="#mod-tools-pg_mcp_server-ex-(PostgreSQL-Text-to-SQL-MCP)" class="chap-mod-chip">tools/pg_mcp_server.ex (PostgreSQL Text-to-SQL MCP)</a>
             </div>
           </div>
         
@@ -5237,280 +5794,15 @@ printf(1, "LLM Antwort: %s
               </div>
             </article>
             
-        </section>
-        
-        <section id="kapitel-13" class="tutorial-chapter-section" data-cat="tooling">
-          <div class="chapter-banner">
-            <div class="chapter-banner-top">
-              <div class="chapter-badge-group">
-                <span class="chap-badge">Kapitel 13</span>
-                <span class="cat-pill">TOOLING</span>
-                <span class="count-pill">24 Funktionen</span>
-                <span class="mod-count-pill">5 Module</span>
-              </div>
-              <a href="downloads/tutorial/12_interop_und_testing.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/12_interop_und_testing.ex</a>
-            </div>
-            <h2 class="chapter-title">Entwicklerwerkzeuge, LSP, Kompilierung & Standalone-Runtime</h2>
-            <p class="chapter-desc">Produktivität und Deployment: Sprachserver (LSP 3.17), VS Code & Apache NetBeans Integration, AOT-Bytecode-Kompilierung, IP-Schutz, Unit-Testing und Fehlerbehandlung.</p>
-            <div class="chapter-modules-nav">
-              <span class="chap-nav-label">Module im Kapitel:</span>
-              <a href="#mod-LSP-3-17-&-IDE-Integration" class="chap-mod-chip">LSP 3.17 & IDE-Integration</a><a href="#mod-Bytecode-Kompilierung-&-IP-Schutz" class="chap-mod-chip">Bytecode-Kompilierung & IP-Schutz</a><a href="#mod-std-unittest-e" class="chap-mod-chip">std/unittest.e</a><a href="#mod-std-error-e" class="chap-mod-chip">std/error.e</a><a href="#mod-std-java-e" class="chap-mod-chip">std/java.e</a>
-            </div>
-          </div>
-        
-            <article id="mod-LSP-3-17-&-IDE-Integration" class="tutorial-card" data-cat="tooling" data-keywords="LSP 3.17 & IDE-Integration lsp euphorix --lsp F5 Strg + Umschalt + B Umschalt + F6 F9">
+            <article id="mod-tools-pg_mcp_server-ex-(PostgreSQL-Text-to-SQL-MCP)" class="tutorial-card" data-cat="ai" data-keywords="tools/pg_mcp_server.ex (PostgreSQL Text-to-SQL MCP) pg_mcp list_tables get_search_capabilities query_readonly euphorix tools/pg_mcp_server.ex --demo / --selftest">
               <div class="card-header">
                 <div>
-                  <span class="mod-pill">LSP 3.17 & IDE-Integration</span>
-                  <span class="ns-pill">Namespace: lsp</span>
+                  <span class="mod-pill">tools/pg_mcp_server.ex (PostgreSQL Text-to-SQL MCP)</span>
+                  <span class="ns-pill">Namespace: pg_mcp</span>
                 </div>
                 <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
               </div>
-              <p class="mod-explanation">Integrierter Language Server für VS Code und Apache NetBeans: Echtzeit-Diagnose, F12 Go-to-Definition, Auto-Formatierung und Signature Help.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>5 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">euphorix --lsp</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Startet den Language Server Protocol Daemon (JSON-RPC 2.0 über stdio). Bietet Autovervollständigung, Signature Help, Go-to-Definition (F12) und Auto-Formatierung.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">F5 (VS Code Debug / Run)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Startet das aktuelle Skript direkt mit Live-Konsole im Debug-Terminal von VS Code.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">Strg + Umschalt + B (Build)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Kompiliert das offene Programm in Ahead-of-Time Bytecode (.exb).</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">Umschalt + F6 (NetBeans Run File)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Führt die aktuell geöffnete .ex-Datei direkt in Apache NetBeans aus.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">F9 (NetBeans Compile)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Kompiliert die Datei in NetBeans zu einer eigenständigen .exb-Datei.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">-- Demonstration: LSP Server Diagnose &amp; Auto-Completion
--- Im Editor: Tippen Sie 'vsui:' oder 'sqlite:' für Sofort-Vorschläge
--- Drücken Sie F12 auf 'db_open', um direkt zur Standardbibliothek zu springen
--- Drücken Sie Umschalt+Alt+F für automatische Code-Formatierung</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">LSP Daemon bereit: 861 Symbole indiziert, 0 Syntaxfehler.</pre>
-              </div>
-            </article>
-            
-            <article id="mod-Bytecode-Kompilierung-&-IP-Schutz" class="tutorial-card" data-cat="tooling" data-keywords="Bytecode-Kompilierung & IP-Schutz compiler euphorix --compile app.ex -o app.exb euphorix --bind app.ex -o app euphorix-rt app.exb">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">Bytecode-Kompilierung & IP-Schutz</span>
-                  <span class="ns-pill">Namespace: compiler</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Ahead-of-Time Bytecode-Kompilierung (.exb), Single-Binary Bundling und minimierte Headless-Runtime.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>3 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">euphorix --compile app.ex -o app.exb</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Kompiliert den Quelltext in Ahead-of-Time Bytecode: 10x schnellere Ladezeit (24 ms) und 100% Schutz Ihres geistigen Eigentums (IP-Protection).</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">euphorix --bind app.ex -o app</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Bindet Programm, Bytecode und Laufzeitumgebung in ein autarkes, sofort ausführbares Linux-Binary.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">euphorix-rt app.exb</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Führt kompilierten Bytecode auf der minimierten runtime.jar ohne Quelltext-Compiler aus.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">$ ./euphorix --compile mein_programm.ex -o mein_programm.exb
-  ✓ Kompilierung erfolgreich: mein_programm.exb (4.2 KB)
-  Startzeit: 24 ms (10x schneller als Source-Parsing)
-  Quellcode geschützt (Kein lesbarer Klartext auf dem Kundenserver)</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">Bytecode-Kompilierung erfolgreich: 24 ms Startzeit.</pre>
-              </div>
-            </article>
-            
-            <article id="mod-std-unittest-e" class="tutorial-card" data-cat="tooling" data-keywords="std/unittest.e unittest test_equal test_true test_false test_report set_test_verbosity set_test_abort">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/unittest.e</span>
-                  <span class="ns-pill">Namespace: unittest</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Integriertes Test-Framework für automatisierte Regressionstests, CI/CD-Pipelines und Qualitätskontrolle.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>6 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">test_equal(sequence name, object actual, object expected)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Prüft zwei Werte auf exakte Gleichheit und dokumentiert das Testergebnis.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">test_true(sequence name, object cond)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Verifiziert, dass ein logischer Ausdruck wahr (ungleich 0) ist.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">test_false(sequence name, object cond)</code></td>
-                      <td><span class="type-badge boolean">boolean</span></td>
-                      <td>Verifiziert, dass ein logischer Ausdruck falsch (gleich 0) ist.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">test_report()</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Gibt eine übersichtliche Zusammenfassung aller ausgeführten Unittests mit Erfolgsquote und Fehlern aus.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">set_test_verbosity(integer v)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Steuert die Detailtiefe der Testausgaben (0 = leise, 1 = normal, 2 = verbose).</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">set_test_abort(integer b)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Legt fest, ob die Test-Suite beim ersten Fehler sofort abbrechen soll.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">include std/unittest.e
-
-unittest:test_equal("Addition", 2 + 2, 4)
-unittest:test_true("String Test", length("Euphorix") &gt; 0)
-unittest:test_report()</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">✓ PASS: Addition
-  ✓ PASS: String Test
-==================================================
-Tests gesamt: 2 | Bestanden: 2 | Fehlgeschlagen: 0 (100.0%)</pre>
-              </div>
-            </article>
-            
-            <article id="mod-std-error-e" class="tutorial-card" data-cat="tooling" data-keywords="std/error.e error crash crash_message crash_file crash_routine">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/error.e</span>
-                  <span class="ns-pill">Namespace: error</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Kontrollierte Fehlerbehandlung, benutzerdefinierte Absturzmeldungen, konfigurierbare Crash-Dateien und Aufräum-Callbacks.</p>
+              <p class="mod-explanation">Produktionsfertiger, abgesicherter Read-Only PostgreSQL MCP-Server: inspiziert Tabellen, Fremdschlüssel & Indizes live, erkennt synonym_regeln (ts_rewrite), pg_trgm und pgvector automatisch und schützt die Datenbank über SQL-Validator + SET LOCAL TRANSACTION READ ONLY + ROLLBACK.</p>
               
               
                 <div class="api-table-wrapper">
@@ -5529,27 +5821,27 @@ Tests gesamt: 2 | Bestanden: 2 | Fehlgeschlagen: 0 (100.0%)</pre>
                     <tbody>
                       
                     <tr>
-                      <td><code class="fn-sig">crash(sequence fmt, object data={})</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Bricht das Programm mit einer formatierten Fehlermeldung und vollständigem Stacktrace in 'ex.err' kontrolliert ab.</td>
+                      <td><code class="fn-sig">list_tables() / describe_table(table) / get_schema_overview()</code></td>
+                      <td><span class="type-badge object">MCP Tool</span></td>
+                      <td>Liefert dem KI-Agenten das komplette Live-Schema inkl. Fremdschlüssel und Indizes.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">crash_message(sequence msg)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Hinterlegt eine zusätzliche Diagnosebotschaft, die bei jedem unvorhergesehenen Absturz in das Fehlerprotokoll geschrieben wird.</td>
+                      <td><code class="fn-sig">get_search_capabilities()</code></td>
+                      <td><span class="type-badge object">MCP Tool</span></td>
+                      <td>Meldet erkannte Suchfunktionen (tsvector, synonym_regeln, pg_trgm, pgvector) an das LLM.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">crash_file(sequence path)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Definiert den Dateinamen und Speicherort der Absturzprotokolldatei (standardmäßig 'ex.err').</td>
+                      <td><code class="fn-sig">query_readonly(sql, max_rows=100)</code></td>
+                      <td><span class="type-badge object">MCP Tool</span></td>
+                      <td>Führt ausschließlich SELECT/WITH-Abfragen in einer READ-ONLY-Transaktion mit Timeout & LIMIT aus.</td>
                     </tr>
                     
                     <tr>
-                      <td><code class="fn-sig">crash_routine(integer func_rid)</code></td>
-                      <td><span class="type-badge procedure">procedure</span></td>
-                      <td>Registriert eine Aufräumroutine, die vor Beendigung eines Absturzes garantiert ausgeführt wird.</td>
+                      <td><code class="fn-sig">euphorix tools/pg_mcp_server.ex --demo / --selftest</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Startet den MCP-Server mit eingebetteter PG-19-Demo-DB oder führt den Selbsttest aus.</td>
                     </tr>
                     
                     </tbody>
@@ -5561,12 +5853,11 @@ Tests gesamt: 2 | Bestanden: 2 | Fehlgeschlagen: 0 (100.0%)</pre>
                 <div class="code-box-header">
                   <span>Euphoria Quellcode-Beispiel</span>
                 </div>
-                <pre><code class="lang-euphoria">include std/error.e
+                <pre><code class="lang-euphoria"># 1. Vollständige Schritt-für-Schritt-Demo (ohne eigene PostgreSQL-Installation!):
+$ ./euphorix examples/19_pg_mcp_client_demo.ex
 
-error:crash_file("/tmp/app_crash.log")
-error:crash_message("Kritischer ERP Dienst: Wenden Sie sich an support@firma.de")
-printf(1, "Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.
-", {})</code></pre>
+# 2. Produktiver Einsatz an eigener PostgreSQL-Datenbank (Read-Only):
+$ ./euphorix tools/pg_mcp_server.ex --dsn "host=localhost dbname=erp user=ro_user"</code></pre>
               </div>
 
               <div class="output-box">
@@ -5576,108 +5867,17 @@ printf(1, "Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.
                   <span class="terminal-dot green"></span>
                   <span class="output-title">Konsolenausgabe (Terminal)</span>
                 </div>
-                <pre class="output-pre">Fehlerüberwachung und Crash-Handler erfolgreich scharf geschaltet.</pre>
-              </div>
-            </article>
-            
-            <article id="mod-std-java-e" class="tutorial-card" data-cat="tooling" data-keywords="std/java.e java load_jar new_object call_static call_method free last_error">
-              <div class="card-header">
-                <div>
-                  <span class="mod-pill">std/java.e</span>
-                  <span class="ns-pill">Namespace: java</span>
-                </div>
-                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
-              </div>
-              <p class="mod-explanation">Nahtlose Java-25-Interoperabilität: Lädt beliebige externe JAR-Bibliotheken dynamisch via `load_jar()`, instanziiert Java-Klassen, ruft statische & Instanzmethoden mit Reflection-Cache auf und gibt Handles gezielt frei (`free`). Auch ideal für eigene Java-FFM-Wrapper.</p>
-              
-              
-                <div class="api-table-wrapper">
-                  <div class="api-table-header">
-                    <span>Funktionsübersicht &amp; Referenz</span>
-                    <span>6 Funktionen</span>
-                  </div>
-                  <table class="api-table">
-                    <thead>
-                      <tr>
-                        <th style="width: 36%;">Funktion &amp; Signatur</th>
-                        <th style="width: 14%;">Rückgabe</th>
-                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      
-                    <tr>
-                      <td><code class="fn-sig">load_jar(path)</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Lädt eine externe `.jar`-Datei dynamisch zur Laufzeit in den Classpath.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">new_object(cls, args)</code></td>
-                      <td><span class="type-badge atom">atom</span></td>
-                      <td>Instanziiert eine Java-Klasse mit automatischem Konstruktor-Matching.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">call_static(cls, method, args)</code></td>
-                      <td><span class="type-badge object">object</span></td>
-                      <td>Ruft eine statische Java-Methode direkt aus Euphoria auf.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">call_method(handle, method, args)</code></td>
-                      <td><span class="type-badge object">object</span></td>
-                      <td>Ruft eine Instanzmethode auf einem Java-Objekt-Handle auf.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">free(handle)</code></td>
-                      <td><span class="type-badge integer">integer</span></td>
-                      <td>Gibt ein Java-Objekt-Handle frei, damit der JVM-GC den Speicher abräumt.</td>
-                    </tr>
-                    
-                    <tr>
-                      <td><code class="fn-sig">last_error()</code></td>
-                      <td><span class="type-badge sequence">sequence</span></td>
-                      <td>Liefert die letzte Java-Interop-Fehlermeldung des aktuellen Threads.</td>
-                    </tr>
-                    
-                    </tbody>
-                  </table>
-                </div>
-                
-
-              <div class="code-box">
-                <div class="code-box-header">
-                  <span>Euphoria Quellcode-Beispiel</span>
-                </div>
-                <pre><code class="lang-euphoria">include std/java.e as java
-
-object jver = java:call_static("java.lang.System", "getProperty", {"java.version"})
-atom sb = java:new_object("java.lang.StringBuilder", {"Euphorix "})
-java:call_method(sb, "append", {"JDK " &amp; jver})
-printf(1, "%s\n", {java:to_string(sb)})
-java:free(sb)</code></pre>
-              </div>
-
-              <div class="output-box">
-                <div class="output-box-header">
-                  <span class="terminal-dot red"></span>
-                  <span class="terminal-dot yellow"></span>
-                  <span class="terminal-dot green"></span>
-                  <span class="output-title">Konsolenausgabe (Terminal)</span>
-                </div>
-                <pre class="output-pre">Euphorix JDK 25.0.4</pre>
+                <pre class="output-pre">7-Schritte-Demo bestanden: Schema, Synonyme (Heirat/Eheschließung) &amp; Read-Only-Schutz OK.</pre>
               </div>
             </article>
             
         </section>
         
-        <section id="kapitel-14" class="tutorial-chapter-section" data-cat="finanz">
+        <section id="kapitel-15" class="tutorial-chapter-section" data-cat="finanz">
           <div class="chapter-banner">
             <div class="chapter-banner-top">
               <div class="chapter-badge-group">
-                <span class="chap-badge">Kapitel 14</span>
+                <span class="chap-badge">Kapitel 15</span>
                 <span class="cat-pill">FINANZ</span>
                 <span class="count-pill">8 Funktionen</span>
                 <span class="mod-count-pill">2 Module</span>
@@ -5850,6 +6050,651 @@ printf(1, "%d Rechner bereit | Ergebnis-Länge: %d Bytes\n", {length(ids), lengt
             
         </section>
         
+        <section id="kapitel-16" class="tutorial-chapter-section" data-cat="prod">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 16</span>
+                <span class="cat-pill">PROD</span>
+                <span class="count-pill">12 Funktionen</span>
+                <span class="mod-count-pill">4 Module</span>
+              </div>
+              <a href="downloads/tutorial/16_produktion_und_betrieb.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/16_produktion_und_betrieb.ex</a>
+            </div>
+            <h2 class="chapter-title">Produktions-Suite (.env, Logging, Migrationen & Mail)</h2>
+            <p class="chapter-desc">Alles für den produktiven Serverbetrieb ohne externe Abhängigkeiten: 12-Factor .env-Konfiguration (std/env.e), strukturiertes Text-/JSON-Logging mit Rotation (std/log.e), transaktionale Schema-Migrationen (std/migrate.e) und ein reiner JDK-SMTP/STARTTLS/SMTPS-Client (std/mail.e).</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-std-env-e" class="chap-mod-chip">std/env.e</a><a href="#mod-std-log-e" class="chap-mod-chip">std/log.e</a><a href="#mod-std-migrate-e" class="chap-mod-chip">std/migrate.e</a><a href="#mod-std-mail-e" class="chap-mod-chip">std/mail.e</a>
+            </div>
+          </div>
+        
+            <article id="mod-std-env-e" class="tutorial-card" data-cat="prod" data-keywords="std/env.e env load get require">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/env.e</span>
+                  <span class="ns-pill">Namespace: env</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Lädt .env-Dateien (inkl. Kommentaren, Quotes und export-Präfix) und kombiniert sie sauber mit echten Betriebssystem-Umgebungsvariablen.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>3 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">load(sequence filepath='.env', integer overwrite=0)</code></td>
+                      <td><span class="type-badge integer">integer</span></td>
+                      <td>Lädt eine .env-Datei; OS-Umgebungsvariablen haben standardmäßig Vorrang.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">get(key, def='') / get_int(key, def=0) / get_bool(key, def=0)</code></td>
+                      <td><span class="type-badge object">object</span></td>
+                      <td>Liest Konfigurationswerte typisiert mit sicherem Fallback.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">require(sequence key)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Erzwingt eine Pflichtvariable beim Start und bricht sonst mit klarer Meldung ab.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/env.e as env
+
+env:load(".env")
+integer port = env:get_int("HTTP_PORT", 8080)
+integer dbg  = env:get_bool("DEBUG_MODE", 0)
+printf(1, "Port=%d | Debug=%d
+", {port, dbg})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Port=8080 | Debug=1</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-log-e" class="tutorial-card" data-cat="prod" data-keywords="std/log.e log set_level set_file debug/info/warn/error">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/log.e</span>
+                  <span class="ns-pill">Namespace: log</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Strukturiertes Anwendungs-Logging (DEBUG, INFO, WARN, ERROR) wahlweise als lesbarer Text oder JSON (für ELK/Loki) mit automatischer Datei-Rotation.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>3 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">set_level(integer lvl) / set_format(sequence fmt)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Wählt Mindest-Log-Level und Ausgabeformat ('text' oder 'json').</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">set_file(sequence path, atom max_bytes=10485760, integer backups=5)</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Aktiviert größenbasierte Logdatei-Rotation mit konfigurierbaren Backups.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">debug/info/warn/error(sequence msg, sequence fields={})</code></td>
+                      <td><span class="type-badge procedure">procedure</span></td>
+                      <td>Schreibt strukturierte Log-Einträge inkl. Key-Value-Feldern.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/log.e as log
+
+log:set_name("billing")
+log:set_format("json")
+log:info("Rechnung verbucht", {{"nr", "RE-2026-042"}, {"betrag", 1490.50}})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">{"ts":"2026-12-27T18:23:43","level":"INFO","logger":"billing","msg":"Rechnung verbucht","nr":"RE-2026-042","betrag":1490.5}</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-migrate-e" class="tutorial-card" data-cat="prod" data-keywords="std/migrate.e migrate up apply_list status">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/migrate.e</span>
+                  <span class="ns-pill">Namespace: migrate</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Versionierte, transaktionale Datenbank-Schema-Migrationen für SQLite und PostgreSQL mit Prüfsumme in der Tracking-Tabelle _schema_migrations.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>3 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">up(sequence db_type, integer conn, sequence migrations_dir)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Wendet alle ausstehenden *.sql-Dateien (001_init.sql, ...) atomar an.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">apply_list(sequence db_type, integer conn, sequence migrations)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Führt In-Memory-Migrationen idempotent in einer Transaktion aus.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">status(db_type, conn) / pending(db_type, conn, dir)</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Zeigt bereits angewendete und noch offene Schema-Versionen an.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/migrate.e as migrate
+include std/sqlite.e as sqlite
+
+integer db = sqlite:open(":memory:")
+sequence r = migrate:apply_list("sqlite", db, {
+    {"001", "init", "CREATE TABLE kunden (id INTEGER PRIMARY KEY, firma TEXT);"}
+})
+printf(1, "Migration OK=%d | Angewendet=%d
+", {r[migrate:RES_OK], r[migrate:RES_APPLIED]})
+sqlite:close(db)</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Migration OK=1 | Angewendet=1</pre>
+              </div>
+            </article>
+            
+            <article id="mod-std-mail-e" class="tutorial-card" data-cat="prod" data-keywords="std/mail.e mail config send send_html">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">std/mail.e</span>
+                  <span class="ns-pill">Namespace: mail</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Reiner JDK-25-SMTP-Client ohne externe Mail-Bibliotheken: STARTTLS (Port 587), SMTPS (Port 465), AUTH PLAIN/LOGIN, HTML+Text Multipart und Base64-Dateianhänge.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>3 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">config(host, port=587, user='', pass='', tls='starttls', from='')</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Erstellt eine wiederverwendbare SMTP-Konfiguration.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">send(cfg, to, subject, text_body, opts={})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Versendet Text-/HTML-E-Mails inkl. CC/BCC und beliebigen Dateianhängen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">send_html(cfg, to, subject, html, fallback='', attachments={})</code></td>
+                      <td><span class="type-badge sequence">sequence</span></td>
+                      <td>Kompakte Kurzform für HTML-Geschäftsmails mit PDF/Excel-Anhängen.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria">include std/mail.e as mail
+
+sequence cfg = mail:config("smtp.beispiel.de", 587, "user", "pass", "starttls", "erp@beispiel.de")
+-- mail:send_html(cfg, "kunde@firma.de", "Rechnung #42", "&lt;h1&gt;Rechnung&lt;/h1&gt;", "Siehe Anhang", {"re42.pdf"})
+printf(1, "SMTP bereit: %s:%d (%s)
+", {cfg[mail:CFG_HOST], cfg[mail:CFG_PORT], cfg[mail:CFG_TLS]})</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">SMTP bereit: smtp.beispiel.de:587 (starttls)</pre>
+              </div>
+            </article>
+            
+        </section>
+        
+        <section id="kapitel-17" class="tutorial-chapter-section" data-cat="server">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 17</span>
+                <span class="cat-pill">SERVER</span>
+                <span class="count-pill">5 Funktionen</span>
+                <span class="mod-count-pill">2 Module</span>
+              </div>
+              <a href="downloads/tutorial/17_webserver_und_crud_generator.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/17_webserver_und_crud_generator.ex</a>
+            </div>
+            <h2 class="chapter-title">Produktions-Webserver (euphorix-httpd) & CRUD-Generator v2</h2>
+            <p class="chapter-desc">Vollwertiger Hybrid HTTP/HTTPS+ESP Webserver (euphorix-httpd / --serve) mit TLS-Hot-Reload, ACME, Basic-Auth & Metrics sowie der kaskadierende VS-UI CRUD-Generator v2 (--crud-gen) für SQLite und Embedded PostgreSQL 19.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-euphorix-httpd---euphorix---serve" class="chap-mod-chip">euphorix-httpd / euphorix --serve</a><a href="#mod-euphorix---crud-gen-(CRUD-Generator-v2)" class="chap-mod-chip">euphorix --crud-gen (CRUD-Generator v2)</a>
+            </div>
+          </div>
+        
+            <article id="mod-euphorix-httpd---euphorix---serve" class="tutorial-card" data-cat="server" data-keywords="euphorix-httpd / euphorix --serve httpd euphorix-httpd demo/httpd/httpd.json euphorix --serve ./www --port 8080 euphorix-httpd --hash-password 'geheim'">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">euphorix-httpd / euphorix --serve</span>
+                  <span class="ns-pill">Namespace: httpd</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Eigenständiger, mehrthreadfähiger Produktions-Webserver auf Java 25 Loom: Static Files (ETag/304, Range/206, gzip), On-the-Fly ESP mit Bytecode-Cache, Multi-Domain VHosts + SNI, ACME HTTP-01, Streaming-Reverse-Proxy, PBKDF2 Basic Auth, Rate-Limiting (429), CIDR-Filter, /healthz & Prometheus /metrics.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>3 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">euphorix-httpd demo/httpd/httpd.json</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Startet den Webserver mit kompletter JSON-Konfiguration (VHosts, TLS, Proxies, Auth).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix --serve ./www --port 8080</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Zero-Config-Sofortstart für jedes Verzeichnis mit HTML- & ESP-Seiten.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix-httpd --hash-password 'geheim'</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Erzeugt einen sicheren PBKDF2-SHA256 Passwort-Hash für Basic Auth in httpd.json.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria"># 1. Konfigurierten Produktions-Server starten:
+$ ./euphorix-httpd demo/httpd/httpd.json
+
+# 2. Oder beliebiges Verzeichnis direkt ausliefern:
+$ ./euphorix --serve demo/httpd/www --port 8080</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">[euphorix-httpd] Listening on http://0.0.0.0:8080 (ESP Bytecode-Cache aktiv)</pre>
+              </div>
+            </article>
+            
+            <article id="mod-euphorix---crud-gen-(CRUD-Generator-v2)" class="tutorial-card" data-cat="server" data-keywords="euphorix --crud-gen (CRUD-Generator v2) crud-gen euphorix --crud-gen schema.json -o ./app --db embedded-pgsql --auth --page-size 25">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">euphorix --crud-gen (CRUD-Generator v2)</span>
+                  <span class="ns-pill">Namespace: crud-gen</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Generiert aus einem verschachtelten JSON-Schema (z. B. Kunden -> Rechnungen -> Rechnungsposten) eine sofort lauffähige Enterprise-Web-App mit VS-UI DataGrid, DIN-5008-Feldern, serverseitiger Pagination/Suche, 1-Klick CSV/Excel/PDF-Export, JSON-REST-API und optionalem PBKDF2-Login (--auth).</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>2 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">euphorix --crud-gen schema.json -o ./app</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Generiert eine komplette SQLite + ESP + VS-UI Webanwendung inkl. httpd.json & Migrationen.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">--db embedded-pgsql --auth --page-size 25</code></td>
+                      <td><span class="type-badge object">Optionen</span></td>
+                      <td>Schaltet auf Embedded PostgreSQL 19, PBKDF2-Session-Login und konfigurierbare Seitengröße um.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria"># Komplettes ERP-Frontend + REST-API + Exporte + Login aus 1 JSON-Schema:
+$ ./euphorix --crud-gen demo/crud_schema/kunden_rechnungen.schema.json              -o ./meine_crud_app --db embedded-pgsql --auth
+$ ./euphorix-httpd ./meine_crud_app/httpd.json</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">CRUD-App erzeugt: httpd.json, lib/crud_db.e, migrations/, www/index.esp, www/login.esp, www/export_*.esp</pre>
+              </div>
+            </article>
+            
+        </section>
+        
+        <section id="kapitel-18" class="tutorial-chapter-section" data-cat="tooling">
+          <div class="chapter-banner">
+            <div class="chapter-banner-top">
+              <div class="chapter-badge-group">
+                <span class="chap-badge">Kapitel 18</span>
+                <span class="cat-pill">TOOLING</span>
+                <span class="count-pill">8 Funktionen</span>
+                <span class="mod-count-pill">2 Module</span>
+              </div>
+              <a href="downloads/tutorial/18_deployment_cli_und_ide.ex" download class="file-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> tutorial/18_deployment_cli_und_ide.ex</a>
+            </div>
+            <h2 class="chapter-title">Deployment, Bytecode-Schutz (.exb), Standalone & IDE/LSP</h2>
+            <p class="chapter-desc">Professionelle Auslieferung und Entwicklungsumgebung: Klare Wahl zwischen --compile, --bind und ~42 MB Single-Binary (build_standalone.sh), JDK 25 Project Leyden AOT-Cache sowie LSP 3.17 für VS Code & Apache NetBeans.</p>
+            <div class="chapter-modules-nav">
+              <span class="chap-nav-label">Module im Kapitel:</span>
+              <a href="#mod-CLI:---compile,---bind-&-Standalone-Bundling" class="chap-mod-chip">CLI: --compile, --bind & Standalone-Bundling</a><a href="#mod-LSP-3-17-&-IDE-Integration-(VS-Code-&-NetBeans)" class="chap-mod-chip">LSP 3.17 & IDE-Integration (VS Code & NetBeans)</a>
+            </div>
+          </div>
+        
+            <article id="mod-CLI:---compile,---bind-&-Standalone-Bundling" class="tutorial-card" data-cat="tooling" data-keywords="CLI: --compile, --bind & Standalone-Bundling deployment euphorix --compile app.ex -o app.exb euphorix --bind app.ex -o meine_app ./tools/build_standalone.sh --app app.ex -o meine_app-standalone euphorix-rt app.exb">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">CLI: --compile, --bind & Standalone-Bundling</span>
+                  <span class="ns-pill">Namespace: deployment</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Drei maßgeschneiderte Auslieferungsstufen: AOT-Bytecode (.exb) für euphorix-rt (IP-Schutz ohne Quellcode), --bind für kompakte ausführbare Einzeldateien (mit lokalem Java 25) und build_standalone.sh --app für komplett autarke ~42-MB-Linux-Binaries inkl. Mini-JRE und AOT-Cache.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>4 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">euphorix --compile app.ex -o app.exb</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Kompiliert Quellcode in geschützten Bytecode (.exb) für euphorix-rt (ohne Compiler).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix --bind app.ex -o meine_app</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Bündelt Bytecode + Runtime-JAR in einer ausführbaren Datei (benötigt Java 25 auf Zielsystem).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">./tools/build_standalone.sh --app app.ex -o meine_app-standalone</code></td>
+                      <td><span class="type-badge object">Script</span></td>
+                      <td>Baut ein autarkes ~42 MB Single-Binary inkl. jlink Mini-JRE & AOT-Cache (kein Java nötig!).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix-rt app.exb</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Führt vorkompilierten Bytecode mit der minimierten Micro-Runtime (runtime.jar) aus.</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria"># 1. Bytecode kompilieren &amp; mit Micro-Runtime ausführen (kein Quellcode nötig):
+$ ./euphorix --compile app.ex -o app.exb
+$ ./euphorix-rt app.exb
+
+# 2. Autarkes 42-MB-Binary ohne Java-Abhängigkeit bauen:
+$ ./tools/build_standalone.sh --app app.ex -o app-standalone</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">Kompilierung OK (app.exb) | Ausführung über euphorix-rt erfolgreich.</pre>
+              </div>
+            </article>
+            
+            <article id="mod-LSP-3-17-&-IDE-Integration-(VS-Code-&-NetBeans)" class="tutorial-card" data-cat="tooling" data-keywords="LSP 3.17 & IDE-Integration (VS Code & NetBeans) lsp ./tools/install_vscode_ext.sh ./tools/setup_netbeans_lsp.sh ./tools/new_netbeans_project.sh /pfad/projekt euphorix --lsp">
+              <div class="card-header">
+                <div>
+                  <span class="mod-pill">LSP 3.17 & IDE-Integration (VS Code & NetBeans)</span>
+                  <span class="ns-pill">Namespace: lsp</span>
+                </div>
+                <button class="btn-copy-code" onclick="copySnippet(this)">Code kopieren</button>
+              </div>
+              <p class="mod-explanation">Vollwertiger Language Server mit dynamischer Indizierung ALLER Ordner unter eu_include/ (std/, finanz/, eigene Module), Namespace-Aliases, .esp-Diagnostik, Live-Reindizierung beim Speichern, Go-to-Definition, Find References und Rename.</p>
+              
+              
+                <div class="api-table-wrapper">
+                  <div class="api-table-header">
+                    <span>Funktionsübersicht &amp; Referenz</span>
+                    <span>4 Funktionen</span>
+                  </div>
+                  <table class="api-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 36%;">Funktion &amp; Signatur</th>
+                        <th style="width: 14%;">Rückgabe</th>
+                        <th style="width: 50%;">Verständliche Erklärung &amp; Wirkung</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      
+                    <tr>
+                      <td><code class="fn-sig">./tools/install_vscode_ext.sh</code></td>
+                      <td><span class="type-badge object">Script</span></td>
+                      <td>Baut und installiert die Euphorix 1.2.1 VS-Code-Extension (.vsix) vollautomatisch.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">./tools/setup_netbeans_lsp.sh</code></td>
+                      <td><span class="type-badge object">Script</span></td>
+                      <td>Registriert den Euphorix LSP für .ex/.e/.ew/.exw/.esp in Apache NetBeans.</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">./tools/new_netbeans_project.sh /pfad/projekt</code></td>
+                      <td><span class="type-badge object">Script</span></td>
+                      <td>Erzeugt ein sofort startbares NetBeans-Projekt (F6 Run / Shift+F6 Run File).</td>
+                    </tr>
+                    
+                    <tr>
+                      <td><code class="fn-sig">euphorix --lsp</code></td>
+                      <td><span class="type-badge object">CLI</span></td>
+                      <td>Startet den LSP-Server direkt über Stdio (z. B. für Neovim, Helix oder Zed).</td>
+                    </tr>
+                    
+                    </tbody>
+                  </table>
+                </div>
+                
+
+              <div class="code-box">
+                <div class="code-box-header">
+                  <span>Euphoria Quellcode-Beispiel</span>
+                </div>
+                <pre><code class="lang-euphoria"># VS Code Extension installieren:
+$ ./tools/install_vscode_ext.sh
+
+# Apache NetBeans LSP + neues Projekt einrichten:
+$ ./tools/setup_netbeans_lsp.sh
+$ ./tools/new_netbeans_project.sh ~/projekte/mein_euphorix_app</code></pre>
+              </div>
+
+              <div class="output-box">
+                <div class="output-box-header">
+                  <span class="terminal-dot red"></span>
+                  <span class="terminal-dot yellow"></span>
+                  <span class="terminal-dot green"></span>
+                  <span class="output-title">Konsolenausgabe (Terminal)</span>
+                </div>
+                <pre class="output-pre">euphorix.euphorix-lsp@1.2.1 installiert | Alle 76 Module aus eu_include/ indiziert.</pre>
+              </div>
+            </article>
+            
+        </section>
+        
       </section>
 
     </div>
@@ -5859,7 +6704,7 @@ printf(1, "%d Rechner bereit | Ergebnis-Länge: %d Bytes\n", {length(ids), lengt
   <footer>
     <div class="footer-container">
       <div>
-        <p><strong>Euphorix v1.2.0</strong> – Umfassende Bibliotheken-Referenz &amp; Handbuch</p>
+        <p><strong>Euphorix v1.2.1</strong> – Umfassende Bibliotheken-Referenz &amp; Handbuch</p>
         <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">&copy; 2026 Volker Schulte. Lizenziert unter der GPLv3. Basierend auf der <a href="https://openeuphoria.org" target="_blank" rel="noopener" style="color:#64748b; text-decoration:underline;">OpenEuphoria</a> Sprachspezifikation.</p>
       </div>
       <ul class="footer-links">

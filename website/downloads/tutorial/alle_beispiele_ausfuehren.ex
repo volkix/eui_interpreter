@@ -1,11 +1,12 @@
 -- =============================================================================
--- Euphorix Tutorial Suite - Alle 15 Kapitel ausführen
+-- Euphorix Tutorial Suite - Alle 19 Kapitel (00 bis 18) ausführen
 -- Aufruf: ./euphorix tutorial/alle_beispiele_ausfuehren.ex
 -- =============================================================================
 
 include std/os.e
 
 constant KAPITEL = {
+    "tutorial/00_einstieg_sprache.ex",
     "tutorial/01_datenstrukturen.ex",
     "tutorial/02_text_und_regex.ex",
     "tutorial/03_dateisystem_und_io.ex",
@@ -20,12 +21,15 @@ constant KAPITEL = {
     "tutorial/12_interop_und_testing.ex",
     "tutorial/13_office_und_reporting.ex",
     "tutorial/14_ki_mcp_rag_llm.ex",
-    "tutorial/15_finanzsuite.ex"
+    "tutorial/15_finanzsuite.ex",
+    "tutorial/16_produktion_und_betrieb.ex",
+    "tutorial/17_webserver_und_crud_generator.ex",
+    "tutorial/18_deployment_cli_und_ide.ex"
 }
 
 procedure main()
     puts(1, "#####################################################################\n")
-    puts(1, "  EUPHORIX TUTORIAL-SUITE: 15 KAPITEL & ALLE 73 STANDARDMODULE\n")
+    puts(1, "  EUPHORIX 1.2.1 TUTORIAL-SUITE: 19 KAPITEL & ALLE 76 MODULE\n")
     puts(1, "#####################################################################\n\n")
 
     for i = 1 to length(KAPITEL) do
@@ -40,7 +44,7 @@ procedure main()
     end for
 
     puts(1, "=====================================================================\n")
-    puts(1, "  ALLE 15 TUTORIAL-KAPITEL ERFOLGREICH AUSGEFÜHRT! (100% SUCCESS)\n")
+    puts(1, "  ALLE 19 TUTORIAL-KAPITEL ERFOLGREICH AUSGEFÜHRT! (100% SUCCESS)\n")
     puts(1, "=====================================================================\n")
 end procedure
 

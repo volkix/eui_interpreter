@@ -48,12 +48,46 @@ puts(1, "\n")
 
 
 -- -----------------------------------------------------------------------------
--- 2. std/pgsql.e - Native PostgreSQL Enterprise-Schnittstelle
--- Client-Treiber für PostgreSQL Serverdatenbanken mit Pooling & Transaktionen.
+-- 2. std/pgsql.e - Native PostgreSQL & Embedded PostgreSQL 19 mit PL/pgSQL
+-- Client-Treiber, Connection-Pooling & komplett eingebettetes PostgreSQL 19!
 -- -----------------------------------------------------------------------------
-puts(1, "--- 2. std/pgsql.e ---\n")
-printf(1, "PostgreSQL-Treiber im System verfügbar: %d (1 = Ja)\n", {pgsql:is_available()})
-puts(1, "Hinweis: Verbindung mit pgsql:open(\"host=db.intern dbname=prod user=app\")\n\n")
+puts(1, "--- 2. std/pgsql.e (Embedded PostgreSQL 19 & PL/pgSQL) ---\n")
+printf(1, "PostgreSQL-Treiber verfügbar: %d | Embedded PG 19 verfügbar: %d\n", {
+    pgsql:is_available(), pgsql:embedded_available()
+})
+if pgsql:embedded_available() then
+    sequence pg_dir = "/tmp/tutorial_pg19_data"
+    system_exec("rm -rf " & pg_dir, 2)
+    sequence pg_res = pgsql:open_embedded(pg_dir, 54397, "postgres", "postgres")
+    if pg_res[1] > 0 then
+        integer pg_db  = pg_res[1]
+        integer pg_srv = pg_res[2]
+        printf(1, "Embedded PostgreSQL gestartet: %s\n", {pgsql:server_version(pg_db)})
+
+        pgsql:exec(pg_db, "CREATE TABLE rechnungen (id SERIAL PRIMARY KEY, kunde TEXT, betrag NUMERIC(10,2));")
+        pgsql:exec(pg_db, "INSERT INTO rechnungen (kunde, betrag) VALUES ($1, $2);", {"Alpha AG", 2500.00})
+        pgsql:exec(pg_db, `
+            CREATE OR REPLACE FUNCTION berechne_skonto(p_betrag NUMERIC, p_prozent NUMERIC)
+            RETURNS NUMERIC LANGUAGE plpgsql AS $$
+            BEGIN
+                RAISE NOTICE 'Skonto berechnet für Betrag %', p_betrag;
+                RETURN ROUND(p_betrag * (1.0 - p_prozent / 100.0), 2);
+            END;
+            $$;
+        `)
+        atom nach_skonto = pgsql:call_func(pg_db, "berechne_skonto", {2500.00, 3.0})
+        sequence hinweise = pgsql:notices(pg_db)
+        printf(1, "PL/pgSQL berechne_skonto(2500, 3%%) = %.2f € | Notices: %d\n", {nach_skonto, length(hinweise)})
+
+        pgsql:close_embedded(pg_db, pg_srv)
+        system_exec("rm -rf " & pg_dir, 2)
+        puts(1, "Embedded PostgreSQL sauber beendet und bereinigt.\n\n")
+    else
+        puts(1, "Embedded PostgreSQL konnte nicht gestartet werden (Port/Umgebung).\n\n")
+    end if
+else
+    puts(1, "Hinweis: Verbindung zu externem Server via pgsql:open(\"host=db.intern dbname=prod user=app\")\n\n")
+end if
 
 
 -- -----------------------------------------------------------------------------
