@@ -671,7 +671,7 @@ public final class VM {
     private Sequence ensureUniqueReg(int absIdx) {
         Value v = regSeq[absIdx];
         Sequence s = v.seqVal;
-        if (s.refCount <= 1) {
+        if (!s.immutable && s.refCount <= 1) {
             return s;
         }
         Sequence cloned = new Sequence(s);
@@ -849,6 +849,11 @@ public final class VM {
         this.prog = prog;
         this.errorMsg = "";
         this.fastConstants = prog.constants.toArray(new Value[0]);
+        for (Value c : this.fastConstants) {
+            if (c != null && c.kind == Value.KIND_SEQ && c.seqVal != null && !c.seqVal.immutable) {
+                c.seqVal.markImmutable();
+            }
+        }
         this.fastRoutines = prog.routines.toArray(new RoutineProto[0]);
         int numGlobals = prog.globals.size();
         this.fastGlobalTypes = new VarType[numGlobals];
@@ -946,7 +951,7 @@ public final class VM {
             regF64[dst] = regF64[src];
         } else if (sk == Value.KIND_SEQ) {
             final Value sv = regSeq[src];
-            sv.seqVal.refCount++;
+            if (!sv.seqVal.immutable) sv.seqVal.refCount++;
             if (regKind[dst] == Value.KIND_SEQ) { regSeq[dst].release(); }
             regKind[dst] = Value.KIND_SEQ;
             regSeq[dst] = sv;
@@ -1415,7 +1420,7 @@ public final class VM {
                     } else if (ek == Value.KIND_F64) {
                         rF64[ra] = elem.floatVal;
                     } else if (ek == Value.KIND_SEQ) {
-                        elem.seqVal.refCount++;
+                        if (!elem.seqVal.immutable) elem.seqVal.refCount++;
                         rSeq[ra] = elem;
                     }
                 }
@@ -1432,7 +1437,7 @@ public final class VM {
                     else if (bk == Value.KIND_F64) idx = (long) Math.floor(rF64[rb]);
                     else { frame.ip = ip; runtimeError(frame, "Sequenz-Index muss ein Atom (Zahl) sein"); return false; }
                     Sequence s = rSeq[ra].seqVal;
-                    if (s.refCount > 1) s = ensureUniqueReg(ra);
+                    if (s.immutable || s.refCount > 1) s = ensureUniqueReg(ra);
                     if (idx < 1 || idx > s.len) {
                         frame.ip = ip;
                         runtimeError(frame, String.format("Index %d außerhalb des gültigen Bereichs 1..%d bei Zuweisung", idx, s.len));
@@ -1449,7 +1454,7 @@ public final class VM {
                             s.data[pos] = Value.fromF64(rF64[rc]);
                         } else if (ck == Value.KIND_SEQ) {
                             final Value rhs = rSeq[rc];
-                            rhs.seqVal.refCount++;
+                            if (!rhs.seqVal.immutable) rhs.seqVal.refCount++;
                             s.data[pos] = rhs;
                         } else {
                             s.data[pos] = Value.NONE;
@@ -1464,7 +1469,7 @@ public final class VM {
                         } else if (ck == Value.KIND_SEQ) {
                             final Value rhs = rSeq[rc];
                             s.hasNestedSeq = true;
-                            rhs.seqVal.refCount++;
+                            if (!rhs.seqVal.immutable) rhs.seqVal.refCount++;
                             s.data[pos] = rhs;
                         } else {
                             s.data[pos] = Value.NONE;
@@ -1636,7 +1641,7 @@ public final class VM {
                         rk = rKind[src];
                         if (rk == Value.KIND_INT) ri = rInt[src];
                         else if (rk == Value.KIND_F64) rf = rF64[src];
-                        else if (rk == Value.KIND_SEQ) { rs = rSeq[src]; rs.seqVal.refCount++; }
+                        else if (rk == Value.KIND_SEQ) { rs = rSeq[src]; if (!rs.seqVal.immutable) rs.seqVal.refCount++; }
                     }
 
                     if (profilingEnabled) {

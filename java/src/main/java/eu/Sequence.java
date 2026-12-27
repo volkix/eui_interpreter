@@ -13,9 +13,29 @@ public final class Sequence {
     private static final Value[] EMPTY_DATA = new Value[0];
 
     public int refCount = 0;
+    public boolean immutable = false;
     public int regexId = -1;
     public List<Integer> cleanupRids = null;
     public boolean hasNestedSeq = false;
+
+    /**
+     * Marks this sequence and all nested sequences as deeply immutable (e.g. constant pool entries).
+     * Immutable sequences are never mutated in-place and never touch refCount, eliminating
+     * multi-threaded CoW data races when multiple VMs share the same compiled Program.
+     */
+    public void markImmutable() {
+        if (this.immutable) return;
+        this.immutable = true;
+        this.refCount = 1_000_000;
+        if (hasNestedSeq) {
+            for (int i = 0; i < len; i++) {
+                Value v = data[i];
+                if (v != null && v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                    v.seqVal.markImmutable();
+                }
+            }
+        }
+    }
 
     Value[] data;
     int len;
@@ -41,7 +61,9 @@ public final class Sequence {
         Arrays.fill(this.data, fill);
         if (fill.kind == Value.KIND_SEQ && fill.seqVal != null) {
             this.hasNestedSeq = true;
-            fill.seqVal.refCount += size;
+            if (!fill.seqVal.immutable) {
+                fill.seqVal.refCount += size;
+            }
         }
     }
 
@@ -63,7 +85,7 @@ public final class Sequence {
         if (other.hasNestedSeq) {
             for (int i = 0; i < n; i++) {
                 Value v = dst[i];
-                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null && !v.seqVal.immutable) {
                     v.seqVal.refCount++;
                 }
             }
@@ -96,7 +118,9 @@ public final class Sequence {
     public void set(int index, Value newVal) {
         if (newVal.kind == Value.KIND_SEQ && newVal.seqVal != null) {
             hasNestedSeq = true;
-            newVal.seqVal.refCount++;
+            if (!newVal.seqVal.immutable) {
+                newVal.seqVal.refCount++;
+            }
         }
         if (hasNestedSeq) {
             Value oldVal = data[index];
@@ -126,7 +150,9 @@ public final class Sequence {
     public void add(Value val) {
         if (val.kind == Value.KIND_SEQ && val.seqVal != null) {
             hasNestedSeq = true;
-            val.seqVal.refCount++;
+            if (!val.seqVal.immutable) {
+                val.seqVal.refCount++;
+            }
         }
         if (len == data.length) {
             ensureCapacity(len + 1);
@@ -141,7 +167,9 @@ public final class Sequence {
     public void add(int index, Value val) {
         if (val.kind == Value.KIND_SEQ && val.seqVal != null) {
             hasNestedSeq = true;
-            val.seqVal.refCount++;
+            if (!val.seqVal.immutable) {
+                val.seqVal.refCount++;
+            }
         }
         if (len == data.length) {
             ensureCapacity(len + 1);
@@ -167,7 +195,7 @@ public final class Sequence {
             hasNestedSeq = true;
             for (int i = 0; i < otherLen; i++) {
                 Value v = src[i];
-                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null && !v.seqVal.immutable) {
                     v.seqVal.refCount++;
                 }
             }
@@ -188,7 +216,7 @@ public final class Sequence {
             hasNestedSeq = true;
             for (int i = 0; i < otherLen; i++) {
                 Value v = src[i];
-                if (v.kind == Value.KIND_SEQ && v.seqVal != null) {
+                if (v.kind == Value.KIND_SEQ && v.seqVal != null && !v.seqVal.immutable) {
                     v.seqVal.refCount++;
                 }
             }

@@ -543,8 +543,8 @@ public final class Bytecode {
             int numConstants = in.readInt();
             for (int i = 0; i < numConstants; i++) {
                 Value val = loadValue(in);
-                if (val != null && val.kind == Value.KIND_SEQ) {
-                    val.retain();
+                if (val != null && val.kind == Value.KIND_SEQ && val.seqVal != null) {
+                    val.seqVal.markImmutable();
                 }
                 prog.constants.add(val);
             }

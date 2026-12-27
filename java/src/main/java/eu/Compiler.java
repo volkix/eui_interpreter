@@ -1283,7 +1283,7 @@ public final class Compiler {
                 }
             }
         } else {
-            v.retain();
+            if (v.seqVal != null) v.seqVal.markImmutable();
         }
         prog.constants.add(v);
         return prog.constants.size() - 1;

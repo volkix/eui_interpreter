@@ -41,6 +41,10 @@ public final class Value {
     public static final Value ONE  = fromInt(1);
     public static final Value EMPTY_SEQ = new Value(KIND_SEQ, 0L, 0.0, new Sequence(0));
 
+    static {
+        EMPTY_SEQ.seqVal.markImmutable();
+    }
+
     final byte kind;
     final long intVal;
     final double floatVal;
@@ -115,13 +119,13 @@ public final class Value {
     }
 
     public void retain() {
-        if (kind == KIND_SEQ && seqVal != null) {
+        if (kind == KIND_SEQ && seqVal != null && !seqVal.immutable) {
             seqVal.refCount++;
         }
     }
 
     public void release() {
-        if (kind == KIND_SEQ && seqVal != null) {
+        if (kind == KIND_SEQ && seqVal != null && !seqVal.immutable) {
             int rc = --seqVal.refCount;
             if (rc == 0) {
                 seqVal.clear();
