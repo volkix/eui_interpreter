@@ -32,6 +32,7 @@ In diesem Ordner findest du **kompakte, eigenständige Praxisbeispiele** für je
 | [`18_embedded_postgresql_plpgsql.ex`](18_embedded_postgresql_plpgsql.ex) | Embedded PostgreSQL 19 mit Data-Dir, PL/pgSQL & Triggern | `./euphorix examples/18_embedded_postgresql_plpgsql.ex` |
 | [`19_pg_mcp_client_demo.ex`](19_pg_mcp_client_demo.ex) | 7-Schritte-Walkthrough für den PostgreSQL Text-to-SQL MCP-Server | `./euphorix examples/19_pg_mcp_client_demo.ex` |
 | [`20_cron_scheduler_demo.ex`](20_cron_scheduler_demo.ex) | Zeitgesteuerter Cron-Scheduler (`std/cron.e`) | `./euphorix examples/20_cron_scheduler_demo.ex` |
+| [`21_esp_praxis_kochbuch.ex`](21_esp_praxis_kochbuch.ex) | **ESP-Praxis-Kochbuch** (Begleitcode zu [`ESP_GUIDE.md`](../ESP_GUIDE.md): Fast-Path, CSRF, `register_func`, Layouts, Voll-ESP+SQLite/JSON, Mails) | `./euphorix examples/21_esp_praxis_kochbuch.ex` |
 
 ---
 

@@ -337,3 +337,4 @@ if __name__ == '__main__':
     os.makedirs('website/downloads', exist_ok=True)
     build_pdf('HANDBUCH.md', 'website/downloads/HANDBUCH.pdf', 'Euphorix Handbuch (Deutsch)')
     build_pdf('MANUAL.md', 'website/downloads/MANUAL.pdf', 'Euphorix Developer Manual (English)')
+    build_pdf('ESP_GUIDE.md', 'website/downloads/ESP_GUIDE.pdf', 'Euphorix Server Pages (ESP) – Praxis-Handbuch & Kochbuch')

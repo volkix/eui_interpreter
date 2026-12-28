@@ -3195,10 +3195,12 @@ Ausführen mit:
 
 ### 17.1 Architektur & On-the-Fly-Konzept (Kein Vorab-Build, sofortiges Hot-Reload)
 
-`std/esp.e` ist zu **100 % in reinem Euphorix** implementiert und benötigt weder externe Tools noch einen Build-Schritt:
+> **📘 Ausführliches Spezial-Handbuch:** Alle Details, die zwei Ausführungs-Modi im Vergleich, **12 komplette Copy-&-Paste-Beispiele** (Formulare, PRG-Redirects, CSRF, Cookies/Sessions, SQLite, Embedded PG 19, JSON-APIs, PDF-/Excel-Downloads, Multipart-Uploads, Nicht-HTML-Mails) sowie die vollständige 30-Routinen-API-Referenz findest du im eigenen [**ESP_GUIDE.md**](ESP_GUIDE.md) ([ESP_GUIDE.pdf](website/downloads/ESP_GUIDE.pdf)) und im direkt ausführbaren Kochbuch [`examples/21_esp_praxis_kochbuch.ex`](examples/21_esp_praxis_kochbuch.ex)!
+
+`std/esp.e` benötigt weder externe Tools noch einen Build-Schritt und kombiniert Euphorix-Komfort mit nativer Java-Geschwindigkeit:
 * **On-the-Fly bei jedem Aufruf:** `esp:render_file("views/index.esp", ctx)` liest die Template-Datei beim Aufruf frisch ein und rendert sie sofort. Ändert man eine `.esp`-Datei im Editor und lädt im Browser neu (`F5`), sind die Änderungen unmittelbar sichtbar – ohne Server-Neustart.
-* **XSS-Sicherheit ab Werk:** `<%= expr %>` (bzw. `<?= expr ?>`) maskiert automatisch `&`, `<`, `>`, `"` und `'`. Für bewusstes Roh-HTML (z. B. `vsui:numinput(...)`, Layouts) sowie für Nicht-HTML-Formate steht `<%- expr %>` (bzw. `<?- expr ?>`) bereit.
-* **Nahtlose Integration:** Funktioniert sowohl eigenständig (`esp:render` / `esp:render_file`), mit `std/vsui.e`, als auch direkt am eingebauten Webserver `std/http.e` (`esp:http_response`, `esp:serve_dir`).
+* **XSS-Sicherheit ab Werk:** `<%= expr %>` (bzw. `<?= expr ?>`) maskiert automatisch `&`, `<`, `>`, `"` und `'` (nativ in Java beschleunigt). Für bewusstes Roh-HTML (z. B. `vsui:numinput(...)`, Layouts) sowie für Nicht-HTML-Formate steht `<%- expr %>` (bzw. `<?- expr ?>`) bereit.
+* **Nahtlose Integration:** Funktioniert eigenständig (`esp:render` / `esp:render_file`), mit `std/vsui.e`, über `std/http.e` (`esp:http_response`, `esp:serve_dir`) sowie hochperformant im Hybrid-Webserver `euphorix-httpd`.
 
 ---
 
@@ -3228,10 +3230,10 @@ Ausführen mit:
 
 `std/esp.e` wählt automatisch den optimalen Ausführungsmodus:
 
-1. **In-Process-Engine (Standard, Sub-Millisekunden):**
-   Für klassische Templates mit Bedingungen, Schleifen, Ausdrücken, Layouts, Partials und per `esp:register_func()` registrierten Backend-Funktionen läuft der integrierte Euphorix-Template-Interpreter direkt im laufenden Prozess – ohne Subprozess und mit minimaler Latenz.
-2. **Voll-Euphorix-JSP-Modus (automatisch bei `<%@ page ... %>`, `<%! ... %>` oder `include`, oder explizit per `esp:exec_file()`):**
-   Enthält eine `.esp`-Datei beliebigen vollständigen Euphorix-Code (z. B. `include finanz/kredit.e`, `include std/sqlite.e`, eigene `function`-Definitionen oder `switch`), transpiliert `esp:transpile()` die Datei on-the-fly in ein ausführbares Euphorix-Skript (im Cache `.esp_cache/` mit Inhalts-Hash – geänderte Dateien werden sofort neu transpiliert), übergibt den Kontext verlustfrei und liefert die gerenderte Ausgabe zurück.
+1. **In-Process-Engine & nativer Java-Fast-Path (~33.600 req/s / 0,31 ms):**
+   Für klassische Templates mit Bedingungen, Schleifen, Ausdrücken, `foreach`-Metavariablen und DIN-5008-Helfern greift automatisch der thread-sichere **Java-Fast-Path (`EspFastRenderer.java`)** mit AST-Cache (komplett ohne VM-Overhead!). Sobald Layouts, Partials oder per `esp:register_func()` registrierte Backend-Funktionen genutzt werden, übernimmt nahtlos der In-Process-Interpreter von `std/esp.e`.
+2. **Voll-Euphorix-JSP-Modus (automatisch bei `<%@ page ... %>`, `<%! ... %>` oder `include`, oder explizit per `esp:exec_file()`, ~2.300+ req/s inkl. SQLite):**
+   Enthält eine `.esp`-Datei beliebigen vollständigen Euphorix-Code (z. B. `include finanz/kredit.e`, `include std/sqlite.e`, eigene `function`-Definitionen oder `switch`), kompiliert `euphorix-httpd` die Seite einmalig in Bytecode (`CompiledEspPage` + `vmPool`, mit automatischem Hot-Reload bei Dateiänderung) – bzw. nutzt im Skriptbetrieb den Inhalts-Hash-Cache `.esp_cache/`.
 
 ```html
 <%-- demo/views/kredit_jsp.esp (Voll-Euphorix-JSP-Modus) --%>

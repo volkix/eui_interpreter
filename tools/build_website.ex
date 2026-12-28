@@ -119,6 +119,10 @@ procedure main()
         filesys:copy_file("FUNKTIONSREFERENZ.md", OUT_DIR & "/downloads/FUNKTIONSREFERENZ.md", 1)
         puts(1, "   - FUNKTIONSREFERENZ.md\n")
     end if
+    if filesys:file_exists("ESP_GUIDE.md") then
+        filesys:copy_file("ESP_GUIDE.md", OUT_DIR & "/downloads/ESP_GUIDE.md", 1)
+        puts(1, "   - ESP_GUIDE.md\n")
+    end if
     if filesys:file_exists(dl_std_src) then
         filesys:copy_file(dl_std_src, OUT_DIR & "/downloads/" & dl_std_fn, 1)
         printf(1, "   - %s (%s)\n", {dl_std_fn, dl_std_size})

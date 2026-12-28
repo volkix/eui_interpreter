@@ -127,6 +127,7 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(JAVA_BIN) examples/11_vsui_charts_und_upload_demo.ex
 	./$(JAVA_BIN) examples/20_cron_scheduler_demo.ex
+	./$(JAVA_BIN) examples/21_esp_praxis_kochbuch.ex
 	./$(JAVA_BIN) examples/16_jsondb_schema_indexing_demo.ex
 	./$(JAVA_BIN) examples/17_jsondb_relational_demo.ex
 	./$(JAVA_BIN) examples/esp_non_html_demo.ex
@@ -170,6 +171,7 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) examples/10_auth_jwt_und_session_demo.ex
 	./$(STANDALONE_BIN) examples/11_vsui_charts_und_upload_demo.ex
 	./$(STANDALONE_BIN) examples/20_cron_scheduler_demo.ex
+	./$(STANDALONE_BIN) examples/21_esp_praxis_kochbuch.ex
 	./$(STANDALONE_BIN) examples/16_jsondb_schema_indexing_demo.ex
 	./$(STANDALONE_BIN) examples/17_jsondb_relational_demo.ex
 	./$(STANDALONE_BIN) examples/esp_non_html_demo.ex

@@ -55,6 +55,6 @@ Oder jedes Kapitel einzeln starten, z. B.:
 ## Empfohlene Lernpfade nach Rolle
 
 * **Schnelleinstieg (15 Min):** `00` → `01` → `02` → `07`
-* **Web- & ERP-Entwickler:** `00` → `07` → `08` → `10` → `16` → `17`
+* **Web- & ERP-Entwickler:** `00` → `07` → `08` → `10` → `16` → `17` *(dazu das ausführliche [**ESP-Praxishandbuch `ESP_GUIDE.md`**](../ESP_GUIDE.md) mit 12 kompletten Beispielen!)*
 * **KI- & Datenbank-Integration:** `06` → `07` → `14` → danach [`examples/19_pg_mcp_client_demo.ex`](../examples/19_pg_mcp_client_demo.ex)
 * **DevOps, Build & Auslieferung:** `12` → `16` → `17` → `18`

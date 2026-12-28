@@ -83,6 +83,7 @@ upstream <%- app_name %>_backend {
 * 📚 **[tutorial/](tutorial/README.md)** & **[website/tutorial.html](website/tutorial.html)** – **Der empfohlene Einstieg!** **19 praxisnahe Kapitel (`00`–`18`)** von den Sprachgrundlagen bis zu Embedded PostgreSQL 19, WebSockets, ESP, KI/MCP, Produktions-Suite, CRUD-Generator & Deployment – alle 76 Module 100 % lauffähig per `./euphorix tutorial/alle_beispiele_ausfuehren.ex`.
 * 🧪 **[examples/](examples/README.md)** – **Kompakte Einzel-Feature-Rezepte** (`01`–`20` + Kurzbeispiele) für gezielte Aufgabenstellungen (UTF-8, JSON-Schema, XML/XPath, Cron, RAG, Embedded PG, PG-MCP-Client).
 * 🚀 **[demo/](demo/README.md)** – **Vollständige, startbare Muster-Anwendungen & Showcases** zum Ausprobieren im Browser (`vsui_demo.ex`, `vstui_demo.ex`, `ui5_demo.ex`, `esp_demo.ex`, `httpd/`, `crud_schema/`, `finanz_portal.ex`).
+* 🔥 **[ESP_GUIDE.md](ESP_GUIDE.md)** & **[ESP_GUIDE.pdf](website/downloads/ESP_GUIDE.pdf)** – **Ausführliches ESP-Praxishandbuch & Kochbuch**: Die zwei ESP-Modi (~33.600 req/s Java-Fast-Path vs. Voll-Euphorix-Bytecode-Cache), alle Tags & Kontext-Variablen, **12 komplette Praxis-Beispiele** (Formulare, CSRF, Cookies/Sessions, SQLite, PG 19, JSON-APIs, PDF/Excel-Downloads, Uploads, E-Mails) & 30-Routinen-API-Referenz + lauffähiges [`examples/21_esp_praxis_kochbuch.ex`](examples/21_esp_praxis_kochbuch.ex).
 * 📚 **[FUNKTIONSREFERENZ.md](FUNKTIONSREFERENZ.md)** – Vollständige Funktions- & Prozedur-Referenz: erklärt **jede nutzbare Standardfunktion (81 Built-ins)** sowie **alle 987 öffentlichen Prozeduren und Funktionen** aus allen **76 `eu_include/`-Modulen** (= **1.068 Einträge**) mit Praxisbeispiel.
 * 🇩🇪 **[HANDBUCH.md](HANDBUCH.md)** & **[HANDBUCH.pdf](website/downloads/HANDBUCH.pdf)** – Vollständiges deutschsprachiges Handbuch (**23 Kapitel**: Sprache, ESP Server Pages, Hybrid HTTP/HTTPS-Server, VS-UI CRUD-Generator, Embedded PostgreSQL 19, JSON-DB, VS-TUI, Finanzsuite, KI/MCP/PG-MCP, CLI & Architektur).
 * 🇬🇧 **[MANUAL.md](MANUAL.md)** & **[MANUAL.pdf](website/downloads/MANUAL.pdf)** – Comprehensive English User & Developer Manual (**23 chapters**, covering ESP, Hybrid HTTP/HTTPS Server, CRUD Generator v2, Embedded PostgreSQL 19, JSON-DB, VS-TUI, Finance Suite, AI/MCP, CLI & architecture).
@@ -293,6 +294,7 @@ make website
 ## 📁 Repository Structure
 
 ```
+├── ESP_GUIDE.md                 # Ausführliches ESP-Praxishandbuch & Kochbuch (12 Beispiele, 30 Routinen)
 ├── FUNKTIONSREFERENZ.md         # Vollständige Funktions- & Prozedur-Referenz (76 Module, 1.068 Einträge)
 ├── HANDBUCH.md                  # Vollständiges deutsches Handbuch (23 Kapitel)
 ├── MANUAL.md                    # Comprehensive English Developer Manual (23 chapters)
