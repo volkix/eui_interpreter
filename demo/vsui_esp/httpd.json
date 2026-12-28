@@ -10,7 +10,7 @@
     "enabled": true,
     "dev_errors": true,
     "cache_dir": "../../.esp_cache",
-    "include_dirs": []
+    "include_dirs": ["./lib"]
   },
   "access_log": false
 }

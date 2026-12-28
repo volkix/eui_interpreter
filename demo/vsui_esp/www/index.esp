@@ -1,224 +1,72 @@
-<%@ page include="std/vsui.e as vsui, std/sqlite.e as sqlite, std/text.e as text, std/get.e as get" %>
+<%@ page include="std/vsui.e as vsui, std/sqlite.e as sqlite, std/text.e as text, erp_db.e as erp" %>
 <%!
-constant DEMO_DB = "/tmp/euphorix_vsui_esp_demo.db"
-
-function open_demo_db()
-    integer db = sqlite:open(DEMO_DB)
-    sqlite:exec(db, "PRAGMA journal_mode=WAL;")
-    sqlite:exec(db, "PRAGMA foreign_keys=ON;")
-    sqlite:exec(db, "CREATE TABLE IF NOT EXISTS kunden (id INTEGER PRIMARY KEY AUTOINCREMENT, firma TEXT NOT NULL, ort TEXT NOT NULL);")
-    sqlite:exec(db, "CREATE TABLE IF NOT EXISTS rechnungen (id INTEGER PRIMARY KEY AUTOINCREMENT, kunde_id INTEGER NOT NULL REFERENCES kunden(id) ON DELETE CASCADE, nr TEXT NOT NULL UNIQUE, datum TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Offen');")
-    sqlite:exec(db, "CREATE TABLE IF NOT EXISTS posten (id INTEGER PRIMARY KEY AUTOINCREMENT, rechnung_id INTEGER NOT NULL REFERENCES rechnungen(id) ON DELETE CASCADE, artikel TEXT NOT NULL, menge INTEGER NOT NULL DEFAULT 1, einzelpreis REAL NOT NULL);")
-
-    if sqlite:query_value(db, "SELECT COUNT(*) FROM kunden;") = 0 then
-        sqlite:exec(db, "INSERT INTO kunden (firma, ort) VALUES ('Alpha Maschinenbau GmbH', 'Hameln');")
-        sqlite:exec(db, "INSERT INTO kunden (firma, ort) VALUES ('Beta Software AG', 'Hannover');")
-        sqlite:exec(db, "INSERT INTO kunden (firma, ort) VALUES ('Gamma Logistik KG', 'München');")
-
-        sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (1, 'RE-2026-101', '12.12.2026', 'Offen');")
-        sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (1, 'RE-2026-102', '18.12.2026', 'Bezahlt');")
-        sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (2, 'RE-2026-201', '20.12.2026', 'Offen');")
-        sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (3, 'RE-2026-301', '22.12.2026', 'Offen');")
-
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (1, 'Euphorix Enterprise Support', 1, 1490.00);")
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (1, 'ESP Architektur-Workshop', 2, 950.00);")
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (2, 'PostgreSQL 19 Migration', 1, 2200.00);")
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (3, 'VS-UI Cockpit Lizenz', 5, 390.00);")
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (3, 'LSP IDE Setup', 1, 450.00);")
-        sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (4, 'MCP Daten-Brücke', 1, 1850.00);")
-    end if
-    return db
-end function
-
-function to_int(sequence s, integer def_v)
-    sequence r = get:value(text:trim(s))
-    if length(r) = 2 and r[1] = get:GET_SUCCESS and atom(r[2]) then
-        return floor(r[2])
-    end if
-    return def_v
-end function
-
-function load_kunden_rows(integer db, integer sel_kid)
+function load_kunden_rows(integer db)
     sequence raw = sqlite:query(db,
-        "SELECT k.id, k.firma, k.ort, COALESCE(SUM(p.menge * p.einzelpreis), 0) " &
-        "FROM kunden k LEFT JOIN rechnungen r ON r.kunde_id = k.id " &
-        "LEFT JOIN posten p ON p.rechnung_id = r.id " &
-        "GROUP BY k.id ORDER BY k.id ASC;")
+        "SELECT k.id, k.firma, k.ort, " &
+        "(SELECT COUNT(*) FROM rechnungen r WHERE r.kunde_id = k.id), " &
+        "COALESCE((SELECT SUM(p.menge * p.einzelpreis) FROM rechnungen r2 LEFT JOIN posten p ON p.rechnung_id = r2.id WHERE r2.kunde_id = k.id), 0) " &
+        "FROM kunden k ORDER BY k.id ASC;")
     sequence out = {}
     for i = 1 to length(raw) do
         integer kid = raw[i][1]
-        sequence mark = ""
-        if kid = sel_kid then mark = "▶ " end if
-        sequence btn = sprintf("<button type=\"button\" class=\"vs-button vs-btn-sm\" data-vs-click=\"select_kunde\" data-param-id=\"%d\">%sÖffnen</button>", {kid, mark})
+        sequence actions = sprintf(
+            "<a class=\"vs-button vs-btn-sm\" data-vs-native=\"1\" href=\"/rechnungen?kunde_id=%d\" style=\"text-decoration:none;\">Rechnungen →</a> " &
+            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_kunde\" data-param-id=\"%d\" title=\"Kunde inkl. Rechnungen löschen\">✕</button>",
+            {kid, kid})
         out = append(out, {
             sprintf("%d", {kid}),
             "<strong>" & esp:escape_html(raw[i][2]) & "</strong>",
             esp:escape_html(raw[i][3]),
-            "<span style=\"font-family:monospace;\">" & esp_eur(raw[i][4]) & "</span>",
-            btn
-        })
-    end for
-    return out
-end function
-
-function load_rechnungen_rows(integer db, integer kid, integer sel_rid)
-    sequence raw = sqlite:query(db,
-        "SELECT r.id, r.nr, r.datum, r.status, COALESCE(SUM(p.menge * p.einzelpreis), 0) " &
-        "FROM rechnungen r LEFT JOIN posten p ON p.rechnung_id = r.id " &
-        "WHERE r.kunde_id = ? GROUP BY r.id ORDER BY r.id ASC;", {kid})
-    sequence out = {}
-    for i = 1 to length(raw) do
-        integer rid = raw[i][1]
-        sequence mark = ""
-        if rid = sel_rid then mark = "▶ " end if
-        sequence btn = sprintf("<button type=\"button\" class=\"vs-button vs-btn-sm\" data-vs-click=\"select_rechnung\" data-param-id=\"%d\">%sPosten</button>", {rid, mark})
-        out = append(out, {
-            "<strong>" & esp:escape_html(raw[i][2]) & "</strong>",
-            esp:escape_html(raw[i][3]),
-            esp:escape_html(raw[i][4]),
+            sprintf("%d", {raw[i][4]}),
             "<span style=\"font-family:monospace;\">" & esp_eur(raw[i][5]) & "</span>",
-            btn
+            actions
         })
     end for
     return out
-end function
-
-function load_posten_rows(integer db, integer rid)
-    sequence raw = sqlite:query(db,
-        "SELECT id, artikel, menge, einzelpreis, (menge * einzelpreis) " &
-        "FROM posten WHERE rechnung_id = ? ORDER BY id ASC;", {rid})
-    sequence out = {}
-    for i = 1 to length(raw) do
-        integer pid = raw[i][1]
-        sequence del_btn = sprintf("<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\">✕</button>", {pid})
-        out = append(out, {
-            esp:escape_html(raw[i][2]),
-            sprintf("%d", {raw[i][3]}),
-            "<span style=\"font-family:monospace;\">" & esp_eur(raw[i][4]) & "</span>",
-            "<strong style=\"font-family:monospace;\">" & esp_eur(raw[i][5]) & "</strong>",
-            del_btn
-        })
-    end for
-    return out
-end function
-
-function first_rechnung_for(integer db, integer kid)
-    object v = sqlite:query_value(db, "SELECT id FROM rechnungen WHERE kunde_id = ? ORDER BY id ASC LIMIT 1;", {kid})
-    if atom(v) and v > 0 then return floor(v) end if
-    return 0
-end function
-
-function kunden_name_for(integer db, integer kid)
-    object v = sqlite:query_value(db, "SELECT firma FROM kunden WHERE id = ?;", {kid})
-    if sequence(v) then return v end if
-    return "(kein Kunde)"
-end function
-
-function rechnung_nr_for(integer db, integer rid)
-    object v = sqlite:query_value(db, "SELECT nr FROM rechnungen WHERE id = ?;", {rid})
-    if sequence(v) then return v end if
-    return "(keine Rechnung)"
-end function
-
-function gesamt_umsatz(integer db)
-    object v = sqlite:query_value(db, "SELECT COALESCE(SUM(menge * einzelpreis), 0) FROM posten;")
-    if atom(v) then return v end if
-    return 0.0
 end function
 %>
 <%
-integer db = open_demo_db()
+integer db = erp:open_demo_db()
 
 -- =============================================================================
--- REACTIVE VS-UI EVENT HANDLER (Muster 2: JSON-Patches ohne Seiten-Reload!)
+-- REACTIVE VS-UI EVENTS (Ebene 1: Kunden anlegen / löschen ohne Reload)
 -- =============================================================================
 if vsui:is_esp_event(ctx) then
     sequence ev  = vsui:esp_event(ctx)
     sequence act = vsui:esp_action(ev)
-    integer sel_kid = to_int(vsui:val(ev, "ctx_kunde_id", "1"), 1)
-    integer sel_rid = to_int(vsui:val(ev, "ctx_rechnung_id", "1"), 1)
     sequence toast_msg  = ""
     sequence toast_type = vsui:TOAST_SUCCESS
     sequence extra_patches = {}
 
-    if equal(act, "select_kunde") then
-        sel_kid = to_int(vsui:val(ev, "id", "1"), 1)
-        sel_rid = first_rechnung_for(db, sel_kid)
-        toast_msg = "Kunde gewechselt: " & kunden_name_for(db, sel_kid)
-        toast_type = vsui:TOAST_INFO
-
-    elsif equal(act, "select_rechnung") then
-        sel_rid = to_int(vsui:val(ev, "id", "1"), 1)
-        toast_msg = "Rechnung geöffnet: " & rechnung_nr_for(db, sel_rid)
-        toast_type = vsui:TOAST_INFO
-
-    elsif equal(act, "add_kunde") then
+    if equal(act, "add_kunde") then
         sequence firma = text:trim(vsui:val(ev, "k_firma", ""))
         sequence ort   = text:trim(vsui:val(ev, "k_ort", ""))
         if length(firma) < 2 then
-            toast_msg = "Bitte einen Firmennamen eingeben."
+            extra_patches = append(extra_patches, vsui:field_error("k_firma", "Bitte mindestens 2 Zeichen für die Firma eingeben."))
+            extra_patches = append(extra_patches, vsui:set_focus("k_firma"))
+            toast_msg  = "Firmenname fehlt oder zu kurz."
             toast_type = vsui:TOAST_WARNING
         else
             sqlite:exec(db, "INSERT INTO kunden (firma, ort) VALUES (?, ?);", {firma, ort})
-            sel_kid = floor(sqlite:last_insert_id(db))
-            sel_rid = 0
+            extra_patches = append(extra_patches, vsui:field_clear_error("k_firma"))
             extra_patches = append(extra_patches, vsui:clear_form("form_kunde"))
             toast_msg = "Kunde '" & firma & "' angelegt!"
         end if
 
-    elsif equal(act, "add_rechnung") then
-        sequence nr = text:trim(vsui:val(ev, "r_nr", ""))
-        if length(nr) < 2 or sel_kid <= 0 then
-            extra_patches = append(extra_patches, vsui:field_error("r_nr", "Bitte gültige Rechnungsnummer eingeben."))
-            extra_patches = append(extra_patches, vsui:set_focus("r_nr"))
-            toast_msg = "Bitte Kunde auswählen und Rechnungsnummer eingeben."
-            toast_type = vsui:TOAST_WARNING
-        elsif sqlite:query_value(db, "SELECT COUNT(*) FROM rechnungen WHERE LOWER(nr) = LOWER(?);", {nr}) > 0 then
-            extra_patches = append(extra_patches, vsui:field_error("r_nr", "Rechnungsnummer '" & nr & "' existiert bereits!"))
-            extra_patches = append(extra_patches, vsui:set_focus("r_nr"))
-            toast_msg = "Rechnungsnummer '" & nr & "' ist bereits vergeben!"
-            toast_type = vsui:TOAST_WARNING
-        else
-            sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (?, ?, '28.12.2026', 'Offen');", {sel_kid, nr})
-            sel_rid = floor(sqlite:last_insert_id(db))
-            extra_patches = append(extra_patches, vsui:field_clear_error("r_nr"))
-            extra_patches = append(extra_patches, vsui:clear_form("form_rechnung"))
-            toast_msg = "Rechnung '" & nr & "' erstellt!"
-        end if
-
-    elsif equal(act, "add_posten") then
-        sequence art = text:trim(vsui:val(ev, "p_artikel", ""))
-        integer menge = to_int(vsui:val(ev, "p_menge", "1"), 1)
-        atom preis = vsui:val_num(ev, "p_preis", 0.0)
-        if length(art) < 2 or sel_rid <= 0 or preis <= 0 then
-            toast_msg = "Bitte Rechnung wählen sowie Artikel & Preis > 0 eingeben."
-            toast_type = vsui:TOAST_WARNING
-        else
-            if menge < 1 then menge = 1 end if
-            sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (?, ?, ?, ?);", {sel_rid, art, menge, preis})
-            extra_patches = append(extra_patches, vsui:clear_form("form_posten"))
-            toast_msg = sprintf("Posten '%s' (%s) hinzugefügt!", {art, esp_eur(menge * preis)})
-        end if
-
-    elsif equal(act, "delete_posten") then
-        integer pid = to_int(vsui:val(ev, "id", "0"), 0)
-        if pid > 0 then
-            sqlite:exec(db, "DELETE FROM posten WHERE id = ?;", {pid})
-            toast_msg = "Rechnungsposten entfernt."
+    elsif equal(act, "delete_kunde") then
+        integer kid = erp:to_int(vsui:val(ev, "id", "0"), 0)
+        if kid > 0 then
+            sqlite:exec(db, "DELETE FROM kunden WHERE id = ?;", {kid})
+            toast_msg  = "Kunde inkl. zugehöriger Rechnungen entfernt."
             toast_type = vsui:TOAST_INFO
         end if
     end if
 
-    -- Alle 3 abhängigen Ebenen + KPI-Karten in EINEM einzigen Patch-Paket aktualisieren!
+    sequence rows = load_kunden_rows(db)
     sequence patches = {
-        vsui:set_val("ctx_kunde_id", sprintf("%d", {sel_kid})),
-        vsui:set_val("ctx_rechnung_id", sprintf("%d", {sel_rid})),
-        vsui:grid_set_data("grid_kunden", load_kunden_rows(db, sel_kid)),
-        vsui:grid_set_data("grid_rechnungen", load_rechnungen_rows(db, sel_kid, sel_rid)),
-        vsui:grid_set_data("grid_posten", load_posten_rows(db, sel_rid)),
-        vsui:patch("lbl_rechnungen_head", "2. Rechnungen – " & esp:escape_html(kunden_name_for(db, sel_kid))),
-        vsui:patch("lbl_posten_head", "3. Rechnungsposten – " & esp:escape_html(rechnung_nr_for(db, sel_rid))),
-        vsui:patch("kpi_gesamt_val", esp_eur(gesamt_umsatz(db)))
+        vsui:grid_set_data("grid_kunden", rows),
+        vsui:patch("kpi_kunden_cnt", sprintf("%d", {length(rows)})),
+        vsui:patch("kpi_gesamt_val", esp_eur(erp:gesamt_umsatz(db)))
     } & extra_patches
     if length(toast_msg) > 0 then
         patches = append(patches, vsui:toast_show(toast_msg, toast_type))
@@ -226,90 +74,60 @@ if vsui:is_esp_event(ctx) then
     sqlite:close(db)
     %><%- vsui:esp_reply(patches) %><%
 else
-    -- =========================================================================
-    -- INITIALES SEITEN-RENDERING (GET): Alle 3 Ebenen sofort sichtbar!
-    -- =========================================================================
-    integer sel_kid = to_int(esp_get("kunde_id", "1"), 1)
-    integer sel_rid = to_int(esp_get("rechnung_id", "0"), 0)
-    if sel_rid <= 0 then sel_rid = first_rechnung_for(db, sel_kid) end if
-
-    sequence k_rows = load_kunden_rows(db, sel_kid)
-    sequence r_rows = load_rechnungen_rows(db, sel_kid, sel_rid)
-    sequence p_rows = load_posten_rows(db, sel_rid)
-    sequence k_name = kunden_name_for(db, sel_kid)
-    sequence r_nr   = rechnung_nr_for(db, sel_rid)
-    atom total_eur  = gesamt_umsatz(db)
+    sequence rows  = load_kunden_rows(db)
+    atom total_eur = erp:gesamt_umsatz(db)
     sqlite:close(db)
 %>
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <%- vsui:esp_head("Euphorix ERP – 3-stufiges Master-Detail (ESP + VS-UI)") %>
+  <%- vsui:esp_head("Kunden – Euphorix ERP (ESP + VS-UI)") %>
   <style>
-    body { margin: 0; padding: 16px 20px; background: var(--vs-bg, #f4f6fa); font-family: system-ui, sans-serif; }
-    .erp-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
-    .erp-kpi-bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    body { margin: 0; padding: 20px 28px; background: var(--vs-bg, #f4f6fa); font-family: system-ui, sans-serif; }
+    .erp-shell { max-width: 1180px; margin: 0 auto; }
+    .erp-breadcrumb { font-size: 0.9rem; color: #64748b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .erp-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 14px; flex-wrap: wrap; }
+    .erp-kpi-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     .erp-kpi-pill { background: var(--vs-panel-bg, #fff); border: 1px solid #d0d7e2; border-radius: 8px; padding: 8px 14px; }
-    .erp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .erp-card { background: var(--vs-panel-bg, #fff); border: 1px solid #d0d7e2; border-radius: 10px; padding: 14px; }
-    .erp-card h2 { margin: 0 0 10px 0; font-size: 1.05rem; color: #2b3a67; }
-    .erp-inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e6ebf2; }
-    @media (max-width: 960px) { .erp-grid-2 { grid-template-columns: 1fr; } }
+    .erp-card { background: var(--vs-panel-bg, #fff); border: 1px solid #d0d7e2; border-radius: 10px; padding: 18px; }
+    .erp-inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e6ebf2; }
   </style>
 </head>
 <body>
-  <%-- Multi-Tab-sicherer Master-Detail-Kontext im DOM (data-vs-ctx="1") --%>
-  <%- vsui:esp_ctx_field("ctx_kunde_id", sel_kid) %>
-  <%- vsui:esp_ctx_field("ctx_rechnung_id", sel_rid) %>
+  <div class="erp-shell">
+    <nav class="erp-breadcrumb">
+      <div><strong>Ebene 1: Kunden</strong> · <span style="color:#94a3b8;">Klicke auf „Rechnungen →“ für Ebene 2</span></div>
+      <div><a href="/cockpit" style="color:#2563eb; text-decoration:none; font-weight:600;">⊞ Vergleich: 1-Seiten-Cockpit (/cockpit)</a></div>
+    </nav>
 
-  <div class="erp-topbar">
-    <div>
-      <h1 style="margin:0; font-size:1.35rem;">Euphorix Reactive ERP – 3-stufiges Master-Detail (ESP + VS-UI)</h1>
-      <small style="color:#64748b;">1 Datei (<code>index.esp</code>) auf <code>euphorix-httpd</code> · Flackerfreie Partial-Patches ohne Reload · Multi-Tab-sicher</small>
-    </div>
-    <div class="erp-kpi-bar">
-      <div class="erp-kpi-pill">
-        <div style="font-size:0.75rem; color:#64748b;">Gesamtumsatz (alle Posten)</div>
-        <strong id="kpi_gesamt_val" style="font-size:1.15rem; font-family:monospace;"><%= esp_eur(total_eur) %></strong>
+    <div class="erp-topbar">
+      <div>
+        <h1 style="margin:0; font-size:1.45rem;">Kundenverzeichnis</h1>
+        <small style="color:#64748b;">Kaskadierendes Master-Detail (ESP + VS-UI Muster 2) · Jede Seite voll reaktiv ohne Reload</small>
       </div>
-      <%- vsui:theme_toggle("btn_theme") %>
+      <div class="erp-kpi-bar">
+        <div class="erp-kpi-pill">
+          <div style="font-size:0.75rem; color:#64748b;">Kunden</div>
+          <strong id="kpi_kunden_cnt" style="font-size:1.15rem;"><%= length(rows) %></strong>
+        </div>
+        <div class="erp-kpi-pill">
+          <div style="font-size:0.75rem; color:#64748b;">Gesamtumsatz (Netto)</div>
+          <strong id="kpi_gesamt_val" style="font-size:1.15rem; font-family:monospace;"><%= esp_eur(total_eur) %></strong>
+        </div>
+        <%- vsui:theme_toggle("btn_theme") %>
+      </div>
     </div>
-  </div>
 
-  <div class="erp-grid-2">
-    <!-- Ebene 1: Kunden -->
     <section class="erp-card">
-      <h2>1. Kunden (Master)</h2>
-      <%- vsui:grid("grid_kunden", {"ID", "Firma", "Ort", "Umsatz", "Aktion"}, k_rows) %>
+      <%- vsui:grid("grid_kunden", {"ID", "Firma", "Ort", "Rechnungen", "Umsatz (Netto)", "Aktionen"}, rows) %>
+
       <div id="form_kunde" class="erp-inline-form">
         <%- vsui:input("k_firma", "", {{"placeholder", "Neue Firma..."}}) %>
         <%- vsui:input("k_ort", "", {{"placeholder", "Ort..."}}) %>
-        <%- vsui:button("btn_add_kunde", "+ Kunde", {{"action", "add_kunde"}, {"data-vs-form", "form_kunde"}}) %>
-      </div>
-    </section>
-
-    <!-- Ebene 2: Rechnungen zum ausgewählten Kunden -->
-    <section class="erp-card">
-      <h2 id="lbl_rechnungen_head">2. Rechnungen – <%= k_name %></h2>
-      <%- vsui:grid("grid_rechnungen", {"Nr.", "Datum", "Status", "Summe", "Aktion"}, r_rows) %>
-      <div id="form_rechnung" class="erp-inline-form">
-        <%- vsui:input("r_nr", "", {{"placeholder", "Neue Rechnungs-Nr. (z. B. RE-2026-400)"}}) %>
-        <%- vsui:button("btn_add_rechnung", "+ Rechnung", {{"action", "add_rechnung"}, {"data-vs-form", "form_rechnung"}}) %>
+        <%- vsui:button("btn_add_kunde", "+ Kunde anlegen", {{"action", "add_kunde"}, {"data-vs-form", "form_kunde"}}) %>
       </div>
     </section>
   </div>
-
-  <!-- Ebene 3: Rechnungsposten zur ausgewählten Rechnung -->
-  <section class="erp-card">
-    <h2 id="lbl_posten_head">3. Rechnungsposten – <%= r_nr %></h2>
-    <%- vsui:grid("grid_posten", {"Artikel / Leistung", "Menge", "Einzelpreis", "Zeilensumme", ""}, p_rows) %>
-    <div id="form_posten" class="erp-inline-form">
-      <%- vsui:input("p_artikel", "", {{"placeholder", "Leistung / Artikel..."}}) %>
-      <%- vsui:input("p_menge", "1", {{"style", "width:70px;"}}) %>
-      <%- vsui:numinput("p_preis", 0.0, 2, {{"placeholder", "Einzelpreis €"}}) %>
-      <%- vsui:button("btn_add_posten", "+ Posten buchen", {{"action", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
-    </div>
-  </section>
 
   <%- vsui:esp_scripts() %>
 </body>

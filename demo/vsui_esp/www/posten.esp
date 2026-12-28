@@ -1,0 +1,160 @@
+<%@ page include="std/vsui.e as vsui, std/sqlite.e as sqlite, std/text.e as text, erp_db.e as erp" %>
+<%!
+function load_posten_rows(integer db, integer rid)
+    sequence raw = sqlite:query(db,
+        "SELECT id, artikel, menge, einzelpreis, (menge * einzelpreis) " &
+        "FROM posten WHERE rechnung_id = ? ORDER BY id ASC;", {rid})
+    sequence out = {}
+    for i = 1 to length(raw) do
+        integer pid = raw[i][1]
+        sequence del_btn = sprintf(
+            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\" title=\"Posten löschen\">✕</button>",
+            {pid})
+        out = append(out, {
+            esp:escape_html(raw[i][2]),
+            sprintf("%d", {raw[i][3]}),
+            "<span style=\"font-family:monospace;\">" & esp_eur(raw[i][4]) & "</span>",
+            "<strong style=\"font-family:monospace;\">" & esp_eur(raw[i][5]) & "</strong>",
+            del_btn
+        })
+    end for
+    return out
+end function
+%>
+<%
+integer db = erp:open_demo_db()
+
+-- =============================================================================
+-- REACTIVE VS-UI EVENTS (Ebene 3: Posten zu ?rechnung_id=... ohne Reload!)
+-- =============================================================================
+if vsui:is_esp_event(ctx) then
+    sequence ev  = vsui:esp_event(ctx)
+    sequence act = vsui:esp_action(ev)
+    integer rid  = erp:to_int(vsui:val(ev, "rechnung_id", vsui:val(ev, "ctx_rechnung_id", "1")), 1)
+    sequence toast_msg  = ""
+    sequence toast_type = vsui:TOAST_SUCCESS
+    sequence extra_patches = {}
+
+    if equal(act, "add_posten") then
+        sequence art = text:trim(vsui:val(ev, "p_artikel", ""))
+        integer menge = erp:to_int(vsui:val(ev, "p_menge", "1"), 1)
+        atom preis = vsui:val_num(ev, "p_preis", 0.0)
+        if length(art) < 2 then
+            extra_patches = append(extra_patches, vsui:field_error("p_artikel", "Bitte Artikel/Leistung angeben."))
+            extra_patches = append(extra_patches, vsui:set_focus("p_artikel"))
+            toast_msg  = "Artikelbezeichnung fehlt."
+            toast_type = vsui:TOAST_WARNING
+        elsif preis <= 0 then
+            extra_patches = append(extra_patches, vsui:field_clear_error("p_artikel"))
+            extra_patches = append(extra_patches, vsui:field_error("p_preis", "Einzelpreis muss größer als 0,00 € sein."))
+            extra_patches = append(extra_patches, vsui:set_focus("p_preis"))
+            toast_msg  = "Einzelpreis muss > 0,00 € sein."
+            toast_type = vsui:TOAST_WARNING
+        else
+            if menge < 1 then menge = 1 end if
+            sqlite:exec(db, "INSERT INTO posten (rechnung_id, artikel, menge, einzelpreis) VALUES (?, ?, ?, ?);", {rid, art, menge, preis})
+            extra_patches = append(extra_patches, vsui:field_clear_error("p_artikel"))
+            extra_patches = append(extra_patches, vsui:field_clear_error("p_preis"))
+            extra_patches = append(extra_patches, vsui:clear_form("form_posten"))
+            toast_msg = sprintf("Posten '%s' (%s) gebucht!", {art, esp_eur(menge * preis)})
+        end if
+
+    elsif equal(act, "delete_posten") then
+        integer pid = erp:to_int(vsui:val(ev, "id", "0"), 0)
+        if pid > 0 then
+            sqlite:exec(db, "DELETE FROM posten WHERE id = ? AND rechnung_id = ?;", {pid, rid})
+            toast_msg  = "Rechnungsposten entfernt."
+            toast_type = vsui:TOAST_INFO
+        end if
+    end if
+
+    atom netto  = erp:rechnung_summe(db, rid)
+    atom mwst   = netto * 0.19
+    atom brutto = netto + mwst
+    sequence patches = {
+        vsui:grid_set_data("grid_posten", load_posten_rows(db, rid)),
+        vsui:patch("kpi_netto", esp_eur(netto)),
+        vsui:patch("kpi_mwst", esp_eur(mwst)),
+        vsui:patch("kpi_brutto", esp_eur(brutto))
+    } & extra_patches
+    if length(toast_msg) > 0 then
+        patches = append(patches, vsui:toast_show(toast_msg, toast_type))
+    end if
+    sqlite:close(db)
+    %><%- vsui:esp_reply(patches) %><%
+else
+    integer rid    = erp:to_int(esp_get("rechnung_id", "1"), 1)
+    sequence rinfo = erp:rechnung_info(db, rid)
+    integer kid    = rinfo[2]
+    sequence r_nr  = rinfo[3]
+    sequence r_dat = rinfo[4]
+    sequence r_st  = rinfo[5]
+    sequence k_nam = rinfo[6]
+    sequence rows  = load_posten_rows(db, rid)
+    atom netto     = erp:rechnung_summe(db, rid)
+    atom mwst      = netto * 0.19
+    atom brutto    = netto + mwst
+    sqlite:close(db)
+%>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <%- vsui:esp_head("Rechnungsposten – " & r_nr) %>
+  <style>
+    body { margin: 0; padding: 20px 28px; background: var(--vs-bg, #f4f6fa); font-family: system-ui, sans-serif; }
+    .erp-shell { max-width: 1180px; margin: 0 auto; }
+    .erp-breadcrumb { font-size: 0.9rem; color: #64748b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .erp-breadcrumb a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    .erp-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 14px; flex-wrap: wrap; }
+    .erp-kpi-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .erp-kpi-pill { background: var(--vs-panel-bg, #fff); border: 1px solid #d0d7e2; border-radius: 8px; padding: 8px 14px; }
+    .erp-card { background: var(--vs-panel-bg, #fff); border: 1px solid #d0d7e2; border-radius: 10px; padding: 18px; }
+    .erp-inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid #e6ebf2; }
+  </style>
+</head>
+<body>
+  <%- vsui:esp_ctx_field("ctx_rechnung_id", rid) %>
+  <div class="erp-shell">
+    <nav class="erp-breadcrumb">
+      <div><a href="/">Kunden</a> / <a href="/rechnungen?kunde_id=<%= kid %>"><%= k_nam %></a> / <strong><%= r_nr %></strong> · <span style="color:#94a3b8;">Ebene 3: Posten</span></div>
+      <div><a href="/cockpit?kunde_id=<%= kid %>&rechnung_id=<%= rid %>">⊞ 1-Seiten-Cockpit</a></div>
+    </nav>
+
+    <div class="erp-topbar">
+      <div>
+        <h1 style="margin:0; font-size:1.45rem;">Rechnungsposten – <%= r_nr %></h1>
+        <small style="color:#64748b;">Kunde: <%= k_nam %> · Datum: <%= r_dat %> · Status: <strong><%= r_st %></strong></small>
+      </div>
+      <div class="erp-kpi-bar">
+        <div class="erp-kpi-pill">
+          <div style="font-size:0.75rem; color:#64748b;">Netto</div>
+          <strong id="kpi_netto" style="font-size:1.05rem; font-family:monospace;"><%= esp_eur(netto) %></strong>
+        </div>
+        <div class="erp-kpi-pill">
+          <div style="font-size:0.75rem; color:#64748b;">19 % MwSt</div>
+          <strong id="kpi_mwst" style="font-size:1.05rem; font-family:monospace;"><%= esp_eur(mwst) %></strong>
+        </div>
+        <div class="erp-kpi-pill" style="border-color:#2563eb;">
+          <div style="font-size:0.75rem; color:#2563eb; font-weight:600;">Brutto gesamt</div>
+          <strong id="kpi_brutto" style="font-size:1.15rem; font-family:monospace;"><%= esp_eur(brutto) %></strong>
+        </div>
+        <%- vsui:theme_toggle("btn_theme") %>
+      </div>
+    </div>
+
+    <section class="erp-card">
+      <%- vsui:grid("grid_posten", {"Artikel / Leistung", "Menge", "Einzelpreis", "Zeilensumme (Netto)", "Aktion"}, rows) %>
+
+      <div id="form_posten" class="erp-inline-form">
+        <%- vsui:input("p_artikel", "", {{"placeholder", "Leistung / Artikel..."}}) %>
+        <%- vsui:input("p_menge", "1", {{"style", "width:70px;"}}) %>
+        <%- vsui:numinput("p_preis", 0.0, 2, {{"placeholder", "Einzelpreis €"}}) %>
+        <%- vsui:button("btn_add_posten", "+ Posten buchen", {{"action", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
+      </div>
+    </section>
+  </div>
+
+  <%- vsui:esp_scripts() %>
+</body>
+</html>
+<% end if %>

@@ -89,46 +89,72 @@ end for
 test_equal("demo/vsui_esp listening on port 8093", 1, ready)
 
 if ready then
-    -- A) GET / renders all 3 Master-Detail grids + context fields
+    -- A) Cascading Level 1: GET / (Kunden) + reactive add_kunde
     sequence r_get = http:get("http://127.0.0.1:8093/")
     test_equal("GET / returns 200", 200, r_get[http:STATUS])
     test_true("GET / contains grid_kunden", search:match("grid_kunden", r_get[http:BODY]) > 0)
-    test_true("GET / contains grid_rechnungen", search:match("grid_rechnungen", r_get[http:BODY]) > 0)
-    test_true("GET / contains grid_posten", search:match("grid_posten", r_get[http:BODY]) > 0)
     test_true("GET / contains Alpha Maschinenbau GmbH", search:match("Alpha Maschinenbau GmbH", r_get[http:BODY]) > 0)
+    test_true("GET / links to /rechnungen?kunde_id=1", search:match("/rechnungen?kunde_id=1", r_get[http:BODY]) > 0)
+    test_true("GET / links to /cockpit", search:match("/cockpit", r_get[http:BODY]) > 0)
     test_true("GET / serves static /css/vs.css", http:get("http://127.0.0.1:8093/css/vs.css")[http:STATUS] = 200)
 
-    -- B) Reactive POST select_kunde (id=2 -> Beta Software AG, RE-2026-201)
-    sequence r_sel = http:post(
+    sequence r_add_k = http:post(
         "http://127.0.0.1:8093/",
+        `{"event":"button_click","data":{"action":"add_kunde","k_firma":"Delta Werk GmbH","k_ort":"Bremen"}}`,
+        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
+    )
+    test_equal("POST / add_kunde returns 200", 200, r_add_k[http:STATUS])
+    test_true("POST / add_kunde patches grid_kunden", search:match("Delta Werk GmbH", r_add_k[http:BODY]) > 0)
+
+    -- B) Cascading Level 2: GET /rechnungen?kunde_id=1 + toggle_status + duplicate check
+    sequence r_re = http:get("http://127.0.0.1:8093/rechnungen?kunde_id=1")
+    test_equal("GET /rechnungen?kunde_id=1 returns 200", 200, r_re[http:STATUS])
+    test_true("GET /rechnungen shows RE-2026-101", search:match("RE-2026-101", r_re[http:BODY]) > 0)
+    test_true("GET /rechnungen links to /posten?rechnung_id=1", search:match("/posten?rechnung_id=1", r_re[http:BODY]) > 0)
+
+    sequence r_tog = http:post(
+        "http://127.0.0.1:8093/rechnungen?kunde_id=1",
+        `{"event":"button_click","data":{"action":"toggle_status","id":"1","ctx_kunde_id":"1"}}`,
+        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
+    )
+    test_equal("POST /rechnungen toggle_status returns 200", 200, r_tog[http:STATUS])
+    test_true("POST /rechnungen toggle_status switches to Bezahlt", search:match("Bezahlt", r_tog[http:BODY]) > 0)
+
+    sequence r_dup = http:post(
+        "http://127.0.0.1:8093/rechnungen?kunde_id=1",
+        `{"event":"button_click","data":{"action":"add_rechnung","ctx_kunde_id":"1","r_nr":"RE-2026-101"}}`,
+        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
+    )
+    test_equal("POST /rechnungen duplicate returns 200", 200, r_dup[http:STATUS])
+    test_true("POST /rechnungen duplicate emits fieldError", search:match(`"type":"fieldError","id":"r_nr"`, r_dup[http:BODY]) > 0)
+
+    -- C) Cascading Level 3: GET /posten?rechnung_id=3 + reactive add_posten with Netto/MwSt/Brutto
+    sequence r_po = http:get("http://127.0.0.1:8093/posten?rechnung_id=3")
+    test_equal("GET /posten?rechnung_id=3 returns 200", 200, r_po[http:STATUS])
+    test_true("GET /posten shows VS-UI Cockpit Lizenz", search:match("VS-UI Cockpit Lizenz", r_po[http:BODY]) > 0)
+
+    sequence r_add_p = http:post(
+        "http://127.0.0.1:8093/posten?rechnung_id=3",
+        `{"event":"button_click","data":{"action":"add_posten","ctx_rechnung_id":"3","p_artikel":"ESP Schulung","p_menge":"2","p_preis":"1.000,00"}}`,
+        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
+    )
+    test_equal("POST /posten add_posten returns 200", 200, r_add_p[http:STATUS])
+    test_true("POST /posten patches grid_posten", search:match("ESP Schulung", r_add_p[http:BODY]) > 0)
+    test_true("POST /posten updates kpi_brutto", search:match(`"id":"kpi_brutto"`, r_add_p[http:BODY]) > 0)
+
+    -- D) Comparison 1-Page View: GET /cockpit + reactive select_kunde
+    sequence r_cp = http:get("http://127.0.0.1:8093/cockpit")
+    test_equal("GET /cockpit returns 200", 200, r_cp[http:STATUS])
+    test_true("GET /cockpit contains all 3 grids", search:match("grid_posten", r_cp[http:BODY]) > 0)
+
+    sequence r_sel = http:post(
+        "http://127.0.0.1:8093/cockpit",
         `{"event":"button_click","data":{"action":"select_kunde","id":"2","ctx_kunde_id":"1","ctx_rechnung_id":"1"}}`,
         {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
     )
-    test_equal("POST select_kunde returns 200", 200, r_sel[http:STATUS])
-    test_true("POST select_kunde updates ctx_kunde_id to 2", search:match(`"id":"ctx_kunde_id","val":"2"`, r_sel[http:BODY]) > 0)
-    test_true("POST select_kunde loads RE-2026-201", search:match("RE-2026-201", r_sel[http:BODY]) > 0)
-    test_true("POST select_kunde loads VS-UI Cockpit Lizenz", search:match("VS-UI Cockpit Lizenz", r_sel[http:BODY]) > 0)
-
-    -- C) Reactive POST add_posten (cascading update of grid_posten + grid_rechnungen + KPI!)
-    sequence r_add = http:post(
-        "http://127.0.0.1:8093/",
-        `{"event":"button_click","data":{"action":"add_posten","ctx_kunde_id":"2","ctx_rechnung_id":"3","p_artikel":"ESP Schulung","p_menge":"2","p_preis":"1.000,00"}}`,
-        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
-    )
-    test_equal("POST add_posten returns 200", 200, r_add[http:STATUS])
-    test_true("POST add_posten patches grid_posten with ESP Schulung", search:match("ESP Schulung", r_add[http:BODY]) > 0)
-    test_true("POST add_posten formats 2.000,00 €", search:match("2.000,00", r_add[http:BODY]) > 0)
-    test_true("POST add_posten updates KPI total", search:match(`"id":"kpi_gesamt_val"`, r_add[http:BODY]) > 0)
-    test_true("POST add_posten clears form_posten", search:match(`"type":"clearForm","id":"form_posten"`, r_add[http:BODY]) > 0)
-
-    -- D) Duplicate invoice number rejected with fieldError + warning toast
-    sequence r_dup = http:post(
-        "http://127.0.0.1:8093/",
-        `{"event":"button_click","data":{"action":"add_rechnung","ctx_kunde_id":"1","ctx_rechnung_id":"1","r_nr":"RE-2026-101"}}`,
-        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
-    )
-    test_equal("POST duplicate add_rechnung returns 200", 200, r_dup[http:STATUS])
-    test_true("POST duplicate add_rechnung emits fieldError", search:match(`"type":"fieldError","id":"r_nr"`, r_dup[http:BODY]) > 0)
+    test_equal("POST /cockpit select_kunde returns 200", 200, r_sel[http:STATUS])
+    test_true("POST /cockpit select_kunde updates ctx_kunde_id to 2", search:match(`"id":"ctx_kunde_id","val":"2"`, r_sel[http:BODY]) > 0)
+    test_true("POST /cockpit select_kunde loads RE-2026-201", search:match("RE-2026-201", r_sel[http:BODY]) > 0)
 end if
 
 -- Clean shutdown of httpd

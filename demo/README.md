@@ -12,7 +12,7 @@ In diesem Ordner liegen **vollständige, interaktive Beispiel-Anwendungen und We
 
 | Demo | Beschreibung | Startbefehl & URL |
 |---|---|---|
-| **Reactive ESP + VS-UI Master-Detail ERP** ([`vsui_esp/`](vsui_esp/)) | **NEU (Muster 2):** 3-stufiges Master-Detail (`Kunden → Rechnungen → Posten`) in 1 `.esp`-Datei auf `euphorix-httpd` mit flackerfreien VS-UI-Patches ohne Reload & `data-vs-form`-Scoping | `./euphorix-httpd demo/vsui_esp/httpd.json`<br>→ `http://localhost:8093/` |
+| **Reactive ESP + VS-UI Master-Detail ERP** ([`vsui_esp/`](vsui_esp/)) | **NEU (Muster 2):** Kaskadierendes 3-stufiges ERP (`/` Kunden → `/rechnungen` → `/posten` mit Breadcrumbs & `lib/erp_db.e`) **plus** 1-Seiten-Vergleich (`/cockpit`) – jede Seite voll reaktiv via VS-UI-Patches ohne Reload | `./euphorix-httpd demo/vsui_esp/httpd.json`<br>→ `http://localhost:8093/` (`/cockpit`) |
 | **VS-UI ERP-Cockpit** ([`vsui_demo.ex`](vsui_demo.ex)) | High-Density Web-UI mit allen 22 Komponenten (DataGrid, DIN-5008-NumInput, Modals, Tabs, Dark-Mode, Partial-Patches) | `./euphorix demo/vsui_demo.ex`<br>→ `http://localhost:8089/` |
 | **VS-TUI Vollbild-Browser-TUI** ([`vstui_demo.ex`](vstui_demo.ex)) | 100vw × 100vh Terminal-Cockpit im Browser mit Tastatur-/Maussteuerung, DataGrid, Charts & Kalender-Modal | `./euphorix demo/vstui_demo.ex`<br>→ `http://localhost:8092/` |
 | **SAP UI5 Fiori Demo** ([`ui5_demo.ex`](ui5_demo.ex)) | Enterprise-Oberfläche mit SAP UI5 Web Components 2.29 | `./euphorix demo/ui5_demo.ex`<br>→ `http://localhost:8090/` |
