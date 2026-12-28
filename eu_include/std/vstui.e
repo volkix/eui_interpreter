@@ -298,6 +298,9 @@ end function
 --**
 -- Escaped Sonderzeichen für HTML Attribute und Text-Knoten.
 function escape_html(sequence s)
+    if find('\n', s) = 0 then
+        return machine_func(422, s)
+    end if
     sequence out = ""
     for i = 1 to length(s) do
         object cv = s[i]
@@ -1148,76 +1151,7 @@ end function
 --**
 -- Rendert ein 2D-Zellenraster in TUI-HTML-Zeilen.
 function render_cells_to_html(sequence cells, integer w, integer h)
-    sequence html = ""
-    for y = 1 to h do
-        html &= "<div class=\"vstui-line\">"
-        integer x = 1
-        while x <= w do
-            sequence c = cells[y][x]
-            sequence ch = c[Z_CHAR]
-            sequence fg = c[Z_FG]
-            sequence bg = c[Z_BG]
-            sequence act = c[Z_ACT]
-
-            sequence run_text = ch
-            integer next_x = x + 1
-            while next_x <= w do
-                sequence nc = cells[y][next_x]
-                if equal(nc[Z_FG], fg) and equal(nc[Z_BG], bg) and equal(nc[Z_ACT], act) then
-                    run_text &= nc[Z_CHAR]
-                    next_x += 1
-                else
-                    exit
-                end if
-            end while
-
-            if search:begins("input:", act) then
-                sequence field_id = act[7..$]
-                sequence raw_val = text:trim(run_text)
-                html &= sprintf("<input type=\"text\" class=\"vstui-input\" id=\"%s\" name=\"%s\" value=\"%s\" style=\"width:%dch; color:%s; background-color:%s;\" autocomplete=\"off\" spellcheck=\"false\" />",
-                                {field_id, field_id, escape_html(raw_val), utf8:len(run_text), fg, bg})
-            elsif search:begins("numinput:", act) then
-                sequence field_id = act[10..$]
-                sequence raw_val = text:trim(run_text)
-                html &= sprintf("<input type=\"text\" class=\"vstui-input vstui-numinput\" id=\"%s\" name=\"%s\" value=\"%s\" style=\"width:%dch; color:%s; background-color:%s;\" autocomplete=\"off\" spellcheck=\"false\" />",
-                                {field_id, field_id, escape_html(raw_val), utf8:len(run_text), fg, bg})
-            elsif search:begins("dateinput:", act) then
-                sequence field_id = act[11..$]
-                sequence raw_val = text:trim(run_text)
-                html &= sprintf("<input type=\"text\" class=\"vstui-input\" id=\"%s\" name=\"%s\" value=\"%s\" style=\"width:%dch; color:%s; background-color:%s;\" autocomplete=\"off\" spellcheck=\"false\" />",
-                                {field_id, field_id, escape_html(raw_val), utf8:len(run_text), fg, bg})
-            elsif search:begins("timeinput:", act) then
-                sequence field_id = act[11..$]
-                sequence raw_val = text:trim(run_text)
-                html &= sprintf("<input type=\"text\" class=\"vstui-input\" id=\"%s\" name=\"%s\" value=\"%s\" style=\"width:%dch; color:%s; background-color:%s;\" autocomplete=\"off\" spellcheck=\"false\" />",
-                                {field_id, field_id, escape_html(raw_val), utf8:len(run_text), fg, bg})
-            elsif search:begins("combo:", act) then
-                sequence field_id = act[7..$]
-                sequence raw_val = text:trim(run_text)
-                html &= sprintf("<input type=\"text\" class=\"vstui-input vstui-combo\" id=\"%s\" name=\"%s\" value=\"%s\" style=\"width:%dch; color:%s; background-color:%s;\" onclick=\"sendTuiAction('combo_cycle_%s')\" autocomplete=\"off\" spellcheck=\"false\" readonly />",
-                                {field_id, field_id, escape_html(raw_val), utf8:len(run_text), fg, bg, field_id})
-            elsif search:begins("open_date:", act) then
-                sequence field_id = act[11..$]
-                html &= sprintf("<span class=\"vstui-cell vstui-interactive\" style=\"color:%s; background-color:%s; cursor:pointer;\" onclick=\"sendTuiAction('open_date_%s')\" title=\"📅 Datum auswählen\"> 📅</span>",
-                                {fg, bg, field_id})
-            else
-                sequence safe_text = escape_html(run_text)
-                sequence span_cls = "vstui-cell"
-                sequence act_attr = ""
-                if length(act) > 0 then
-                    span_cls &= " vstui-interactive"
-                    act_attr = sprintf(" data-action=\"%s\" onclick=\"sendTuiAction('%s')\"", {act, act})
-                end if
-
-                html &= sprintf("<span class=\"%s\" style=\"color:%s; background-color:%s;\"%s>%s</span>",
-                                {span_cls, fg, bg, act_attr, safe_text})
-            end if
-
-            x = next_x
-        end while
-        html &= "</div>"
-    end for
-    return html
+    return machine_func(430, {cells, w, h})
 end function
 
 --**

@@ -195,18 +195,10 @@ end function
 --		[[:min]], [[:compare]], [[:flatten]]
 
 public function max(object a)
-	atom b, c
 	if atom(a) then
 		return a
 	end if
-	b = mathcons:MINF
-	for i = 1 to length(a) do
-		c = max(a[i])
-		if c > b then
-			b = c
-		end if
-	end for
-	return b
+	return machine_func(428, {a, 1})
 end function
 
 --**
@@ -228,18 +220,10 @@ end function
 -- </eucode>
 
 public function min(object a)
-	atom b, c
 	if atom(a) then
-			return a
+		return a
 	end if
-	b = mathcons:PINF
-	for i = 1 to length(a) do
-		c = min(a[i])
-			if c < b then
-				b = c
-		end if
-	end for
-	return b
+	return machine_func(428, {a, 0})
 end function
 
 --**
@@ -1378,19 +1362,10 @@ end function
 --		[[:product]], [[:or_all]]
 
 public function sum(object a)
-	atom b
 	if atom(a) then
 		return a
 	end if
-	b = 0
-	for i = 1 to length(a) do
-		if atom(a[i]) then
-			b += a[i]
-		else
-			b += sum(a[i])
-		end if
-	end for
-	return b
+	return machine_func(427, a)
 end function
 
 --**

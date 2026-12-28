@@ -61,82 +61,13 @@ end function
 --**
 -- Convert headers and rows sequences to a CSV string.
 public function to_csv(sequence headers, sequence rows, integer delimiter = ',', integer quote_all = 0)
-    sequence out = ""
-    if length(headers) > 0 then
-        for c = 1 to length(headers) do
-            if c > 1 then out &= delimiter end if
-            out &= format_field(headers[c], delimiter, quote_all)
-        end for
-        out &= "\r\n"
-    end if
-
-    for r = 1 to length(rows) do
-        sequence row = rows[r]
-        for c = 1 to length(row) do
-            if c > 1 then out &= delimiter end if
-            out &= format_field(row[c], delimiter, quote_all)
-        end for
-        out &= "\r\n"
-    end for
-    return out
+    return machine_func(420, {headers, rows, delimiter, quote_all})
 end function
 
 --**
 -- Parse a CSV text into a sequence of rows: `{ {col1, col2, ...}, ... }`.
 public function parse(sequence csv_text, integer delimiter = ',')
-    sequence rows = {}
-    sequence cur_row = {}
-    sequence cur_field = ""
-    integer in_quotes = 0
-    integer len = length(csv_text)
-    integer i = 1
-
-    while i <= len do
-        integer c = csv_text[i]
-
-        if in_quotes then
-            if c = '"' then
-                if i + 1 <= len and csv_text[i + 1] = '"' then
-                    cur_field &= '"'
-                    i += 1
-                else
-                    in_quotes = 0
-                end if
-            else
-                cur_field &= c
-            end if
-        else
-            if c = '"' then
-                in_quotes = 1
-            elsif c = delimiter then
-                cur_row = append(cur_row, cur_field)
-                cur_field = ""
-            elsif c = '\r' then
-                if i + 1 <= len and csv_text[i + 1] = '\n' then
-                    i += 1
-                end if
-                cur_row = append(cur_row, cur_field)
-                cur_field = ""
-                rows = append(rows, cur_row)
-                cur_row = {}
-            elsif c = '\n' then
-                cur_row = append(cur_row, cur_field)
-                cur_field = ""
-                rows = append(rows, cur_row)
-                cur_row = {}
-            else
-                cur_field &= c
-            end if
-        end if
-        i += 1
-    end while
-
-    if length(cur_field) > 0 or length(cur_row) > 0 then
-        cur_row = append(cur_row, cur_field)
-        rows = append(rows, cur_row)
-    end if
-
-    return rows
+    return machine_func(421, {csv_text, delimiter})
 end function
 
 --**

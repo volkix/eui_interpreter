@@ -261,23 +261,7 @@ function sanitize_fts_query(sequence query)
 end function
 
 public function cosine_similarity(sequence a, sequence b)
-    if length(a) != length(b) or length(a) = 0 then
-        return 0.0
-    end if
-    atom dot = 0.0
-    atom norm_a = 0.0
-    atom norm_b = 0.0
-    for i = 1 to length(a) do
-        atom x = a[i]
-        atom y = b[i]
-        dot += x * y
-        norm_a += x * x
-        norm_b += y * y
-    end for
-    if norm_a <= 0.0 or norm_b <= 0.0 then
-        return 0.0
-    end if
-    return dot / (sqrt(norm_a) * sqrt(norm_b))
+    return machine_func(425, {a, b})
 end function
 
 --**
@@ -328,6 +312,14 @@ public function retrieve(sequence kb, sequence query, integer top_k = 3, sequenc
     end if
 
     sequence scored_matches = {}
+    sequence batch_vec_scores = {}
+    if length(query_vec) > 0 then
+        sequence emb_strs = repeat("", length(chunks_rows))
+        for i = 1 to length(chunks_rows) do
+            emb_strs[i] = chunks_rows[i][6]
+        end for
+        batch_vec_scores = machine_func(426, {query_vec, emb_strs})
+    end if
 
     for i = 1 to length(chunks_rows) do
         sequence r = chunks_rows[i]
@@ -348,12 +340,8 @@ public function retrieve(sequence kb, sequence query, integer top_k = 3, sequenc
         end for
 
         atom vec_score = 0.0
-        if length(query_vec) > 0 and length(emb_str) > 2 then
-            object parsed_emb = json:decode(emb_str)
-            if sequence(parsed_emb) and length(parsed_emb) = length(query_vec) then
-                vec_score = cosine_similarity(query_vec, parsed_emb)
-                if vec_score < 0.0 then vec_score = 0.0 end if
-            end if
+        if length(batch_vec_scores) >= i then
+            vec_score = batch_vec_scores[i]
         end if
 
         atom final_score = 0.0

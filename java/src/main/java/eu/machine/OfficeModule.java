@@ -23,11 +23,11 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Native Excel (.xlsx) & PDF 1.4 report generation machine module (IDs 340..342).
+ * Native Excel (.xlsx), PDF 1.4 report & RFC 4180 CSV machine module (IDs 340..342, 420..421).
  */
 public final class OfficeModule implements MachineModule {
 
-    private static final int[] IDS = {340, 341, 342};
+    private static final int[] IDS = {340, 341, 342, 420, 421};
 
     @Override
     public int[] handledIds() {
@@ -40,6 +40,8 @@ public final class OfficeModule implements MachineModule {
             case 340 -> execExcelWrite(arg);
             case 341 -> execExcelRead(arg);
             case 342 -> execPdfReport(arg);
+            case 420 -> execCsvToString(arg);
+            case 421 -> execCsvParse(arg);
             default -> Value.fromInt(0);
         };
     }
@@ -560,5 +562,132 @@ public final class OfficeModule implements MachineModule {
         }
     }
 
+    // =========================================================================
+    // NATIVE RFC 4180 CSV ENGINE (420..421)
+    // =========================================================================
+
+    private static void appendCsvField(StringBuilder sb, Value val, char delim, boolean quoteAll) {
+        String s;
+        if (val == null || val.isNone()) {
+            s = "";
+        } else if (val.isInt()) {
+            s = Long.toString(val.asInt());
+        } else if (val.isF64()) {
+            s = Value.formatG(val.asF64Raw());
+        } else {
+            s = val.toUtf8String();
+        }
+        boolean needsQuotes = quoteAll;
+        if (!needsQuotes) {
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (c == delim || c == '"' || c == '\r' || c == '\n') {
+                    needsQuotes = true;
+                    break;
+                }
+            }
+        }
+        if (!needsQuotes) {
+            sb.append(s);
+            return;
+        }
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"') sb.append("\"\"");
+            else sb.append(c);
+        }
+        sb.append('"');
+    }
+
+    /** 420: {headers, rows, delimiter, quote_all} -> CSV string */
+    private static Value execCsvToString(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().length() < 4) return Value.emptySeq();
+        Sequence args = arg.asSeq();
+        Sequence headers = args.get(0).isSeq() ? args.get(0).asSeq() : new Sequence(0);
+        Sequence rows = args.get(1).isSeq() ? args.get(1).asSeq() : new Sequence(0);
+        char delim = (char) (args.get(2).isAtom() ? args.get(2).toIntCoerce() : ',');
+        boolean quoteAll = args.get(3).isAtom() && args.get(3).toIntCoerce() != 0;
+
+        int est = Math.max(256, rows.length() * 64);
+        StringBuilder sb = new StringBuilder(est);
+
+        if (headers.length() > 0) {
+            for (int c = 0; c < headers.length(); c++) {
+                if (c > 0) sb.append(delim);
+                appendCsvField(sb, headers.get(c), delim, quoteAll);
+            }
+            sb.append("\r\n");
+        }
+        for (int r = 0; r < rows.length(); r++) {
+            Value rv = rows.get(r);
+            if (rv.isSeq()) {
+                Sequence row = rv.asSeq();
+                for (int c = 0; c < row.length(); c++) {
+                    if (c > 0) sb.append(delim);
+                    appendCsvField(sb, row.get(c), delim, quoteAll);
+                }
+            }
+            sb.append("\r\n");
+        }
+        return Value.fromString(sb.toString());
+    }
+
+    /** 421: {csv_text, delimiter} -> {{col1, col2, ...}, ...} */
+    private static Value execCsvParse(Value arg) {
+        if (!arg.isSeq() || arg.asSeq().length() < 2) return Value.emptySeq();
+        Sequence args = arg.asSeq();
+        byte[] raw = args.get(0).toRawBytes();
+        byte delim = (byte) (args.get(1).isAtom() ? args.get(1).toIntCoerce() : ',');
+
+        Sequence rows = new Sequence(64);
+        Sequence curRow = new Sequence(8);
+        ByteArrayOutputStream field = new ByteArrayOutputStream(64);
+        boolean inQuotes = false;
+        int len = raw.length;
+        int i = 0;
+
+        while (i < len) {
+            byte c = raw[i];
+            if (inQuotes) {
+                if (c == '"') {
+                    if (i + 1 < len && raw[i + 1] == '"') {
+                        field.write('"');
+                        i++;
+                    } else {
+                        inQuotes = false;
+                    }
+                } else {
+                    field.write(c);
+                }
+            } else {
+                if (c == '"') {
+                    inQuotes = true;
+                } else if (c == delim) {
+                    curRow.add(Value.fromRawBytes(field.toByteArray()));
+                    field.reset();
+                } else if (c == '\r') {
+                    if (i + 1 < len && raw[i + 1] == '\n') i++;
+                    curRow.add(Value.fromRawBytes(field.toByteArray()));
+                    field.reset();
+                    rows.add(Value.fromSeq(curRow));
+                    curRow = new Sequence(8);
+                } else if (c == '\n') {
+                    curRow.add(Value.fromRawBytes(field.toByteArray()));
+                    field.reset();
+                    rows.add(Value.fromSeq(curRow));
+                    curRow = new Sequence(8);
+                } else {
+                    field.write(c);
+                }
+            }
+            i++;
+        }
+        if (field.size() > 0 || curRow.length() > 0) {
+            curRow.add(Value.fromRawBytes(field.toByteArray()));
+            rows.add(Value.fromSeq(curRow));
+        }
+        return Value.fromSeq(rows);
+    }
 
 }

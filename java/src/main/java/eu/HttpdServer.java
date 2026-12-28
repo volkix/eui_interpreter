@@ -688,16 +688,18 @@ public final class HttpdServer {
         final Program program;
         final int renderRid;
         final String layoutFile;
+        final String cachedSource;
         final ConcurrentLinkedQueue<VM> vmPool = new ConcurrentLinkedQueue<>();
 
         CompiledEspPage(boolean isJsp, List<Path> watchedFiles, String mtimeSig,
-                        Program program, int renderRid, String layoutFile) {
+                        Program program, int renderRid, String layoutFile, String cachedSource) {
             this.isJsp = isJsp;
             this.watchedFiles = watchedFiles;
             this.mtimeSig = mtimeSig;
             this.program = program;
             this.renderRid = renderRid;
             this.layoutFile = layoutFile;
+            this.cachedSource = cachedSource;
         }
 
         boolean matchesDisk() {
@@ -951,7 +953,11 @@ public final class HttpdServer {
             String sig = computeFilesSig(deps);
 
             if (!isJsp) {
-                CompiledEspPage nonJsp = new CompiledEspPage(false, deps, sig, null, -1, layoutFile);
+                String srcContent = null;
+                if (deps.size() == 1 && (layoutFile == null || layoutFile.isBlank())) {
+                    try { srcContent = Files.readString(espFile, StandardCharsets.UTF_8); } catch (IOException ignored) {}
+                }
+                CompiledEspPage nonJsp = new CompiledEspPage(false, deps, sig, null, -1, layoutFile, srcContent);
                 compiledJspCache.put(espFile, nonJsp);
                 return nonJsp;
             }
@@ -978,7 +984,7 @@ public final class HttpdServer {
                 throw new IOException("Interne ESP-Render-Routine nicht gefunden in " + espFile.getFileName());
             }
 
-            CompiledEspPage compiled = new CompiledEspPage(true, deps, sig, pageProg, renderRid, layoutFile);
+            CompiledEspPage compiled = new CompiledEspPage(true, deps, sig, pageProg, renderRid, layoutFile, null);
             compiledJspCache.put(espFile, compiled);
             return compiled;
         } finally {
@@ -2053,7 +2059,15 @@ public final class HttpdServer {
                     }
                 }
             } else {
-                // Standard ultra-fast In-Process ESP Template Engine
+                // Fast-path: render standard In-Process ESP directly in Java (zero VM overhead!)
+                String fastRendered = (cachedPage != null && cachedPage.cachedSource != null)
+                        ? eu.machine.EspFastRenderer.renderFast(cachedPage.cachedSource, ctxVal)
+                        : null;
+                if (fastRendered != null) {
+                    renderedHtml = fastRendered;
+                    espErr = "";
+                } else {
+                // Standard In-Process ESP Template Engine (supports custom registered functions, includes & layouts)
                 EspWorker worker = espPool.poll();
                 boolean workerHealthy = false;
                 try {
@@ -2098,6 +2112,7 @@ public final class HttpdServer {
                     if (workerHealthy && worker != null && espPool.size() < MAX_ESP_WORKERS) {
                         espPool.offer(worker);
                     }
+                }
                 }
             }
         } catch (Throwable t) {

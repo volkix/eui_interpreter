@@ -282,56 +282,13 @@ end function
 --**
 -- Maskiert HTML-Sonderzeichen (`&`, `<`, `>`, `"`, `'`) zum Schutz gegen XSS.
 public function escape_html(sequence s)
-    sequence res = ""
-    for i = 1 to length(s) do
-        integer c = s[i]
-        if c = '&' then
-            res &= "&amp;"
-        elsif c = '<' then
-            res &= "&lt;"
-        elsif c = '>' then
-            res &= "&gt;"
-        elsif c = '"' then
-            res &= "&quot;"
-        elsif c = '\'' then
-            res &= "&#39;"
-        else
-            res &= c
-        end if
-    end for
-    return res
+    return machine_func(422, s)
 end function
 
 --**
 -- Formatiert eine Zahl nach DIN 5008 mit Tausenderpunkten und Dezimalkomma (z. B. `12.667,70`).
 public function format_num_de(atom val, integer nk = 2)
-    if nk < 0 then nk = 0 end if
-    if nk > 8 then nk = 8 end if
-    sequence sign = ""
-    atom abs_v = val
-    if abs_v < 0 then
-        sign = "-"
-        abs_v = -abs_v
-    end if
-    sequence fmt = sprintf("%%.%df", {nk})
-    sequence raw = sprintf(fmt, {abs_v})
-    integer dot_pos = find('.', raw)
-    sequence int_part = raw
-    sequence dec_part = ""
-    if dot_pos > 0 then
-        int_part = raw[1..dot_pos-1]
-        dec_part = "," & raw[dot_pos+1..$]
-    end if
-    sequence grouped = ""
-    integer cnt = 0
-    for i = length(int_part) to 1 by -1 do
-        if cnt > 0 and remainder(cnt, 3) = 0 then
-            grouped = '.' & grouped
-        end if
-        grouped = int_part[i] & grouped
-        cnt += 1
-    end for
-    return sign & grouped & dec_part
+    return machine_func(423, {val, nk})
 end function
 
 --**
@@ -2167,6 +2124,12 @@ end function
 --   der vollständige Euphorix-JSP-Transpiler verwendet.
 public function render(sequence tpl, sequence ctx = {}, sequence base_dir = ".")
     last_error = ""
+    if length(custom_funcs) = 0 then
+        sequence fast = machine_func(424, {tpl, ctx})
+        if fast[1] = 1 then
+            return fast[2]
+        end if
+    end if
     sequence raw_tokens = tokenize_template(tpl)
     if length(last_error) > 0 then return "" end if
 

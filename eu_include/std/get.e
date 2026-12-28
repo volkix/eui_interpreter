@@ -687,6 +687,12 @@ public function value(sequence st, integer start_point=1, integer answer=GET_SHO
 -- Trailing whitespace or comments are not considered.
 -- Return {error_status, value}.
 -- Embedded comments inside sequence are now supported.
+	if answer = GET_SHORT_ANSWER or answer = GET_LONG_ANSWER then
+		sequence fast = machine_func(431, {st, start_point, (answer = GET_LONG_ANSWER)})
+		if fast[1] = 1 then
+			return fast[2]
+		end if
+	end if
 	return get_value(st, start_point, answer)
 end function
 

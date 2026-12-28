@@ -65,24 +65,7 @@ sequence registered_apps = {}
 -- =============================================================================
 
 function escape_html(sequence s)
-    sequence out = ""
-    for i = 1 to length(s) do
-        integer c = s[i]
-        if c = '&' then
-            out &= "&amp;"
-        elsif c = '<' then
-            out &= "&lt;"
-        elsif c = '>' then
-            out &= "&gt;"
-        elsif c = '"' then
-            out &= "&quot;"
-        elsif c = '\'' then
-            out &= "&#39;"
-        else
-            out &= c
-        end if
-    end for
-    return out
+    return machine_func(422, s)
 end function
 
 function to_content_string(object item)

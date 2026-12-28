@@ -309,6 +309,10 @@ public function stdev(sequence data_set, object subseq_opt = ST_ALLNUM, integer 
 	atom lSum
 	atom lMean
 	integer lCnt
+	if equal(subseq_opt, ST_ALLNUM) then
+		sequence fast = machine_func(429, {data_set, 3, (population_type = ST_SAMPLE)})
+		if fast[1] = 1 then return fast[2] end if
+	end if
 	
 	data_set = massage(data_set, subseq_opt)
 	
@@ -483,6 +487,10 @@ public function sum(object data_set, object subseq_opt = ST_ALLNUM)
 	if atom(data_set) then
 		return data_set
 	end if
+	if equal(subseq_opt, ST_ALLNUM) then
+		sequence fast = machine_func(429, {data_set, 1, 1})
+		if fast[1] = 1 then return fast[2] end if
+	end if
 	
 	data_set = massage(data_set, subseq_opt)
 	result_ = 0
@@ -588,6 +596,10 @@ public function average(object data_set, object subseq_opt = ST_ALLNUM)
 	
 	if atom(data_set) then
 		return data_set
+	end if
+	if equal(subseq_opt, ST_ALLNUM) then
+		sequence fast = machine_func(429, {data_set, 2, 1})
+		if fast[1] = 1 then return fast[2] end if
 	end if
 	
 	data_set = massage(data_set, subseq_opt)
@@ -948,6 +960,10 @@ public function median(object data_set, object subseq_opt = ST_ALLNUM)
 
 	if atom(data_set) then
 		return data_set
+	end if
+	if equal(subseq_opt, ST_ALLNUM) then
+		sequence fast = machine_func(429, {data_set, 4, 1})
+		if fast[1] = 1 then return fast[2] end if
 	end if
 	
 	data_set = massage(data_set, subseq_opt)
