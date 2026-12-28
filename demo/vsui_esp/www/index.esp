@@ -10,8 +10,10 @@ function load_kunden_rows(integer db)
     for i = 1 to length(raw) do
         integer kid = raw[i][1]
         sequence actions = sprintf(
-            "<a class=\"vs-button vs-btn-sm\" data-vs-native=\"1\" href=\"/rechnungen?kunde_id=%d\" style=\"text-decoration:none;\">Rechnungen →</a> " &
-            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_kunde\" data-param-id=\"%d\" title=\"Kunde inkl. Rechnungen löschen\">✕</button>",
+            "<span style=\"display:inline-flex;gap:6px;align-items:center;\">" &
+            "<a class=\"vs-button vs-btn-sm\" data-vs-native=\"1\" href=\"/rechnungen?kunde_id=%d\" style=\"text-decoration:none;\">Rechnungen →</a>" &
+            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_kunde\" data-param-id=\"%d\" title=\"Kunde inkl. Rechnungen löschen\">Löschen</button>" &
+            "</span>",
             {kid, kid})
         out = append(out, {
             sprintf("%d", {kid}),
@@ -119,7 +121,10 @@ else
     </div>
 
     <section class="erp-card">
-      <%- vsui:grid("grid_kunden", {"ID", "Firma", "Ort", "Rechnungen", "Umsatz (Netto)", "Aktionen"}, rows) %>
+      <%- vsui:grid("grid_kunden", {
+          {"ID", "55px"}, {"Firma", "30%"}, {"Ort", "18%"},
+          {"Rechnungen", "105px"}, {"Umsatz (Netto)", "145px"}, {"Aktionen", "235px"}
+      }, rows) %>
 
       <div id="form_kunde" class="erp-inline-form">
         <%- vsui:input("k_firma", "", {{"placeholder", "Neue Firma..."}}) %>

@@ -90,7 +90,7 @@ function load_posten_rows(integer db, integer rid)
     sequence out = {}
     for i = 1 to length(raw) do
         integer pid = raw[i][1]
-        sequence del_btn = sprintf("<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\">✕</button>", {pid})
+        sequence del_btn = sprintf("<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\">Löschen</button>", {pid})
         out = append(out, {
             esp:escape_html(raw[i][2]),
             sprintf("%d", {raw[i][3]}),
@@ -280,7 +280,7 @@ else
     <!-- Ebene 1: Kunden -->
     <section class="erp-card">
       <h2>1. Kunden (Master)</h2>
-      <%- vsui:grid("grid_kunden", {"ID", "Firma", "Ort", "Umsatz", "Aktion"}, k_rows) %>
+      <%- vsui:grid("grid_kunden", {{"ID", "50px"}, {"Firma", "36%"}, {"Ort", "20%"}, {"Umsatz", "115px"}, {"Aktion", "105px"}}, k_rows) %>
       <div id="form_kunde" class="erp-inline-form">
         <%- vsui:input("k_firma", "", {{"placeholder", "Neue Firma..."}}) %>
         <%- vsui:input("k_ort", "", {{"placeholder", "Ort..."}}) %>
@@ -291,7 +291,7 @@ else
     <!-- Ebene 2: Rechnungen zum ausgewählten Kunden -->
     <section class="erp-card">
       <h2 id="lbl_rechnungen_head">2. Rechnungen – <%= k_name %></h2>
-      <%- vsui:grid("grid_rechnungen", {"Nr.", "Datum", "Status", "Summe", "Aktion"}, r_rows) %>
+      <%- vsui:grid("grid_rechnungen", {{"Nr.", "26%"}, {"Datum", "95px"}, {"Status", "85px"}, {"Summe", "110px"}, {"Aktion", "105px"}}, r_rows) %>
       <div id="form_rechnung" class="erp-inline-form">
         <%- vsui:input("r_nr", "", {{"placeholder", "Neue Rechnungs-Nr. (z. B. RE-2026-400)"}}) %>
         <%- vsui:button("btn_add_rechnung", "+ Rechnung", {{"action", "add_rechnung"}, {"data-vs-form", "form_rechnung"}}) %>
@@ -302,7 +302,7 @@ else
   <!-- Ebene 3: Rechnungsposten zur ausgewählten Rechnung -->
   <section class="erp-card">
     <h2 id="lbl_posten_head">3. Rechnungsposten – <%= r_nr %></h2>
-    <%- vsui:grid("grid_posten", {"Artikel / Leistung", "Menge", "Einzelpreis", "Zeilensumme", ""}, p_rows) %>
+    <%- vsui:grid("grid_posten", {{"Artikel / Leistung", "45%"}, {"Menge", "80px"}, {"Einzelpreis", "130px"}, {"Zeilensumme", "145px"}, {"Aktion", "115px"}}, p_rows) %>
     <div id="form_posten" class="erp-inline-form">
       <%- vsui:input("p_artikel", "", {{"placeholder", "Leistung / Artikel..."}}) %>
       <%- vsui:input("p_menge", "1", {{"style", "width:70px;"}}) %>

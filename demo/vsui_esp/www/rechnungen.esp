@@ -20,9 +20,11 @@ function load_rechnungen_rows(integer db, integer kid)
             "<span style=\"display:inline-block;padding:2px 8px;border-radius:12px;font-size:0.82rem;font-weight:600;background:%s;color:%s;\">%s</span>",
             {badge_bg, badge_fg, esp:escape_html(st)})
         sequence actions = sprintf(
-            "<a class=\"vs-button vs-btn-sm\" data-vs-native=\"1\" href=\"/posten?rechnung_id=%d\" style=\"text-decoration:none;\">Posten →</a> " &
-            "<button type=\"button\" class=\"vs-button vs-btn-sm\" data-vs-click=\"toggle_status\" data-param-id=\"%d\">Status</button> " &
-            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_rechnung\" data-param-id=\"%d\" title=\"Rechnung löschen\">✕</button>",
+            "<span style=\"display:inline-flex;gap:6px;align-items:center;\">" &
+            "<a class=\"vs-button vs-btn-sm\" data-vs-native=\"1\" href=\"/posten?rechnung_id=%d\" style=\"text-decoration:none;\">Posten →</a>" &
+            "<button type=\"button\" class=\"vs-button vs-btn-sm\" data-vs-click=\"toggle_status\" data-param-id=\"%d\">Status</button>" &
+            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_rechnung\" data-param-id=\"%d\" title=\"Rechnung löschen\">Löschen</button>" &
+            "</span>",
             {rid, rid, rid})
         out = append(out, {
             "<strong>" & esp:escape_html(raw[i][2]) & "</strong>",
@@ -153,7 +155,10 @@ else
     </div>
 
     <section class="erp-card">
-      <%- vsui:grid("grid_rechnungen", {"Rechnungs-Nr.", "Datum", "Status", "Posten", "Netto-Summe", "Aktionen"}, rows) %>
+      <%- vsui:grid("grid_rechnungen", {
+          {"Rechnungs-Nr.", "18%"}, {"Datum", "110px"}, {"Status", "100px"},
+          {"Posten", "80px"}, {"Netto-Summe", "140px"}, {"Aktionen", "295px"}
+      }, rows) %>
 
       <div id="form_rechnung" class="erp-inline-form">
         <%- vsui:input("r_nr", "", {{"placeholder", "Neue Rechnungs-Nr. (z. B. RE-2026-400)"}}) %>

@@ -8,7 +8,7 @@ function load_posten_rows(integer db, integer rid)
     for i = 1 to length(raw) do
         integer pid = raw[i][1]
         sequence del_btn = sprintf(
-            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\" title=\"Posten löschen\">✕</button>",
+            "<button type=\"button\" class=\"vs-button vs-btn-danger vs-btn-sm\" data-vs-click=\"delete_posten\" data-param-id=\"%d\" title=\"Posten löschen\">Löschen</button>",
             {pid})
         out = append(out, {
             esp:escape_html(raw[i][2]),
@@ -143,7 +143,10 @@ else
     </div>
 
     <section class="erp-card">
-      <%- vsui:grid("grid_posten", {"Artikel / Leistung", "Menge", "Einzelpreis", "Zeilensumme (Netto)", "Aktion"}, rows) %>
+      <%- vsui:grid("grid_posten", {
+          {"Artikel / Leistung", "45%"}, {"Menge", "80px"},
+          {"Einzelpreis", "140px"}, {"Zeilensumme (Netto)", "160px"}, {"Aktion", "115px"}
+      }, rows) %>
 
       <div id="form_posten" class="erp-inline-form">
         <%- vsui:input("p_artikel", "", {{"placeholder", "Leistung / Artikel..."}}) %>
