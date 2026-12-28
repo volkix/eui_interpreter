@@ -985,9 +985,9 @@ end function
 --**
 -- Construct a .vs-button.
 public function button(sequence id, sequence text, sequence options = {})
-    sequence action = get_opt(options, "action", id)
+    sequence action = get_opt(options, "action", get_opt(options, "data-vs-click", id))
     sequence style  = get_style_opt(options, "")
-    sequence btype  = get_opt(options, "type", "")
+    sequence btype  = get_opt(options, "type", "button")
     sequence extra_cls = get_opt(options, "class", "")
     integer disabled = equal(get_opt(options, "disabled", "0"), "1")
 
@@ -1008,7 +1008,7 @@ public function button(sequence id, sequence text, sequence options = {})
         if sequence(options[i]) and length(options[i]) >= 2 then
             sequence k = options[i][1]
             if (length(k) > 11 and equal(k[1..11], "data-param-")) or
-               (length(k) > 8 and equal(k[1..8], "data-vs-")) then
+               (length(k) > 8 and equal(k[1..8], "data-vs-") and not equal(k, "data-vs-click")) then
                 html &= sprintf(" %s=\"%s\"", {k, escape_html(options[i][2])})
             end if
         end if

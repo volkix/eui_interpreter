@@ -662,7 +662,7 @@ else
   <div id="form_posten">
     <%- vsui:input("p_artikel", "", {{"placeholder", "Artikel..."}}) %>
     <%- vsui:numinput("p_preis", 0.0, 2) %>
-    <%- vsui:button("btn_add", "+ Posten", {{"data-vs-click", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
+    <%- vsui:button("btn_add", "+ Posten", {{"action", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
   </div>
 
   <%- vsui:grid("grid_posten", {"Artikel", "Menge", "Preis", "Summe"}, posten_rows) %>

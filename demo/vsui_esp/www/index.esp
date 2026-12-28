@@ -7,7 +7,7 @@ function open_demo_db()
     sqlite:exec(db, "PRAGMA journal_mode=WAL;")
     sqlite:exec(db, "PRAGMA foreign_keys=ON;")
     sqlite:exec(db, "CREATE TABLE IF NOT EXISTS kunden (id INTEGER PRIMARY KEY AUTOINCREMENT, firma TEXT NOT NULL, ort TEXT NOT NULL);")
-    sqlite:exec(db, "CREATE TABLE IF NOT EXISTS rechnungen (id INTEGER PRIMARY KEY AUTOINCREMENT, kunde_id INTEGER NOT NULL REFERENCES kunden(id) ON DELETE CASCADE, nr TEXT NOT NULL, datum TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Offen');")
+    sqlite:exec(db, "CREATE TABLE IF NOT EXISTS rechnungen (id INTEGER PRIMARY KEY AUTOINCREMENT, kunde_id INTEGER NOT NULL REFERENCES kunden(id) ON DELETE CASCADE, nr TEXT NOT NULL UNIQUE, datum TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Offen');")
     sqlite:exec(db, "CREATE TABLE IF NOT EXISTS posten (id INTEGER PRIMARY KEY AUTOINCREMENT, rechnung_id INTEGER NOT NULL REFERENCES rechnungen(id) ON DELETE CASCADE, artikel TEXT NOT NULL, menge INTEGER NOT NULL DEFAULT 1, einzelpreis REAL NOT NULL);")
 
     if sqlite:query_value(db, "SELECT COUNT(*) FROM kunden;") = 0 then
@@ -169,11 +169,19 @@ if vsui:is_esp_event(ctx) then
     elsif equal(act, "add_rechnung") then
         sequence nr = text:trim(vsui:val(ev, "r_nr", ""))
         if length(nr) < 2 or sel_kid <= 0 then
+            extra_patches = append(extra_patches, vsui:field_error("r_nr", "Bitte gültige Rechnungsnummer eingeben."))
+            extra_patches = append(extra_patches, vsui:set_focus("r_nr"))
             toast_msg = "Bitte Kunde auswählen und Rechnungsnummer eingeben."
+            toast_type = vsui:TOAST_WARNING
+        elsif sqlite:query_value(db, "SELECT COUNT(*) FROM rechnungen WHERE LOWER(nr) = LOWER(?);", {nr}) > 0 then
+            extra_patches = append(extra_patches, vsui:field_error("r_nr", "Rechnungsnummer '" & nr & "' existiert bereits!"))
+            extra_patches = append(extra_patches, vsui:set_focus("r_nr"))
+            toast_msg = "Rechnungsnummer '" & nr & "' ist bereits vergeben!"
             toast_type = vsui:TOAST_WARNING
         else
             sqlite:exec(db, "INSERT INTO rechnungen (kunde_id, nr, datum, status) VALUES (?, ?, '28.12.2026', 'Offen');", {sel_kid, nr})
             sel_rid = floor(sqlite:last_insert_id(db))
+            extra_patches = append(extra_patches, vsui:field_clear_error("r_nr"))
             extra_patches = append(extra_patches, vsui:clear_form("form_rechnung"))
             toast_msg = "Rechnung '" & nr & "' erstellt!"
         end if
@@ -276,7 +284,7 @@ else
       <div id="form_kunde" class="erp-inline-form">
         <%- vsui:input("k_firma", "", {{"placeholder", "Neue Firma..."}}) %>
         <%- vsui:input("k_ort", "", {{"placeholder", "Ort..."}}) %>
-        <%- vsui:button("btn_add_kunde", "+ Kunde", {{"data-vs-click", "add_kunde"}, {"data-vs-form", "form_kunde"}}) %>
+        <%- vsui:button("btn_add_kunde", "+ Kunde", {{"action", "add_kunde"}, {"data-vs-form", "form_kunde"}}) %>
       </div>
     </section>
 
@@ -286,7 +294,7 @@ else
       <%- vsui:grid("grid_rechnungen", {"Nr.", "Datum", "Status", "Summe", "Aktion"}, r_rows) %>
       <div id="form_rechnung" class="erp-inline-form">
         <%- vsui:input("r_nr", "", {{"placeholder", "Neue Rechnungs-Nr. (z. B. RE-2026-400)"}}) %>
-        <%- vsui:button("btn_add_rechnung", "+ Rechnung", {{"data-vs-click", "add_rechnung"}, {"data-vs-form", "form_rechnung"}}) %>
+        <%- vsui:button("btn_add_rechnung", "+ Rechnung", {{"action", "add_rechnung"}, {"data-vs-form", "form_rechnung"}}) %>
       </div>
     </section>
   </div>
@@ -299,7 +307,7 @@ else
       <%- vsui:input("p_artikel", "", {{"placeholder", "Leistung / Artikel..."}}) %>
       <%- vsui:input("p_menge", "1", {{"style", "width:70px;"}}) %>
       <%- vsui:numinput("p_preis", 0.0, 2, {{"placeholder", "Einzelpreis €"}}) %>
-      <%- vsui:button("btn_add_posten", "+ Posten buchen", {{"data-vs-click", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
+      <%- vsui:button("btn_add_posten", "+ Posten buchen", {{"action", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
     </div>
   </section>
 

@@ -120,6 +120,15 @@ if ready then
     test_true("POST add_posten formats 2.000,00 €", search:match("2.000,00", r_add[http:BODY]) > 0)
     test_true("POST add_posten updates KPI total", search:match(`"id":"kpi_gesamt_val"`, r_add[http:BODY]) > 0)
     test_true("POST add_posten clears form_posten", search:match(`"type":"clearForm","id":"form_posten"`, r_add[http:BODY]) > 0)
+
+    -- D) Duplicate invoice number rejected with fieldError + warning toast
+    sequence r_dup = http:post(
+        "http://127.0.0.1:8093/",
+        `{"event":"button_click","data":{"action":"add_rechnung","ctx_kunde_id":"1","ctx_rechnung_id":"1","r_nr":"RE-2026-101"}}`,
+        {{"Content-Type", "application/json"}, {"X-VSUI-Event", "1"}}
+    )
+    test_equal("POST duplicate add_rechnung returns 200", 200, r_dup[http:STATUS])
+    test_true("POST duplicate add_rechnung emits fieldError", search:match(`"type":"fieldError","id":"r_nr"`, r_dup[http:BODY]) > 0)
 end if
 
 -- Clean shutdown of httpd
