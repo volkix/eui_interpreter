@@ -27,6 +27,7 @@ include std/io.e as io
 include std/filesys.e as filesys
 include std/text.e as text
 include std/get.e as get
+include std/esp.e as esp
 
 -- =============================================================================
 -- 1. Constants & Configuration
@@ -569,26 +570,37 @@ window.vsToast = function(text, toastType, duration) {
   }
 };
 
-// Dispatch event from frontend to Euphorix backend
-window.sendVsEvent = function(eventName, eventData) {
+// Dispatch event from frontend to Euphorix backend (supports both vsui:run and Reactive ESP Mode 2)
+window.sendVsEvent = function(eventName, eventData, opts) {
   if (window._vs_bridge_enabled === false) return;
+  opts = opts || {};
   var data = Object.assign({}, eventData || {});
-  
-  // Collect input values
-  document.querySelectorAll('input, select, textarea').forEach(function(el) {
-    if (el.id) {
-      if (typeof el.getValue === 'function') {
-        data[el.id] = el.getValue();
-      } else if (el.type === 'checkbox' || el.type === 'radio') {
-        data[el.id] = el.checked ? '1' : '0';
-      } else {
-        data[el.id] = el.value;
-      }
-      if (typeof el.getNumValue === 'function') {
-        data[el.id + '__num'] = el.getNumValue();
-      }
+
+  function collectEl(el) {
+    if (!el || !el.id) return;
+    if (typeof el.getValue === 'function') {
+      data[el.id] = el.getValue();
+    } else if (el.type === 'checkbox' || el.type === 'radio') {
+      data[el.id] = el.checked ? '1' : '0';
+    } else {
+      data[el.id] = el.value;
     }
-  });
+    if (typeof el.getNumValue === 'function') {
+      data[el.id + '__num'] = el.getNumValue();
+    }
+  }
+
+  // Scoped form collection (prevents field name collisions in multi-level Master-Detail / Modals)
+  if (opts.formId) {
+    var scope = document.getElementById(opts.formId);
+    if (scope) {
+      scope.querySelectorAll('input, select, textarea').forEach(collectEl);
+    }
+    // Always include global Master-Detail context fields (data-vs-ctx)
+    document.querySelectorAll('[data-vs-ctx]').forEach(collectEl);
+  } else {
+    document.querySelectorAll('input, select, textarea').forEach(collectEl);
+  }
 
   var bar = document.getElementById('vs-loading-bar');
   if (!bar) {
@@ -599,9 +611,17 @@ window.sendVsEvent = function(eventName, eventData) {
   bar.style.width = '35%';
   bar.classList.add('active');
 
-  fetch('/__vs_event', {
+  var targetUrl = opts.url || (window._vs_esp_mode
+    ? (window.location.pathname + window.location.search)
+    : '/__vs_event');
+  var reqHeaders = { 'Content-Type': 'application/json; charset=utf-8' };
+  if (window._vs_esp_mode || opts.url) {
+    reqHeaders['X-VSUI-Event'] = '1';
+  }
+
+  fetch(targetUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: reqHeaders,
     body: JSON.stringify({ event: eventName, data: data })
   })
   .then(function(res) { return res.json(); })
@@ -644,14 +664,16 @@ document.addEventListener('click', function(ev) {
     }
     var clickAction = btn.getAttribute('data-vs-click') || btn.id;
     if (!clickAction && !btn.id) return;
-    var params = { id: btn.id, action: clickAction };
+    var params = { id: btn.id || clickAction, action: clickAction };
     for (var i = 0; i < btn.attributes.length; i++) {
       var a = btn.attributes[i];
       if (a.name.indexOf('data-param-') === 0) {
         params[a.name.substring(11)] = a.value;
       }
     }
-    window.sendVsEvent('button_click', params);
+    var formScope = btn.getAttribute('data-vs-form') || '';
+    var targetUrl = btn.getAttribute('data-vs-url') || '';
+    window.sendVsEvent('button_click', params, { formId: formScope, url: targetUrl });
   }
 });
 
@@ -660,7 +682,16 @@ document.addEventListener('change', function(ev) {
   if (window._vs_bridge_enabled === false) return;
   var inp = ev.target.closest('.vs-input, .vs-check, .vs-combo, select, textarea');
   if (inp && inp.id) {
-    window.sendVsEvent('changevalue', { id: inp.id, value: inp.value });
+    // In ESP mode only send change events for inputs opting in via data-vs-change
+    if (window._vs_esp_mode) {
+      var chAct = inp.getAttribute('data-vs-change');
+      if (!chAct) return;
+      var formScope = inp.getAttribute('data-vs-form') || '';
+      var targetUrl = inp.getAttribute('data-vs-url') || '';
+      window.sendVsEvent('changevalue', { id: inp.id, action: chAct, value: inp.value }, { formId: formScope, url: targetUrl });
+    } else {
+      window.sendVsEvent('changevalue', { id: inp.id, value: inp.value });
+    }
   }
 });
 
@@ -1696,6 +1727,165 @@ public function updates(sequence patches_list)
         out_arr = append(out_arr, {json:JSON_OBJECT, p})
     end for
     return {200, json:encode({json:JSON_ARRAY, out_arr}), "application/json; charset=utf-8"}
+end function
+
+-- =============================================================================
+-- 5b. Reactive ESP + VS-UI Bridge (Pattern 2 on euphorix-httpd)
+-- =============================================================================
+
+--**
+-- Render the complete `<head>` contents for a Reactive ESP + VS-UI page running on `euphorix-httpd`.
+-- Sets `window._vs_esp_mode = true` so `sendVsEvent()` posts directly to the current `.esp` page
+-- (or any `data-vs-url` target) with `X-VSUI-Event: 1`, `data-vs-form` scoping and `data-vs-ctx` support.
+public function esp_head(sequence title, sequence extra_head = "", sequence asset_prefix = "")
+    return `<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>` & escape_html(title) & `</title>
+  <link rel="stylesheet" href="` & asset_prefix & `/css/vs.css">
+  <link rel="stylesheet" href="` & asset_prefix & `/css/globalblauklein.css">
+  <link rel="stylesheet" href="` & asset_prefix & `/css/vs-mobile.css">
+  <script>
+    window._vs_esp_mode = true;
+    window._vs_pwa_enabled = false;
+    (function(){
+      try {
+        var s = localStorage.getItem('vs-theme');
+        if (s === 'dark' || (!s && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch(e){}
+    })();
+  </script>
+  ` & extra_head
+end function
+
+--**
+-- Return the VS-UI client bridge script block for inclusion before `</body>` in an `.esp` page.
+public function esp_scripts()
+    return get_client_bridge_js()
+end function
+
+--**
+-- Render a hidden DOM context input (`data-vs-ctx="1"`) that is automatically sent with every
+-- reactive VS-UI event — even when `data-vs-form` scopes form inputs to a single modal or panel.
+-- Ideal for multi-tab-safe Master-Detail selection IDs (e.g. `ctx_kunde_id`, `ctx_rechnung_id`).
+public function esp_ctx_field(sequence id, object val_obj = "")
+    sequence s = to_content_string(val_obj)
+    return sprintf("<input type=\"hidden\" id=\"%s\" name=\"%s\" value=\"%s\" data-vs-ctx=\"1\" />",
+                   {escape_html(id), escape_html(id), escape_html(s)})
+end function
+
+--**
+-- Return `1` if the current ESP request `ctx` is an asynchronous VS-UI reactive event (`X-VSUI-Event: 1`).
+public function is_esp_event(sequence ctx)
+    sequence method = text:upper(esp:to_str(esp:ctx_get(ctx, "method", "GET")))
+    if not equal(method, "POST") then
+        return 0
+    end if
+    object hdrs = esp:ctx_get(ctx, "headers", {})
+    if sequence(hdrs) then
+        sequence xv = esp:to_str(esp:ctx_get(hdrs, "x-vsui-event", ""))
+        if equal(xv, "1") or equal(text:lower(xv), "true") then
+            return 1
+        end if
+    end if
+    return 0
+end function
+
+--**
+-- Parse the JSON payload of a reactive VS-UI event (`raw_body`) into a standard `vsui` context list
+-- (`{{key, val}, ...}`) so `vsui:val()`, `vsui:val_num()`, and `vsui:esp_action()` work identically
+-- to standalone `vsui:run()` applications. Query parameters are merged as fallbacks.
+public function esp_event(sequence ctx)
+    sequence out = {}
+    -- 1. Merge URL query params first (e.g. parent IDs in ?kunden_id=42)
+    object q = esp:ctx_get(ctx, "query", {})
+    if sequence(q) then
+        for i = 1 to length(q) do
+            if sequence(q[i]) and length(q[i]) >= 2 then
+                out = esp:ctx_set(out, esp:to_str(q[i][1]), esp:to_str(q[i][2]))
+            end if
+        end for
+    end if
+
+    -- 2. Parse JSON body: {"event": "...", "data": { ... }}
+    sequence raw = esp:to_str(esp:ctx_get(ctx, "body", ""))
+    if length(raw) = 0 then
+        raw = esp:to_str(esp:ctx_get(ctx, "raw_body", ""))
+    end if
+    if length(raw) > 1 then
+        object parsed = json:decode(raw)
+        if sequence(parsed) and length(parsed) >= 2 and parsed[1] = json:JSON_OBJECT then
+            sequence top_pairs = parsed[2]
+            for i = 1 to length(top_pairs) do
+                sequence k = top_pairs[i][1]
+                object v = top_pairs[i][2]
+                if equal(k, "event") then
+                    if sequence(v) and length(v) >= 2 and v[1] = json:JSON_STRING then
+                        out = esp:ctx_set(out, "event", v[2])
+                    else
+                        out = esp:ctx_set(out, "event", esp:to_str(v))
+                    end if
+                elsif equal(k, "data") and sequence(v) and length(v) >= 2 and v[1] = json:JSON_OBJECT then
+                    sequence dp = v[2]
+                    for j = 1 to length(dp) do
+                        sequence dk = dp[j][1]
+                        object dv = dp[j][2]
+                        if sequence(dv) and length(dv) >= 2 and atom(dv[1]) then
+                            if dv[1] = json:JSON_STRING then
+                                out = esp:ctx_set(out, dk, dv[2])
+                            elsif dv[1] = json:JSON_NUMBER then
+                                out = esp:ctx_set(out, dk, sprintf("%g", dv[2]))
+                            elsif dv[1] = json:JSON_BOOL then
+                                if dv[2] then
+                                    out = esp:ctx_set(out, dk, "1")
+                                else
+                                    out = esp:ctx_set(out, dk, "0")
+                                end if
+                            elsif dv[1] = json:JSON_NULL then
+                                out = esp:ctx_set(out, dk, "")
+                            end if
+                        elsif atom(dv) then
+                            out = esp:ctx_set(out, dk, sprintf("%g", dv))
+                        elsif sequence(dv) then
+                            out = esp:ctx_set(out, dk, esp:to_str(dv))
+                        end if
+                    end for
+                end if
+            end for
+        end if
+    end if
+    return out
+end function
+
+--**
+-- Extract the triggered action name from a parsed ESP event context (`vsui:esp_event(ctx)`).
+public function esp_action(sequence ev)
+    sequence act = val(ev, "action", "")
+    if length(act) > 0 then return act end if
+    act = val(ev, "id", "")
+    if length(act) > 0 then return act end if
+    return val(ev, "event", "")
+end function
+
+--**
+-- Encode a list of VS-UI patches into a JSON array string without setting HTTP headers.
+public function esp_patches_json(sequence patches_list)
+    sequence out_arr = {}
+    for i = 1 to length(patches_list) do
+        sequence p = patches_list[i]
+        out_arr = append(out_arr, {json:JSON_OBJECT, p})
+    end for
+    return json:encode({json:JSON_ARRAY, out_arr})
+end function
+
+--**
+-- Prepare a reactive ESP JSON patch response: sets `Content-Type: application/json; charset=utf-8`
+-- and `Cache-Control: no-store` via `std/esp.e` and returns the serialized JSON patch array for `<%- ... %>`.
+public function esp_reply(sequence patches_list)
+    esp:set_content_type("application/json; charset=utf-8")
+    esp:set_header("Cache-Control", "no-store")
+    return esp_patches_json(patches_list)
 end function
 
 public function val(sequence ctx, sequence key, sequence default_val = "")

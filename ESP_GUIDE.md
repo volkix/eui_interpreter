@@ -23,6 +23,7 @@
    - [Beispiel 10: Live-Downloads (PDF-Rechnung & Excel `.xlsx`) aus `.esp`](#beispiel-10-live-downloads-pdf-rechnung--excel-xlsx-aus-esp)
    - [Beispiel 11: Multipart-Datei-Upload in `.esp`](#beispiel-11-multipart-datei-upload-in-esp)
    - [Beispiel 12: Nicht-HTML-Templating (Rechnungs-E-Mail + SMTP, Nginx-Config, Markdown)](#beispiel-12-nicht-html-templating-e-mail-nginx-config-markdown)
+   - [Beispiel 13: Reaktives 3-stufiges Master-Detail mit VS-UI + ESP (Muster 2 auf `euphorix-httpd`)](#beispiel-13-reaktives-3-stufiges-master-detail-mit-vs-ui--esp-muster-2)
 5. [Eigene Backend-Funktionen (`esp:register_func`), `esp:serve_dir` & Fehlerseiten](#5-eigene-backend-funktionen-espregister_func-espserve_dir--fehlerseiten)
 6. [Produktionsbetrieb mit `euphorix-httpd`, Sicherheit & Performance](#6-produktionsbetrieb-mit-euphorix-httpd-sicherheit--performance)
 7. [Vollständige API-Referenz aller 30 öffentlichen `std/esp.e`-Routinen](#7-vollständige-api-referenz-aller-30-öffentlichen-stdespe-routinen)
@@ -114,19 +115,18 @@ Wenn eine `.esp`-Datei über `euphorix-httpd` oder `euphorix --serve` aufgerufen
 |---|---|---|
 | `method` | `"GET"` / `"POST"` / `"PUT"` / `"DELETE"` | HTTP-Anfragemethode |
 | `path` | `"/kunden/detail"` | Angefragter URL-Pfad (ohne Query-String) |
-| `query_string` | `"suche=Meier&seite=2"` | Roher Query-String |
+| `query_raw` | `"suche=Meier&seite=2"` | Roher Query-String |
 | `scheme` | `"http"` oder `"https"` | Protokoll |
 | `is_https` | `0` oder `1` | `1` bei TLS/HTTPS-Anfrage |
 | `host` | `"localhost:8080"` | `Host`-Header der Anfrage |
-| `remote_addr` | `"127.0.0.1"` | IP-Adresse des Clients |
+| `client_ip` | `"127.0.0.1"` | IP-Adresse des Clients |
 | `auth_user` | `"admin"` oder `""` | Authentifizierter Benutzer bei PBKDF2-Basic-Auth |
-| `raw_body` | `"{\"name\":\"Test\"}"` | Roher Request-Body (ideal für JSON-POST-APIs!) |
-| `<param>` | z. B. `suche`, `name`, `betrag` | Alle URL-Query- und `application/x-www-form-urlencoded` / `multipart/form-data` POST-Felder stehen direkt als Top-Level-Variablen bereit! |
-| `query` / `post` | `{{key, val}, ...}` | Alle Query- bzw. POST-Parameter als Key-Value-Liste |
+| `body` | `"{\"name\":\"Test\"}"` | Roher Request-Body (ideal für JSON-POST-APIs & VS-UI-Events; im `<%@ layout %>` enthält `body` das gerenderte Seiten-HTML) |
+| `<param>` | z. B. `suche`, `name`, `betrag` | Alle URL-Query- und Formular-POST-Felder stehen direkt als Top-Level-Variablen bereit |
+| `query` / `form` | `{{key, val}, ...}` | Alle Query- bzw. POST-Formularparameter als Key-Value-Liste |
 | `cookies` | `{{name, val}, ...}` | Alle vom Browser gesendeten Cookies (`esp:ctx_get(cookies, "sid", "")`) |
-| `headers` | `{{name, val}, ...}` | Eingehende HTTP-Header (kleingeschriebene Namen) |
-| `uploads` | `{{field, filename, content_type, size, temp_path}, ...}` | Hochgeladene Dateien bei `multipart/form-data` (temporäre Dateien werden nach Request-Ende automatisch aufgeräumt, falls nicht wegkopiert/verschoben!) |
-| `body` | `"<main>...</main>"` | Nur im `<%@ layout %>`: das fertig gerenderte HTML der eigentlichen Inhaltsseite |
+| `headers` | `{{name, val}, ...}` | Eingehende HTTP-Header (kleingeschriebene Namen, z. B. `"x-vsui-event"`) |
+| `files` | `{{field, filename, content_type, size, temp_path}, ...}` | Hochgeladene Dateien bei `multipart/form-data` (temporäre Dateien werden nach Request-Ende automatisch aufgeräumt, falls nicht wegkopiert/verschoben) |
 
 ---
 
@@ -478,7 +478,7 @@ if equal(method, "GET") then
     %><%- json:encode(rows) %><%
 
 elsif equal(method, "POST") then
-    object body = json:decode(esp_get("raw_body", "{}"))
+    object body = json:decode(esp_get("body", "{}"))
     sequence firma = json:get(body, "firma", "")
     if length(firma) = 0 then
         sqlite:close(db)
@@ -488,7 +488,7 @@ elsif equal(method, "POST") then
         sqlite:exec(db, "INSERT INTO kunden (firma, stadt, umsatz) VALUES (?, ?, ?);", {
             firma, json:get(body, "stadt", ""), json:get(body, "umsatz", 0.0)
         })
-        atom new_id = sqlite:last_insert_rowid(db)
+        atom new_id = sqlite:last_insert_id(db)
         sqlite:close(db)
         esp:set_status(201)
         %><%- sprintf(`{"ok":true,"id":%d}`, {new_id}) %><%
@@ -560,7 +560,7 @@ esp:set_header("Content-Disposition", "inline; filename=\"RE-2026-042.pdf\"")
 <%
 sequence status_msg = ""
 if equal(esp_get("method", "GET"), "POST") then
-    sequence ups = esp_get("uploads", {})
+    sequence ups = esp_get("files", {})
     if length(ups) > 0 then
         -- Jeder Upload-Eintrag: {field, filename, content_type, size, temp_path}
         sequence u = ups[1]
@@ -613,6 +613,63 @@ sequence mail_text = esp:render(mail_tpl, {
 -- Direkt per std/mail.e versenden:
 -- sequence cfg = mail:config("smtp.firma.de", 587, "user", "pass", "starttls", "buchhaltung@firma.de")
 -- mail:send(cfg, "weber@kunde.de", "Ihre Rechnung RE-2026-108", mail_text)
+```
+
+---
+
+### Beispiel 13: Reaktives 3-stufiges Master-Detail mit VS-UI + ESP (Muster 2)
+
+Die stärkste Kombination in Euphorix verbindet **ESP** (lesbares HTML-Layout, Clean URLs, `F5`-Hot-Reload auf `euphorix-httpd`) mit **VS-UI** (22 ERP-Widgets wie `vsui:grid`, DIN-5008-`vsui:numinput`, `vsui:theme_toggle` und **flackerfreie JSON-Partial-Patches ohne Seiten-Reload**).
+
+Eine komplette, sofort startbare 3-stufige ERP-Demo (`Kunden → Rechnungen → Rechnungsposten`) liegt unter [`demo/vsui_esp/`](demo/vsui_esp/):
+```bash
+./euphorix-httpd demo/vsui_esp/httpd.json
+# Im Browser öffnen: http://localhost:8093/
+```
+
+**Die 3 Design-Regeln für Master-Detail:**
+1. **Multi-Tab-sicherer Kontext im DOM:** `vsui:esp_ctx_field("ctx_kunde_id", sel_kid)` rendert ein verstecktes Feld mit `data-vs-ctx="1"` – wird bei jedem Event automatisch mitgeschickt, ohne globalen Server-RAM-State.
+2. **Formular-Scoping (`data-vs-form`):** Jeder Aktionsbutton sendet nur die Felder seines eigenen Formulars/Modals (`{"data-vs-form", "form_posten"}`) plus die globalen `data-vs-ctx`-Felder – keine Namenskollisionen zwischen Ebenen.
+3. **Optionales Ziel-Routing (`data-vs-url`):** Standardmäßig postet `sendVsEvent` an die aktuelle `.esp`-Seite (inkl. Query-String); für sehr große Apps kann jeder Button optional auf einen eigenen Handler (`{"data-vs-url", "/api/posten.esp"}`) zeigen.
+
+```html
+<%@ page include="std/vsui.e as vsui, std/sqlite.e as sqlite" %>
+<%
+if vsui:is_esp_event(ctx) then
+    sequence ev  = vsui:esp_event(ctx)
+    sequence act = vsui:esp_action(ev)
+    -- Beispiel: Neuer Posten aktualisiert gleichzeitig alle 3 Ebenen + KPI ohne Reload!
+    if equal(act, "add_posten") then
+        atom preis = vsui:val_num(ev, "p_preis", 0.0) -- DIN 5008 "1.250,50" automatisch geparst!
+        -- ... DB-Insert ...
+        %><%- vsui:esp_reply({
+            vsui:grid_set_data("grid_posten", posten_rows),
+            vsui:grid_set_data("grid_rechnungen", rechnungen_rows),
+            vsui:patch("kpi_gesamt_val", esp_eur(gesamt)),
+            vsui:clear_form("form_posten"),
+            vsui:toast_show("Posten gebucht!", vsui:TOAST_SUCCESS)
+        }) %><%
+    end if
+else
+%>
+<!DOCTYPE html>
+<html lang="de">
+<head><%- vsui:esp_head("ERP Master-Detail") %></head>
+<body>
+  <%- vsui:esp_ctx_field("ctx_kunde_id", 1) %>
+  <%- vsui:esp_ctx_field("ctx_rechnung_id", 1) %>
+
+  <div id="form_posten">
+    <%- vsui:input("p_artikel", "", {{"placeholder", "Artikel..."}}) %>
+    <%- vsui:numinput("p_preis", 0.0, 2) %>
+    <%- vsui:button("btn_add", "+ Posten", {{"data-vs-click", "add_posten"}, {"data-vs-form", "form_posten"}}) %>
+  </div>
+
+  <%- vsui:grid("grid_posten", {"Artikel", "Menge", "Preis", "Summe"}, posten_rows) %>
+  <%- vsui:esp_scripts() %>
+</body>
+</html>
+<% end if %>
 ```
 
 ---

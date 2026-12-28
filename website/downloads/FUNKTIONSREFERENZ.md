@@ -2,7 +2,7 @@
 
 > 📘 **Handbuch (DE):** [HANDBUCH.md](HANDBUCH.md) | 🇬🇧 **Manual (EN):** [MANUAL.md](MANUAL.md) | 📄 **Übersicht:** [README.md](README.md)
 
-Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **81 fest eingebaute Standard-Routinen (Built-ins)** sowie **987 öffentliche Routinen aus allen 76 Include-Modulen** unter `eu_include/` (**1068 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
+Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Funktion** von Euphorix – insgesamt **81 fest eingebaute Standard-Routinen (Built-ins)** sowie **995 öffentliche Routinen aus allen 76 Include-Modulen** unter `eu_include/` (**1076 Einträge gesamt**), jeweils mit exakter Signatur, klarer Erklärung und einem wirksamen Praxisbeispiel.
 
 > [!TIP]
 > **Automatisch synchronisierbar:** Diese Referenz lässt sich nach Erweiterungen der Standardbibliothek jederzeit mit `python3 tools/generate_referenz.py` vollständig neu erzeugen.
@@ -22,8 +22,8 @@ Dieses Nachschlagewerk dokumentiert **ausnahmslos jede nutzbare Prozedur und Fun
 
 ### Teil 2: Alle Include-Module (`eu_include/`)
 
-- [2.1 Template-Engine, Web-UI & TUI (4 Module, 194 Routinen)](#21-template-engine-web-ui--tui)
-  - [`std/esp.e`](#stdespe) (35) · [`std/vsui.e`](#stdvsuie) (65) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65)
+- [2.1 Template-Engine, Web-UI & TUI (4 Module, 202 Routinen)](#21-template-engine-web-ui--tui)
+  - [`std/esp.e`](#stdespe) (35) · [`std/vsui.e`](#stdvsuie) (73) · [`std/vstui.e`](#stdvstuie) (29) · [`std/ui5.e`](#stdui5e) (65)
 - [2.2 Künstliche Intelligenz: MCP, RAG & LLM (3 Module, 39 Routinen)](#22-künstliche-intelligenz-mcp-rag--llm)
   - [`std/mcp.e`](#stdmcpe) (24) · [`std/rag.e`](#stdrage) (11) · [`std/llm.e`](#stdllme) (4)
 - [2.3 Finanz- & Steuer-Suite (finanz/*.e) (8 Module, 76 Routinen)](#23-finanz---steuer-suite-finanze)
@@ -1129,7 +1129,7 @@ http:serve_forever(srv)
 
 #### `std/vsui.e`
 
-**VS-UI Autarkes High-Density Web-Framework für Euphorix (std/vsui.e)** · Namespace: `vsui` · **Routinen:** 65 · Quelle: [std/vsui.e](eu_include/std/vsui.e)
+**VS-UI Autarkes High-Density Web-Framework für Euphorix (std/vsui.e)** · Namespace: `vsui` · **Routinen:** 73 · Quelle: [std/vsui.e](eu_include/std/vsui.e)
 
 Native, leichtgewichtige Enterprise Web-UI Bibliothek mit Assets direkt im Projektverzeichnis html/. Features:
 
@@ -1515,6 +1515,70 @@ object res = vsui:redirect("https://api.example.de/v1/status")
 ```euphoria
 include std/vsui.e as vsui
 object res = vsui:updates({})
+```
+
+##### `function esp_head(sequence title, sequence extra_head = "", sequence asset_prefix = "")`
+Render the complete `<head>` contents for a Reactive ESP + VS-UI page running on `euphorix-httpd`. Sets `window._vs_esp_mode = true` so `sendVsEvent()` posts directly to the current `.esp` page (or any `data-vs-url` target) with `X-VSUI-Event: 1`, `data-vs-form` scoping and `data-vs-ctx` support.
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_head("Euphorix Demo")
+```
+
+##### `function esp_scripts()`
+Return the VS-UI client bridge script block for inclusion before `</body>` in an `.esp` page.
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_scripts()
+```
+
+##### `function esp_ctx_field(sequence id, object val_obj = "")`
+Render a hidden DOM context input (`data-vs-ctx="1"`) that is automatically sent with every reactive VS-UI event — even when `data-vs-form` scopes form inputs to a single modal or panel. Ideal for multi-tab-safe Master-Detail selection IDs (e.g. `ctx_kunde_id`, `ctx_rechnung_id`).
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_ctx_field("elem_1")
+```
+
+##### `function is_esp_event(sequence ctx)`
+Return `1` if the current ESP request `ctx` is an asynchronous VS-UI reactive event (`X-VSUI-Event: 1`).
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:is_esp_event({})
+```
+
+##### `function esp_event(sequence ctx)`
+Parse the JSON payload of a reactive VS-UI event (`raw_body`) into a standard `vsui` context list (`{{key, val}, ...}`) so `vsui:val()`, `vsui:val_num()`, and `vsui:esp_action()` work identically to standalone `vsui:run()` applications. Query parameters are merged as fallbacks.
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_event({})
+```
+
+##### `function esp_action(sequence ev)`
+Extract the triggered action name from a parsed ESP event context (`vsui:esp_event(ctx)`).
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_action("")
+```
+
+##### `function esp_patches_json(sequence patches_list)`
+Encode a list of VS-UI patches into a JSON array string without setting HTTP headers.
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_patches_json({})
+```
+
+##### `function esp_reply(sequence patches_list)`
+Prepare a reactive ESP JSON patch response: sets `Content-Type: application/json; charset=utf-8` and `Cache-Control: no-store` via `std/esp.e` and returns the serialized JSON patch array for `<%- ... %>`.
+
+```euphoria
+include std/vsui.e as vsui
+object res = vsui:esp_reply({})
 ```
 
 ##### `function val(sequence ctx, sequence key, sequence default_val = "")`

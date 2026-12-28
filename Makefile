@@ -139,6 +139,7 @@ test-java: $(JAVA_BIN)
 	./$(JAVA_BIN) tests/t_ui5.e
 	./$(JAVA_BIN) tests/t_vsui.e
 	./$(JAVA_BIN) tests/t_vsui_ext.e
+	./$(JAVA_BIN) tests/t_vsui_esp.e
 	./$(JAVA_BIN) tests/t_excel_csv.e
 	./$(JAVA_BIN) tests/t_auth_session.e
 	./$(JAVA_BIN) tests/t_cron_sse.e
@@ -183,6 +184,7 @@ test-standalone: $(STANDALONE_BIN)
 	./$(STANDALONE_BIN) tests/t_ui5.e
 	./$(STANDALONE_BIN) tests/t_vsui.e
 	./$(STANDALONE_BIN) tests/t_vsui_ext.e
+	./$(STANDALONE_BIN) tests/t_vsui_esp.e
 	./$(STANDALONE_BIN) tests/t_excel_csv.e
 	./$(STANDALONE_BIN) tests/t_auth_session.e
 	./$(STANDALONE_BIN) tests/t_cron_sse.e
